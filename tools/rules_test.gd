@@ -223,6 +223,7 @@ func _odds_bounds() -> void:
 
 
 func _answer_odds() -> void:
+	_check(Odds.POSSIBLE == 0.15, "the dialogue answer cutoff stays at exactly 15%")
 	var dice = load("res://src/utils/dice.gd").new(Rng.new(5))
 	var probs := {"below": 0.149, "at_cutoff": 0.15, "common": 0.701}
 	dice.pin(0.1)
