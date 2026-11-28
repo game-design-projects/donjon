@@ -218,13 +218,25 @@ func _odds_bounds() -> void:
 	_near(Odds.cut_odds(angry), 0.12, "a bandit that is angry, proud and jumpy still takes a cut 12% of the time, never less")
 	_near(Odds.reveal_odds(angry), 0.12, "a jumpy one answers a question 12% of the time, never less")
 	_near(Odds.reveal_odds(remembers), 0.88, "one that remembers everything answers 88% of the time, never more")
-	var probs := {"a": 0.8, "b": 0.14, "c": 0.06}
-	var dice = load("res://src/utils/dice.gd").new(Rng.new(5))
-	var only_a := true
-	for i in 200:
-		only_a = only_a and Odds.pick_by_odds(dice, probs) == "a"
-	_check(Odds.POSSIBLE == 0.15 and only_a, "an answer under 15% never happens when a likelier one exists")
 	_check(Odds.top({"x": 0.1, "y": 0.7, "z": 0.2}) == "y" and Odds.top({}) == "", "the top of a spread is its likeliest, of nothing ''")
+	_answer_odds()
+
+
+func _answer_odds() -> void:
+	var dice = load("res://src/utils/dice.gd").new(Rng.new(5))
+	var probs := {"below": 0.149, "at_cutoff": 0.15, "common": 0.701}
+	dice.pin(0.1)
+	_check(Odds.pick_by_odds(dice, probs) == "at_cutoff", "answers below 15% are excluded; an answer at 15% can be picked")
+	# The first answer now spans 0.15 of the remaining 0.851 weight: the roll crosses over between 0.17 and 0.18.
+	dice.pin(0.17)
+	_check(Odds.pick_by_odds(dice, probs) == "at_cutoff", "just below the weighted boundary, the 15% answer still wins")
+	dice.pin(0.18)
+	_check(Odds.pick_by_odds(dice, probs) == "common", "just above the weighted boundary, the common answer wins")
+
+	var all_below := {"a": 0.09, "best": 0.14, "c": 0.13, "d": 0.13, "e": 0.13, "f": 0.13, "g": 0.13, "h": 0.12}
+	for roll in [0.01, 0.99]:
+		dice.pin(roll)
+		_check(Odds.pick_by_odds(dice, all_below) == "best", "when every answer is below 15%%, a roll of %.2f still picks the likeliest" % roll)
 
 
 func _local_mind_numbers() -> void:
