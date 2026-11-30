@@ -22,7 +22,7 @@ Every script at the top of `tools/` is named in this doc, one line each, and bot
 
 | Script | Checks |
 | --- | --- |
-| `social_test` | Contextual monster offers, personality outcomes, combat/resources, safe popup, custom text, saves/retry and the game without it |
+| `social_test` | Contextual monster offers, personality outcomes, bounded direct memory, trust and resentment, apologies, disclosure, fear-driven combat choices, combat/resources, safe popup, custom text, saves/retry and the game without it |
 | `moods_test` | Seeded dynamic moods, pressure and old-save defaults |
 | `gameplay_test` | Flow, stages, tooltips, mouse and touch input, views after a new floor or a load |
 | `menu_test` | Menu pages and their keys, the opening film is there and plays |

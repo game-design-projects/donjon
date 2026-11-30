@@ -5,6 +5,7 @@ extends "res://src/game/stages/list_stage.gd"
 const Clans = preload("res://src/rules/clans.gd")
 const Combat = preload("res://src/rules/combat.gd")
 const Floors = preload("res://src/rules/floors.gd")
+const Living = preload("res://src/rules/living.gd")
 const Odds = preload("res://src/rules/odds.gd")
 const Roaming = preload("res://src/rules/roaming.gd")
 const Social = preload("res://src/rules/social.gd")
@@ -149,6 +150,7 @@ func _flee(flow) -> void:
 		await flow.go("menu")
 		return
 	s.tally.fled += 1
+	Living.remember(m, "flee")
 	flow.event("sound", {"name": "flee"})
 	var costly: bool = flow.feature("flee-cost")
 	var dropped := 0

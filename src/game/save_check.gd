@@ -5,6 +5,7 @@ extends RefCounted
 
 const Content = preload("res://src/rules/content.gd")
 const Items = preload("res://src/rules/items.gd")
+const Living = preload("res://src/rules/living.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Requests = preload("res://src/rules/requests.gd")
 
@@ -114,9 +115,18 @@ static func _monster_problem(m, f: Dictionary) -> String:
 			return "a monster's '%s' is not a number" % key
 	if m.has("meters") and (not m.meters is Dictionary or m.meters.values().any(func(v): return not is_num(v))):
 		return "a monster's meters are not a record of numbers"
-	for key in ["mood", "social"]:
+	for key in ["mood", "social", "living"]:
 		if m.has(key) and not m[key] is Dictionary:
 			return "a monster's %s is not a record" % key
+	if m.has("living"):
+		var living: Dictionary = m.living
+		for key in ["trust", "resentment", "combat_turn", "last_hesitate"]:
+			if living.has(key) and not is_num(living[key]):
+				return "living %s is not a number" % key
+		if living.has("emotions") and (not living.emotions is Dictionary or living.emotions.values().any(func(v): return not is_num(v))):
+			return "living emotions are not a record of numbers"
+		if living.has("memories") and (not living.memories is Array or living.memories.size() > Living.MAX_MEMORIES or living.memories.any(func(v): return not v is Dictionary or not Living.knows(str(v.get("event", ""))) or v.get("source", "") != "direct" or not is_num(v.get("count", 0)) or int(v.get("count", 0)) < 1 or int(v.get("count", 0)) > 9)):
+			return "living memories are not bounded records"
 	if m.has("social"):
 		var social: Dictionary = m.social
 		for key in ["used", "promise", "betrayed", "pending", "was_low", "words_asked"]:
