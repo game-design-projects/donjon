@@ -5,6 +5,7 @@ const Clans = preload("res://src/rules/clans.gd")
 const Combat = preload("res://src/rules/combat.gd")
 const Content = preload("res://src/rules/content.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
+const Investigation = preload("res://src/rules/investigation.gd")
 const Reveal = preload("res://src/rules/reveal.gd")
 const State = preload("res://src/game/state.gd")
 const Texts = preload("res://src/game/texts.gd")
@@ -28,6 +29,10 @@ func enter(flow, _args: Dictionary) -> void:
 		items.append({"label": "SAY SOMETHING", "sub": str(errand.get("say_sub", errand.sub))})
 	else:
 		items.append({"label": "SAY SOMETHING", "sub": "Ask about stairs, the champion or another monster; one line per fight"})
+	if s.active_evidence != "" and s.evidence.has(s.active_evidence):
+		items.append({"label": "PRESENT EVIDENCE", "sub": str(Investigation.clue(s.active_evidence).title)})
+	if not s.theories.is_empty():
+		items.append({"label": "DISCUSS THEORY", "sub": str(s.theories.back().text).left(60)})
 	s.menu = items
 	s.hint = "ENTER PICK · ESC BACK · I INFO"
 
@@ -41,6 +46,21 @@ func pick(flow, index: int) -> void:
 		await flow.go("menu")
 	elif index <= acts.size():
 		await _do_act(flow, acts[index - 1])
+	elif index == acts.size() + 2 and s.active_evidence != "" and s.evidence.has(s.active_evidence):
+		var decision: Dictionary = await flow.encounter.decide(m, [{"intent": "question", "w": 1.0}], "PRESENT EVIDENCE")
+		var answer: Dictionary = Investigation.present(m, s, s.active_evidence)
+		if answer.is_empty():
+			return
+		flow.encounter.judge("question")
+		flow.event("sound", {"name": "good" if float(answer.effect) > 4.0 else "odd"})
+		await flow.encounter.after_player([State.sys_line("You show %s the %s." % [m.name, Investigation.clue(s.active_evidence).title.to_lower()]), State.speech(m.name, str(answer.line))], decision, false)
+	elif index == acts.size() + 2 + int(s.active_evidence != "" and s.evidence.has(s.active_evidence)) and not s.theories.is_empty():
+		var decision: Dictionary = await flow.encounter.decide(m, [{"intent": "question", "w": 1.0}], "DISCUSS THEORY")
+		var answer: Dictionary = Investigation.discuss_theory(m, s, s.theories.size() - 1)
+		if answer.is_empty():
+			return
+		flow.encounter.judge("question")
+		await flow.encounter.after_player([State.sys_line("You tell %s your theory." % m.name), State.speech(m.name, str(answer.line))], decision, false)
 	elif m.spoke:
 		s.say([State.sys_line(Texts.already_spoke())])
 		await flow.go("menu")

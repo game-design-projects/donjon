@@ -47,3 +47,5 @@ data/  assets/  proxy/  tools/  docs/
 剧情 CG：`game` 在剧情时刻调 `flow.story(id, title, text)`，每局每个 id 只讲一次，发 `story` 事件；`gameplay` 问过 `flow.story_pictures`（设置 STORY PICTURES 开着、有这张图、有屏幕）就把 `view/story_cg.gd` 盖上去，盖着时和暂停一样停住游戏时钟。没有图时，本来就有横幅的时刻（墙上文字、氏族大厅）照旧出横幅。
 
 世界“温度”（`rules/warmth.gd`）不存盘，从 tally、butchered、left_behind、meals 推导，所以旧存档自动有温度，重试战斗也会回退。`stage` 每帧读它，改墙缝强度，等级变化时重建墙饰；`rules/moods.gd` 决定每张脸显示什么。设计见 [ART.md](ART.md)。
+
+调查线索在 `data/investigation.json`，由 `rules/investigation.gd` 按独立种子放进每层地图；楼梯上必有一条，另有一条在能走到的安静格。`State` 保存已见证据、玩家笔记、理论和当前选中的证据，`save_check.gd` 拒绝伪造的引用。`view/journal.gd` 只读状态、发出选择或编辑信号，`gameplay` 交给 `Flow` 和规则处理；ACT 和自由输入沿原有 `Encounter`、安全 mind 和战斗阶段走。已有的墙上文字读过后也进本局日志。剧情边界见 [FORGOTTEN_CYCLE.md](FORGOTTEN_CYCLE.md)。

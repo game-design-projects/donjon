@@ -30,6 +30,7 @@ const FIELDS := {
 	"mercy_refused": [],
 	"mercy_changed": ["from", "to"], # a deed moved the mercy odds (0..1)
 	"said": ["text"], # you sent a typed line
+	"journal": ["what"], # selected a record or saved a player observation or theory
 	"mood": ["tone"], # how the last deed landed: good, bad or odd
 	"wants_join": [], # mercy just became likely
 	"word_spread": ["clan", "tone"], # a monster met you having heard what you did to its clan

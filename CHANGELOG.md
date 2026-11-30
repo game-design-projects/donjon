@@ -5,12 +5,14 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Five floors now hold linked, discoverable records; J opens a saved journal for records, existing wall writing, conversations, player observations, and revisable free-text theories. Presenting evidence through ACT or speech, or discussing the latest theory through ACT, changes individual monsters' trust, feelings, and combat turns; a cleared Last Door reflects optional discoveries without changing its endings.
 - Monsters now retain bounded first-hand experiences, separate trust and resentment, and several fading emotions; these alter mercy, joining, answers to questions, apologies, and attack or hesitation decisions through the existing fight flow.
 - The headless rules suite checks the 15% dialogue-answer cutoff, how the remaining answers are weighted, and the fallback when all answers are below the cutoff.
 - The headless rules suite checks both sides of the FIGHT and HEAVY bars just inside and outside their critical and miss cutoffs.
 - The autopilot takes the clans' askers' requests and does them (#259, `tools/autoplay.gd`), and `tools/favours_test.sh` plays four seeds as the game ships: requests taken and paid, a teleporter walked through, a lord heard out.
 
 ### Fixed
+- The autoplay favor timeout now measures elapsed game time, so an uncooperative monster cannot keep the seeded playthrough tool in ACT forever.
 - Social screenshots show the combat scene instead of the opening story picture.
 - Damaged saves are marked in the slot list. Continue skips them and offers the newest readable save instead.
 - The save manager prevents unreadable saves from being copied over good ones.

@@ -206,6 +206,9 @@ func secret_marks() -> Array:
 	for p in f.pickups:
 		if state.seen.has(p.cell) and _in_window(p.cell):
 			out.append({"rect": Rect2(Vector2(p.cell) * s + Vector2.ONE * 2.0, Vector2.ONE * (s - 4.0)), "color": Palette.MERCY})
+	for e in f.evidence:
+		if state.seen.has(e.cell) and _in_window(e.cell):
+			out.append({"rect": Rect2(Vector2(e.cell) * s + Vector2.ONE * 2.0, Vector2.ONE * (s - 4.0)), "color": Palette.MERCY})
 	if not f.merchant.is_empty() and state.seen.has(f.merchant.cell) and _in_window(f.merchant.cell):
 		out.append({"rect": Rect2(Vector2(f.merchant.cell) * s + Vector2.ONE, Vector2.ONE * (s - 2.0)), "color": Palette.INK})
 	if not f.quester.is_empty() and state.seen.has(f.quester.cell) and _in_window(f.quester.cell):
@@ -234,7 +237,7 @@ func _process(_dt: float) -> void:
 		return
 	if full and not is_visible_in_tree():
 		return
-	var key := [state, state.cell, state.facing, state.seen.size(), state.visited.size(), state.floor_map.monsters_left(), state.floor_map.treasure.size(), state.floor_map.pickups.size(), state.floor_map.changes, state.floor_map.quester.size(), state.floor_map.steps, state.floor_map.lore.get("read", false), state.charted.size(), size]
+	var key := [state, state.cell, state.facing, state.seen.size(), state.visited.size(), state.floor_map.monsters_left(), state.floor_map.treasure.size(), state.floor_map.pickups.size(), state.floor_map.evidence.size(), state.floor_map.changes, state.floor_map.quester.size(), state.floor_map.steps, state.floor_map.lore.get("read", false), state.charted.size(), size]
 	if key != _drawn_key:
 		_drawn_key = key
 		queue_redraw()

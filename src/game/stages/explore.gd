@@ -9,6 +9,7 @@ const FloorMap = preload("res://src/rules/floor_map.gd")
 const Roaming = preload("res://src/rules/roaming.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Items = preload("res://src/rules/items.gd")
+const Investigation = preload("res://src/rules/investigation.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
 const Lore = preload("res://src/rules/lore.gd")
 const State = preload("res://src/game/state.gd")
@@ -18,7 +19,7 @@ const Envoys = preload("res://src/rules/envoys.gd")
 
 const SIGHT_AHEAD := 6 # how many cells down a straight line the first-time tips look
 
-const HINT := "UP / DOWN WALK · LEFT / RIGHT TURN · ENTER CAMP · M MAP · I INFO · ESC MENU"
+const HINT := "UP / DOWN WALK · LEFT / RIGHT TURN · ENTER CAMP · M MAP · J JOURNAL · I INFO · ESC MENU"
 
 
 func enter(flow, args: Dictionary) -> void:
@@ -212,6 +213,14 @@ func _find_secrets(flow) -> String:
 	if s.floor_map.lore_at(s.cell) and not s.floor_map.lore.read:
 		found_any = "found"
 		_read_the_wall(flow)
+	var evidence_id: String = s.floor_map.take_evidence(s.cell)
+	if evidence_id != "" and Investigation.collect(s, evidence_id):
+		found_any = "found"
+		var record: Dictionary = Investigation.clue(evidence_id)
+		s.say([State.sys_line("FOUND: %s (%s). %s" % [record.title, record.source, record.text]), State.sys_line("J opens the journal. Select a record to present it through ACT.")])
+		flow.announce(str(record.title), str(record.text))
+		flow.event("found", {"what": "evidence", "id": evidence_id})
+		flow.event("sound", {"name": "holy"})
 	var there = s.floor_map.pad_partner(s.cell)
 	if there != null:
 		found_any = "found"
@@ -233,6 +242,7 @@ func _read_the_wall(flow) -> void:
 	s.floor_map.lore.read = true
 	var again: bool = flow.lore_read.has(piece.id)
 	flow.lore_read[piece.id] = true
+	Investigation.collect(s, "lore_" + piece.id)
 	var read: int = flow.lore_read.size()
 	flow.story("lore_" + piece.id.replace("-", "_"), piece.title, piece.text, flow.BANNER_MS)
 	s.say([State.sys_line(piece.text), State.sys_line(Lore.found_line(read))])

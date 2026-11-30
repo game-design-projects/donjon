@@ -70,6 +70,8 @@ To see what an export really does with a piece of code, swap a pack into a copy 
 
 ## Run flags
 
+During a run, J opens the journal. It retains found records and wall writings, conversation lines, player notes, and linked free-text theories. Selecting a record makes it available through ACT > PRESENT EVIDENCE, or as “this record” in SAY SOMETHING; ACT > DISCUSS THEORY addresses the latest theory's collected support. `data/investigation.json` holds the ten authored records; `tools/investigation_test.gd` checks their placement, save integrity, and encounter responses. `tools/journal_shots.gd -- nosave out=/tmp/donjon-journal` renders the overlay for inspection.
+
 Flags change one run. From source they go after `--`; the list with descriptions is `KNOWN` in `src/utils/flags.gd`.
 
 `debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `social-demo` · `notips` · `nofx` · `pad` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus`

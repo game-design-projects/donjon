@@ -5,6 +5,8 @@ extends RefCounted
 
 const Content = preload("res://src/rules/content.gd")
 const Items = preload("res://src/rules/items.gd")
+const Investigation = preload("res://src/rules/investigation.gd")
+const Lore = preload("res://src/rules/lore.gd")
 const Living = preload("res://src/rules/living.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Requests = preload("res://src/rules/requests.gd")
@@ -35,9 +37,32 @@ static func problem(d: Dictionary) -> String:
 		return "'reputation' is not a record of numbers"
 	if d.has("deeds") and (not d.deeds is Array or d.deeds.any(func(v): return not v is Dictionary)):
 		return "'deeds' is not a list of records"
+	if d.has("evidence") and (not d.evidence is Array or d.evidence.size() > Investigation.clues().size() + Lore.total() or d.evidence.any(func(id): return not id is String or Investigation.clue(id).is_empty())):
+		return "'evidence' is not a list of known records"
+	if d.has("observations"):
+		if not d.observations is Dictionary:
+			return "'observations' is not a record"
+		for id in d.observations:
+			if not d.get("evidence", []).has(id) or not d.observations[id] is String or str(d.observations[id]).length() > Investigation.NOTE_MAX:
+				return "an observation is not attached to collected evidence"
+	if d.has("theories"):
+		if not d.theories is Array or d.theories.size() > Investigation.THEORY_MAX:
+			return "'theories' is not a bounded list"
+		for t in d.theories:
+			if not t is Dictionary or not t.get("text") is String or not t.get("links") is Array or str(t.text).length() > Investigation.NOTE_MAX or t.links.size() > Investigation.clues().size() + Lore.total():
+				return "a theory is not text with links"
+			for id in t.links:
+				if not id is String or not d.get("evidence", []).has(id):
+					return "a theory cites undiscovered evidence"
+	if d.has("activeEvidence") and (not d.activeEvidence is String or (d.activeEvidence != "" and not d.get("evidence", []).has(d.activeEvidence))):
+		return "the active evidence is undiscovered"
 	var wrong := _floor_problem(d.floor)
 	if wrong != "":
 		return wrong
+	for m in d.floor.monsters:
+		for id in m.get("social", {}).get("evidence_seen", []):
+			if not d.get("evidence", []).has(id):
+				return "a monster recalls evidence the party never found"
 	if not is_cell(d.cell) or not is_open(d.floor, cell(d.cell)):
 		return "the party's cell is not an open cell of the floor"
 	return ""
@@ -69,6 +94,9 @@ static func _floor_problem(f) -> String:
 	if f.has("pickups"):
 		if not f.pickups is Array or f.pickups.any(func(p): return not p is Dictionary or not is_cell(p.get("cell")) or not is_open(f, cell(p.cell)) or not Items.known(str(p.get("item", "")))):
 			return "the floor's items are not a list of open cells with known items"
+	if f.has("evidence"):
+		if not f.evidence is Array or f.evidence.size() > 2 or f.evidence.any(func(e): return not e is Dictionary or not is_cell(e.get("cell")) or not is_open(f, cell(e.cell)) or not e.get("id") is String or Investigation.clue(e.id).is_empty()):
+			return "the floor's evidence is not a list of known records on open cells"
 	if f.has("merchant") and not f.merchant is Dictionary:
 		return "the floor's trader is not a record"
 	if f.has("merchant") and not f.merchant.is_empty():
@@ -129,6 +157,8 @@ static func _monster_problem(m, f: Dictionary) -> String:
 			return "living memories are not bounded records"
 	if m.has("social"):
 		var social: Dictionary = m.social
+		if social.has("evidence_seen") and (not social.evidence_seen is Array or social.evidence_seen.size() > Investigation.MAX_PRESENTED or social.evidence_seen.any(func(id): return not id is String or Investigation.clue(id).is_empty())):
+			return "social evidence is not a bounded list of known records"
 		for key in ["used", "promise", "betrayed", "pending", "was_low", "words_asked"]:
 			if social.has(key) and not social[key] is bool:
 				return "social %s is not a boolean" % key

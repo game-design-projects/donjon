@@ -12,6 +12,7 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Experience = preload("res://src/rules/experience.gd")
 const FloorMap = preload("res://src/rules/floor_map.gd")
 const Items = preload("res://src/rules/items.gd")
+const Investigation = preload("res://src/rules/investigation.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
 const Monster = preload("res://src/rules/monster.gd")
 const SaveCheck = preload("res://src/game/save_check.gd")
@@ -29,6 +30,10 @@ var testing := false # in the test room (rules/test_room.gd): nothing here is ke
 var run_seed := 0 # what this run's floors are made from (rules/floors.gd), so a printed seed replays them all
 var steps := 0 # how far the party has walked this run
 var chat: Array = [] # {who, text}: everything said this run, oldest first, up to CHAT_MAX
+var evidence: Array = [] # ids of records found this run
+var observations := {} # id -> player's own note
+var theories: Array = [] # {text, links}; interpretation, never world state
+var active_evidence := "" # selected for ACT presentation
 var _said: Array = [] # the lines last said, so one carried over isn't kept twice
 var listening := false # a monster is taking in what you typed
 var views := {} # the features the picture may show, as the flow worked them out
@@ -244,6 +249,7 @@ func to_dict() -> Dictionary:
 		"depth": depth, "runSeed": run_seed, "palette": palette_id, "floor": floor_map.to_dict(), "cell": [cell.x, cell.y], "facing": facing, "visited": visited_cells, "seen": seen_cells,
 		"recentSocial": recent_social, "hp": hp, "maxHp": max_hp, "gold": gold, "tally": tally.duplicate(),
 		"allies": allies.map(func(a): return a.to_dict()), "chat": chat.duplicate(),
+		"evidence": evidence.duplicate(), "observations": observations.duplicate(), "theories": theories.duplicate(true), "activeEvidence": active_evidence,
 		"reputation": reputation.duplicate(), "deeds": deeds.duplicate(),
 		"items": items.duplicate(), "sharpened": sharpened, "heavyKnown": heavy_known.keys(),
 		"hunger": hunger, "starvedSteps": starved_steps, "butchered": butchered.duplicate(true), "leftBehind": left_behind.duplicate(), "meals": meals, "foundOut": found_out,
@@ -326,6 +332,16 @@ static func from_dict(d: Dictionary):
 	for c in d.get("chat", []) if d.get("chat") is Array else []:
 		if c is Dictionary:
 			s.add_chat(str(c.get("who", "")), str(c.get("text", "")))
+	for id in d.get("evidence", []):
+		if not Investigation.clue(str(id)).is_empty() and not s.evidence.has(id):
+			s.evidence.append(id)
+	for id in d.get("observations", {}):
+		if s.evidence.has(id):
+			s.observations[id] = str(d.observations[id]).left(Investigation.NOTE_MAX)
+	for t in d.get("theories", []):
+		Investigation.theory(s, str(t.text), t.links)
+	if s.evidence.has(d.get("activeEvidence", "")):
+		s.active_evidence = str(d.activeEvidence)
 	for clan in d.get("reputation", {}):
 		if Clans.is_clan(str(clan)):
 			s.reputation[str(clan)] = clampf(float(d.reputation[clan]), -Clans.STANDING_MAX, Clans.STANDING_MAX)

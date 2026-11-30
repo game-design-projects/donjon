@@ -14,6 +14,7 @@ const Flags = preload("res://src/utils/flags.gd")
 const Flow = preload("res://src/game/flow.gd")
 const ChoicePopup = preload("res://src/view/choice_popup.gd")
 const Hud = preload("res://src/view/hud.gd")
+const Journal = preload("res://src/view/journal.gd")
 const Kinds = preload("res://src/rules/kinds.gd")
 const Menus = preload("res://src/menu/menus.gd")
 const MenuPanel = preload("res://src/menu/menu_panel.gd")
@@ -73,6 +74,7 @@ const KEYS := {
 const INFO_KEY := KEY_I # shows the foe's card, then each ally's, then the map's legend (tips.gd); also the pad's INFO
 const MAP_KEY := KEY_M # opens and closes the whole floor's map over the picture (automap.gd drawn `full`); so does a click on the corner map
 const TROPHY_KEY := KEY_K # opens the achievements' panel over the game (view/trophy_panel.gd), which holds still while it is up; so does a click on the header's count
+const JOURNAL_KEY := KEY_J
 const WALK_KEYS := ["up", "down", "left", "right"] # the keys that leave the full map open: you can walk with it up
 const REPEATING := ["explore", "dodge"] # stages where holding a key keeps acting
 
@@ -105,6 +107,7 @@ var _social: Control
 var _choice: Control
 var _pause: MenuPanel
 var _trophy: TrophyPanel # the achievements, over everything
+var _journal: Control
 var _toast: TrophyToast # one just earned, in the picture's corner
 var _story: StoryCg # a moment of the story as a drawing, over everything; the game holds still under it
 var _tips
@@ -366,10 +369,20 @@ func _build_screen() -> void:
 	_story = StoryCg.new()
 	_story.closed.connect(_story_closed)
 	add_child(_story)
+	_journal = Journal.new()
+	_journal.closed.connect(func():
+		_social.suspended = false
+		_tips.visible = not _on_title
+		_dock.set_talking(flow.state.stage in Transitions.TYPING))
+	_journal.selected.connect(func(id: String): flow.select_evidence(id))
+	_journal.note_requested.connect(func(id: String, words: String): flow.record_observation(id, words))
+	_journal.theory_requested.connect(func(words: String, links: Array): flow.record_theory(words, links))
+	_journal.theory_revised.connect(func(index: int, words: String, links: Array): flow.revise_theory(index, words, links))
+	add_child(_journal)
 
 
 func _process(dt: float) -> void:
-	if flow == null or _pause.visible or _trophy.visible or _story.visible:
+	if flow == null or _pause.visible or _trophy.visible or _story.visible or _journal.visible:
 		return
 	# during a dodge nothing waits on the answer (a question asked ahead, see stages/dodge.gd): no "thinking" to distract
 	_dock.thinking_ms = 0 if flow.state.stage == "dodge" else Network.waiting_ms()
@@ -402,7 +415,7 @@ func _process(dt: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.pressed or flow == null or _pause.visible or _trophy.visible or _story.visible:
+	if not event is InputEventKey or not event.pressed or flow == null or _pause.visible or _trophy.visible or _story.visible or _journal.visible:
 		return
 	if _on_title:
 		if event.keycode == KEY_ESCAPE:
@@ -436,6 +449,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.keycode == TROPHY_KEY and Flags.enabled("achievements"):
 		if not event.echo:
 			show_trophies()
+		get_viewport().set_input_as_handled()
+		return
+	if event.keycode == JOURNAL_KEY:
+		if not event.echo:
+			_dock.set_talking(false)
+			_tips.visible = false
+			_social.suspended = true
+			_journal.open(flow.state)
 		get_viewport().set_input_as_handled()
 		return
 	var key := key_name(event)
@@ -617,6 +638,9 @@ func _on_event(name: String, data: Dictionary) -> void:
 				_fresh_floor = false
 				_autosave()
 			_dock.set_talking(data.to in Transitions.TYPING)
+		"journal":
+			if not s.run_over:
+				_autosave()
 		"bump":
 			_stage.bump(now)
 		"pad": # a warp: the picture's field of view swells and settles, with a flash in the run's accent
