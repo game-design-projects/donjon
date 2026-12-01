@@ -681,7 +681,8 @@ Donjon moves from the browser to Godot. The web version's last changes, made jus
 - `npm test`: tests for the view geometry (`crawler/test/render.test.js`) and music mood switching (`crawler/test/ambient.test.js`).
 
 <!-- No v0.5.3 tag exists yet, so that version has no compare link; add it when the tag is cut. -->
-[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.9.6...main
+[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.9.7...main
+[0.9.7]: https://github.com/game-design-projects/final-project/compare/v0.9.6...v0.9.7
 [0.9.6]: https://github.com/game-design-projects/final-project/compare/v0.9.5...v0.9.6
 [0.9.5]: https://github.com/game-design-projects/final-project/compare/v0.9.4...v0.9.5
 [0.9.4]: https://github.com/game-design-projects/final-project/compare/v0.9.3...v0.9.4
