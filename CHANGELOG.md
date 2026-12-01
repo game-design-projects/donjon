@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- The headless rules suite checks the 15% dialogue-answer cutoff, how the remaining answers are weighted, and the fallback when all answers are below the cutoff.
+- The headless rules suite checks both sides of the FIGHT and HEAVY bars just inside and outside their critical and miss cutoffs.
+- The autopilot takes the clans' askers' requests and does them (#259, `tools/autoplay.gd`), and `tools/favours_test.sh` plays four seeds as the game ships: requests taken and paid, a teleporter walked through, a lord heard out.
+
+### Fixed
+- Damaged saves are marked in the slot list. Continue skips them and offers the newest readable save instead.
+- The save manager prevents unreadable saves from being copied over good ones.
+- The peaceful and clan-request autopilots share the same fight-menu choice and skip SPARE when the game has disabled it. The named-kin spare favour uses the same enabled-row lookup while still taking SPARE regardless of odds.
+
 ## [0.9.7] — 2026-12-01
 
 ### Fixed
@@ -15,18 +27,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 - Choices matter: the dragon question, a peaceful WIN HEAVY, loyalty in the log, clan favour, cold halls (#292/#294).
-
-## [Unreleased]
-
-### Added
-- The headless rules suite checks the 15% dialogue-answer cutoff, how the remaining answers are weighted, and the fallback when all answers are below the cutoff.
-- The headless rules suite checks both sides of the FIGHT and HEAVY bars just inside and outside their critical and miss cutoffs.
-- The autopilot takes the clans' askers' requests and does them (#259, `tools/autoplay.gd`), and `tools/favours_test.sh` plays four seeds as the game ships: requests taken and paid, a teleporter walked through, a lord heard out.
-
-### Fixed
-- Damaged saves are marked in the slot list. Continue skips them and offers the newest readable save instead.
-- The save manager prevents unreadable saves from being copied over good ones.
-- The peaceful and clan-request autopilots share the same fight-menu choice and skip SPARE when the game has disabled it. The named-kin spare favour uses the same enabled-row lookup while still taking SPARE regardless of odds.
 
 ## [0.9.6] - 2026-11-24
 
