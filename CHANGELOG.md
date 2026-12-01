@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.7] — 2026-12-01
+
+### Fixed
+- A heavy blow asks for a steadier hand (#163).
+- A swing that missed keeps its faith, and the warmth banner fits (#297).
+- The heavy mark's words follow its 550 ms bar (#295/#298).
+- A run's flow is freed when the game closes, and an unimported asset says so once (#286).
+- Butchering a friend costs what it should (#306).
+- The keepsakes are gold to the tip, and a choice's picture is the picture's own (#305).
+- Dialogue answer selection odds pinned by test (#315).
+
+### Added
+- Choices matter: the dragon question, a peaceful WIN HEAVY, loyalty in the log, clan favour, cold halls (#292/#294).
+
 ## [Unreleased]
 
 ### Added
