@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - The headless rules suite checks the 15% dialogue-answer cutoff, how the remaining answers are weighted, and the fallback when all answers are below the cutoff.
 - The headless rules suite checks both sides of the FIGHT and HEAVY bars just inside and outside their critical and miss cutoffs.
 - The autopilot takes the clans' askers' requests and does them (#259, `tools/autoplay.gd`), and `tools/favours_test.sh` plays four seeds as the game ships: requests taken and paid, a teleporter walked through, a lord heard out.
+- Pull requests merge themselves (squash) once CI passes on their newest commit, and a green one left behind `main` gets `main` merged in and CI run again (`.github/workflows/automerge.yml`); drafts, forks and the `hold` label wait for a person.
 
 ### Changed
 - A clan's requests are no longer all asked by one asker met twice: each is asked by a clan member of its own, and the run spreads the nineteen over the floors before the last, along each floor's walk and mostly where the clan is at home. One walked past is asked again further down, and any asker of a clan finishes what another one asked.
