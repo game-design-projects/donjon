@@ -388,6 +388,12 @@ func whole_picture() -> Rect2:
 	return Rect2(-extra_x, 0.0, W + extra_x * 2.0, H)
 
 
+## Whether a fight is on the picture with the dodge box or the strike bar up: the banner then takes the top of the party's cards,
+## which are drawn short to leave it room (CARD_S_BANNER). banner_rect and card_size ask this one test, so they cannot drift.
+func banner_above_cards() -> bool:
+	return state != null and (state.dodge != null or state.bar != null)
+
+
 ## Where the banner goes: under the foe's card and above the dodge box or the strike bar when one is up, else low on the picture,
 ## clear of the health bars and the popups. With the party's cards beside the box the corner it used to take is theirs, so it
 ## starts above them, where the cards are drawn short to leave it room (CARD_S_BANNER).
@@ -395,7 +401,7 @@ func banner_rect() -> Rect2:
 	var y := H - BANNER_H - 8.0
 	if not speech().is_empty():
 		y = SPEECH.position.y - BANNER_H - 4.0
-	if state != null and (state.dodge != null or state.bar != null):
+	if banner_above_cards():
 		y = CARD_BOTTOM + CARD_S_BANNER + 2.0
 	return Rect2(BANNER_LEFT, y, BANNER_W, BANNER_H)
 
@@ -865,10 +871,10 @@ func _charms() -> void:
 
 
 ## How big a member's square is: CARD_S, or CARD_S_BANNER while a fight's banner would otherwise lie over it (its top is, with
-## any news up). It is the same test banner_rect uses, so the two cannot drift apart. The gap is the same, so a shorter square
-## keeps its bottom where it was and closes the space above it.
+## any news up). It is the same test banner_rect uses (banner_above_cards), so the two cannot drift apart. The gap is the same,
+## so a shorter square keeps its bottom where it was and closes the space above it.
 func card_size() -> float:
-	return CARD_S if state == null or (state.dodge == null and state.bar == null) else CARD_S_BANNER
+	return CARD_S_BANNER if banner_above_cards() else CARD_S
 
 
 ## One member's card, the `i`th down from the box: a rounded square, then its face standing on the square's bottom, then the
