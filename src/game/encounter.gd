@@ -15,6 +15,7 @@ const Feelings = preload("res://src/rules/feelings.gd")
 const Flags = preload("res://src/utils/flags.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
+const Living = preload("res://src/rules/living.gd")
 const Moods = preload("res://src/rules/moods.gd")
 const Monster = preload("res://src/rules/monster.gd")
 const Odds = preload("res://src/rules/odds.gd")
@@ -156,7 +157,7 @@ func mercy(m) -> float:
 ## What the odds the mind gave become for `m`: a cold hall spares you less (#291) and a clan devoted to you more (#290). One
 ## place, so the odds the gauge shows and the odds the fight's end is read on cannot part company.
 func _spare_odds(m, odds: float) -> float:
-	return maxf(odds * float(Warmth.harder(flow.state).mercy), Clans.mercy_floor(flow.state, m))
+	return maxf(Living.mercy(m, odds) * float(Warmth.harder(flow.state).mercy), Clans.mercy_floor(flow.state, m))
 
 
 ## Asks the mind about `m`'s mercy without waiting for the answer, so the fight (or the dodge) goes on while it thinks. The mind
@@ -187,6 +188,7 @@ func decide(m, act, act_label: String, words = null) -> Dictionary:
 	var feeling := Feelings.apply(m, id)
 	if not act is String:
 		Feelings.warm_up(m, feeling)
+	Living.remember(m, m.last_intent)
 	var after: Dictionary = await flow.mind.mercy_and_pressure(m) # one request for Jev: both are about the monster as it is now
 	var mercy: float = 0.0 if Clans.enraged(flow.state, m) else _spare_odds(m, after.mercy)
 	var pressure: float = after.pressure
@@ -254,6 +256,12 @@ func after_player(lines: Array, decision: Dictionary, show_attack_line := true) 
 		Social.observe(flow.state.foe, flow.state, flow.dice, 1.0 if Flags.on("social-demo") else -1.0)
 		if not decision.pacified:
 			decision.pressure = Social.pressure(flow.state.foe, float(decision.pressure))
+	if not decision.pacified:
+		var choice := Living.combat(flow.state.foe, float(decision.pressure))
+		decision.pressure = choice.pressure
+		if choice.cue != "":
+			lines.append(State.sys_line(choice.cue))
+		decision.pacified = choice.hesitate
 	if decision.get("note", "") != "" and not lines.is_empty():
 		lines[0].text += " " + decision.note
 	lines = lines + _take_notes()
@@ -577,6 +585,7 @@ func _with_map(lines: Array, m) -> Array:
 func slip_away(m, line: String) -> void:
 	var s = flow.state
 	s.tally.fled += 1
+	Living.remember(m, "flee")
 	flow.event("sound", {"name": "flee"})
 	judge("flee")
 	flow.fight_queue = []

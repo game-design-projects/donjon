@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Five floors now hold linked, discoverable records; J opens a saved journal for records, existing wall writing, conversations, player observations, and revisable free-text theories. Presenting evidence through ACT or speech, or discussing the latest theory through ACT, changes individual monsters' trust, feelings, and combat turns; a cleared Last Door reflects optional discoveries without changing its endings.
+- Monsters now retain bounded first-hand experiences, separate trust and resentment, and several fading emotions; these alter mercy, joining, answers to questions, apologies, and attack or hesitation decisions through the existing fight flow.
 - Eleven more requests from the clans (the owner's design): say something nice to a slime, show the Coil a slime or a snake in your party, lie to a bandit about snakes, make a slime sound, take a slime to a dragon (it is eaten, and that is the achievement SLIME EATEN BY A DRAGON), describe an amazing dragon, brag about the most expensive thing you stole, say whether you like the dungeon, say how heavy you are, fall on five bandits, eat a slime.
 - A quest bar in the picture's top left corner: the requests you took, clan by clan in the clan's colour, how many of each clan's are done, and when its teleporter is open.
 - The headless rules suite checks the 15% dialogue-answer cutoff, how the remaining answers are weighted, and the fallback when all answers are below the cutoff.
@@ -17,6 +19,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - A lord in its hall is drawn in its clan's colour, as its name and its mark on the map are, where all four were gold.
 
 ### Fixed
+- The autoplay favor timeout now measures elapsed game time, so an uncooperative monster cannot keep the seeded playthrough tool in ACT forever.
+- Social screenshots show the combat scene instead of the opening story picture.
 - Damaged saves are marked in the slot list. Continue skips them and offers the newest readable save instead.
 - The save manager prevents unreadable saves from being copied over good ones.
 - The peaceful and clan-request autopilots share the same fight-menu choice and skip SPARE when the game has disabled it. The named-kin spare favour uses the same enabled-row lookup while still taking SPARE regardless of odds.

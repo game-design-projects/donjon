@@ -22,6 +22,7 @@ var merchant := {} # {cell: Vector2i, stock: [item id]}, or empty when no trader
 var envoys: Array = [] # [{cell, clan, name, species}]: the clans' askers standing here (rules/envoys.gd); in a clan's hall, its lord ({lord: true, title})
 var quester := {} # {cell, species, name, kind, target, want, taken}, and a lord's {title, lord} (rules/requests.gd), or empty when nobody here is asking
 var lore := {} # {cell: Vector2i, side: int, read: bool}: writing on the wall at `side` of that cell (rules/lore.gd), or empty
+var evidence: Array = [] # {cell, id}: authored records still lying on this floor
 var steps := 0 # how many steps have been taken here, which the monsters' moves are worked out from (rules/roaming.gd)
 var changes := 0 # how many walls have been broken, for whoever built something from the grid
 
@@ -113,6 +114,13 @@ func remove_pickup(c: Vector2i) -> void:
 	pickups = pickups.filter(func(p): return p.cell != c)
 
 
+func take_evidence(c: Vector2i) -> String:
+	for i in evidence.size():
+		if evidence[i].cell == c:
+			return str(evidence.pop_at(i).id)
+	return ""
+
+
 ## Opens the chest in this cell if there is one: what it held ({cell, gold}, and `vault` when it is the Hoard's), or {}.
 func take_treasure(c: Vector2i) -> Dictionary:
 	for i in treasure.size():
@@ -159,6 +167,8 @@ func to_dict() -> Dictionary:
 		"hpScale": hp_scale,
 		"lore": {} if lore.is_empty() else {"cell": [lore.cell.x, lore.cell.y], "side": lore.side, "read": lore.read},
 	}
+	if not evidence.is_empty():
+		out.evidence = evidence.map(func(e): return {"cell": [e.cell.x, e.cell.y], "id": e.id})
 	if not envoys.is_empty(): # only then, so a floor with none reads as it always did
 		out.envoys = envoys.map(func(e):
 			var one: Dictionary = e.duplicate()
@@ -204,6 +214,7 @@ static func from_dict(d: Dictionary, monster_script):
 	f.treasure = d.get("treasure", []).map(func(t): return _treasure_from(t))
 	f.teleports = d.get("teleports", []).map(func(t): return {"a": _cell(t.a), "b": _cell(t.b)})
 	f.pickups = d.get("pickups", []).map(func(p): return {"cell": _cell(p.cell), "item": str(p.item)})
+	f.evidence = d.get("evidence", []).map(func(e): return {"cell": _cell(e.cell), "id": str(e.id)})
 	var trader: Dictionary = d.get("merchant", {})
 	if not trader.is_empty():
 		f.merchant = {"cell": _cell(trader.cell), "stock": trader.stock.map(func(id): return str(id))}

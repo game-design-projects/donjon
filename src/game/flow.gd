@@ -57,7 +57,27 @@ const ROOM_PARTY := [
 	"hp", "max_hp", "gold", "allies", "tally", "reputation", "deeds", "items", "sharpened", "xp", "heavy_known",
 	"keepsakes", "skills", "hunger", "starved_steps", "butchered", "meals", "left_behind", "found_out",
 	"recent_social", "questers_met", "lords_met", "lords_sworn", "lords_warren",
+	"evidence", "observations", "theories", "active_evidence",
 ]
+
+const Investigation = preload("res://src/rules/investigation.gd")
+
+func select_evidence(id: String) -> void:
+	if state.evidence.has(id):
+		state.active_evidence = id
+		event("journal", {"what": "selected", "id": id})
+
+func record_observation(id: String, words: String) -> void:
+	if Investigation.note(state, id, words):
+		event("journal", {"what": "observation", "id": id})
+
+func record_theory(words: String, links: Array) -> void:
+	if Investigation.theory(state, words, links):
+		event("journal", {"what": "theory"})
+
+func revise_theory(index: int, words: String, links: Array) -> void:
+	if Investigation.revise(state, index, words, links):
+		event("journal", {"what": "theory"})
 
 const STAGES := {
 	"social": preload("res://src/game/stages/social.gd"),

@@ -6,6 +6,7 @@ extends "res://src/game/stages/list_stage.gd"
 const Allies = preload("res://src/rules/allies.gd")
 const Combat = preload("res://src/rules/combat.gd")
 const Content = preload("res://src/rules/content.gd")
+const Living = preload("res://src/rules/living.gd")
 const State = preload("res://src/game/state.gd")
 const Texts = preload("res://src/game/texts.gd")
 const Warmth = preload("res://src/rules/warmth.gd")
@@ -41,7 +42,7 @@ func enter(flow, args: Dictionary) -> void:
 
 ## How much `m` wants to come along, asked while you choose; the mind card shows it when it comes.
 func _think_join(flow, m) -> void:
-	var wants: float = await flow.mind.join(m) * float(Warmth.harder(flow.state).join) # cold halls make few friends (#291)
+	var wants: float = Living.join(m, await flow.mind.join(m)) * float(Warmth.harder(flow.state).join) # cold halls make few friends (#291)
 	if flow.state.foe != m or flow.state.stage != "ask":
 		return
 	_wants = wants
@@ -51,7 +52,7 @@ func _think_join(flow, m) -> void:
 
 func pick(flow, index: int) -> void:
 	if _wants < 0.0:
-		_wants = await flow.mind.join(flow.state.foe) * float(Warmth.harder(flow.state).join) # chosen before the mind answered: the same question, already out
+		_wants = Living.join(flow.state.foe, await flow.mind.join(flow.state.foe)) * float(Warmth.harder(flow.state).join) # chosen before the mind answered: the same question, already out
 	if _room and index == TAKE:
 		await flow.encounter.take_along(flow.state.foe, _wants)
 	else:
