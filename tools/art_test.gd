@@ -624,12 +624,7 @@ func _the_party_stands_beside_the_box() -> void:
 	## The check the previous one could not make: a square that closes from the bottom never leaves the banner room, so the
 	## banner has to stand above the party's own top line (CARD_Y) rather than merely miss the drawn squares. Until the drawing
 	## closes the squares from the top (issue #329) it does not, so this reports the gap instead of claiming the picture is right.
-	var banner_top: float = overlay.banner_rect().end.y
-	var party_top: float = Overlay.CARD_Y
-	if banner_top <= party_top:
-		_check(true, "the banner's foot stands above the party's top line (%f vs %f)" % [banner_top, party_top])
-	else:
-		print("art_test: note  a fight's banner foot is %f, below the party's top line %f: the squares close from the bottom, so only the top of the first card is left to it (issue #329)" % [banner_top, party_top])
+	_check(overlay.banner_rect().end.y <= drawn_party.call().position.y, "and stands above the party's own top line rather than over the first card (%f vs %f)" % [overlay.banner_rect().end.y, drawn_party.call().position.y])
 	# out of a fight the banner sits low, so the cards keep their full square and it still clears them
 	s.dodge = null
 	_check(overlay.card_size() == Overlay.CARD_S and not overlay.banner_rect().intersects(drawn_party.call()), "out of a fight the cards keep their full square and the banner is clear of them (%s vs %s)" % [overlay.banner_rect(), drawn_party.call()])
