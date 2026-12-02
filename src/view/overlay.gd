@@ -35,10 +35,10 @@ const CHARM_USED := Color("#3a3a3a")
 const CARD_X := 10.0 # the party's cards beside the box, in picture pixels
 const CARD_Y := BOX_Y + 24.0 # under the heading and what the party is worth to a strike
 const CARD_S := 26.0
-## What a fight's banner may just clear: the party's cards are drawn short so the banner starts above them, and a banner of
-## BANNER_H fits exactly there (it used to reach the cards' top and take the first one's face).
-const CARD_S_BANNER := BANNER_H - 2.0
 const CARD_GAP := 4.0
+## The line the party's first square starts on whichever size it is drawn at: a card closes from the bottom, so its top stays
+## here and a shorter square takes the space off its foot (keeping the party's row where it was).
+const CARD_TOP := CARD_Y
 const CARD_FACE := 22.0 # a face's height on its card, so a hat may lean past its square
 const INTRO_FLASH_MS := 700.0
 const LANTERN_GLOW_R := 40.0 # how far the lantern's glow reaches, in picture pixels
@@ -388,21 +388,22 @@ func whole_picture() -> Rect2:
 	return Rect2(-extra_x, 0.0, W + extra_x * 2.0, H)
 
 
-## Whether a fight is on the picture with the dodge box or the strike bar up: the banner then takes the top of the party's cards,
-## which are drawn short to leave it room (CARD_S_BANNER). banner_rect and card_size ask this one test, so they cannot drift.
+## Whether a fight is on the picture with the dodge box or the strike bar up: the banner then stands above the party's cards
+## (CARD_TOP) rather than low on the picture. Only banner_rect asks this now; card_size no longer shrinks the squares.
 func banner_above_cards() -> bool:
 	return state != null and (state.dodge != null or state.bar != null)
 
 
 ## Where the banner goes: under the foe's card and above the dodge box or the strike bar when one is up, else low on the picture,
-## clear of the health bars and the popups. With the party's cards beside the box the corner it used to take is theirs, so it
-## starts above them, where the cards are drawn short to leave it room (CARD_S_BANNER).
+## clear of the health bars and the popups. With the party's cards beside the box the corner it used to take is theirs, so its
+## foot stands on the party's own top line (CARD_TOP) and the first card keeps its face whole (#329 fixed this; the check in
+## tools/art_test.gd fails if the foot ever crosses that line again).
 func banner_rect() -> Rect2:
 	var y := H - BANNER_H - 8.0
 	if not speech().is_empty():
 		y = SPEECH.position.y - BANNER_H - 4.0
 	if banner_above_cards():
-		y = CARD_BOTTOM + CARD_S_BANNER + 2.0
+		y = CARD_TOP - BANNER_H
 	return Rect2(BANNER_LEFT, y, BANNER_W, BANNER_H)
 
 
@@ -870,11 +871,11 @@ func _charms() -> void:
 		_card(cards[i], i)
 
 
-## How big a member's square is: CARD_S, or CARD_S_BANNER while a fight's banner would otherwise lie over it (its top is, with
-## any news up). It is the same test banner_rect uses (banner_above_cards), so the two cannot drift apart. The gap is the same,
-## so a shorter square keeps its bottom where it was and closes the space above it.
+## How big a member's square is: CARD_S always. It used to be drawn short (CARD_S_BANNER) to leave a fight's banner room, which
+## never cleared the party's top line: the banner stands above the cards now, so the square needs no shrinking and this asks the
+## banner's question no longer.
 func card_size() -> float:
-	return CARD_S_BANNER if banner_above_cards() else CARD_S
+	return CARD_S
 
 
 ## One member's card, the `i`th down from the box: a rounded square, then its face standing on the square's bottom, then the
