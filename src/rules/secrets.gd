@@ -11,6 +11,7 @@ const PAD_NEAR := [[0.1, 0.35], [0.03, 0.5]] # where the pads go, as shares of t
 const PAD_FAR := [[0.6, 0.9], [0.5, 0.98]]
 const TRADER_AT := [[0.3, 0.7], [0.1, 0.95]]
 const LURKER_AT := [0.15, 0.95]
+const ASKERS_AT := [0.1, 0.95] # the stretch of the walk the clans' askers are spread along
 const SAFE_TRIES := 40
 const MIN_FROM_START := 3
 
@@ -140,6 +141,15 @@ static func place_pads(rng, f, walk: Dictionary, hall: Vector2i, params: Diction
 ## placed after the monsters stand, and a route may pass through them, so they are not `blocked` (see `_pad_spot`).
 static func place_trader(rng, f, walk: Dictionary, hall: Vector2i, avoid := {}) -> Variant:
 	return _pad_in(rng, f, walk, hall, TRADER_AT, walk.dist[walk.farthest], f.reserved(), avoid)
+
+
+## A spot for the `index`th of `count` askers (rules/envoys.gd), each in a stretch of the walk of its own, so they are met one
+## after another from the stairs you came down to the ones you leave by, with the floor's fights between them. Where its
+## stretch has no place, the trader's.
+static func place_asker(rng, f, walk: Dictionary, hall: Vector2i, index: int, count: int, avoid := {}) -> Variant:
+	var span := (ASKERS_AT[1] - ASKERS_AT[0]) / maxi(1, count)
+	var own := [ASKERS_AT[0] + span * index, ASKERS_AT[0] + span * (index + 1)]
+	return _pad_in(rng, f, walk, hall, [own] + TRADER_AT, walk.dist[walk.farthest], f.reserved(), avoid)
 
 
 ## A spot for a clan's lord, which a floor cannot be without when one is due (#166): the trader's stretches of the walk

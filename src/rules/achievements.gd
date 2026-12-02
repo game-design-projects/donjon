@@ -100,6 +100,8 @@ static func earned_by(event: String, data: Dictionary, state) -> Array:
 			out.append("deep")
 		"butchered":
 			out.append("roast")
+		"escort_eaten": # a friend walked up to a dragon for a request, and did not come back (rules/envoys.gd)
+			out.append("dragon_snack")
 		"found_out":
 			out.append("came_out")
 		"run_ended":

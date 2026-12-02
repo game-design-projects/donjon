@@ -1,5 +1,5 @@
-## A clan's asker (rules/envoys.gd): what it wants of you, a line for each of its requests still to do, and the handing over of
-## the ones that are done at it. In a clan's hall the one you walk into is its lord, which says its piece a line at a time and
+## A clan's asker (rules/envoys.gd): what it wants of you, a line for its request (and for the clan's others you took that
+## only an asker can finish), and the handing over of the ones that are done at it. In a clan's hall the one you walk into is its lord, which says its piece a line at a time and
 ## then pays. Nothing here takes a turn.
 extends "res://src/game/stages/list_stage.gd"
 
@@ -24,7 +24,7 @@ func enter(flow, args: Dictionary) -> void:
 	var t := Envoys.table()
 	var clan := str(_who.clan)
 	var heavy: bool = flow.feature("heavy-strike") and not flow.feature("skill-combat") # the menu's HEAVY (stages/menu.gd)
-	var open := Envoys.open_for(s, clan).filter(func(r): return Envoys.can_do(r, heavy))
+	var open := Envoys.asked_by(s, _who).filter(func(r): return Envoys.can_do(r, heavy))
 	var said := []
 	_rows = []
 	s.menu = []
@@ -38,7 +38,7 @@ func enter(flow, args: Dictionary) -> void:
 			_add(s, str(r.label), Envoys.sub(r, heavy), "say", r)
 		elif now == "ready":
 			var friend = Envoys.friend_for(s, r)
-			var label := str(r.give) % (friend.name if friend != null else int(r.count))
+			var label := str(r.give) % (friend.name if friend != null else int(r.get("count", 0)))
 			_add(s, label, str(t.lines.pay_sub) % [int(t.pays.gold), int(t.pays.heal)], "give", r)
 		else:
 			_add(s, str(r.label), Envoys.sub(r, heavy), "leave", r)
@@ -94,7 +94,12 @@ func _give(flow, r: Dictionary) -> void:
 	var s = flow.state
 	var lines := []
 	var done_words := str(r.done)
-	if str(r.kind) == "bring":
+	if str(r.kind) == "company": # the friend is only shown: it stays
+		if Envoys.friend_for(s, r) == null:
+			await cancel(flow)
+			return
+		print("envoy: %s is shown to %s" % [Envoys.friend_for(s, r).name, _who.name])
+	elif str(r.kind) == "bring":
 		var friend = Envoys.friend_for(s, r)
 		if friend == null:
 			await cancel(flow)

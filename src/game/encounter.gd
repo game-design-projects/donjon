@@ -68,6 +68,9 @@ func greeting(m):
 		flow.event("shout", {"text": remembered, "species": m.species, "boss": m.boss})
 		memory = State.speech(m.name, remembered)
 	_shows_the_way(m)
+	var eaten = await _escorted(m)
+	if eaten != null:
+		memory = eaten
 	var news: Dictionary = Clans.hear(m, flow.state)
 	if news.is_empty():
 		return memory if memory != null else foe_line(m, "converse")
@@ -79,6 +82,27 @@ func greeting(m):
 		return memory
 	var said = foe_line(m, news.kind, news.who)
 	return said if said != null else foe_line(m, "converse")
+
+
+## A request sent you to `m` with a friend (rules/envoys.gd, an escort: the Burrow wants a slime taken to a dragon): it says
+## what it thinks of that, the friend does not come back, and the request is done. Its line, or null.
+func _escorted(m):
+	var s = flow.state
+	if s.testing or s.practice or not flow.feature("clan-requests"):
+		return null
+	var due: Dictionary = Envoys.to_escort(s, m)
+	if due.is_empty():
+		return null
+	var r: Dictionary = due.request
+	var friend = due.friend
+	s.allies.erase(friend)
+	flow.event("shout", {"text": str(r.answer), "species": m.species, "boss": m.boss})
+	flow.event("ally_left", {"species": friend.species})
+	flow.event("escort_eaten", {"species": friend.species, "by": m.species})
+	print("encounter: %s eats %s" % [m.name, friend.name])
+	pending_notes.append(State.sys_line(str(Envoys.table().lines.eaten) % [m.name, friend.name, friend.name]))
+	pending_notes = await Envoy.finished(flow, r, pending_notes, false)
+	return State.speech(m.name, str(r.answer))
 
 
 ## One of a clan that trusts you draws you the floor (#290): what isn't on your map yet is charted, said in the log with the
@@ -337,7 +361,7 @@ func _requests_done(m, how: String) -> Array:
 	var ids: Array = Envoys.slain(s, m) if how == "slain" else []
 	for id in ids + Envoys.fight_ended(s, m, how):
 		var r := Envoys.request(id)
-		lines.append(State.speech(str(Envoys.entry(r.clan).name), str(r.done)))
+		lines.append(State.speech(Envoys.asker_name(r), str(r.done)))
 		lines = await Envoy.finished(flow, r, lines, false)
 	return lines
 
