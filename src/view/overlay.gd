@@ -1,5 +1,5 @@
 ## The flat 2D layer over the 3D picture, in the picture's own 448x288 coordinates (scaled to fit). While walking it
-## draws only the popups: the automap and the ally chips sit over the picture (automap.gd, tips.gd). In a fight it covers the dungeon with
+## draws the popups and the party's cards (the automap and the ally chips sit over the picture: automap.gd, tips.gd). In a fight it covers the dungeon with
 ## the flat battle screen: the monster as line art, its name and health top left, the kind of fight top right, then the dodge box with
 ## its hazards, your soul, your charms and the time left, or the strike bar; a white flash as the fight begins. It only reads the game's state.
 extends Control
@@ -214,12 +214,13 @@ func lantern_spot(start := Dodge.LANTERN_START_ANGLE) -> Vector2:
 
 ## The party beside the box, [{name, face, ring, used, color}]: `face` its species when there is a drawing of it, `ring` whether
 ## it lends a charm (a friend who isn't a monster lends none) and `used` for a charm spent in this fight (the slime's once its
-## shield has been).
+## shield has been). Out of a fight there is no dodge to spend it in, so nothing is spent: the cards stand beside the walk too,
+## which is what `drawn_party` says of the party on any stage (#334).
 func charm_rows() -> Array:
 	var out := []
 	for i in state.allies.size():
 		var a = state.allies[i]
-		var used: bool = a.species == "slime" and not state.dodge.shield
+		var used: bool = state.dodge != null and a.species == "slime" and not state.dodge.shield
 		out.append({"name": a.charm().name, "face": a.species if Sprites.has(a.species) else "", "ring": not Content.table("friends").has(a.species), "used": used, "color": CHARM_USED if used else Color(Content.species(a.species).color)})
 	return out
 
@@ -342,6 +343,8 @@ func _draw() -> void:
 			draw_set_transform(shake_offset() * k, 0.0, Vector2(k, k))
 		_battle()
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
+	else:
+		_charms() # the party stands beside the box for the whole walk, not only while the box is up (#334)
 	var fade := leave_fade()
 	if fade > 0.0:
 		draw_rect(whole_picture(), Color(0, 0, 0, fade))
@@ -864,7 +867,7 @@ func _charms() -> void:
 	var worth := ""
 	if state.party_size() > 0: # a friend who isn't a monster lends no strength
 		worth = "+%d STRIKE" % state.party_size()
-		if state.dodge.guard > 0:
+		if state.dodge != null and state.dodge.guard > 0: # no dodge, nothing to guard against
 			worth += " -%d HURT" % state.dodge.guard
 	_text(_title, worth, Vector2(10, BOX_Y + 17.0), 6, Palette.DIM)
 	for i in cards.size():

@@ -29,6 +29,7 @@ const Sprites = preload("res://src/view/sprites.gd")
 const StoryCg = preload("res://src/view/story_cg.gd")
 const Lore = preload("res://src/rules/lore.gd")
 const Texts = preload("res://src/game/texts.gd")
+const Transitions = preload("res://src/game/transitions.gd")
 const Vignette = preload("res://src/view/vignette.gd")
 const State = preload("res://src/game/state.gd")
 const WallArt = preload("res://src/view/wall_art.gd")
@@ -645,6 +646,15 @@ func _the_party_stands_beside_the_box() -> void:
 	## so the row reads its place and `drawn_party` still paints the party -- the bottom of the last card is the face's line
 	## wherever the row starts.
 	_check(overlay.card_size() == Overlay.CARD_S and not overlay.banner_rect().intersects(overlay.drawn_party()), "out of a fight the cards keep their full square and the banner is clear of them (%s vs %s)" % [overlay.banner_rect(), overlay.drawn_party()])
+	## And the walk has them too. `drawn_party` said the party stands on any stage, while `_charms` -- the only thing that paints a
+	## card -- was called in the fight alone, and its rows read `state.dodge.shield` with no dodge to read: a friend on the walk
+	## broke the screen with a null. `_draw` now paints them out of a fight too, and the walk's rows are the party's, with nothing
+	## spent where no fight spends a charm. The walk's stage is one the transition table says is no fight. (That the walk draws them is read in the picture: a headless run hands
+	## back none, and `tools/party_cards_shots.gd` takes the walk's with a window.)
+	s.stage = Transitions.WALK[0] # a stage's name is a key of the transition table, not the word on it
+	_check(not overlay.in_fight(), "the walk is no fight to the drawing (%s)" % s.stage)
+	_check(overlay.charm_rows().size() == 3 and not overlay.charm_rows()[1].used, "the walk's cards are the party's, with no charm spent where no fight spends one")
+	_check(overlay.charm_rows()[1].color == Color(Content.species("slime").color), "and the slime keeps its charm's colour on the walk")
 	overlay.free()
 
 
