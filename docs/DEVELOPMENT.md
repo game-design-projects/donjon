@@ -177,6 +177,10 @@ Until the Worker has its key it answers 503, and the game falls back to the loca
 
 The itch.io page (`stevenli-phoenix-work/donjon`) must have **Kind of project = HTML** and the `html5` upload ticked **This file will be played in the browser** (embed 1280x720, Fullscreen button on; SharedArrayBuffer off, the build has no threads). With the kind left on Downloadable, `butler push` succeeds but the page only offers the web zip as a download and the game can't be played there.
 
+### Merging pull requests
+
+A pull request merges itself (squash) once CI passes on its newest commit; nobody presses Merge or approves it (`.github/workflows/automerge.yml`). A draft, a pull request from a fork, and one labelled `hold` wait for a person: open it as a draft or add `hold` to keep it from landing. `main` requires the CI checks and an up-to-date branch, so a green pull request that is behind `main` gets `main` merged into it by the workflow and a fresh CI run, and that run's success merges it; after each merge the other green pull requests left behind are brought up the same way, one at a time. One that `main` doesn't merge into cleanly, or whose update would carry a change to `.github/workflows` (the workflow's token may not push those), waits for its author to merge `main` in. The workflow merges with its own token, which starts no workflow on the push, so it starts `ci.yml` on `main` itself, and `worker.yml` when the pull request changed `proxy/`.
+
 ### Cutting a release
 
 A release is one commit. It bumps `config/version` in `project.godot`, moves the `## [Unreleased]` block under a new `## [X.Y.Z] - <date>`, and moves the link block at the bottom with it: a `[X.Y.Z]:` compare link of its own, and `[Unreleased]` comparing from that version. `release.yml` builds the notes out of that one section, so a line filed under a version already tagged is never read by anything. Then the tag `vX.Y.Z`, which must equal `config/version` and have that section, or `release.yml` stops before it builds anything. Commit style and the changelog's general form are in [AGENTS.md](../AGENTS.md) (Conventions); this is the only place a release's steps are written.
