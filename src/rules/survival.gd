@@ -87,11 +87,13 @@ static func butcher(state, ally, dice: Dice) -> Dictionary:
 			made += 1
 	var out := {"made": made, "witnesses": [], "told": [], "uneasy": [], "moved": []}
 	out.moved = Clans.betrayed(state, ally.species, float(b.clan_worth), ally.name)
+	var reported := false
 	for other in state.allies.duplicate():
 		if other in out.witnesses or not state.allies.has(other):
 			continue
 		if Odds.succeeds(dice, notice_odds(other, float(b.notice_at_butcher))):
-			var heard := find_out(state, other, ally, out.moved)
+			var heard := find_out(state, other, ally, out.moved, not reported, out.told)
+			reported = true
 			out.witnesses.append(other)
 			for t in heard:
 				if not out.told.has(t):
@@ -123,16 +125,18 @@ static func feed(state, ally, dice: Dice) -> Dictionary:
 
 
 ## This ally has worked it out: it leaves, the others hear and trust you less, and the clan of whoever went into the pot hears how
-## it went (`found_out_worth`, on top of what the death cost). Who was told; the clans whose hostility changed are added to `moved`.
-static func find_out(state, ally, victim, moved: Array = []) -> Array:
+## it went (`found_out_worth`, on top of what the death cost). `report_clan` and `already_told` prevent the same telling from
+## applying its effects twice when more than one witness leaves. Who was told; the clans whose hostility changed are added to `moved`.
+static func find_out(state, ally, victim, moved: Array = [], report_clan := true, already_told: Array = []) -> Array:
 	var b: Dictionary = table().butcher
 	state.allies.erase(ally)
 	state.tally.left += 1
 	state.found_out = true
-	if victim != null:
+	if victim != null and report_clan:
 		moved.append_array(Clans.betrayed(state, str(victim.species), float(b.found_out_worth)))
 	for other in state.allies:
-		other.loyalty = clampf(other.loyalty + float(b.told_loyalty), 0.0, 100.0)
+		if not already_told.has(other):
+			other.loyalty = clampf(other.loyalty + float(b.told_loyalty), 0.0, 100.0)
 	print("survival: %s found out and left, %d told" % [ally.name, state.allies.size()])
 	return state.allies.duplicate()
 
