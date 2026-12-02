@@ -29,6 +29,7 @@ func _initialize() -> void:
 	await _wait(0.6)
 	await _game._begin()
 	await _wait(0.4)
+	await _past_story()
 	var flow = _game.flow
 	var s = flow.state
 	var f = s.floor_map
@@ -38,39 +39,54 @@ func _initialize() -> void:
 	_look_at(s, f, asker.cell)
 	await _wait(0.6)
 	await _shot("1_asker_ahead")
-	var coil := Envoys.figure("coil", asker.cell)
-	await flow.go("envoy", {"who": coil})
+	var asp := Envoys.asker("coil_hiss", asker.cell)
+	await flow.go("envoy", {"who": asp})
 	await _wait(0.4)
 	await _shot("2_what_it_asks")
 	# something typed to it: too short, then long enough
-	await flow.press("2")
+	await flow.press("1")
 	await _wait(0.4)
 	await _shot("3_typing_to_it")
 	await flow.submit_text("hiss")
 	await _wait(0.4)
 	await _shot("4_too_short")
-	await flow.go("envoy", {"who": coil})
-	await flow.press("2")
+	await flow.go("envoy", {"who": asp})
+	await flow.press("1")
 	await flow.submit_text("hissssssssssss")
 	await _wait(0.5)
 	await _shot("5_request_done")
-	# a friend handed over: the second request done opens the teleporter
+	# requests taken from three clans, one of them counted: the quest bar on the walk
 	s.banner = null
-	await flow.go("envoy", {"who": coil})
-	await flow.press("1")
+	for id in ["coil_bring", "coil_nice", "crew_sport", "burrow_escort", "old_stone_fall"]:
+		Envoys.take(s, id)
+	s.errands.crew_sport.n = 2
+	await flow.go("explore", {"lines": []})
+	await _wait(0.5)
+	await _shot("6_the_quest_bar")
+	# a friend handed over: the last request done for the Coil opens its teleporter
+	for id in ["coil_nice", "coil_company", "coil_lie"]:
+		Envoys.finish(s, id)
+	var sissel := Envoys.asker("coil_bring", asker.cell)
 	s.allies = [Ally.make("bandit", "JINKS", 60.0)]
-	await flow.go("envoy", {"who": coil})
+	await flow.go("envoy", {"who": sissel})
 	await _wait(0.4)
-	await _shot("6_a_friend_to_hand_over")
+	await _shot("6b_a_friend_to_hand_over")
 	await flow.press("1")
 	await _wait(0.5)
 	await _shot("7_teleporter_open")
-	# the stairs offer it; through it, the picture tears; then the hall and its lord
+	# the stairs offer it; through it, the picture tears; then the hall and its lord (`hall=<clan>` after the `--` visits another clan's)
 	s.banner = null
+	var visit := "coil"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("hall=") and Envoys.is_clan(arg.trim_prefix("hall=")):
+			visit = arg.trim_prefix("hall=")
+	if not s.gates.has(visit):
+		s.gates.append(visit)
 	await flow.go("end")
 	await _wait(0.6)
 	await _shot("8_stairs_offer_it")
-	var row: int = s.menu.find_custom(func(r): return str(r.label).contains("TELEPORTER"))
+	var wanted := str(Envoys.way(visit).label)
+	var row: int = s.menu.find_custom(func(r): return str(r.label) == wanted)
 	await flow.press(str(row + 1))
 	await _wait(0.12)
 	await _shot("9_teleporting")
@@ -113,11 +129,24 @@ func _look_at(s, f, cell: Vector2i) -> void:
 				return
 
 
+## A moment of the story is a drawing over everything, and the game holds still under it (view/story_cg.gd): send it away, as a
+## key would, so the walk goes on and the picture taken is of the asker, the hall or its lord.
+func _past_story() -> void:
+	var story = _game._story
+	var tries := 0
+	while story.visible and tries < 8:
+		story._age = 99.0 # past the guard that keeps the key that brought it on from sending it away
+		story._dismiss()
+		await _wait(0.45)
+		tries += 1
+
+
 func _wait(seconds: float) -> void:
 	await create_timer(seconds).timeout
 
 
 func _shot(name: String) -> void:
+	await _past_story()
 	await process_frame
 	RenderingServer.force_draw()
 	root.get_texture().get_image().save_png("%s/%s.png" % [_out, name])

@@ -54,7 +54,7 @@ const FEATURES := {
 	"ambush-prompt": "wait for confirmation after enemy dialogue before continuing combat",
 	"motifs": "exploring takes turns with Abdulla's motifs (issue #49), if tools/music/cut_motifs.sh has put them in build/motifs/: nothing ships, so without those files nothing changes",
 	"music-set": "a fight plays one of Abdulla's three themes by who it is with (the piano battle for a monster, the boss theme for a champion, the final-boss theme for the last champion) in place of the foe's own tune; `no-music-set` plays every foe its own",
-	"clan-requests": "two of the clans' askers stand on every floor, each with two requests of its own (rules/envoys.gd), in place of the stray asker and the lord on its floor; two done for a clan open its teleporter at the stairs, to the hall where its lord is",
+	"clan-requests": "clan members with a request each stand along every floor (rules/envoys.gd), most of them of the clans at home there, in place of the stray asker and the lord on its floor; every request of a clan done opens its teleporter at the stairs, to the hall where its lord is; the quest bar lists what was taken",
 	"achievements": "deeds worth keeping are earned with a toast and a badge of their own and stay earned across runs, with a panel on the main menu, the pause menu and K",
 	"legacy": "a run that ends leaves embers, which buy boons between runs that every later run starts with",
 	"toll": "the gate on the third stairs drops unless someone holds its chain and stays: you pay in health, or leave a friend, which the Last Door may make you regret",

@@ -459,7 +459,7 @@ func _make_floor(way := {}) -> void:
 		if feature("clan-requests"): # the clans' askers stand here, in place of the stray asker and the lord on its floor (rules/envoys.gd)
 			plan.lords = false
 			plan.lords_return = false
-			plan.envoys = Envoys.on_floor(state.run_seed, state.depth)
+			plan.envoys = Envoys.due(state, state.depth)
 		plan.lore = true
 		plan.names_taken = state.names_met()
 		state.floor_map = FloorGen.generate(floor_rng, plan)

@@ -1,7 +1,7 @@
 {
- "_doc": "The clans' askers (rules/envoys.gd): one named monster of each clan, with two requests of its own. Two done for a clan open its teleporter at the next stairs, to the hall where its lord stands among its own. Each request has a `kind` the rules know: ask_dragon (say it to a dragon in a fight), bring (come back with a friend of `species`, who is taken off you), heavy_win (win a fight landing only heavy strikes, or end one with no strike at all: `sub_still` is what a menu with no HEAVY says), say (type it to the asker: `sounds` names what the mind listens for), slay (kill `count` of `species`, on any floors), gold (hand over `count` gold).",
- "need": 2,
- "per_floor": 2,
+ "_doc": "The clans' requests (rules/envoys.gd): every clan has a handful, and each one is asked by a clan member of its own (`who`), standing somewhere on a floor of the run. The run's seed spreads them over the floors before the last, leaning each floor toward the clans at home in its biome; one that was walked past is asked again further down. Every request of a clan done opens its teleporter at the next stairs, to the hall where its lord stands among its own. `name` is who asks for a clan where a request names nobody. Each request has a `kind` the rules know: ask_dragon (say it to a dragon in a fight), tell (say it in a fight to one of `species`: `sounds` names what the mind listens for, `answer` is what the one told says back), bring (come back with a friend of `species`, who is taken off you), company (come back with a friend of one of `species` walking with you, who stays), heavy_win (win a fight landing only heavy strikes, or end one with no strike at all: `sub_still` is what a menu with no HEAVY says), say (type it to the asker: `sounds` names what the mind listens for), slay (kill `count` of `species`, on any floors), gold (hand over `count` gold), escort (meet one of `to` with a friend of `species` walking with you, who does not come back), butcher (make a meal of a friend of `species` at CAMP).",
+ "per_floor_most": 7,
+ "bar": {"title": "QUESTS", "count": "%d OF %d", "open": "TELEPORTER OPEN", "tally": "%d/%d", "more": "+%d MORE"},
  "tag": "A REQUEST",
  "pass_at": 0.6,
  "pays": {"gold": 6, "heal": 4, "standing": 10},
@@ -9,7 +9,7 @@
   "done_title": "A DEBT PAID",
   "done_line": "%d gold and %d health, and %s thinks better of you.",
   "open_title": "%s WILL SEE YOU",
-  "open_line": "Two favours done. Its teleporter waits at the stairs.",
+  "open_line": "Every request done. Its teleporter waits at the stairs.",
   "way_label": "%s'S TELEPORTER",
   "way_sub": "To %s, where its lord is. The stairs down are there too",
   "say_hint": "TYPE IT · ENTER SAY IT · ESC NEVER MIND",
@@ -22,6 +22,7 @@
   "nothing_left": "%s has nothing more to ask of you.",
   "pay_sub": "It pays %d gold, and heals %d",
   "taken_away": "%s goes with %s, and is out of your party.",
+  "eaten": "%s eats %s. %s is out of your party.",
   "stormed_off": "%s has heard enough, and storms off.",
   "listening": "LISTENING",
   "missed": "That wasn't what you were sent to ask. SAY SOMETHING again."
@@ -50,7 +51,7 @@
    ],
    "requests": [
     {
-     "id": "burrow_ask", "kind": "ask_dragon", "sounds": "likes_slimes",
+     "id": "burrow_ask", "who": "DOLLOP", "kind": "ask_dragon", "sounds": "likes_slimes",
      "label": "ASK A DRAGON", "sub": "In a fight with a dragon, ACT and SAY SOMETHING: ask it if it likes slimes",
      "say_sub": "The Burrow's question: ask it if dragons like slimes",
      "miss": "That wasn't the Burrow's question. SAY SOMETHING again and ask it plainly: do dragons like slimes?",
@@ -60,13 +61,37 @@
      "done": "It said WHAT? ...It talked about us. *melts a little* It knows we exist."
     },
     {
-     "id": "burrow_bring", "kind": "bring", "species": "slime",
+     "id": "burrow_bring", "who": "PUDDLE", "kind": "bring", "species": "slime",
      "label": "BRING A SLIME", "sub": "Win a slime over so it comes along, and bring it back here", "give": "HERE IS %s",
      "ask": "Anyone can say they are nice. Bring me a slime who came with you because it wanted to.",
      "wait": "No slime with you yet. We are easy to like! Try.",
      "ready": "Is that %s? With you? On purpose?",
      "done": "%s likes you. That is proof. Come on, home we go.",
      "gone": "taken_away"
+    },
+    {
+     "id": "burrow_sound", "who": "BLORP", "kind": "say", "sounds": "slime_sound",
+     "label": "MAKE A SLIME SOUND", "sub": "Type a sound a slime would make",
+     "ask": "Can you make a slime sound like me? If you sound like us then you are one of us!",
+     "wait": "Go on. Make a slime sound. *bloop*",
+     "fail": "That is not a slime sound. Try again. *bloop*",
+     "done": "*blorp* You sound just like us! You are one of us!"
+    },
+    {
+     "id": "burrow_escort", "who": "WOBBLE", "kind": "escort", "species": "slime", "to": "dragon",
+     "label": "TAKE A SLIME TO A DRAGON", "sub": "Win a slime over so it comes along, then meet a dragon with it",
+     "ask": "Take one of us to a dragon please! We are huge fans.",
+     "wait": "Did one of us meet a dragon yet? *wobbles*",
+     "answer": "You are the fifth person who took a slime to us. Stop, it's getting annoying.",
+     "done": "It met a dragon! ...Where is it now?"
+    },
+    {
+     "id": "burrow_praise", "who": "SQUISH", "kind": "say", "sounds": "dragon_praise",
+     "label": "DESCRIBE A DRAGON", "sub": "Type what an amazing dragon is like",
+     "ask": "Describe an amazing dragon to me!",
+     "wait": "Tell me about a dragon. An amazing one.",
+     "fail": "That's it? Dragons are way cooler than that. Again!",
+     "done": "Yes! That is exactly what they are like! *melts a little*"
     }
    ]
   },
@@ -81,19 +106,41 @@
    ],
    "requests": [
     {
-     "id": "old_stone_heavy", "kind": "heavy_win",
+     "id": "old_stone_heavy", "who": "SLATE", "kind": "heavy_win",
      "label": "WIN HEAVY", "sub": "Win a fight with only HEAVY strikes, or end one without striking at all (spare it or win it over)", "sub_still": "End a fight without striking once: spare it, or win it over",
      "ask": "...win a fight using only heavy strikes. ...or none. ...a rock does not flail. ...then you are heavy. ...and a brother of ours.",
      "wait": "...not yet. ...light hands. ...I can tell.",
      "done": "...no light hand. ...so you are heavy. ...and a brother of ours."
     },
     {
-     "id": "old_stone_flat", "kind": "say", "sounds": "monotone",
+     "id": "old_stone_flat", "who": "FLINT", "kind": "say", "sounds": "monotone",
      "label": "SPEAK LIKE A ROCK", "sub": "Type something to it, as flat and monotone as you can",
      "ask": "...speak to me. ...flat. ...like a rock in a wall. ...no ups. ...no downs.",
      "wait": "...I am listening. ...flat. ...like a rock in a wall.",
      "fail": "...too lively. ...a rock does not get excited. ...again.",
      "done": "...flat. ...dull. ...beautiful. ...you sound like home."
+    },
+    {
+     "id": "old_stone_weight", "who": "COBBLE", "kind": "say", "sounds": "heavy_weight",
+     "label": "SAY HOW HEAVY YOU ARE", "sub": "Type how much you weigh. Heavier is better",
+     "ask": "How heavy are you?",
+     "wait": "How heavy are you?",
+     "fail": "Mehh....",
+     "done": "Yess so heavy! You can break through the floor!"
+    },
+    {
+     "id": "old_stone_fall", "who": "GRAVEL", "kind": "slay", "species": "bandit", "count": 5,
+     "label": "FALL ON FIVE BANDITS", "sub": "Kill 5 bandits, on any floors",
+     "ask": "Go fall on bandit, sounds so fun.",
+     "wait": "...%d of %d. ...keep falling.",
+     "done": "...five. ...good falling."
+    },
+    {
+     "id": "old_stone_eat", "who": "PEBBLE", "kind": "butcher", "species": "slime",
+     "label": "EAT A SLIME", "sub": "Win a slime over so it comes along, then make a meal of it at CAMP",
+     "ask": "Slime tastes good, maybe like orange jelly, you should try.",
+     "wait": "...no slime eaten yet. ...you should try.",
+     "done": "...orange jelly. ...told you."
     }
    ]
   },
@@ -108,19 +155,35 @@
    ],
    "requests": [
     {
-     "id": "crew_sport", "kind": "slay", "species": "snake", "count": 5,
+     "id": "crew_sport", "who": "MAGPIE", "kind": "slay", "species": "snake", "count": 5,
      "label": "BAG FIVE SNAKES", "sub": "Kill 5 snakes, on any floors",
      "ask": "Sport's slow this season. Bag five snakes and you're one of us. Five. I'll be counting.",
      "wait": "That's %d of %d. Keep at it.",
      "done": "Five! Ha! Now that's a season. You're one of us."
     },
     {
-     "id": "crew_gold", "kind": "gold", "count": 50,
+     "id": "crew_gold", "who": "FILCH", "kind": "gold", "count": 50,
      "label": "HAND OVER 50 GOLD", "sub": "Come back with 50 gold and give it up", "give": "HAND OVER %d GOLD",
      "ask": "Fifty gold. Put it in my hand, and then we'll see what you are.",
      "wait": "That's not fifty. Come back rich.",
      "ready": "Is that fifty? I can hear it from here.",
      "done": "If you have that much gold then you definitely stole it. There's no other way to be that rich in this life!"
+    },
+    {
+     "id": "crew_stole", "who": "SWIPE", "kind": "say", "sounds": "expensive_theft",
+     "label": "BRAG ABOUT A THEFT", "sub": "Type the most expensive thing you ever stole",
+     "ask": "Tell me the most expensive thing you stole!",
+     "wait": "Well? The most expensive thing you stole?",
+     "fail": "That's cheap. I've stolen better off a slime. Again.",
+     "done": "Wow, you really don't feel bad about that!"
+    },
+    {
+     "id": "crew_likes", "who": "NICK", "kind": "say", "sounds": "likes_dungeon",
+     "label": "ANSWER THE BANDIT", "sub": "Type whether you like it here in the dungeon",
+     "ask": "Do you like it here in the dungeon?",
+     "wait": "So? Do you like it here in the dungeon?",
+     "fail": "What?? It's perfect here! We can hunt snakes and steal gold!",
+     "done": "That's the spirit!"
     }
    ]
   },
@@ -135,7 +198,7 @@
    ],
    "requests": [
     {
-     "id": "coil_bring", "kind": "bring", "species": "bandit",
+     "id": "coil_bring", "who": "SISSEL", "kind": "bring", "species": "bandit",
      "label": "BRING A BANDIT", "sub": "Win a bandit over so it comes along, and bring it back here", "give": "HERE IS %s",
      "ask": "Bring me one of the Crew. Alive, and walking with you. I have thingsss to sssay to it.",
      "wait": "No bandit with you. I can wait. We are good at waiting.",
@@ -144,12 +207,40 @@
      "gone": "stormed_off"
     },
     {
-     "id": "coil_hiss", "kind": "say", "sounds": "hiss",
+     "id": "coil_hiss", "who": "ASP", "kind": "say", "sounds": "hiss",
      "label": "HISS AT IT", "sub": "Type the longest, snakiest hiss you can",
      "ask": "Hisss at me. Properly. The sssnakiest hisss you have. A short one isss an insssult.",
      "wait": "I am waiting for a hisss. A long one.",
      "fail": "Too ssshort. That wasss a leak, not a hisss. Again.",
      "done": "Yesssssss. Now THAT isss a hisss."
+    },
+    {
+     "id": "coil_nice", "who": "SLINK", "kind": "tell", "species": "slime", "sounds": "nice",
+     "label": "BE NICE TO A SLIME", "sub": "In a fight with a slime, ACT and SAY SOMETHING: say something nice to it",
+     "say_sub": "The Coil's request: say something nice to it",
+     "miss": "That wasn't nice enough for the Coil. SAY SOMETHING again and say something nice.",
+     "ask": "Go say something nice to a slime, everyone's too mean to them...",
+     "wait": "Did you say something nice to a slime yet?",
+     "answer": "*wobbles* ...Nobody ever says that to us.",
+     "done": "Good. They needed that."
+    },
+    {
+     "id": "coil_company", "who": "VESPER", "kind": "company", "species": ["slime", "snake"],
+     "label": "SHOW IT A FRIEND", "sub": "Come back with a slime or a snake in your party", "give": "SHOW IT %s",
+     "ask": "You don't have anyone I like in your party...go away.",
+     "wait": "You don't have anyone I like in your party...go away.",
+     "ready": "Wait. Who is that with you?",
+     "done": "I'm impressed you have one of my friends in your party!"
+    },
+    {
+     "id": "coil_lie", "who": "NOOSE", "kind": "tell", "species": "bandit", "sounds": "snake_lie",
+     "label": "LIE TO A BANDIT", "sub": "In a fight with a bandit, ACT and SAY SOMETHING: lie about how scary or impressive snakes are",
+     "say_sub": "The Coil's request: lie about how scary or impressive snakes are",
+     "miss": "That wasn't the lie the Coil sent you with. SAY SOMETHING again and make snakes sound scary.",
+     "ask": "Lie to a member of the Crew, tell them how scary or impressive snakes are! That will stop them from hunting us.",
+     "wait": "Did you lie to one of the Crew yet? Make us sound scary.",
+     "answer": "...They can do WHAT? Nobody told me that. I'm not hunting those.",
+     "done": "Ha. Now they are scared of us."
     }
    ]
   }

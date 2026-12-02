@@ -8,6 +8,7 @@ extends Control
 const Achievements = preload("res://src/rules/achievements.gd")
 const Audio = preload("res://src/audio/audio.gd")
 const Automap = preload("res://src/view/automap.gd")
+const QuestBar = preload("res://src/view/quest_bar.gd")
 const Combat = preload("res://src/rules/combat.gd")
 const Content = preload("res://src/rules/content.gd")
 const Flags = preload("res://src/utils/flags.gd")
@@ -93,6 +94,7 @@ var _frame_box: StyleBoxFlat
 var _rule: ColorRect
 var _overlay
 var _automap
+var _quest_bar
 var _full_map # the same map drawn over the whole picture, while `_map_open`
 var _map_open := false
 var _map_opened_at := 0.0 # the flow's clock when the full map last opened: a banner announced since then never reached the picture
@@ -315,6 +317,9 @@ func _build_screen() -> void:
 	_automap.custom_minimum_size = Vector2(Automap.PANEL, Automap.PANEL)
 	_automap.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_frame.add_child(_automap)
+	_quest_bar = QuestBar.new() # the requests you took, in the other corner (rules/envoys.gd)
+	_quest_bar.position = Vector2(10, 10)
+	_frame.add_child(_quest_bar)
 	_full_map = Automap.new() # the whole floor, over the picture and under the tooltips
 	_full_map.full = true
 	_full_map.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -407,6 +412,7 @@ func _process(dt: float) -> void:
 	if _map_open and not _map_allowed():
 		show_map(false) # a fight, a trader, the stairs: the map is put away
 	_automap.visible = walking and not _map_open
+	_quest_bar.visible = walking and not _map_open and flow.feature("clan-requests") and not s.testing and not s.practice
 	_full_map.visible = walking and _map_open
 	_apply_fx()
 	_postfx.set_danger((0.5 - float(s.hp) / s.max_hp) * 2.0)
@@ -857,6 +863,7 @@ func _bind_views() -> void:
 	_choice.state = flow.state
 	_overlay.state = flow.state
 	_automap.state = flow.state
+	_quest_bar.state = flow.state
 	_full_map.state = flow.state
 	_tips.state = flow.state
 
