@@ -68,6 +68,10 @@ static func top(probs: Dictionary) -> String:
 ## Will it answer a question? Curious monsters tend to; secretive and jumpy ones don't. Never certain either way.
 static func reveal_odds(m) -> float:
 	var willingness: float = m.affinity("question") + m.meters.friendliness / 50.0 - m.meters.anger / 50.0
+	var experience: Dictionary = m.living
+	var emotions: Dictionary = experience.get("emotions", {})
+	willingness += float(experience.get("trust", 0.0)) / 55.0 - float(experience.get("resentment", 0.0)) / 45.0
+	willingness += float(emotions.get("curiosity", 0.0)) / 50.0
 	for t in m.traits:
 		match t:
 			"curious", "remembers everything", "surprisingly honest about being dishonest":

@@ -5,6 +5,7 @@
 extends "res://src/game/stages/list_stage.gd"
 
 const Envoys = preload("res://src/rules/envoys.gd")
+const Investigation = preload("res://src/rules/investigation.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Legacy = preload("res://src/rules/legacy.gd")
 const Practice = preload("res://src/rules/practice.gd")
@@ -62,6 +63,7 @@ func enter(flow, _args: Dictionary) -> void:
 func _offer_ways(flow, lines: Array) -> void:
 	var s = flow.state
 	s.vignette = "stairs"
+	lines = lines + _record_line(s)
 	s.say(lines)
 	var branching: bool = flow.feature("branching")
 	_ways = Floors.paths(s.run_seed, s.depth, true, s.lords_warren) if branching else []
@@ -84,7 +86,7 @@ func _ask_toll(flow) -> void:
 	var toll := Floors.toll()
 	_at_toll = true
 	s.vignette = "gate"
-	s.say([State.sys_line(Texts.floor_done(s.depth)), State.sys_line(toll.ask)])
+	s.say([State.sys_line(Texts.floor_done(s.depth)), State.sys_line(toll.ask)] + _record_line(s))
 	flow.story("gate", str(toll.title), str(toll.ask))
 	s.menu = [{"label": toll.hold_label, "sub": toll.hold_sub % int(toll.hp)}]
 	for a in s.allies:
@@ -133,10 +135,21 @@ func _finish(flow, ending: Dictionary, how := "cleared") -> void:
 		tail = Floors.toll().ending % s.left_behind[-1]
 	elif embers > 0:
 		tail += " " + Legacy.line("carried") % embers
-	s.say([State.speech(ending.route, ending.text), State.sys_line(tail)])
+	if how == "cleared":
+		var reflection: String = Investigation.door_line(s)
+		if reflection != "":
+			tail += " " + reflection
+	s.say([State.speech(ending.route, ending.text), State.sys_line(tail)] + _record_line(s))
 	flow.story(str(ending.id), str(ending.route), str(ending.text))
 	s.menu = [{"label": "NEW RUN", "sub": ""}, {"label": "MAIN MENU", "sub": ""}]
 	print("end: %s" % ending.route)
+
+
+func _record_line(s) -> Array:
+	var c: Dictionary = Investigation.for_floor(s.depth, "stairs")
+	if not c.is_empty() and s.evidence.has(str(c.id)):
+		return [State.sys_line("The %s is in your journal. J opens it." % str(c.title).to_lower())]
+	return []
 
 
 func pick(flow, index: int) -> void:

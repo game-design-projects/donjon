@@ -13,6 +13,12 @@ const Network = preload("res://src/network/network.gd")
 const JevMind = preload("res://src/mind/jev_mind.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
 const Words = preload("res://src/mind/words.gd")
+const Living = preload("res://src/rules/living.gd")
+const Allies = preload("res://src/rules/allies.gd")
+const Dice = preload("res://src/utils/dice.gd")
+const Odds = preload("res://src/rules/odds.gd")
+const Talk = preload("res://src/game/stages/talk.gd")
+const SaveCheck = preload("res://src/game/save_check.gd")
 
 func _name() -> String:
 	return "social_test"
@@ -49,7 +55,86 @@ func _run() -> void:
 	await _compatibility()
 	await _ui()
 	await _demo()
+	await _living()
 	_finish()
+
+func _living() -> void:
+	var pip = Monster.given({"species": "bandit", "genre": "bullet", "hp": 80}, Vector2i.ZERO, "PIP", ["jumpy"], {"friendliness": 25.0, "anger": 30.0, "fear": 40.0})
+	var brass = Monster.given({"species": "bandit", "genre": "bullet", "hp": 80}, Vector2i.ZERO, "BRASS", ["proud"], pip.meters)
+	for i in 2:
+		Living.remember(pip, "threat")
+		Living.remember(brass, "threat")
+	_check(float(pip.living.emotions.fear) > float(brass.living.emotions.fear), "PIP fears the same threats more than BRASS")
+	pip.meters.fear = 60.0
+	brass.meters.fear = 60.0
+	var pip_choice: Dictionary = Living.combat(pip, 1.0)
+	var brass_choice: Dictionary = Living.combat(brass, 1.0)
+	_check(pip_choice.hesitate and not brass_choice.hesitate and brass_choice.pressure > 1.0, "fear makes PIP hesitate while BRASS presses harder")
+	_check(not Living.combat(pip, 1.0).hesitate and pip.meters.fear < 60.0, "PIP's hesitation has a cooldown and gives its fear room to settle")
+	var before: float = Living.mercy(pip, 0.5)
+	for i in 3:
+		Living.remember(pip, "kindness")
+	_check(Living.mercy(pip, 0.5) > before and Living.join(pip, 0.5) > Living.join(brass, 0.5), "kindness changes mercy and attachment independently of fear")
+	_check(float(pip.living.emotions.fear) > 0.0 and float(pip.living.emotions.gratitude) > 0.0, "PIP can remain frightened while becoming grateful")
+	var disclosure: float = Odds.reveal_odds(brass)
+	Living.remember(brass, "question")
+	Living.remember(brass, "kindness")
+	_check(Odds.reveal_odds(brass) > disclosure, "curiosity and earned trust make BRASS more willing to answer later")
+	var rock = Monster.given({"species": "rock", "genre": "bullet", "hp": 80}, Vector2i.ZERO, "SLATE", ["patient"], pip.meters)
+	var buyer = Monster.given({"species": "bandit", "genre": "bullet", "hp": 80}, Vector2i.ZERO, "MAGPIE", ["greedy"], pip.meters)
+	Living.remember(rock, "gold")
+	Living.remember(buyer, "gold")
+	_check(float(rock.living.trust) < 0.0 and float(buyer.living.trust) > 0.0, "SLATE and MAGPIE retain opposite reactions to the same gold offer")
+	var mallow = Monster.given({"species": "slime", "genre": "bullet", "hp": 80}, Vector2i.ZERO, "MALLOW", ["lonely"], pip.meters)
+	Living.remember(mallow, "promise")
+	var trusted: float = Living.join(mallow, 0.5)
+	Living.remember(mallow, "betrayal")
+	_check(Living.join(mallow, 0.5) < trusted and float(mallow.living.resentment) > 0.0, "MALLOW remembers betrayal after a promise")
+	var loyal_before: float = Allies.eager_loyalty(Dice.new(Rng.new(7)), trusted)
+	var loyal_after: float = Allies.eager_loyalty(Dice.new(Rng.new(7)), Living.join(mallow, 0.5))
+	_check(loyal_after <= loyal_before and loyal_after >= Allies.SAFE_START, "the same seeded recruitment roll respects changed attachment and its safe loyalty floor")
+	_check(not Living.apologize(mallow), "a fresh betrayal makes MALLOW refuse an apology")
+	for i in 6:
+		Living.remember(mallow, "kindness")
+	_check(Living.apologize(mallow) and mallow.living.memories.back().event == "apology", "consistent kindness makes a later apology credible")
+	for i in 20:
+		Living.remember(mallow, "question")
+	var restored = Monster.from_dict(mallow.to_dict())
+	_check(restored.living.memories.size() <= Living.MAX_MEMORIES and restored.living.memories[0].source == "direct" and is_equal_approx(Living.join(restored, 0.5), Living.join(mallow, 0.5)), "bounded direct memories and relationship survive a save")
+	var old_save: Dictionary = mallow.to_dict()
+	old_save.erase("living")
+	_check(Monster.from_dict(old_save).living.is_empty(), "a monster from an older save begins without invented experiences")
+	var unknowing = Monster.given({"species": "slime", "genre": "bullet", "hp": 80}, Vector2i.ZERO, "QUIVER", ["shy"], pip.meters)
+	Living.remember(unknowing, "betrayal", false)
+	_check(unknowing.living.is_empty(), "hearsay is not recorded as a direct experience")
+	var flow = await _fresh("bandit", ["proud"])
+	var foe = flow.state.foe
+	var gold: int = flow.state.gold
+	var invalid: Dictionary = Social.resolve(foe, flow.state, Social.offer(foe, flow.state), "invented_action")
+	_check(not invalid.ok and flow.state.gold == gold and not foe.social.used, "an invented social decision cannot spend resources or advance combat")
+	var damaged: Dictionary = flow.state.to_dict()
+	damaged.floor.monsters[0].living = {"memories": [{"event": "invented_action", "source": "direct", "count": 1}]}
+	_check(SaveCheck.problem(damaged) != "", "an invented memory cannot enter the game through a save")
+	foe.meters.fear = 60.0
+	Living.remember(foe, "threat")
+	await flow.encounter.after_player([State.sys_line("You threaten BRASS.")], {"pressure": 1.0, "pacified": false})
+	_check(flow.state.stage == "wait" and flow._stages.wait._pressure > 1.0, "BRASS's experience changes the actual attack windup")
+	flow = await _fresh("bandit", ["jumpy"], ["no-initiated-dialogue"])
+	foe = flow.state.foe
+	foe.meters.fear = 60.0
+	Living.remember(foe, "threat")
+	await flow.encounter.after_player([State.sys_line("You threaten PIP.")], {"pressure": 1.0, "pacified": false})
+	_check(flow.state.stage == "menu" and flow.state.lines.any(func(l): return str(l.text).contains("flinches")), "a frightened jumpy foe actually gives up its attack and says why")
+	flow = await _fresh("slime", ["lonely"], ["no-initiated-dialogue"])
+	Living.remember(flow.state.foe, "betrayal")
+	await Talk.say(flow, "I am sorry.", {"kindness": 1.0})
+	_check(flow.state.lines.any(func(l): return str(l.text).contains("Words are not enough yet")), "typed TALK reports the monster's decision about an apology")
+	flow = await _fresh("bandit", ["jumpy"], ["no-initiated-dialogue"])
+	foe = flow.state.foe
+	await flow.press("4")
+	_check(foe.living.get("memories", []).any(func(v): return v.event == "flee"), "a monster directly remembers the player fleeing before a later encounter")
+	var repeated = Monster.from_dict(pip.to_dict())
+	_check(Living.combat(repeated, 1.0) == Living.combat(Monster.from_dict(pip.to_dict()), 1.0), "the same saved experience gives the same decision")
 
 func _bandits() -> void:
 	var flow = await _fresh()

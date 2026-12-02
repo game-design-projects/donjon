@@ -153,6 +153,11 @@ jobs:
         run: |
           set -euo pipefail
           tools/check.sh res://tools/experience_test.gd -- nosave nosound
+      # Authored evidence is reachable on seeded floors, persists safely, and changes legal ACT and speech outcomes.
+      - name: Check the investigation
+        run: |
+          set -euo pipefail
+          tools/check.sh res://tools/investigation_test.gd -- nosave nosound
       # What outlasts a run: achievements, Legacy, hunger, camp and butchering, and a save without any of them.
       - name: Check what outlasts a run
         run: |

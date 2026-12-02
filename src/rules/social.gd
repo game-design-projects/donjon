@@ -8,6 +8,7 @@ const Dice = preload("res://src/utils/dice.gd")
 const Odds = preload("res://src/rules/odds.gd")
 const Moods = preload("res://src/rules/moods.gd")
 const Hints = preload("res://src/rules/hints.gd")
+const Living = preload("res://src/rules/living.gd")
 
 static func table() -> Dictionary:
 	return Content.table("social")
@@ -235,6 +236,7 @@ static func resolve(m, s, e: Dictionary, id: String) -> Dictionary:
 			out.pacified = true
 			out.text = "At last, respect. I rest this turn and recover %d HP. You earn no trial reward." % healed
 	m.last_intent = out.intent
+	Living.remember(m, "promise" if id == "promise" else out.intent)
 	remember(m, id, out.text)
 	return out
 
@@ -251,6 +253,7 @@ static func hit(m) -> String:
 		return ""
 	m.social.promise = false
 	m.social.betrayed = true
+	Living.remember(m, "betrayal")
 	m.social.soft_turns = 0
 	m.social.pressure = 1.2
 	m.meters.friendliness = 0.0

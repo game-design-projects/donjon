@@ -44,6 +44,7 @@ These are the open questions, not the fixed ones. A note is most useful when it 
 - **Mystery against guidance.** The map now charts the rest of a floor once 80% is seen, and a monster may carry a map of it.
   Does that read as a reward, or as the dungeon being given away?
 - **The spare and recruit loop.** Is SPARE ever the obvious move, and is the moment it becomes likely said before the choice?
+- **An individual remembers.** Threaten a jumpy Bandit and a proud Bandit, then return to one after fleeing. Can a tester tell why one hesitates and the other presses harder? After hurting and then comforting a Slime, does its response to an apology feel earned, and can the tester tell that a changed SPARE or answer chance came from their shared history?
 - **The commands beside FIGHT.** #163: HEAVY is the hard hit only near the middle of its mark now, and a blow landed wide pays
   no more than the FIGHT that hand would have had. Does any tester reach for HEAVY, ACT, ITEM or FLEE without being told, does a
   heavy hit that lands *badly* feel like the risk it is meant to be, and can they find the middle by eye or by the line's note?

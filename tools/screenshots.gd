@@ -403,6 +403,9 @@ func _tooltips() -> void:
 
 ## Social slice: actual gameplay controls and popup, isolated from the long art tour above.
 func _social_shots() -> void:
+	# The demo starts under the opening story CG; these captures need the combat surface.
+	var story_setting = root.get_node("Store").get_value("story_cg")
+	root.get_node("Store").set_value("story_cg", false)
 	_game = load("res://src/gameplay/gameplay.tscn").instantiate()
 	root.add_child(_game)
 	await _wait(0.8)
@@ -442,4 +445,8 @@ func _social_shots() -> void:
 	await flow.exclusive(func(): await flow.go("menu"))
 	await _wait(0.3)
 	await _shot("social_07_compact")
+	if story_setting == null:
+		root.get_node("Store").remove("story_cg")
+	else:
+		root.get_node("Store").set_value("story_cg", story_setting)
 	print("screenshots: social pictures written to %s" % _out)
