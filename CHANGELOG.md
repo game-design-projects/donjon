@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- The fight screen's party is cards beside the dodge box: a square in each member's charm colour with its own face standing on it, ringed when it lends a charm (Wick lends none), greyed once that charm is spent, and the party's worth to a strike under the PARTY heading (#321). The box moved up and a fight's banner is narrower, so cards, banner and box all fit above the status row.
 - Pull requests merge themselves (squash) once CI passes on their newest commit, and a green one left behind `main` gets `main` merged in and CI run again (`.github/workflows/automerge.yml`); drafts, forks and the `hold` label wait for a person.
 
 ## [0.10.0] - 2026-12-01

@@ -56,6 +56,7 @@ func _run() -> void:
 	await _wick()
 	await _the_set_wears_it()
 	_the_battle_screen_shows_the_face()
+	_the_party_stands_beside_the_box()
 	_the_opening()
 	_the_menu_has_her()
 	_every_moment_of_the_story_is_drawn()
@@ -579,6 +580,31 @@ func _the_battle_screen_shows_the_face() -> void:
 	art._process(FRAME)
 	_check(art._anim == null, "out of the fight there is nothing to draw")
 	_check(not BattleArt.can_draw("no such thing"), "and a foe with no drawing keeps the line art")
+	overlay.free()
+
+
+## The fight screen's party, a card to each member beside the dodge box (#321): the member's own face, a charm's ring for those who
+## lend one (Wick lends none), a spent charm greyed, and every card inside the space between the box and the status row.
+func _the_party_stands_beside_the_box() -> void:
+	var overlay = Overlay.new()
+	var s = _flow(3).state
+	s.dodge = {"soul": Vector2i(1, 1), "genre": "bullet", "shield": true}
+	s.allies = [Ally.make("bandit", "SLY TAM", 60.0), Ally.make("slime", "GLOP", 60.0), Ally.make("witch", "WICK", 90.0)]
+	overlay.state = s
+	var cards: Array = overlay.charm_rows()
+	_check(cards.size() == 3 and cards.map(func(c): return c.name) == s.allies.map(func(a): return a.charm().name), "a card for each member, with the charm it lends (%s)" % [cards.map(func(c): return c.name)])
+	_check(cards.map(func(c): return c.face) == ["bandit", "slime", "witch"], "each card has that member's drawing")
+	_check(cards[0].ring and cards[1].ring and not cards[2].ring, "the two monsters' charms are ringed and Wick's is not: she lends no strength")
+	_check(not cards[1].used, "the slime's shield is not spent yet")
+	s.dodge.shield = false
+	_check(overlay.charm_rows()[1].used, "and its card says so once it is")
+	var foot: float = Overlay.H
+	for i in cards.size():
+		var square := Rect2(Overlay.CARD_X, Overlay.CARD_Y + i * (Overlay.CARD_S + Overlay.CARD_GAP), Overlay.CARD_S, Overlay.CARD_S)
+		_check(square.position.x >= 0.0 and square.end.x <= Overlay.BOX_X and square.end.y <= foot, "card %d stands beside the box and above the picture's foot (%s)" % [i, square])
+	var banner: Rect2 = overlay.banner_rect()
+	_check(not banner.intersects(Rect2(Overlay.CARD_X, Overlay.CARD_Y, Overlay.CARD_S, Overlay.CARD_S * 3.0 + Overlay.CARD_GAP * 2.0)), "a fight's banner covers none of them (%s)" % banner)
+	_check(banner.end.y <= foot, "and a banner of its height stays above the picture's foot too (%s)" % banner)
 	overlay.free()
 
 

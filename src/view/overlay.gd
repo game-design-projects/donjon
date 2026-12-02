@@ -24,7 +24,7 @@ const H := 288.0
 # the dodge box, in picture pixels
 const BOX_CELL := 28.0
 const BOX_X := (W - Dodge.COLS * BOX_CELL) / 2.0
-const BOX_Y := 82.0
+const BOX_Y := 56.0 # raised from 82 so the party's row of cards beside it leaves the log below
 
 const HEALTH_OK := Color("#9ed36b")
 const LANTERN := Color("#fff3b0")
@@ -32,6 +32,11 @@ const GRID := Color("#1c1c20")
 const PILLAR := Color("#3a3a3a")
 const PILLAR_LINE := Color("#a7a39b")
 const CHARM_USED := Color("#3a3a3a")
+const CARD_X := 10.0 # the party's cards beside the box, in picture pixels
+const CARD_Y := BOX_Y + 24.0 # under the heading and what the party is worth to a strike
+const CARD_S := 26.0
+const CARD_GAP := 4.0
+const CARD_FACE := 22.0 # a face's height on its card, so a hat may lean past its square
 const INTRO_FLASH_MS := 700.0
 const LANTERN_GLOW_R := 40.0 # how far the lantern's glow reaches, in picture pixels
 const GOO_DROP := 70.0 # how far above its target a goo ball starts, in picture pixels
@@ -61,15 +66,15 @@ const HEARD_MS := 950.0 # the listening dots stay this long after the words were
 const EMOTE_MS := 1100.0
 const BANNER_FADE_MS := 220.0
 const BANNER_W := 264.0
-const BANNER_H := 44.0
+const BANNER_H := 36.0 # two lines of BANNER_PX, so it stands clear under a fight's card and over the box
 ## Where the banner's box starts: the picture's left margin is wider than the banner, and the card's feeling word stands there.
 const BANNER_LEFT := (W - BANNER_W) / 2.0
 const BANNER_PX := 13
 const MERCY_AT := 0.5 # how likely mercy must be before the monster's name says so
 const MOOD_WORDS := {"angry": ["ANGRY", Palette.WARN], "afraid": ["AFRAID", Palette.YOU], "friendly": ["FRIENDLY", Palette.MERCY], "wary": ["WARY", Palette.DIM]}
 const NERVE_PIP := 11.0 # from one nerve pip to the next, in picture pixels
-const NERVE_BESIDE_BOX := Vector2(BOX_X + Dodge.COLS * BOX_CELL + 14.0, BOX_Y + 8.0) # the nerve's label, right of the dodge box
-const KEEPSAKES_BESIDE_BOX := Vector2(BOX_X + Dodge.COLS * BOX_CELL + 14.0, BOX_Y + 70.0) # the keepsakes' label, under the nerve and what it is worth
+const NERVE_BESIDE_BOX := Vector2(BOX_X + Dodge.COLS * BOX_CELL + 14.0, BOX_Y + 8.0) # the nerve's label, right of the dodge box and above the keepsakes' rows
+const KEEPSAKES_BESIDE_BOX := Vector2(BOX_X + Dodge.COLS * BOX_CELL + 14.0, BOX_Y + 74.0) # the keepsakes' label, under the box's time bar and left of the nerve's pips
 const NERVE_SPARK_MS := 320.0 # how long a close call rings round your soul
 const NERVE_PULSE_MS := 420.0 # how long a pip just earned stays swollen
 # the receding corridor behind the title: how big each frame is against the picture
@@ -202,13 +207,15 @@ func lantern_spot(start := Dodge.LANTERN_START_ANGLE) -> Vector2:
 	return Vector2(BOX_X, BOX_Y) + Dodge.lantern_at(clock_ms - run.t0, run.intensity, start) * BOX_CELL
 
 
-## The charms beside the box, [{name, color, y}]; the slime's greys out once its shield is used.
+## The party beside the box, [{name, face, ring, used, color}]: `face` its species when there is a drawing of it, `ring` whether
+## it lends a charm (a friend who isn't a monster lends none) and `used` for a charm spent in this fight (the slime's once its
+## shield has been).
 func charm_rows() -> Array:
 	var out := []
 	for i in state.allies.size():
 		var a = state.allies[i]
 		var used: bool = a.species == "slime" and not state.dodge.shield
-		out.append({"name": a.charm().name, "color": CHARM_USED if used else Color(Content.species(a.species).color), "y": BOX_Y + 22.0 + i * 12.0})
+		out.append({"name": a.charm().name, "face": a.species if Sprites.has(a.species) else "", "ring": not Content.table("friends").has(a.species), "used": used, "color": CHARM_USED if used else Color(Content.species(a.species).color)})
 	return out
 
 
@@ -379,13 +386,14 @@ func whole_picture() -> Rect2:
 
 
 ## Where the banner goes: under the foe's card and above the dodge box or the strike bar when one is up, else low on the picture,
-## clear of the health bars and the popups.
+## clear of the health bars and the popups. With the party's cards beside the box the corner it used to take is theirs, so it
+## starts where they do and covers nothing of them (CARD_S).
 func banner_rect() -> Rect2:
 	var y := H - BANNER_H - 8.0
 	if not speech().is_empty():
 		y = SPEECH.position.y - BANNER_H - 4.0
 	if state != null and (state.dodge != null or state.bar != null):
-		y = CARD_BOTTOM + 1.0
+		y = CARD_BOTTOM + CARD_S + 2.0
 	return Rect2(BANNER_LEFT, y, BANNER_W, BANNER_H)
 
 
@@ -833,18 +841,42 @@ func _lantern(start := Dodge.LANTERN_START_ANGLE) -> void:
 	draw_rect(Rect2(at - Vector2(3, 5), Vector2(6, 10)), LANTERN)
 
 
-## Your charms beside the box.
+## Your party beside the box, a card to each member: its square in the charm's colour, with the monster's face standing on it
+## (a colour dot for a friend with no drawing), so the party is seen as people round the box and not only as the status row's
+## number (#321). The ring on a card is the charm that member lends; a charm spent in this fight is greyed, and a friend who
+## isn't a monster lends no strength and is not ringed. Every card sits inside the space between the box and the log, whatever
+## its name says: the box is tall enough for the two friends a fight leaves room for.
 func _charms() -> void:
-	var rows := charm_rows()
-	if rows.is_empty():
+	var cards := charm_rows()
+	if cards.is_empty():
 		return
-	_text(_title, "CHARMS", Vector2(12, BOX_Y + 8.0), 7, Palette.DIM)
-	for row in rows:
-		_text(_title, row.name, Vector2(12, row.y), 7, row.color)
+	_text(_title, "PARTY", Vector2(10, BOX_Y + 8.0), 7, Palette.DIM)
+	var worth := ""
 	if state.party_size() > 0: # a friend who isn't a monster lends no strength
-		_text(_title, "+%d STRIKE" % state.party_size(), Vector2(12, BOX_Y + 22.0 + rows.size() * 12.0 + 4.0), 6, Palette.DIM)
+		worth = "+%d STRIKE" % state.party_size()
 		if state.dodge.guard > 0:
-			_text(_title, "-%d HURT" % state.dodge.guard, Vector2(12, BOX_Y + 22.0 + rows.size() * 12.0 + 14.0), 6, Palette.DIM)
+			worth += " -%d HURT" % state.dodge.guard
+	_text(_title, worth, Vector2(10, BOX_Y + 17.0), 6, Palette.DIM)
+	for i in cards.size():
+		_card(cards[i], i)
+
+
+## One member's card, the `i`th down from the box: a rounded square, then its face standing on the square's bottom, then the
+## charm's ring.
+func _card(row: Dictionary, i: int) -> void:
+	var square := Rect2(Vector2(CARD_X, CARD_Y + i * (CARD_S + CARD_GAP)), Vector2.ONE * CARD_S)
+	draw_rect(square, Color(0.0, 0.0, 0.0, 0.8))
+	if row.face != "":
+		var drawn: Dictionary = Sprites.sheet(row.face)
+		var shrink: float = CARD_FACE / float(drawn.body_h)
+		var cell := Vector2(drawn.cell[0], drawn.cell[1]) * shrink
+		draw_texture_rect_region(Sprites.texture(row.face), Rect2(Vector2(square.get_center().x, square.end.y - 2.0) - Sprites.feet(row.face) * shrink, cell), Sprites.frame_rect(row.face, "idle", 0), row.color)
+	else:
+		draw_circle(square.get_center(), 5.0, row.color)
+	if row.ring:
+		draw_rect(square.grow(1.0), row.color, false, 1.0 if row.used else 2.0)
+		return
+	draw_rect(square, Color(row.color, 0.5), false, 1.0)
 
 
 ## The keepsakes you carry, right of the box under the nerve: what a champion left is at work in this fight.
