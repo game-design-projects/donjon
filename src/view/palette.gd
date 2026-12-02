@@ -32,5 +32,10 @@ static func for_run(id: int) -> Dictionary:
 	return {"name": p.name, "wall": Color(p.wall), "accent": Color(p.accent)}
 
 
+## A species' own colour, which is its clan's (a lord in its hall wears it).
+static func of_species(species: String) -> Color:
+	return Color(str(Content.species(species).get("color", "#ffffff")))
+
+
 static func monster(m) -> Color:
 	return BOSS if m.boss else Color(Kinds.color_of(m))

@@ -362,7 +362,7 @@ func _build_trader() -> void:
 	_envoys = []
 	for e in _floor_map.envoys:
 		var lord: bool = e.get("lord", false)
-		var color: Color = Palette.MERCY if lord else Palette.YOU
+		var color: Color = Palette.of_species(str(e.species)) if lord else Palette.YOU # a lord wears its clan's colour
 		var node := _figure(Sprites.lord_look(str(e.species)) if lord else str(e.species), color, e.cell)
 		var tag := _name_tag(str(Envoys.table().hall.tag if lord else Envoys.table().tag), color, _top_of(node))
 		node.add_child(tag)

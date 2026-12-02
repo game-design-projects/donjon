@@ -68,6 +68,9 @@ func greeting(m):
 		flow.event("shout", {"text": remembered, "species": m.species, "boss": m.boss})
 		memory = State.speech(m.name, remembered)
 	_shows_the_way(m)
+	var eaten = await _escorted(m)
+	if eaten != null:
+		memory = eaten
 	var news: Dictionary = Clans.hear(m, flow.state)
 	if news.is_empty():
 		return memory if memory != null else foe_line(m, "converse")
@@ -79,6 +82,27 @@ func greeting(m):
 		return memory
 	var said = foe_line(m, news.kind, news.who)
 	return said if said != null else foe_line(m, "converse")
+
+
+## A request sent you to `m` with a friend (rules/envoys.gd, an escort: the Burrow wants a slime taken to a dragon): it says
+## what it thinks of that, the friend does not come back, and the request is done. Its line, or null.
+func _escorted(m):
+	var s = flow.state
+	if s.testing or s.practice or not flow.feature("clan-requests"):
+		return null
+	var due: Dictionary = Envoys.to_escort(s, m)
+	if due.is_empty():
+		return null
+	var r: Dictionary = due.request
+	var friend = due.friend
+	s.allies.erase(friend)
+	flow.event("shout", {"text": str(r.answer), "species": m.species, "boss": m.boss})
+	flow.event("ally_left", {"species": friend.species})
+	flow.event("escort_eaten", {"species": friend.species, "by": m.species})
+	print("encounter: %s eats %s" % [m.name, friend.name])
+	pending_notes.append(State.sys_line(str(Envoys.table().lines.eaten) % [m.name, friend.name, friend.name]))
+	pending_notes = await Envoy.finished(flow, r, pending_notes, false)
+	return State.speech(m.name, str(r.answer))
 
 
 ## One of a clan that trusts you draws you the floor (#290): what isn't on your map yet is charted, said in the log with the
@@ -123,10 +147,16 @@ func begging() -> bool:
 func mercy(m) -> float:
 	if Clans.enraged(flow.state, m):
 		return 0.0
-	var odds: float = maxf(await flow.mind.mercy(m) * float(Warmth.harder(flow.state).mercy), Clans.mercy_floor(flow.state, m)) # cold halls spare you less (#291), a devoted clan's own more (#290)
+	var odds: float = _spare_odds(m, await flow.mind.mercy(m))
 	if Keepsakes.has(flow.state, "open_hand"):
 		odds = minf(1.0, odds + Keepsakes.OPEN_MERCY)
 	return odds
+
+
+## What the odds the mind gave become for `m`: a cold hall spares you less (#291) and a clan devoted to you more (#290). One
+## place, so the odds the gauge shows and the odds the fight's end is read on cannot part company.
+func _spare_odds(m, odds: float) -> float:
+	return maxf(odds * float(Warmth.harder(flow.state).mercy), Clans.mercy_floor(flow.state, m))
 
 
 ## Asks the mind about `m`'s mercy without waiting for the answer, so the fight (or the dodge) goes on while it thinks. The mind
@@ -158,7 +188,7 @@ func decide(m, act, act_label: String, words = null) -> Dictionary:
 	if not act is String:
 		Feelings.warm_up(m, feeling)
 	var after: Dictionary = await flow.mind.mercy_and_pressure(m) # one request for Jev: both are about the monster as it is now
-	var mercy: float = 0.0 if Clans.enraged(flow.state, m) else maxf(after.mercy * float(Warmth.harder(flow.state).mercy), Clans.mercy_floor(flow.state, m))
+	var mercy: float = 0.0 if Clans.enraged(flow.state, m) else _spare_odds(m, after.mercy)
 	var pressure: float = after.pressure
 	if not act is String:
 		var learned := Reveal.learn(m, m.last_intent, str(feeling.get("tone", "")))
@@ -331,7 +361,7 @@ func _requests_done(m, how: String) -> Array:
 	var ids: Array = Envoys.slain(s, m) if how == "slain" else []
 	for id in ids + Envoys.fight_ended(s, m, how):
 		var r := Envoys.request(id)
-		lines.append(State.speech(str(Envoys.entry(r.clan).name), str(r.done)))
+		lines.append(State.speech(Envoys.asker_name(r), str(r.done)))
 		lines = await Envoy.finished(flow, r, lines, false)
 	return lines
 
