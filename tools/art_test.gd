@@ -603,8 +603,14 @@ func _the_party_stands_beside_the_box() -> void:
 		var square := Rect2(Overlay.CARD_X, Overlay.CARD_Y + i * (Overlay.CARD_S + Overlay.CARD_GAP), Overlay.CARD_S, Overlay.CARD_S)
 		_check(square.position.x >= 0.0 and square.end.x <= Overlay.BOX_X and square.end.y <= foot, "card %d stands beside the box and above the picture's foot (%s)" % [i, square])
 	var banner: Rect2 = overlay.banner_rect()
-	_check(not banner.intersects(Rect2(Overlay.CARD_X, Overlay.CARD_Y, Overlay.CARD_S, Overlay.CARD_S * 3.0 + Overlay.CARD_GAP * 2.0)), "a fight's banner covers none of them (%s)" % banner)
+	var tallest := Rect2(Overlay.CARD_X, Overlay.CARD_Y, Overlay.CARD_S, Overlay.CARD_S * 3.0 + Overlay.CARD_GAP * 2.0)
+	_check(not banner.intersects(tallest), "a fight's banner covers none of them (%s)" % banner)
 	_check(banner.end.y <= foot, "and a banner of its height stays above the picture's foot too (%s)" % banner)
+	# the cards drawn as they are in a fight: a monster the game draws puts the banner over them, and they must clear it
+	s.foe = _monster("bandit")
+	_check(overlay.drawn_foe() and overlay.card_size() == Overlay.CARD_S_BANNER, "with a drawn monster the cards are drawn short for the banner")
+	var shown := Rect2(Overlay.CARD_X, Overlay.CARD_Y, overlay.card_size(), Overlay.CARD_S * 2.0 + overlay.card_size() + Overlay.CARD_GAP * 2.0)
+	_check(not overlay.banner_rect().intersects(shown), "and the banner drawn as they are covers none of them (%s vs %s)" % [overlay.banner_rect(), shown])
 	overlay.free()
 
 
