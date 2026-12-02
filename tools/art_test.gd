@@ -591,6 +591,7 @@ func _the_party_stands_beside_the_box() -> void:
 	s.dodge = {"soul": Vector2i(1, 1), "genre": "bullet", "shield": true}
 	s.allies = [Ally.make("bandit", "SLY TAM", 60.0), Ally.make("slime", "GLOP", 60.0), Ally.make("witch", "WICK", 90.0)]
 	overlay.state = s
+	var banner: Rect2 = overlay.banner_rect()
 	var cards: Array = overlay.charm_rows()
 	_check(cards.size() == 3 and cards.map(func(c): return c.name) == s.allies.map(func(a): return a.charm().name), "a card for each member, with the charm it lends (%s)" % [cards.map(func(c): return c.name)])
 	_check(cards.map(func(c): return c.face) == ["bandit", "slime", "witch"], "each card has that member's drawing")
@@ -600,35 +601,50 @@ func _the_party_stands_beside_the_box() -> void:
 	_check(overlay.charm_rows()[1].used, "and its card says so once it is")
 	var foot: float = Overlay.H
 	for i in cards.size():
-		var square := Rect2(Overlay.CARD_X, overlay.card_y() + i * (Overlay.CARD_S + Overlay.CARD_GAP), Overlay.CARD_S, Overlay.CARD_S)
+		var square: Rect2 = overlay.card_rect(i)
 		_check(square.position.x >= 0.0 and square.end.x <= Overlay.BOX_X and square.end.y <= foot, "card %d stands beside the box and above the picture's foot (%s)" % [i, square])
-	var banner: Rect2 = overlay.banner_rect()
-	var tallest := Rect2(Overlay.CARD_X, overlay.card_y(), Overlay.CARD_S, Overlay.CARD_S * 3.0 + Overlay.CARD_GAP * 2.0)
-	## The party as _card paints it: its slots start at card_y() with the full spacing, the square's top pinned there whichever
-	## size it is drawn at. Both come from the drawing, which reads them once; the test keeps no copy of where the cards go.
-	var drawn_party := func() -> Rect2:
-		var size: float = overlay.card_size()
-		var card := Rect2(Overlay.CARD_X, overlay.card_y(), size, size)
-		for i in range(1, cards.size()):
-			card = card.merge(Rect2(Overlay.CARD_X, overlay.card_y() + i * (Overlay.CARD_S + Overlay.CARD_GAP), size, size))
-		return card
+	## The row is the box's: the heading and the worth stand in its top, and the first card starts under them, not above the
+	## box's top where it stood before #333 when the row was a constant worked out from the box's old place. Nothing compared the
+	## two, so the row could drift from the box unseen (#334); the test reads the places from the drawing, which reads the box.
+	## But the drawing reads the row from the box the moment it is asked: while the box is up it starts under its top, and while
+	## it is down the drawing has no box to stand under, so its first card may fall above that line by as much as BOX_Y. Before
+	## #333 that was a whole box: the row's top was a constant worked out from BOX_Y 71 and stayed there when the box moved to 85.
+	var dodge_box: Rect2 = overlay.dodge_box_rect()
+	var row_top: float = overlay.card_rect(0).position.y
+	## The row stands where the box would put it, whichever way the drawing reads it, so moving BOX_Y moves the party: a row
+	## worked out once from the box's old place stays put and fails here (the drift #333 fixed).
+	var row_expected: float = Overlay.BOX_Y + Overlay.CARD_LEAD
+	_check(absf(row_top - row_expected) < 0.001, "the row starts where the box puts it, from BOX_Y and the heading's band (%f vs %f)" % [row_top, row_expected])
+	# the row's spacing is the drawing's own: each card one gap under the one before
+	for i in cards.size():
+		_check(absf(overlay.card_slot(i).position.y - (row_top + i * (Overlay.CARD_S + Overlay.CARD_GAP))) < 0.001, "card %d keeps its place in the row's spacing (%f)" % [i, overlay.card_slot(i).position.y])
+	var tallest: Rect2 = overlay.drawn_party()
 	_check(not banner.intersects(tallest), "a fight's banner covers none of them (%s)" % banner)
 	_check(banner.end.y <= foot, "and a banner of its height stays above the picture's foot too (%s)" % banner)
-	_check(not banner.intersects(drawn_party.call()), "nor the cards as the picture draws them, tall squares or short (%s vs %s)" % [banner, drawn_party.call()])
 	# in a fight the banner keeps a band above the party; the cards are compact there and must clear it
+	_check(overlay.drawn_party().size.x > 0.0 and overlay.drawn_party().position.y == row_top, "the party as drawn is the row the picture paints (%s)" % overlay.drawn_party())
 	s.foe = _monster("bandit")
 	_check(overlay.drawn_foe(), "the bandit is drawn rather than line art")
 	# the fight layout compacts the faces for the whole fight, so this is not how the banner is found: set once here and read
 	# again after the fight, it would stay compact and the last check below could not fail
 	_check(overlay.card_size() == Overlay.CARD_S_BANNER, "and in a fight the cards are drawn compact (%f)" % overlay.card_size())
-	_check(not overlay.banner_rect().intersects(drawn_party.call()), "the banner drawn as they are covers none of them (%s vs %s)" % [overlay.banner_rect(), drawn_party.call()])
+	var party: Rect2 = overlay.drawn_party()
+	_check(party.position.y == row_top, "the compact cards keep the row's top line, closing from the bottom (%f vs %f)" % [party.position.y, row_top])
+	_check(not overlay.banner_rect().intersects(party), "the banner drawn as they are covers none of them (%s vs %s)" % [overlay.banner_rect(), party])
+	# a compact card's square is drawn short, inside its slot: every one starts in the slot and ends above its bottom
+	for i in cards.size():
+		var short: Rect2 = overlay.card_rect(i)
+		_check(short.position == overlay.card_slot(i).position and short.end.y <= overlay.card_slot(i).end.y, "compact card %d is drawn in its slot (%s in %s)" % [i, short, overlay.card_slot(i)])
 	## The check the previous one could not make: a square that closes from the bottom never leaves the banner room, so the
 	## banner has to stand above the party's own top line (card_y) rather than merely miss the drawn squares. It reads card_y,
 	## which follows the box the banner gives room to, so a banner put back over the cards fails here rather than passing.
-	_check(overlay.banner_rect().end.y <= drawn_party.call().position.y, "and stands above the party's own top line rather than over the first card (%f vs %f)" % [overlay.banner_rect().end.y, drawn_party.call().position.y])
+	_check(overlay.banner_rect().end.y <= party.position.y, "and stands above the party's own top line rather than over the first card (%f vs %f)" % [overlay.banner_rect().end.y, party.position.y])
 	# out of a fight the banner sits low, so the cards keep their full square and it still clears them
 	s.dodge = null
-	_check(overlay.card_size() == Overlay.CARD_S and not overlay.banner_rect().intersects(drawn_party.call()), "out of a fight the cards keep their full square and the banner is clear of them (%s vs %s)" % [overlay.banner_rect(), drawn_party.call()])
+	## The party stands beside the box for the whole walk, not only in a fight: with the box down the drawing has no box to ask,
+	## so the row reads its place and `drawn_party` still paints the party -- the bottom of the last card is the face's line
+	## wherever the row starts.
+	_check(overlay.card_size() == Overlay.CARD_S and not overlay.banner_rect().intersects(overlay.drawn_party()), "out of a fight the cards keep their full square and the banner is clear of them (%s vs %s)" % [overlay.banner_rect(), overlay.drawn_party()])
 	overlay.free()
 
 
