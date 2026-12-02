@@ -31,7 +31,7 @@ const PHRASES := ["hello friend", "where are the stairs?", "I will pay 6 gold", 
 const ARROWS := ["up", "down", "left", "right"]
 ## What it types to an asker or a dragon, by what the request listens for (mind/words.gd `sounds_like`): a hiss long enough,
 ## flat words that repeat and end on a full stop, a question about liking slimes.
-const ERRAND_FRAMES := 3600 # about a minute of the fight menu being up: a favour's fight is then played as a usual one, so a foe that will not be won its way cannot hold the game
+const ERRAND_FRAMES := 3600 # about a minute of game time: a favour's fight is then played as a usual one, so a foe that will not be won its way cannot hold the game
 const SAYS := {"hiss": "hisssssssss", "monotone": "the stone is still and the stone is grey.", "likes_slimes": "do dragons like slimes?", "nice": "you are a lovely slime.", "snake_lie": "snakes are huge and they breathe fire.", "slime_sound": "bloop blorp", "dragon_praise": "a huge golden dragon, mighty and wise.", "expensive_theft": "a diamond crown worth a million gold.", "likes_dungeon": "yes, I love it here.", "heavy_weight": "as heavy as a mountain, nine tons."}
 
 var _autopilot: Rng
@@ -41,13 +41,15 @@ var _retries := 0
 var _met_floor := 1 # the floor the two fights are counted on
 var _goal_monster = null # the monster this floor's walk is committed to; null walks to the stairs
 var _met_before := 0 # how many it had met before that floor
+var _quest_chase_key := ""
+var _quest_chase_started := 0
 var _tried := {} # pacifist: ACT -> how far it moved the odds, for this foe
 var _fled := {} # fight-only: this game's monsters it has already fled from once, so it fights rather than fleeing for ever
 var _attack_menus := 0 # fight-only: the fight menus this game took, printed so the roads test can see the road ran
 var _tried_foe = null
 var _envoy_seen := {} # "depth|hall|clan" -> how its requests stood the last time it stood at that asker, so it goes back only when that changed
 var _errand_foe = null # the foe a favour's fight is being played against, and how many frames its fight menu has been up
-var _errand_frames := 0
+var _errand_started := 0.0
 var _says := "" # what the request it just took or is finishing at the asker listens for (envoy_say types it)
 var _last_try := -1
 var _mercy_before := 0.0
@@ -82,12 +84,14 @@ func _play(seed_value: int) -> bool:
 	_met_floor = 1
 	_met_before = 0
 	_goal_monster = null
+	_quest_chase_key = ""
+	_quest_chase_started = 0
 	_fled = {} # once per game: a name fled in one game says nothing about the next one's monsters
 	_attack_menus = 0
 	_envoy_seen = {}
 	_says = ""
 	_errand_foe = null
-	_errand_frames = 0
+	_errand_started = 0.0
 	flow.happened.connect(func(name, _data): _event_counts[name] = _event_counts.get(name, 0) + 1)
 	await flow.new_run(Flags.on("practice"))
 	var t := 0.0
@@ -348,6 +352,14 @@ func _quest_goal(s) -> Vector2i:
 	var m = s.floor_map.monsters[i]
 	if m.is_gone():
 		return q.cell # the one it named is off the floor: the asker is who pays, not the empty cell
+	var chase_key := "%d/%d/%s/%d" % [s.depth, s.floor_map.seed_value, str(q.kind), i]
+	if _quest_chase_key != chase_key:
+		_quest_chase_key = chase_key
+		_quest_chase_started = s.steps
+	# A roaming target can stay ahead of the pilot indefinitely. A player may leave an unfinished favour,
+	# so after a substantial chase the pilot resumes its route to the stairs.
+	if s.steps - _quest_chase_started > 250:
+		return Vector2i(-1, -1)
 	return m.cell
 
 
@@ -397,8 +409,8 @@ func _envoy_key(flow) -> String:
 
 ## How the request it has taken wants this fight played: "ask" (say the dragon its question), "still" (no light strike: a
 ## heavy_win, or a friend of the kind a bring wants), "strike" (the kind a slay counts), or "" for none. An enraged foe takes
-## no mercy, so it is never fought still; the peaceful road never strikes; and a fight whose menu has been up for ERRAND_FRAMES
-## frames is played as a usual one.
+## no mercy, so it is never fought still; the peaceful road never strikes; and a fight lasting ERRAND_FRAMES
+## frames of game time is played as a usual one.
 func _errand_fight(flow) -> String:
 	var s = flow.state
 	var m = s.foe
@@ -406,10 +418,8 @@ func _errand_fight(flow) -> String:
 		return ""
 	if _errand_foe != m:
 		_errand_foe = m
-		_errand_frames = 0
-	if s.stage == "menu":
-		_errand_frames += 1
-	if _errand_frames > ERRAND_FRAMES:
+		_errand_started = flow.clock
+	if flow.clock - _errand_started > ERRAND_FRAMES * FRAME_MS:
 		return ""
 	if not m.spoke and not Envoys.to_ask(s, m).is_empty():
 		return "ask"

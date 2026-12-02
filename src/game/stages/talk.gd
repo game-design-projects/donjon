@@ -7,6 +7,8 @@ const Content = preload("res://src/rules/content.gd")
 const Envoy = preload("res://src/game/stages/envoy.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Hints = preload("res://src/rules/hints.gd")
+const Investigation = preload("res://src/rules/investigation.gd")
+const Living = preload("res://src/rules/living.gd")
 const Odds = preload("res://src/rules/odds.gd")
 const State = preload("res://src/game/state.gd")
 const Texts = preload("res://src/game/texts.gd")
@@ -66,7 +68,12 @@ static func say(flow, text: String, read = null) -> void:
 			heard.append({"intent": intent, "w": words[intent]})
 	if heard.is_empty():
 		heard = [{"intent": "question", "w": 0.3}]
+	var apology = null
+	if RegEx.create_from_string("\\b(sorry|apolog(?:y|ize|ise|etic))\\b").search(text.to_lower()) != null:
+		apology = Living.apologize(m)
 	var decision: Dictionary = await flow.encounter.decide(m, heard, "YOUR WORDS", words)
+	var record_id: String = Investigation.mentioned(s, text)
+	var record_answer: Dictionary = Investigation.present(m, s, record_id) if record_id != "" else {}
 	s.listening = false
 	flow.encounter.judge("" if top == "other" else top)
 	var asked: bool = words.get("question", 0.0) >= ASKED_ODDS and top != "gibberish"
@@ -75,7 +82,11 @@ static func say(flow, text: String, read = null) -> void:
 		lines.append(State.sys_line("%s %s is %s." % [Texts.ASKED, m.name, decision.feeling.label]))
 	else:
 		lines.append(State.sys_line("%s %s" % [Texts.said(text), Texts.foe_feels(m, decision.feeling)]))
-	if top == "gibberish":
+	if not record_answer.is_empty():
+		lines.append(State.speech(m.name, str(record_answer.line)))
+	elif apology is bool:
+		lines.append(State.speech(m.name, "I hear you. Show me you mean it." if apology else "I remember what you did. Words are not enough yet."))
+	elif top == "gibberish":
 		lines.append(State.sys_line(Texts.NOT_UNDERSTOOD))
 	elif asked:
 		if Odds.succeeds(flow.dice, Odds.reveal_odds(m)):

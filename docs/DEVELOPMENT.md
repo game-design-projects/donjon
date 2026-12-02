@@ -22,7 +22,7 @@ Every script at the top of `tools/` is named in this doc, one line each, and bot
 
 | Script | Checks |
 | --- | --- |
-| `social_test` | Contextual monster offers, personality outcomes, combat/resources, safe popup, custom text, saves/retry and the game without it |
+| `social_test` | Contextual monster offers, personality outcomes, bounded direct memory, trust and resentment, apologies, disclosure, fear-driven combat choices, combat/resources, safe popup, custom text, saves/retry and the game without it |
 | `moods_test` | Seeded dynamic moods, pressure and old-save defaults |
 | `gameplay_test` | Flow, stages, tooltips, mouse and touch input, views after a new floor or a load |
 | `menu_test` | Menu pages and their keys, the opening film is there and plays |
@@ -69,6 +69,8 @@ The fail-fast side covers every module, not only the minds: the suites and `auto
 To see what an export really does with a piece of code, swap a pack into a copy of a released app (an export template refuses `--path` and `-s`): `godot --headless --path <project> --export-pack <preset> out.pck`, copy it over `Donjon.app/Contents/Resources/Donjon.pck`, run `Donjon.app/Contents/MacOS/Donjon --headless`.
 
 ## Run flags
+
+During a run, J opens the journal. It retains found records and wall writings, conversation lines, player notes, and linked free-text theories. Selecting a record makes it available through ACT > PRESENT EVIDENCE, or as “this record” in SAY SOMETHING; ACT > DISCUSS THEORY addresses the latest theory's collected support. `data/investigation.json` holds the ten authored records; `tools/investigation_test.gd` checks their placement, save integrity, and encounter responses. `tools/journal_shots.gd -- nosave out=/tmp/donjon-journal` renders the overlay for inspection.
 
 Flags change one run. From source they go after `--`; the list with descriptions is `KNOWN` in `src/utils/flags.gd`.
 
