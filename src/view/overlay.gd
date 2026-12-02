@@ -24,7 +24,8 @@ const H := 288.0
 # the dodge box, in picture pixels
 const BOX_CELL := 28.0
 const BOX_X := (W - Dodge.COLS * BOX_CELL) / 2.0
-const BOX_Y := 56.0 # raised from 82 so the party's row of cards beside it leaves the log below
+const BOX_Y := FIGHT_BANNER_Y + BANNER_H + 10.0 # leave room for the notices and the timer
+const BOX_NOTICE_Y := BOX_Y - 4.0
 
 const HEALTH_OK := Color("#9ed36b")
 const LANTERN := Color("#fff3b0")
@@ -35,9 +36,7 @@ const CHARM_USED := Color("#3a3a3a")
 const CARD_X := 10.0 # the party's cards beside the box, in picture pixels
 const CARD_Y := BOX_Y + 24.0 # under the heading and what the party is worth to a strike
 const CARD_S := 26.0
-## What a fight's banner may just clear: the party's cards are drawn short so the banner starts above them, and a banner of
-## BANNER_H fits exactly there (it used to reach the cards' top and take the first one's face).
-const CARD_S_BANNER := BANNER_H - 2.0
+const CARD_S_BANNER := CARD_S - 2.0 # leave breathing room between the charm rings in the fight layout
 const CARD_GAP := 4.0
 const CARD_FACE := 22.0 # a face's height on its card, so a hat may lean past its square
 const INTRO_FLASH_MS := 700.0
@@ -53,6 +52,7 @@ const SMALL_BAR := Rect2(12.0, HEAD_BAR.position.y, 120.0, HEAD_BAR.size.y)
 ## free (BANNER_LEFT), so the news of the moment is read beside the card and never over it (the tip that says ACT first once
 ## covered the odds it was teaching, #164 read back).
 const CARD_BOTTOM := HEAD_BAR.position.y + HEAD_BAR.size.y + 7.0
+const FIGHT_BANNER_Y := CARD_BOTTOM + 1.0
 ## The line the feeling word takes when the card is drawn small: under the card's bottom, in the left margin, clear of a banner.
 const MOOD_IN_MARGIN := CARD_BOTTOM + 15.0
 const GHOST_PER_S := 0.35 # how fast the trail behind the damage catches up (share of the bar per second)
@@ -388,21 +388,19 @@ func whole_picture() -> Rect2:
 	return Rect2(-extra_x, 0.0, W + extra_x * 2.0, H)
 
 
-## Whether a fight is on the picture with the dodge box or the strike bar up: the banner then takes the top of the party's cards,
-## which are drawn short to leave it room (CARD_S_BANNER). banner_rect and card_size ask this one test, so they cannot drift.
+## Whether the dodge box or strike bar is up. The compact party cards belong to this fight layout only.
 func banner_above_cards() -> bool:
 	return state != null and (state.dodge != null or state.bar != null)
 
 
-## Where the banner goes: under the foe's card and above the dodge box or the strike bar when one is up, else low on the picture,
-## clear of the health bars and the popups. With the party's cards beside the box the corner it used to take is theirs, so it
-## starts above them, where the cards are drawn short to leave it room (CARD_S_BANNER).
+## The fight banner has its own band between the foe's card and the dodge notices, above the party's heading.
+## In other stages the banner sits low, clear of the health bars and popups.
 func banner_rect() -> Rect2:
 	var y := H - BANNER_H - 8.0
 	if not speech().is_empty():
 		y = SPEECH.position.y - BANNER_H - 4.0
 	if banner_above_cards():
-		y = CARD_BOTTOM + CARD_S_BANNER + 2.0
+		y = FIGHT_BANNER_Y
 	return Rect2(BANNER_LEFT, y, BANNER_W, BANNER_H)
 
 
@@ -420,7 +418,8 @@ func _banner() -> void:
 	draw_rect(rect, Color(0.0, 0.0, 0.0, 0.9 * strength))
 	draw_rect(rect, Color(Palette.MERCY, strength), false, 1.0)
 	_text(_title, state.banner.title, rect.position + Vector2(0, 11), 7, Color(Palette.MERCY, strength), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
-	draw_multiline_string(_body, rect.position + Vector2(6, 25), state.banner.text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 12.0, BANNER_PX, 2, Color(Palette.INK, strength))
+	# pos is the first baseline; the second line must still fit above the bottom border.
+	draw_multiline_string(_body, rect.position + Vector2(6, 20), state.banner.text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 12.0, BANNER_PX, 2, Color(Palette.INK, strength))
 
 
 func _text(font: Font, s: String, at: Vector2, px: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
@@ -627,7 +626,7 @@ func _flashes() -> void:
 	var run = state.dodge
 	if clock_ms - run.block_flash < 160.0:
 		draw_rect(whole_picture(), Color(Palette.YOU, 0.22))
-		_text(_title, "BOUNCY! THE SLIME TAKES THE HIT", Vector2(0, BOX_Y - 8.0), 8, Palette.YOU, HORIZONTAL_ALIGNMENT_CENTER, W)
+		_text(_title, "BOUNCY! THE SLIME TAKES THE HIT", Vector2(0, BOX_NOTICE_Y), 8, Palette.YOU, HORIZONTAL_ALIGNMENT_CENTER, W)
 	if clock_ms - run.hit_flash < 120.0:
 		draw_rect(whole_picture(), Color(Palette.WARN, 0.25))
 
@@ -650,7 +649,7 @@ func _dodge_box(accent: Color) -> void:
 	for start in run.lanterns:
 		_lantern(start)
 	if run.mirror:
-		_text(_title, "MIRRORED: LEFT IS RIGHT", Vector2(0, BOX_Y - 8.0), 7, Palette.YOU, HORIZONTAL_ALIGNMENT_CENTER, W)
+		_text(_title, "MIRRORED: LEFT IS RIGHT", Vector2(0, BOX_NOTICE_Y), 7, Palette.YOU, HORIZONTAL_ALIGNMENT_CENTER, W)
 	var pulse: float = maxf(0.0, 1.0 - (clock_ms - run.pulse) / 180.0) if run.pulse > 0.0 else 0.0
 	draw_rect(box.grow(3), Palette.INK, false, 2.0 + pulse * 3.0)
 	_soul(run)
@@ -870,9 +869,7 @@ func _charms() -> void:
 		_card(cards[i], i)
 
 
-## How big a member's square is: CARD_S, or CARD_S_BANNER while a fight's banner would otherwise lie over it (its top is, with
-## any news up). It is the same test banner_rect uses (banner_above_cards), so the two cannot drift apart. The gap is the same,
-## so a shorter square keeps its bottom where it was and closes the space above it.
+## The fight layout uses compact faces and rings on the same card slots; elsewhere the squares keep their full size.
 func card_size() -> float:
 	return CARD_S_BANNER if banner_above_cards() else CARD_S
 
