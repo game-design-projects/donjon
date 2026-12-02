@@ -32,7 +32,7 @@ const ARROWS := ["up", "down", "left", "right"]
 ## What it types to an asker or a dragon, by what the request listens for (mind/words.gd `sounds_like`): a hiss long enough,
 ## flat words that repeat and end on a full stop, a question about liking slimes.
 const ERRAND_FRAMES := 3600 # about a minute of the fight menu being up: a favour's fight is then played as a usual one, so a foe that will not be won its way cannot hold the game
-const SAYS := {"hiss": "hisssssssss", "monotone": "the stone is still and the stone is grey.", "likes_slimes": "do dragons like slimes?"}
+const SAYS := {"hiss": "hisssssssss", "monotone": "the stone is still and the stone is grey.", "likes_slimes": "do dragons like slimes?", "nice": "you are a lovely slime.", "snake_lie": "snakes are huge and they breathe fire.", "slime_sound": "bloop blorp", "dragon_praise": "a huge golden dragon, mighty and wise.", "expensive_theft": "a diamond crown worth a million gold.", "likes_dungeon": "yes, I love it here.", "heavy_weight": "as heavy as a mountain, nine tons."}
 
 var _autopilot: Rng
 var _stage_counts := {}
@@ -177,7 +177,7 @@ func _press_something(flow) -> void:
 				if s.stage == "act":
 					await flow.press(str(_kindest_act(flow)))
 				else:
-					await flow.press("3" if s.menu[2].get("gold", false) and not s.menu[2].get("disabled", false) else "2")
+					await flow.press(str(_peaceful_menu_key(s)))
 			elif errand != "":
 				pass # a favour's fight waits its turn rather than taking a random row
 			elif _autopilot.chance(0.08) and Flags.on("pacifist") and s.stage == "act":
@@ -187,7 +187,7 @@ func _press_something(flow) -> void:
 				if s.stage == "menu" and s.foe.boss:
 					pool = [1, 1, 2, 2, 3]
 				if s.stage == "menu" and Flags.on("pacifist"):
-					pool = [3] if s.menu[2].get("gold", false) else [2]
+					pool = [_peaceful_menu_key(s)]
 				await flow.press(str(_autopilot.pick(pool)))
 		"social":
 			# The peaceful pilot preserves recruitment; normal play samples real responses and Ignore.
@@ -308,6 +308,12 @@ func _menu_key(s, label: String) -> int:
 	return 0
 
 
+## A fight without a strike: take SPARE when it is usable and the odds are good, otherwise ACT.
+func _peaceful_menu_key(s) -> int:
+	var spare := _menu_key(s, "SPARE")
+	return spare if spare > 0 and s.menu[spare - 1].get("gold", false) else _menu_key(s, "ACT")
+
+
 ## The menu number of SPARE when this foe is the kin a favour wants spared and SPARE can be taken, else 0.
 func _spare_index(s) -> int:
 	var q: Dictionary = s.floor_map.quester
@@ -316,10 +322,7 @@ func _spare_index(s) -> int:
 	var i := int(q.get("target", -1))
 	if i < 0 or i >= s.floor_map.monsters.size() or s.floor_map.monsters[i] != s.foe:
 		return 0
-	for n in s.menu.size():
-		if str(s.menu[n].label) == "SPARE" and not s.menu[n].get("disabled", false):
-			return n + 1
-	return 0
+	return _menu_key(s, "SPARE")
 
 
 ## Where to go for the favour it has taken, or (-1, -1) when there is none to do here.
@@ -359,19 +362,19 @@ func _envoy_goal(s) -> Vector2i:
 			if not s.lords_met.has(str(e.clan)):
 				return e.cell
 			continue
-		var stands := _envoy_stands(s, str(e.clan))
-		if (stands.contains("new") or stands.contains("ready")) and _envoy_seen.get(_envoy_key_of(s, str(e.clan)), "") != stands:
+		var stands := _envoy_stands(s, e)
+		if (stands.contains("new") or stands.contains("ready")) and _envoy_seen.get(_envoy_key_of(s, e), "") != stands:
 			return e.cell
 	return Vector2i(-1, -1)
 
 
-func _envoy_key_of(s, clan: String) -> String:
-	return "%d|%s|%s" % [s.depth, s.visiting, clan]
+func _envoy_key_of(s, who: Dictionary) -> String:
+	return "%d|%s|%s" % [s.depth, s.visiting, str(who.cell)]
 
 
-## How a clan's open requests stand, in the asker's menu order: "new,ready,waiting".
-func _envoy_stands(s, clan: String) -> String:
-	return ",".join(Envoys.open_for(s, clan).map(func(r): return Envoys.status(s, r)))
+## How what an asker has to say stands, in its menu's order: "new,ready,waiting".
+func _envoy_stands(s, who: Dictionary) -> String:
+	return ",".join(Envoys.asked_by(s, who).map(func(r): return Envoys.status(s, r)))
 
 
 ## At a clan's asker: the first row that takes a request, says its line or hands its friend or gold over, or Esc when there is
@@ -381,9 +384,8 @@ func _envoy_key(flow) -> String:
 	var who: Dictionary = s.floor_map.envoy_at(s.cell + FloorMap.DIRS[s.facing])
 	if who.is_empty() or who.get("lord", false):
 		return "1"
-	var clan := str(who.clan)
-	_envoy_seen[_envoy_key_of(s, clan)] = _envoy_stands(s, clan)
-	var open := Envoys.open_for(s, clan) # the stage lists these, each request a row, in this order (stages/envoy.gd)
+	_envoy_seen[_envoy_key_of(s, who)] = _envoy_stands(s, who)
+	var open := Envoys.asked_by(s, who) # the stage lists these, each request a row, in this order (stages/envoy.gd)
 	for i in open.size():
 		var now := Envoys.status(s, open[i])
 		if now == "new" or now == "ready":
@@ -419,8 +421,8 @@ func _errand_fight(flow) -> String:
 				"heavy_win":
 					if int(m.strikes.get("light", 0)) == 0 and not Clans.enraged(s, m):
 						return "still"
-				"bring":
-					if str(m.species) == str(r.species) and Envoys.friend_for(s, r) == null and not Clans.enraged(s, m):
+				"bring", "company", "escort":
+					if Envoys.wants(r, str(m.species)) and Envoys.friend_for(s, r) == null and not Clans.enraged(s, m):
 						return "still"
 				"slay":
 					if str(m.species) == str(r.species) and not Flags.on("pacifist"):

@@ -98,6 +98,7 @@ func _run() -> void:
 	_names_are_not_reused()
 	_questers_are_named_fresh()
 	_strike_bands()
+	_strike_edges()
 	_mood_after_a_hit()
 	_dodge_cells()
 	_odds_bounds()
@@ -135,6 +136,31 @@ func _strike_bands() -> void:
 	_check(Combat.bar_ms(false) == 1100.0 and Combat.bar_ms(true) == 1500.0, "the strike bar sweeps in 1100 ms, 1500 with the rock's charm")
 	_check(Combat.dodge_intensity(0.0, false) == 0.8 and is_equal_approx(Combat.dodge_intensity(3.0, true), 1.55 * 1.2), "dodge intensity is 0.8 + 0.25 * pressure, 1.2 times that for a champion")
 	_check(Combat.DODGE_DAMAGE == 3 and Combat.DODGE_DAMAGE_BOSS == 4 and Combat.START_HP == 20 and Combat.START_GOLD == 8 and Combat.CUT_COST == 6, "a dodge hit costs 3 (4 from a champion); you start with 20 health and 8 gold; a cut costs 6")
+
+
+# Each offset is tried on both halves of the bar. Use points just on either side of a cutoff, not the floating-point
+# boundary itself. The expectations are independent of Combat's constants so a shifted cutoff cannot move the test too.
+func _strike_edges() -> void:
+	var cases := [ # [offset from centre, miss, critical, damage]
+		[0.0395, false, true, 14], [0.0405, false, false, 11],
+		[0.4595, false, false, 4], [0.4605, true, false, 0],
+	]
+	var heavy_cases := [ # A bandit takes the standard heavy damage.
+		[0.0395, false, true, 18], [0.0405, false, false, 14],
+		[0.1745, false, false, 5], [0.1755, true, false, 0],
+	]
+	for side in [-1.0, 1.0]:
+		for row in cases:
+			var x: float = 0.5 + side * row[0]
+			_check_strike_edge("FIGHT", x, Combat.strike(x, false, false), row)
+		for row in heavy_cases:
+			var x: float = 0.5 + side * row[0]
+			_check_strike_edge("HEAVY", x, Combat.heavy_strike(x, false, "bandit", false), row)
+
+
+func _check_strike_edge(move: String, x: float, got: Dictionary, row: Array) -> void:
+	var want := {"miss": row[1], "crit": row[2], "damage": row[3]}
+	_check(got == want, "%s at %.4f: %s, expected %s" % [move, x, got, want])
 
 
 func _mood_after_a_hit() -> void:
@@ -192,13 +218,26 @@ func _odds_bounds() -> void:
 	_near(Odds.cut_odds(angry), 0.12, "a bandit that is angry, proud and jumpy still takes a cut 12% of the time, never less")
 	_near(Odds.reveal_odds(angry), 0.12, "a jumpy one answers a question 12% of the time, never less")
 	_near(Odds.reveal_odds(remembers), 0.88, "one that remembers everything answers 88% of the time, never more")
-	var probs := {"a": 0.8, "b": 0.14, "c": 0.06}
-	var dice = load("res://src/utils/dice.gd").new(Rng.new(5))
-	var only_a := true
-	for i in 200:
-		only_a = only_a and Odds.pick_by_odds(dice, probs) == "a"
-	_check(Odds.POSSIBLE == 0.15 and only_a, "an answer under 15% never happens when a likelier one exists")
 	_check(Odds.top({"x": 0.1, "y": 0.7, "z": 0.2}) == "y" and Odds.top({}) == "", "the top of a spread is its likeliest, of nothing ''")
+	_answer_odds()
+
+
+func _answer_odds() -> void:
+	_check(Odds.POSSIBLE == 0.15, "the dialogue answer cutoff stays at exactly 15%")
+	var dice = load("res://src/utils/dice.gd").new(Rng.new(5))
+	var probs := {"below": 0.149, "at_cutoff": 0.15, "common": 0.701}
+	dice.pin(0.1)
+	_check(Odds.pick_by_odds(dice, probs) == "at_cutoff", "answers below 15% are excluded; an answer at 15% can be picked")
+	# The first answer now spans 0.15 of the remaining 0.851 weight: the roll crosses over between 0.17 and 0.18.
+	dice.pin(0.17)
+	_check(Odds.pick_by_odds(dice, probs) == "at_cutoff", "just below the weighted boundary, the 15% answer still wins")
+	dice.pin(0.18)
+	_check(Odds.pick_by_odds(dice, probs) == "common", "just above the weighted boundary, the common answer wins")
+
+	var all_below := {"a": 0.09, "best": 0.14, "c": 0.13, "d": 0.13, "e": 0.13, "f": 0.13, "g": 0.13, "h": 0.12}
+	for roll in [0.01, 0.99]:
+		dice.pin(roll)
+		_check(Odds.pick_by_odds(dice, all_below) == "best", "when every answer is below 15%%, a roll of %.2f still picks the likeliest" % roll)
 
 
 func _local_mind_numbers() -> void:

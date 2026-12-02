@@ -40,28 +40,41 @@ The camera glides from cell to cell, and the automap in the corner learns what t
 
 **Fights teach.** Every monster you finish with teaches experience, and it does not matter how: slain, spared, won over or sent on its way are worth the same, and only backing out teaches nothing. Enough experience makes a level — 2 more max HP and 2 health back, and every second level every strike that lands hits 1 harder — announced when the fight ends, with the log keeping it and the status row's thin line filling toward the next. A run of the five floors reaches about level 6. The curve is in `data/experience.json`.
 
-Floors hide things: chests behind cracked walls (walk into a crack to break it), pads that carry you across the floor, items lying about, something stirring in plain sight that you can walk round or walk into, and two of the clans' askers, who want a favour instead of a fight. Floors 2 and 4 have a trader, and one floor of every run hides the Hoard's vault behind a crack, with the keepsakes above in it.
+Floors hide things: chests behind cracked walls (walk into a crack to break it), pads that carry you across the floor, items lying about, something stirring in plain sight that you can walk round or walk into, and clan members with a request, who want a favour instead of a fight. Floors 2 and 4 have a trader, and one floor of every run hides the Hoard's vault behind a crack, with the keepsakes above in it.
 
-**The clans' askers.** Each clan has one named asker with two requests of its own, and two askers of different clans stand on every floor, so each clan's is met on two of the first four floors (`data/envoys.json`, the feature `clan-requests`). Walk into one to hear it. A request you take is kept for the run. Each one done pays 6 gold and 4 health and pleases its clan.
+**The clans' requests.** Every clan has a handful of requests, and each one is asked by a clan member of its own (`data/envoys.json`, the feature `clan-requests`). The run spreads the nineteen of them over the floors before the last, four or five to a floor and along the floor's walk rather than stood together, so there are fights between them. A floor leans toward the clans at home in its region (the Crew in the Old Halls, the Old Stone in the Undercroft, the Burrow and the Coil in the Wet Caves), and the others still turn up there, as their monsters do. Walk into an asker to hear it. A request you take is kept for the run and listed on the quest bar. One you walked past is asked again on a later floor, and so is one that only an asker can finish; any asker of the clan will finish it. Each one done pays 6 gold and 4 health and pleases its clan.
 
 | Clan | Asker | Request | How it is done |
 | --- | --- | --- | --- |
 | The Burrow | DOLLOP | ASK A DRAGON | In a fight with a dragon, ACT and SAY SOMETHING: ask whether it likes slimes. It answers |
-| The Burrow | DOLLOP | BRING A SLIME | Come back with a slime that chose to follow you. DOLLOP takes it home |
+| The Burrow | PUDDLE | BRING A SLIME | Come back with a slime that chose to follow you. It is taken home |
+| The Burrow | BLORP | MAKE A SLIME SOUND | Type a sound a slime would make: a bloop, a blorp |
+| The Burrow | WOBBLE | TAKE A SLIME TO A DRAGON | Meet a dragon with a slime in your party. The dragon eats it, and that is an achievement |
+| The Burrow | SQUISH | DESCRIBE A DRAGON | Type what an amazing dragon is like, with an adjective worth it |
 | The Old Stone | SLATE | WIN HEAVY | End a fight with no light strike in it: fell the foe with HEAVY strikes only, or spare it or win it over without striking at all |
-| The Old Stone | SLATE | SPEAK LIKE A ROCK | Type something to it as flat and monotone as you can |
+| The Old Stone | FLINT | SPEAK LIKE A ROCK | Type something to it as flat and monotone as you can |
+| The Old Stone | COBBLE | SAY HOW HEAVY YOU ARE | Type how much you weigh. Very heavy pleases it |
+| The Old Stone | GRAVEL | FALL ON FIVE BANDITS | Kill 5 bandits, on any floors, counted from when you said you would |
+| The Old Stone | PEBBLE | EAT A SLIME | Make a meal of a slime that follows you, at CAMP |
 | The Crew | MAGPIE | BAG FIVE SNAKES | Kill 5 snakes, on any floors, counted from when you said you would |
-| The Crew | MAGPIE | HAND OVER 50 GOLD | Come back with 50 gold and give it up |
+| The Crew | FILCH | HAND OVER 50 GOLD | Come back with 50 gold and give it up |
+| The Crew | SWIPE | BRAG ABOUT A THEFT | Type the most expensive thing you ever stole |
+| The Crew | NICK | ANSWER THE BANDIT | Type whether you like it here in the dungeon. It wants a yes |
 | The Coil | SISSEL | BRING A BANDIT | Come back with a bandit that chose to follow you. It is lectured, and storms off |
-| The Coil | SISSEL | HISS AT IT | Type a hiss, and a long one: "hiss" is an insult, "hisssssss" will do |
+| The Coil | ASP | HISS AT IT | Type a hiss, and a long one: "hiss" is an insult, "hisssssss" will do |
+| The Coil | SLINK | BE NICE TO A SLIME | In a fight with a slime, ACT and SAY SOMETHING: say something nice to it |
+| The Coil | VESPER | SHOW IT A FRIEND | Come to it with a slime or a snake in your party. The friend stays with you |
+| The Coil | NOOSE | LIE TO A BANDIT | In a fight with a bandit, ACT and SAY SOMETHING: lie about how scary or impressive snakes are |
 
-Every request can be done by any fight menu and on the peaceful road: where the menu has no HEAVY (`no-heavy-strike`, or the `skill-combat` experiment, whose menu has SKILLS where FIGHT and HEAVY were), WIN HEAVY asks only for a fight ended without a strike.
+**The quest bar.** In the picture's top left corner while you walk, once you have taken a request: each clan you have dealings with in its own colour, how many of its requests are done of how many, and under it the ones you took and haven't done, with a count where there is one (2/5). When a clan's teleporter is open its row says so.
 
-Asking the dragon is not the fight's one line until it is asked: while the Burrow's request is taken, the fight menu's SAY SOMETHING says what to ask, and a line that misses it is said to miss it and leaves SAY open, so a champion that can't be fled can still be asked.
+Where the fight menu has no HEAVY (`no-heavy-strike`, or the `skill-combat` experiment, whose menu has SKILLS where FIGHT and HEAVY were), WIN HEAVY asks only for a fight ended without a strike.
 
-What is typed is judged by the mind: Jev when the game can reach it, and otherwise a rule (the longest run of s; no capitals, question or exclamation; a question about liking that names slimes). Some requests cost you with another clan, as any deed does: five dead snakes enrage the Coil.
+Something said in a fight for a request is not the fight's one line until it is said: while the request is taken, the fight menu's SAY SOMETHING says what to say, and a line that misses it is said to miss it and leaves SAY open, so a champion that can't be fled can still be asked.
 
-**A clan's teleporter.** The second request done for a clan opens its teleporter, which the next stairs offer beside the ways down. It leads to the clan's hall, a room off the run's count of floors: every kind of the clan stands either side of an aisle, nobody there fights, and its lord waits at the far end. Heard out, the lord tells its part of what happened down here, pays 8 gold and 6 health and moves its clan well towards you. The hall's stairs go on down to the next floor. Going through shows on the picture: the warp of a pad on the floor, and with it the picture floods with light and its colours tear apart and settle.
+What is typed is judged by the mind: Jev when the game can reach it, and otherwise a rule (the longest run of s; no capitals, question or exclamation; a question about liking that names slimes; a bloop; an adjective; something dear or a big price; a yes; a big weight; a kind word; snakes and something frightening). Some requests cost you with another clan, as any deed does: five dead snakes enrage the Coil.
+
+**A clan's teleporter.** Every request of a clan done opens its teleporter, which the next stairs offer beside the ways down. It leads to the clan's hall, a room off the run's count of floors: every kind of the clan stands either side of an aisle, nobody there fights, and its lord waits at the far end. Heard out, the lord tells its part of what happened down here, pays 8 gold and 6 health and moves its clan well towards you. The hall's stairs go on down to the next floor. Going through shows on the picture: the warp of a pad on the floor, and with it the picture floods with light and its colours tear apart and settle.
 
 **Monsters move when you move**, and turning is free. Slimes drift, bandits patrol, snakes follow for a while, and rocks and dragons stay put, and some kinds have their own ways: a gumdrop or a tide never stops moving, an adder, a pickpocket or a hypnocoil follows you, a boulder patrols, and spitters, lookouts, gazers, cobras, sappers, crushers, brood mothers and golems hold their ground; an angry monster, or one whose clan you have wronged, comes after you. One that has seen you is tagged HUNTING with an alert sound, one in sight makes a soft step as it moves, and an arrow at its feet shows the way it went. A hunter that has not had you in sight for five steps loses your track and goes back to its own way about the floor for ten, so a wall, a corner or a pad ends a chase; and a monster that chases you onto a pad is carried to the other one, away from you. A monster that catches you starts the fight and strikes first.
 

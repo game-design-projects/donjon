@@ -27,6 +27,7 @@
   "lonely": {"group": "routes", "icon": "pit", "label": "THROUGH THE DRAIN", "text": "You left alone, the way nobody wanted.", "secret": true},
   "roast": {"group": "oddities", "icon": "meat", "label": "A FINE ROAST", "text": "You made a meal of a friend.", "secret": true},
   "nobody_asked": {"group": "oddities", "icon": "bowl", "label": "NOBODY ASKED", "text": "You fed them to the others to the end of the run, and they thanked you.", "secret": true},
-  "came_out": {"group": "oddities", "icon": "eye", "label": "IT CAME OUT", "text": "One of them worked out what was in the stew.", "secret": true}
+  "came_out": {"group": "oddities", "icon": "eye", "label": "IT CAME OUT", "text": "One of them worked out what was in the stew.", "secret": true},
+  "dragon_snack": {"group": "oddities", "icon": "jaws", "label": "SLIME EATEN BY A DRAGON", "text": "You took a slime to meet a dragon. The dragon ate it.", "secret": true}
  }
 }

@@ -17,6 +17,13 @@ const SOUNDS := {
 	"hiss": "Is `player_said` a long, drawn-out snake hiss (like \"hissssssssss\"), rather than a short hiss or ordinary words?",
 	"monotone": "Is `player_said` written in a flat, dull, monotone way, the way a rock in a wall would talk, with no excitement or emphasis?",
 	"likes_slimes": "Is `player_said` asking, in any wording (plainly, jokingly or rudely), what dragons (or this dragon) think of slimes or whether they like them?",
+	"nice": "Is `player_said` something nice, kind or complimentary said to the one being spoken to (a slime), rather than something neutral, mean or mocking?",
+	"snake_lie": "Is `player_said` a claim, true or not, that makes snakes sound scary, dangerous or impressive?",
+	"slime_sound": "Is `player_said` an imitation of a wet, blobby sound a slime would make (like \"bloop\", \"blorp\" or \"squelch\"), rather than ordinary words?",
+	"dragon_praise": "Is `player_said` a description of a dragon that uses at least one admiring or cool adjective (like huge, mighty, golden or fierce)?",
+	"expensive_theft": "Is `player_said` naming something of high value (a lot of money, jewels, a car, a crown, anything costly or priceless) as a thing that was stolen?",
+	"likes_dungeon": "Is `player_said` saying, in any wording, yes: that the speaker likes it here in the dungeon?",
+	"heavy_weight": "Is `player_said` claiming a very heavy weight (well over what a large person weighs, or as heavy as a boulder, a mountain or the like)?",
 }
 
 

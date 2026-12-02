@@ -5,12 +5,38 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Eleven more requests from the clans (the owner's design): say something nice to a slime, show the Coil a slime or a snake in your party, lie to a bandit about snakes, make a slime sound, take a slime to a dragon (it is eaten, and that is the achievement SLIME EATEN BY A DRAGON), describe an amazing dragon, brag about the most expensive thing you stole, say whether you like the dungeon, say how heavy you are, fall on five bandits, eat a slime.
+- A quest bar in the picture's top left corner: the requests you took, clan by clan in the clan's colour, how many of each clan's are done, and when its teleporter is open.
+- The headless rules suite checks the 15% dialogue-answer cutoff, how the remaining answers are weighted, and the fallback when all answers are below the cutoff.
+- The headless rules suite checks both sides of the FIGHT and HEAVY bars just inside and outside their critical and miss cutoffs.
 - The autopilot takes the clans' askers' requests and does them (#259, `tools/autoplay.gd`), and `tools/favours_test.sh` plays four seeds as the game ships: requests taken and paid, a teleporter walked through, a lord heard out.
+
+### Changed
+- A clan's requests are no longer all asked by one asker met twice: each is asked by a clan member of its own, and the run spreads the nineteen over the floors before the last, along each floor's walk and mostly where the clan is at home. One walked past is asked again further down, and any asker of a clan finishes what another one asked.
+- A clan's teleporter opens when every one of its requests is done, not the second.
+- A lord in its hall is drawn in its clan's colour, as its name and its mark on the map are, where all four were gold.
 
 ### Fixed
 - The keepsakes on a choice screen are gold from top to tip, and all three the same gold: they were tinted by boxes laid over the drawing, so the gold stopped at a straight line and each one's tip, which sits down inside its stand's rim, stayed white, and a glint that went from one to the next lit one of them a different gold whichever card was picked. What lies on the stands and the stands are drawings of their own now (`keepsake_things`, `keepsake_stands` in `tools/art/source/events.png`), and the one that is lit is the one the choice is on.
 - The picture of what the walk has stopped at (the keepsakes, the camp fire, the gate, the stairs, the Last Door, the way out) is part of the game's picture: it was drawn on a layer over the picture, above the glow and the scanlines, so it came out clean and flat against everything behind it. The choices still lay it out (`ChoicePopup.art`), and the layer inside the picture draws it (`Overlay.event_art`), with the dark that falls behind a choice.
 - `tools/event_shots.gd` and `tools/clan_shots.gd` take their pictures again: a new run comes up under its premise's story picture, which holds the game still, so every shot was of that picture and the walk never reached what it was to stop at. Both tools send a story picture away as a key would.
+- Damaged saves are marked in the slot list. Continue skips them and offers the newest readable save instead.
+- The save manager prevents unreadable saves from being copied over good ones.
+- The peaceful and clan-request autopilots share the same fight-menu choice and skip SPARE when the game has disabled it. The named-kin spare favour uses the same enabled-row lookup while still taking SPARE regardless of odds.
+
+## [0.9.7] — 2026-12-01
+
+### Fixed
+- A heavy blow asks for a steadier hand (#163).
+- A swing that missed keeps its faith, and the warmth banner fits (#297).
+- The heavy mark's words follow its 550 ms bar (#295/#298).
+- A run's flow is freed when the game closes, and an unimported asset says so once (#286).
+- Butchering a friend costs what it should (#306).
+- The keepsakes are gold to the tip, and a choice's picture is the picture's own (#305).
+- Dialogue answer selection odds pinned by test (#315).
+
+### Added
+- Choices matter: the dragon question, a peaceful WIN HEAVY, loyalty in the log, clan favour, cold halls (#292/#294).
 
 ## [0.9.6] - 2026-11-24
 
@@ -665,7 +691,8 @@ Donjon moves from the browser to Godot. The web version's last changes, made jus
 - `npm test`: tests for the view geometry (`crawler/test/render.test.js`) and music mood switching (`crawler/test/ambient.test.js`).
 
 <!-- No v0.5.3 tag exists yet, so that version has no compare link; add it when the tag is cut. -->
-[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.9.6...main
+[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.9.7...main
+[0.9.7]: https://github.com/game-design-projects/final-project/compare/v0.9.6...v0.9.7
 [0.9.6]: https://github.com/game-design-projects/final-project/compare/v0.9.5...v0.9.6
 [0.9.5]: https://github.com/game-design-projects/final-project/compare/v0.9.4...v0.9.5
 [0.9.4]: https://github.com/game-design-projects/final-project/compare/v0.9.3...v0.9.4
