@@ -112,18 +112,20 @@ static func _place_lord(f, walk: Dictionary, hall: Vector2i, lord: Dictionary) -
 
 
 ## The clans' askers (rules/envoys.gd), each at a place of its own drawn from the askers' generator once everything else is
-## down, so the floor's own draws, and so its layout, are what its seed always made.
-static func _place_envoys(f, walk: Dictionary, hall: Vector2i, clans: Array) -> void:
+## down, so the floor's own draws, and so its layout, are what its seed always made. `asking` names a request for each (its
+## own clan member asks it), or a clan (its asker, with everything the clan wants).
+static func _place_envoys(f, walk: Dictionary, hall: Vector2i, asking: Array) -> void:
 	var erng := Rng.new(Rng.offset(int(f.seed_value), Envoys.SEED))
 	var stood := {}
 	for m in f.monsters: # they are here already, and `reserved()` does not know them
 		stood[m.cell] = true
-	for clan in clans:
-		var cell: Variant = Secrets.place_trader(erng, f, walk, hall, stood)
+	for i in asking.size():
+		var what = asking[i]
+		var cell: Variant = Secrets.place_asker(erng, f, walk, hall, i, asking.size(), stood)
 		if cell == null:
-			print("floor: no place for the asker of %s" % clan)
+			print("floor: no place for the asker of %s" % what)
 			continue
-		f.envoys.append(Envoys.figure(str(clan), cell))
+		f.envoys.append(Envoys.figure(str(what), cell) if Envoys.is_clan(str(what)) else Envoys.asker(str(what), cell))
 		stood[cell] = true
 
 

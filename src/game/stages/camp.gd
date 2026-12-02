@@ -2,6 +2,8 @@
 ## turn, and no monster moves while you sit. Butchering asks once more, with NO picked first.
 extends "res://src/game/stages/list_stage.gd"
 
+const Envoy = preload("res://src/game/stages/envoy.gd")
+const Envoys = preload("res://src/rules/envoys.gd")
 const Experience = preload("res://src/rules/experience.gd")
 const Items = preload("res://src/rules/items.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
@@ -79,7 +81,7 @@ func pick(flow, index: int) -> void:
 			_asking = act[1]
 			s.selected = 0
 		"butcher":
-			_butcher(flow, act[1])
+			await _butcher(flow, act[1])
 			_asking = null
 			s.selected = 0
 		"cancel":
@@ -116,6 +118,11 @@ func _butcher(flow, ally) -> void:
 		lines.append(State.sys_line(Survival.line("witness") % w.name))
 		_left(flow, w)
 	lines.append_array(_told(done.told))
+	if flow.feature("clan-requests") and not s.testing and not s.practice:
+		for id in Envoys.butchered(s, str(ally.species)): # somebody asked for exactly this (rules/envoys.gd)
+			var r := Envoys.request(id)
+			lines.insert(1, State.speech(Envoys.asker_name(r), str(r.done)))
+			await Envoy.finished(flow, r, [], false)
 	s.say(lines.slice(0, 2)) # the log has room for two
 
 

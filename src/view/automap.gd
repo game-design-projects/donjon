@@ -212,7 +212,7 @@ func secret_marks() -> Array:
 		out.append({"rect": Rect2(Vector2(f.quester.cell) * s + Vector2.ONE, Vector2.ONE * (s - 2.0)), "color": Palette.YOU})
 	for e in f.envoys: # a clan's asker, or in its hall the lord
 		if state.seen.has(e.cell) and _in_window(e.cell):
-			out.append({"rect": Rect2(Vector2(e.cell) * s + Vector2.ONE, Vector2.ONE * (s - 2.0)), "color": Palette.MERCY if e.get("lord", false) else Palette.YOU})
+			out.append({"rect": Rect2(Vector2(e.cell) * s + Vector2.ONE, Vector2.ONE * (s - 2.0)), "color": Palette.of_species(str(e.species)) if e.get("lord", false) else Palette.YOU})
 	if not f.lore.is_empty() and state.seen.has(f.lore.cell) and _in_window(f.lore.cell):
 		out.append({"rect": _edge(f.lore.cell, f.lore.side, LORE_EDGE), "color": Palette.DIM if f.lore.read else Palette.MERCY})
 	return out

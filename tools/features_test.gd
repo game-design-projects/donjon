@@ -3,6 +3,7 @@
 ##   godot --headless --path . -s res://tools/features_test.gd -- nosave nosound
 extends "res://tools/test_base.gd"
 
+const Achievements = preload("res://src/rules/achievements.gd")
 const Ally = preload("res://src/game/ally.gd")
 const Dice = preload("res://src/utils/dice.gd")
 const Allies = preload("res://src/rules/allies.gd")
@@ -42,6 +43,7 @@ const Skills = preload("res://src/rules/skills.gd")
 const Social = preload("res://src/rules/social.gd")
 const ClanHall = preload("res://src/rules/clan_hall.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
+const QuestBar = preload("res://src/view/quest_bar.gd")
 const Lords = preload("res://src/rules/lords.gd")
 const Words = preload("res://src/mind/words.gd")
 const Requests = preload("res://src/rules/requests.gd")
@@ -3155,42 +3157,71 @@ func _asking(start: int, kind: String) -> Variant:
 	return null
 
 
-## The clans' askers (clan-requests, rules/envoys.gd): two stand on every floor, each with its clan's two requests; a request is
-## done at its asker or wherever it happens, pays, and pleases its clan; two done open the clan's teleporter at the stairs, to
-## the hall where its lord stands among its own, off the run's count.
+## The clans' requests (clan-requests, rules/envoys.gd): each is asked by a clan member of its own, and the run spreads them
+## over its floors, toward the clans at home in each; a request is done at an asker or wherever it happens, pays, and pleases
+## its clan; all of a clan's done open its teleporter at the stairs, to the hall where its lord stands among its own, off the
+## run's count.
 func _clan_requests() -> void:
-	# the words: four askers, two requests each, of kinds the rules know, and a hall and a piece for each lord
+	# the words: four clans, a handful of requests each, of kinds the rules know, and a hall and a piece for each lord
 	var t: Dictionary = Envoys.table()
 	var ids := {}
 	_check(Envoys.clans().size() == 4 and Envoys.clans().all(func(c): return Clans.is_clan(c) and Lords.table().lords.has(c)), "every clan with a lord has an asker (%s)" % [Envoys.clans()])
 	for clan in Envoys.clans():
 		var e: Dictionary = Envoys.entry(clan)
 		_check(Clans.of(str(e.species)) == clan and str(e.name) != "" and not Floors.biome_named(str(e.hall.biome)).is_empty() and e.lord_says.size() >= 1, "%s's asker is one of its own, with a hall and a piece for its lord" % clan)
-		_check(e.requests.size() == int(t.need), "%s has as many requests as open its teleporter" % clan)
+		_check(e.requests.size() >= 4 and Envoys.needed(clan) == e.requests.size(), "%s has its handful of requests, and all of them open its teleporter (%d)" % [clan, e.requests.size()])
+		var askers := {}
 		for r in e.requests:
 			ids[str(r.id)] = true
-			var need := ["label", "sub", "ask", "wait", "done"] + (["fail", "sounds"] if str(r.kind) == "say" else []) + (["give", "ready"] if str(r.kind) in Envoys.GIVEN_AT else []) + (["answer", "sounds"] if str(r.kind) == "ask_dragon" else [])
+			askers[str(r.who)] = true
+			var need := ["who", "label", "sub", "ask", "wait", "done"] + (["fail", "sounds"] if str(r.kind) == "say" else []) + (["give", "ready"] if str(r.kind) in Envoys.GIVEN_AT else []) + (["answer", "sounds"] if str(r.kind) in Envoys.TOLD else []) + (["species"] if str(r.kind) in ["tell", "bring", "company", "slay", "escort", "butcher"] else []) + (["to", "answer"] if str(r.kind) == "escort" else []) + (["count"] if str(r.kind) in ["slay", "gold"] else [])
 			_check_quietly(str(r.kind) in Envoys.KINDS and need.all(func(k): return str(r.get(k, "")) != "") and Envoys.request(str(r.id)).clan == clan, "%s says everything a %s needs" % [r.id, r.kind])
 			for key in ["ask", "wait", "done", "fail", "ready", "answer"]:
 				if r.has(key):
 					_check_quietly(Hud.log_fits([State.speech(str(e.name), str(r[key]))], 760.0) == 1, "%s's %s has room in the log" % [r.id, key])
-	_check(ids.size() == 8, "eight requests, each with an id of its own")
+		_check(askers.size() == e.requests.size(), "and each is asked by a clan member with a name of its own (%s)" % str(askers.keys()))
+	_check(ids.size() == 19, "nineteen requests, each with an id of its own (%d)" % ids.size())
 
-	# who stands where: two clans a floor, never the same clan twice, and every clan on two of the first four floors
+	# who stands where: every request on one floor before the last, the floors' shares even, and a floor leaning to the clans at home there
+	var run_floors := int(Content.table("floors").run_floors)
 	for seed_value in range(1, 11):
-		var times := {}
-		for depth in range(1, 5):
-			var here: Array = Envoys.on_floor(seed_value, depth)
-			_check_quietly(here.size() == 2 and here[0] != here[1], "seed %d B%dF has two clans' askers (%s)" % [seed_value, depth, here])
-			for clan in here:
-				times[clan] = int(times.get(clan, 0)) + 1
-		_check_quietly(times.size() == 4 and times.values().all(func(n): return n == 2), "seed %d: every clan's asker is met twice by B4F (%s)" % [seed_value, times])
-	_check(Envoys.on_floor(3, 2) == Envoys.on_floor(3, 2), "the same run has the same askers")
+		var plan: Array = Envoys.schedule(seed_value)
+		var all := {}
+		var sizes := []
+		var at_home := 0
+		for depth in range(1, plan.size() + 1):
+			sizes.append(plan[depth - 1].size())
+			var weights: Dictionary = Floors.biome(seed_value, depth).weights
+			for id in plan[depth - 1]:
+				all[id] = true
+				if float(weights.get(str(Envoys.entry(Envoys.request(id).clan).species), 1.0)) >= 2.0:
+					at_home += 1
+		_check_quietly(plan.size() == run_floors - 1 and all.size() == ids.size(), "seed %d: every request is asked once, on a floor before the last (%d on %d floors)" % [seed_value, all.size(), plan.size()])
+		_check_quietly(int(sizes.max()) - int(sizes.min()) <= 1, "seed %d: the floors share them evenly (%s)" % [seed_value, sizes])
+		_check_quietly(at_home * 2 > ids.size(), "seed %d: most are asked where their clan is at home (%d of %d)" % [seed_value, at_home, ids.size()])
+	_check(Envoys.schedule(3) == Envoys.schedule(3), "the same run has the same askers")
 	var flow = _flow(7)
 	await flow.new_run()
 	var s = flow.state
 	var f = s.floor_map
-	_check(f.envoys.size() == 2 and f.quester.is_empty(), "a floor has its two askers, and no stray one (%d)" % f.envoys.size())
+	var first: Array = Envoys.schedule(s.run_seed)[0]
+	_check(Envoys.due(s, 1) == first and f.envoys.size() == first.size() and f.quester.is_empty(), "a floor has an asker for each request of its share, and no stray one (%d of %d)" % [f.envoys.size(), first.size()])
+	_check(f.envoys.all(func(e): return str(e.request) in first and str(e.name) == str(Envoys.request(str(e.request)).who) and str(e.clan) == str(Envoys.request(str(e.request)).clan)), "each is the clan member who asks it")
+	var apart := 0
+	for a in f.envoys:
+		for b in f.envoys:
+			apart = maxi(apart, absi(a.cell.x - b.cell.x) + absi(a.cell.y - b.cell.y))
+	_check(apart >= f.size / 3, "and they are spread over the floor, not stood together (%d cells apart on a floor of %d)" % [apart, f.size])
+	var later = State.new()
+	later.run_seed = s.run_seed
+	Envoys.take(later, str(first[0]))
+	Envoys.finish(later, str(first[1]))
+	var second: Array = Envoys.due(later, 2)
+	var first_kind := str(Envoys.request(str(first[0])).kind)
+	var own: Array = Envoys.schedule(s.run_seed)[1]
+	var again: Array = second.slice(own.size())
+	_check(second.slice(0, own.size()) == own and not again.is_empty() and again.all(func(id): return first.has(id)) and second.size() == int(t.per_floor_most), "the next floor has its own share, and asks again what the one above still has, as many as there is room for (%s)" % str(second))
+	_check(not second.has(str(first[1])) and (first_kind in Envoys.AT_ASKER or not second.has(str(first[0]))) and Envoys.due(later, run_floors).all(func(id): return not Envoys.is_done(later, id)) and not Envoys.due(later, run_floors).is_empty(), "never what is done, nor what is taken and done elsewhere; and the last floor has only what is still to be had")
 	_check(f.envoys.all(func(e): return f.is_open(e.cell) and f.monster_at(e.cell) == null and e.cell != f.start and e.cell != f.stairs and f.in_the_way(e.cell)), "each on an open cell of its own, which a route goes round")
 	_check(f.lore.is_empty() or f.envoys.all(func(e): return e.cell != f.lore.cell), "and never on the writing")
 	var plain = _flow(7, ["no-clan-requests"])
@@ -3198,7 +3229,7 @@ func _clan_requests() -> void:
 	_check(plain.state.floor_map.envoys.is_empty() and plain.state.floor_map.grid == f.grid and plain.state.floor_map.monsters.map(func(m): return [m.cell, m.kind]) == f.monsters.map(func(m): return [m.cell, m.kind]) and plain.state.floor_map.stairs == f.stairs, "no-clan-requests: none, and the floor is laid out the same")
 	_use()
 	var kept = State.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
-	_check(kept != null and kept.floor_map.envoys.size() == 2 and kept.floor_map.envoys[0].cell == f.envoys[0].cell and str(kept.floor_map.envoys[0].clan) == str(f.envoys[0].clan), "a save keeps the askers where they stand")
+	_check(kept != null and kept.floor_map.envoys.size() == f.envoys.size() and kept.floor_map.envoys[0].cell == f.envoys[0].cell and str(kept.floor_map.envoys[0].clan) == str(f.envoys[0].clan) and str(kept.floor_map.envoys[0].request) == str(f.envoys[0].request), "a save keeps the askers where they stand, and what each asks")
 	var bad: Dictionary = s.to_dict()
 	bad.floor.envoys[0].clan = "nobody"
 	_check(State.from_dict(JSON.parse_string(JSON.stringify(bad))) == null, "and one with an asker of no clan is refused")
@@ -3208,6 +3239,19 @@ func _clan_requests() -> void:
 	_check(Envoys.passes(Words.sounds_like("i am a rock. i sit. i am a rock.", "monotone")) and not Envoys.passes(Words.sounds_like("HELLO there!!", "monotone")) and not Envoys.passes(Words.sounds_like("hi", "monotone")), "monotone is flat, and long enough to hear")
 	_check(Envoys.passes(Words.sounds_like("do you like slimes?", "likes_slimes")) and not Envoys.passes(Words.sounds_like("do you like gold?", "likes_slimes")), "asking a dragon about slimes names slimes")
 	_check(is_equal_approx(await LocalMind.new().sounds_like("hisssssssss", "hiss"), 1.0) and is_equal_approx(await SeededMind.new(Rng.new(1)).sounds_like("hisssssssss", "hiss"), 1.0), "the local and the seeded mind judge it by that rule")
+
+	var heard := func(text: String, what: String) -> bool: return Envoys.passes(Words.sounds_like(text, what))
+	_check(heard.call("bloop", "slime_sound") and heard.call("BLOOOORP blub", "slime_sound") and heard.call("squelch", "slime_sound") and not heard.call("hello there", "slime_sound"), "a slime sound is a bloop or a blorp, not words")
+	_check(heard.call("a huge golden dragon", "dragon_praise") and not heard.call("a dragon", "dragon_praise"), "a dragon described wants an adjective worth it")
+	_check(heard.call("a diamond crown", "expensive_theft") and heard.call("1,000,000 coins", "expensive_theft") and not heard.call("a sock", "expensive_theft"), "an expensive theft names something dear, or a big price")
+	_check(heard.call("yes, I love it", "likes_dungeon") and not heard.call("no", "likes_dungeon") and not heard.call("I don't like it", "likes_dungeon"), "liking the dungeon is a yes with no no in it")
+	_check(heard.call("900 kg", "heavy_weight") and heard.call("as heavy as a mountain", "heavy_weight") and heard.call("2 tons", "heavy_weight") and not heard.call("60", "heavy_weight"), "heavy is a big number, or a mountain")
+	_check(heard.call("you are so cute", "nice") and not heard.call("you are ugly", "nice") and not heard.call("where are the stairs", "nice"), "nice is a kind word and no unkind one")
+	_check(heard.call("snakes can breathe fire", "snake_lie") and not heard.call("snakes are fine", "snake_lie") and not heard.call("rocks are scary", "snake_lie"), "a lie about snakes names them, and makes them frightening")
+	for clan in Envoys.clans():
+		for r in Envoys.entry(clan).requests:
+			if r.has("sounds"):
+				_check_quietly(JevMind.SOUNDS.has(str(r.sounds)) and Words.sounds_like("", str(r.sounds)) <= 1.0, "%s listens for something both minds know (%s)" % [r.id, r.sounds])
 
 	# the rules of each kind, on a bare run
 	var run := State.new()
@@ -3231,7 +3275,10 @@ func _clan_requests() -> void:
 	run.gold = 50
 	_check(Envoys.status(run, Envoys.request("crew_gold")) == "ready", "50 is")
 	var opened: Dictionary = Envoys.finish(run, "crew_gold")
-	_check(opened.opened == "crew" and run.gates == ["crew"] and Envoys.ways(run) == ["crew"] and str(Envoys.way("crew").label).contains("THE CREW") and Envoys.way("crew").hall == "crew", "the second done for a clan opens its teleporter (%s)" % str(Envoys.way("crew")))
+	_check(opened.opened == "" and run.gates.is_empty(), "two done of the Crew's four don't open its teleporter yet")
+	Envoys.finish(run, "crew_stole")
+	opened = Envoys.finish(run, "crew_likes")
+	_check(opened.opened == "crew" and run.gates == ["crew"] and Envoys.ways(run) == ["crew"] and str(Envoys.way("crew").label).contains("THE CREW") and Envoys.way("crew").hall == "crew", "the last one done for a clan opens its teleporter (%s)" % str(Envoys.way("crew")))
 	var rock := Monster.new()
 	rock.species = "rock"
 	rock.strikes = {"heavy": 2}
@@ -3266,57 +3313,102 @@ func _clan_requests() -> void:
 	var cleaned = State.from_dict(JSON.parse_string(JSON.stringify(run_saved)))
 	_check(cleaned != null and cleaned.errands.keys() == ["coil_hiss"] and int(cleaned.errands.coil_hiss.n) <= 999 and cleaned.gates == ["crew"], "and what is not a request of ours is dropped (%s, %s)" % [str(cleaned.errands), str(cleaned.gates)])
 
+	# the kinds done away from an asker: said to a slime or a bandit, a slime walked up to a dragon, a slime made a meal of, bandits fallen on
+	var away := State.new()
+	var slime_foe := Monster.new()
+	slime_foe.species = "slime"
+	var bandit_foe := Monster.new()
+	bandit_foe.species = "bandit"
+	Envoys.take(away, "coil_nice")
+	_check(Envoys.to_ask(away, slime_foe).get("id", "") == "coil_nice" and Envoys.to_ask(away, bandit_foe).is_empty(), "the Coil's kind word is for a slime, and nobody else")
+	Envoys.take(away, "coil_lie")
+	_check(Envoys.to_ask(away, bandit_foe).get("id", "") == "coil_lie", "and its lie is for a bandit")
+	Envoys.take(away, "burrow_escort")
+	_check(Envoys.to_escort(away, dragon).is_empty(), "a dragon met with no slime at your side finishes nothing")
+	away.allies = [Ally.make("slime", "GLOP", 60.0)]
+	_check(Envoys.to_escort(away, dragon).get("request", {}).get("id", "") == "burrow_escort" and Envoys.to_escort(away, dragon).friend.name == "GLOP" and Envoys.to_escort(away, slime_foe).is_empty(), "with one, the dragon is who it was taken to")
+	_check(Envoys.butchered(away, "slime").is_empty(), "a slime eaten before the Old Stone asks doesn't count")
+	Envoys.take(away, "old_stone_eat")
+	_check(Envoys.butchered(away, "slime") == ["old_stone_eat"] and Envoys.butchered(away, "bandit").is_empty(), "asked, a slime made a meal of is what it wanted, and only a slime")
+	Envoys.take(away, "old_stone_fall")
+	for i in 4:
+		Envoys.slain(away, bandit_foe)
+	_check(Envoys.board(away).filter(func(c): return c.clan == "old_stone")[0].quests.any(func(q): return q.label == "FALL ON FIVE BANDITS" and q.tally == "4/5") and Envoys.slain(away, bandit_foe) == ["old_stone_fall"], "five bandits fallen on are counted on the quest bar, and the fifth finishes it")
+	_check(QuestBar.rows(State.new()).is_empty() and QuestBar.rows(away)[0].kind == "title" and QuestBar.height_of(QuestBar.rows(away)) > QuestBar.PAD * 2.0, "the quest bar is nothing until a request is taken, then a title and its rows")
+
 	# at the asker: its lines, taking one, typing to it, handing over gold and a friend
-	var coil := Envoys.figure("coil", f.envoys[0].cell)
-	await flow.go("envoy", {"who": coil})
-	_check(s.stage == "envoy" and s.menu.size() == 3 and s.menu[0].label == "BRING A BANDIT" and s.menu[1].label == "HISS AT IT" and s.lines.size() == 2 and str(s.lines[0].who) == "SISSEL", "the Coil's asker has a line for each request, and a way out (%s)" % str(s.menu.map(func(row): return row.label)))
-	await flow.press("2")
+	var asp := Envoys.asker("coil_hiss", f.envoys[0].cell)
+	await flow.go("envoy", {"who": asp})
+	_check(s.stage == "envoy" and s.menu.size() == 2 and s.menu[0].label == "HISS AT IT" and s.lines.size() == 1 and str(s.lines[0].who) == "ASP", "a clan member asks its own request and nothing else, and leaves a way out (%s)" % str(s.menu.map(func(row): return row.label)))
+	await flow.press("1")
 	_check(s.stage == "envoy_say" and Envoys.is_taken(s, "coil_hiss") and Transitions.TYPING.has(s.stage), "HISS AT IT is taken, and wants it typed (%s)" % s.stage)
 	await flow.submit_text("hiss")
 	_check(s.stage == "explore" and not Envoys.is_done(s, "coil_hiss") and s.lines.any(func(l): return str(l.text).contains("leak")), "a short hiss won't do, and it says so (%s)" % s.stage)
-	await flow.go("envoy", {"who": coil})
-	_check(s.menu[1].label == "HISS AT IT", "it can be tried again")
-	await flow.press("2")
+	await flow.go("envoy", {"who": asp})
+	_check(s.menu[0].label == "HISS AT IT", "it can be tried again")
+	await flow.press("1")
 	var hp_before: int = s.hp
 	await flow.submit_text("hissssssssssss")
 	_check(s.stage == "explore" and Envoys.is_done(s, "coil_hiss") and s.gates.is_empty() and s.lines.any(func(l): return str(l.text).contains("THAT isss a hisss")), "a long one does: done, paid, and one more for the Coil's teleporter (%s)" % s.stage)
 	_check(s.hp >= hp_before, "and nothing is lost by it")
-	await flow.go("envoy", {"who": coil})
-	_check(s.menu.size() == 2 and s.menu[0].label == "BRING A BANDIT", "the asker has one request left")
+	await flow.go("envoy", {"who": asp})
+	_check(s.menu.size() == 1 and s.menu[0].label == "LEAVE", "an asker whose request is done only lets you go")
+	await flow.press("cancel")
+	var board: Array = Envoys.board(s)
+	_check(board.size() == 1 and board[0].clan == "coil" and int(board[0].done) == 1 and int(board[0].of) == 5 and board[0].quests.is_empty() and not board[0].open, "the quest bar has the Coil, one done of five (%s)" % str(board))
+	# a friend shown stays; one asked for is taken; and any asker of the clan will finish what another one asked
+	var vesper := Envoys.asker("coil_company", f.envoys[0].cell)
+	await flow.go("envoy", {"who": vesper})
+	_check(s.menu[0].label == "SHOW IT A FRIEND" and s.lines.any(func(l): return str(l.text).contains("go away")), "with nobody it likes at your side, the Coil's VESPER sends you off (%s)" % str(s.lines.map(func(l): return l.text)))
+	await flow.press("1")
+	_check(s.stage == "explore" and Envoys.is_taken(s, "coil_company") and Envoys.board(s)[0].quests.map(func(q): return q.label) == ["SHOW IT A FRIEND"], "taking it goes back to the walk, and the quest bar has it")
+	s.allies = [Ally.make("slime", "GLOP", 60.0)]
+	await flow.go("envoy", {"who": asp})
+	_check(s.menu.size() == 2 and s.menu[0].label == "SHOW IT GLOP", "another of the Coil will see the friend too (%s)" % str(s.menu.map(func(row): return row.label)))
+	await flow.press("1")
+	_check(s.stage == "explore" and s.allies.size() == 1 and Envoys.is_done(s, "coil_company") and s.lines.any(func(l): return str(l.text).contains("impressed")), "the friend is shown and stays, and the request is done (%s)" % str(s.lines.map(func(l): return l.text)))
+	s.allies = []
+	Envoys.finish(s, "coil_nice")
+	Envoys.finish(s, "coil_lie")
+	_check(s.gates.is_empty() and int(Envoys.board(s)[0].done) == 4, "four of the Coil's five done, and its teleporter is still shut")
+	var sissel := Envoys.asker("coil_bring", f.envoys[0].cell)
+	await flow.go("envoy", {"who": sissel})
+	_check(s.menu.size() == 2 and s.menu[0].label == "BRING A BANDIT" and str(s.lines[0].who) == "SISSEL", "the last one is SISSEL's")
 	await flow.press("1")
 	_check(s.stage == "explore" and Envoys.is_taken(s, "coil_bring"), "taking it goes back to the walk")
 	s.allies = [Ally.make("bandit", "JINKS", 60.0)]
-	await flow.go("envoy", {"who": coil})
+	await flow.go("envoy", {"who": sissel})
 	_check(s.menu[0].label == "HERE IS JINKS", "with a bandit at your side the line hands it over (%s)" % s.menu[0].label)
 	await flow.press("1")
-	_check(s.stage == "explore" and s.allies.is_empty() and Envoys.is_done(s, "coil_bring") and s.gates == ["coil"], "the bandit is lectured and storms off, and the Coil's teleporter is open (%s)" % str(s.gates))
+	_check(s.stage == "explore" and s.allies.is_empty() and Envoys.is_done(s, "coil_bring") and s.gates == ["coil"], "the bandit is lectured and storms off, and with every request done the Coil's teleporter is open (%s)" % str(s.gates))
 	_check(s.lines.any(func(l): return str(l.text).contains("hunting")) and s.lines.any(func(l): return str(l.text).contains("storms off")) and s.lines.any(func(l): return str(l.text).contains("WILL SEE YOU")), "and the log says all of it (%s)" % str(s.lines.map(func(l): return l.text)))
-	await flow.go("envoy", {"who": coil})
+	_check(Envoys.board(s)[0].open and QuestBar.rows(s).any(func(row): return row.kind == "clan" and str(row.right) == str(t.bar.open)), "and the quest bar says its teleporter is open")
+	await flow.go("envoy", {"who": Envoys.figure("coil", f.envoys[0].cell)})
 	_check(s.menu.size() == 1 and s.menu[0].label == "LEAVE", "an asker with nothing left only lets you go")
 	await flow.press("cancel")
-	var crew := Envoys.figure("crew", f.envoys[0].cell)
-	await flow.go("envoy", {"who": crew})
-	await flow.press("2")
+	var filch := Envoys.asker("crew_gold", f.envoys[0].cell)
+	await flow.go("envoy", {"who": filch})
+	await flow.press("1")
 	s.gold = 60
-	await flow.go("envoy", {"who": crew})
-	_check(s.menu[1].label == "HAND OVER 50 GOLD", "fifty gold in the purse and the line hands it over (%s)" % s.menu[1].label)
-	await flow.press("2")
+	await flow.go("envoy", {"who": filch})
+	_check(s.menu[0].label == "HAND OVER 50 GOLD", "fifty gold in the purse and the line hands it over (%s)" % s.menu[0].label)
+	await flow.press("1")
 	_check(s.gold == 60 - 50 + int(t.pays.gold) and Envoys.is_done(s, "crew_gold") and s.lines.any(func(l): return str(l.text).contains("definitely stole it")), "the fifty is gone, the request pays, and the asker says where it thinks it came from (%d gold)" % s.gold)
 
 	# a fight menu with no HEAVY strikes still has the Old Stone's request, and asks it the way that menu can do (#288)
-	var slate := Envoys.figure("old_stone", f.envoys[0].cell)
+	var slate := Envoys.asker("old_stone_heavy", f.envoys[0].cell)
 	var no_heavy = _flow(7, ["no-heavy-strike"])
 	await no_heavy.new_run()
 	await no_heavy.go("envoy", {"who": slate})
 	var still_row = no_heavy.state.menu.filter(func(row): return str(row.label) == "WIN HEAVY")
-	_check(no_heavy.state.menu.size() == 3 and still_row.size() == 1 and str(still_row[0].sub).contains("without striking") and not str(still_row[0].sub).contains("HEAVY"), "no-heavy-strike: the Old Stone asks for a fight ended without a strike (%s)" % str(no_heavy.state.menu))
+	_check(no_heavy.state.menu.size() == 2 and still_row.size() == 1 and str(still_row[0].sub).contains("without striking") and not str(still_row[0].sub).contains("HEAVY"), "no-heavy-strike: the Old Stone asks for a fight ended without a strike (%s)" % str(no_heavy.state.menu))
 	var skilled = _flow(7, ["skill-combat"])
 	await skilled.new_run()
 	await skilled.go("envoy", {"who": slate})
 	_check(skilled.state.menu.any(func(row): return str(row.label) == "WIN HEAVY" and not str(row.sub).contains("HEAVY")), "and so in skill-combat, whose menu has no HEAVY (%s)" % str(skilled.state.menu.map(func(row): return str(row.sub))))
 	_use()
 	await flow.go("envoy", {"who": slate})
-	_check(s.menu.size() == 3 and s.menu[0].label == "WIN HEAVY" and str(s.menu[0].sub).contains("HEAVY strikes"), "where HEAVY is, it asks for both ways (%s)" % str(s.menu.map(func(row): return str(row.sub))))
+	_check(s.menu.size() == 2 and s.menu[0].label == "WIN HEAVY" and str(s.menu[0].sub).contains("HEAVY strikes"), "where HEAVY is, it asks for both ways (%s)" % str(s.menu.map(func(row): return str(row.sub))))
 	await flow.press("cancel")
 
 	# away from the asker: a fight won heavy, and a dragon asked
@@ -3339,6 +3431,28 @@ func _clan_requests() -> void:
 	await flow.go("talk")
 	await flow.submit_text("do you like slimes?")
 	_check(Envoys.is_done(s, "burrow_ask") and s.lines.any(func(l): return str(l.text).contains("desperate for attention")), "a dragon asked whether it likes slimes answers, and the Burrow's request is done (%s)" % s.stage)
+
+	# the Burrow's fans: a slime walked up to a dragon is eaten, the request is done, and the run has a trophy for it
+	var fans = _flow(7)
+	await fans.new_run()
+	var fs = fans.state
+	var eaten_events := []
+	fans.happened.connect(func(name, data): if name == "escort_eaten": eaten_events.append(data))
+	Envoys.take(fs, "burrow_escort")
+	fs.allies = [Ally.make("slime", "GLOP", 60.0), Ally.make("rock", "TOR", 60.0)]
+	await fans.go("intro", {"foe": fs.floor_map.monsters.filter(func(x): return x.boss).front()})
+	_check(Envoys.is_done(fs, "burrow_escort") and fs.allies.map(func(a): return a.name) == ["TOR"] and fs.lines.any(func(l): return str(l.text).contains("fifth person")), "the dragon says it is the fifth time, and the slime is gone (%s)" % str(fs.lines.map(func(l): return l.text)))
+	_check(eaten_events.size() == 1 and Achievements.earned_by("escort_eaten", eaten_events[0], fs) == ["dragon_snack"] and Achievements.known("dragon_snack"), "and that is an achievement of its own")
+	var eater = _flow(7)
+	await eater.new_run()
+	Envoys.take(eater.state, "old_stone_eat")
+	eater.state.allies = [Ally.make("slime", "GLOP", 60.0)]
+	await eater.go("camp")
+	var butcher_row: int = eater.state.menu.map(func(row): return str(row.label)).find("BUTCHER GLOP")
+	await eater.press(str(butcher_row + 1))
+	await eater.press("2") # YES
+	_check(Envoys.is_done(eater.state, "old_stone_eat") and eater.state.allies.is_empty(), "a slime made a meal of at camp finishes the Old Stone's request (%s, %s)" % [eater.state.stage, str(eater.state.menu.map(func(row): return row.label))])
+	_use()
 
 	# #287: a champion can't be run from, so a line that misses the Burrow's question is not the fight's one line
 	var asking = _flow(7)
@@ -3427,7 +3541,7 @@ func _clan_requests() -> void:
 	await to_hall.press("up")
 	_check(hs.stage == "end" and not hs.run_over and not hs.menu.any(func(row): return str(row.label).contains("TELEPORTER")), "the hall's stairs offer the ways down, and no teleporter twice (%s)" % str(hs.menu.map(func(row): return row.label)))
 	await to_hall.press("1")
-	_check(hs.stage == "explore" and hs.visiting == "" and hs.depth == depth_before + 1 and hs.floor_map.envoys.size() == 2, "and lead down to the next floor of the run (B%dF)" % hs.depth)
+	_check(hs.stage == "explore" and hs.visiting == "" and hs.depth == depth_before + 1 and hs.floor_map.envoys.size() == Envoys.due(hs, hs.depth).size() and not hs.floor_map.envoys.is_empty(), "and lead down to the next floor of the run (B%dF)" % hs.depth)
 	_use()
 
 

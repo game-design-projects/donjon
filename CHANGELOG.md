@@ -5,9 +5,16 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Eleven more requests from the clans (the owner's design): say something nice to a slime, show the Coil a slime or a snake in your party, lie to a bandit about snakes, make a slime sound, take a slime to a dragon (it is eaten, and that is the achievement SLIME EATEN BY A DRAGON), describe an amazing dragon, brag about the most expensive thing you stole, say whether you like the dungeon, say how heavy you are, fall on five bandits, eat a slime.
+- A quest bar in the picture's top left corner: the requests you took, clan by clan in the clan's colour, how many of each clan's are done, and when its teleporter is open.
 - The headless rules suite checks the 15% dialogue-answer cutoff, how the remaining answers are weighted, and the fallback when all answers are below the cutoff.
 - The headless rules suite checks both sides of the FIGHT and HEAVY bars just inside and outside their critical and miss cutoffs.
 - The autopilot takes the clans' askers' requests and does them (#259, `tools/autoplay.gd`), and `tools/favours_test.sh` plays four seeds as the game ships: requests taken and paid, a teleporter walked through, a lord heard out.
+
+### Changed
+- A clan's requests are no longer all asked by one asker met twice: each is asked by a clan member of its own, and the run spreads the nineteen over the floors before the last, along each floor's walk and mostly where the clan is at home. One walked past is asked again further down, and any asker of a clan finishes what another one asked.
+- A clan's teleporter opens when every one of its requests is done, not the second.
+- A lord in its hall is drawn in its clan's colour, as its name and its mark on the map are, where all four were gold.
 
 ### Fixed
 - Damaged saves are marked in the slot list. Continue skips them and offers the newest readable save instead.
