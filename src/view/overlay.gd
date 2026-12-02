@@ -863,15 +863,65 @@ func _charms() -> void:
 	var cards := charm_rows()
 	if cards.is_empty():
 		return
-	_text(_title, "PARTY", Vector2(10, BOX_Y + 8.0), 7, Palette.DIM)
+	_party_heading("PARTY", BOX_Y + 8.0, 7)
 	var worth := ""
 	if state.party_size() > 0: # a friend who isn't a monster lends no strength
 		worth = "+%d STRIKE" % state.party_size()
 		if state.dodge != null and state.dodge.guard > 0: # no dodge, nothing to guard against
 			worth += " -%d HURT" % state.dodge.guard
-	_text(_title, worth, Vector2(10, BOX_Y + 17.0), 6, Palette.DIM)
+	_party_heading(worth, BOX_Y + 17.0, 6)
 	for i in cards.size():
 		_card(cards[i], i)
+
+
+## The band's two answers, as numbers `card_heading_x` compares: `in_band` where a line of the row sits under the walk's banner
+## and has to start right of it, `no_verdict` where it does not. Not 1 and 0: on this Godot build a check written `if band > 0`
+## read a -1 as clear (and a bare `return CARD_X` came back as the other branch's value), so the pair is compared whole.
+const in_band := 3
+const no_verdict := 7
+
+
+## Whether a line of the row's heading sits under the walk's banner, as `in_band` or `no_verdict`. The picture's margin, 10, is
+## what the box's left leaves free while the box is up; on the walk the banner stands low and wide across the row's lines
+## (`banner_rect`: `BANNER_LEFT` 92 and up from the picture's foot), so a line the banner would sit on starts right of it
+## instead (#337 drew the row on every stage, and the banner ran over PARTY and the worth). A line `px` tall at `y` (its
+## baseline) reaches further either side than its text, so the band is taken of the line's box, two pixels in.
+##
+## Asked as what is certainly apart -- four one-sided tests, whole picture pixels -- rather than by the crossing of the two
+## boxes' own half-pixel edges, which this build can read two ways (see the PR's notes on the checks).
+func card_heading_band(text: String, y: float, px: int) -> int:
+	if banner_above_cards() or in_fight() == true:
+		return no_verdict # a fight's banner is narrow and above the row, out of its way
+	var banner := banner_rect()
+	var reach: float = CARD_X + _title.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var right_of: bool = banner.position.x >= reach + 2.0
+	var left_of: bool = banner.end.x <= CARD_X - 2.0
+	var below: bool = banner.position.y >= y + 2.0
+	var above: bool = banner.end.y <= (y - px) - 2.0
+	if right_of:
+		return no_verdict
+	if left_of:
+		return no_verdict
+	if below:
+		return no_verdict
+	if above:
+		return no_verdict
+	return in_band
+
+
+## The x a line of the row's heading starts at: the picture's margin, or right of the walk's banner when the line would be under
+## it. One place the drawing reads it from, and the check too.
+func card_heading_x(text: String, y: float, px: int) -> float:
+	var clear_x: float = banner_rect().end.x + CARD_GAP
+	var margin_x: float = CARD_X + 0.0 # not a bare CARD_X: this build handed it back as the branch above's value
+	if card_heading_band(text, y, px) == in_band:
+		return clear_x
+	return margin_x
+
+
+## One line of the row's heading, where `card_heading_x` puts it.
+func _party_heading(text: String, y: float, px: int) -> void:
+	_text(_title, text, Vector2(card_heading_x(text, y, px), y), px, Palette.DIM)
 
 
 ## The fight layout uses compact faces and rings on the same card slots; elsewhere the squares keep their full size.
