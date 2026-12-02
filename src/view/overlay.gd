@@ -865,9 +865,10 @@ func _charms() -> void:
 
 
 ## How big a member's square is: CARD_S, or CARD_S_BANNER while a fight's banner would otherwise lie over it (its top is, with
-## any news up). The gap is the same, so a shorter square keeps its bottom where it was and closes the space above it.
+## any news up). It is the same test banner_rect uses, so the two cannot drift apart. The gap is the same, so a shorter square
+## keeps its bottom where it was and closes the space above it.
 func card_size() -> float:
-	return CARD_S_BANNER if drawn_foe() else CARD_S
+	return CARD_S if state == null or (state.dodge == null and state.bar == null) else CARD_S_BANNER
 
 
 ## One member's card, the `i`th down from the box: a rounded square, then its face standing on the square's bottom, then the

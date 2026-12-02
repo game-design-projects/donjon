@@ -604,13 +604,25 @@ func _the_party_stands_beside_the_box() -> void:
 		_check(square.position.x >= 0.0 and square.end.x <= Overlay.BOX_X and square.end.y <= foot, "card %d stands beside the box and above the picture's foot (%s)" % [i, square])
 	var banner: Rect2 = overlay.banner_rect()
 	var tallest := Rect2(Overlay.CARD_X, Overlay.CARD_Y, Overlay.CARD_S, Overlay.CARD_S * 3.0 + Overlay.CARD_GAP * 2.0)
+	## The party as _card puts them on the picture: its gaps and its sizes, read back through card_size so the test cannot keep
+	## its own copy of the drawing's arithmetic.
+	var drawn_party := func() -> Rect2:
+		var size: float = overlay.card_size()
+		var card := Rect2(Overlay.CARD_X, Overlay.CARD_Y, size, size)
+		for i in range(1, cards.size()):
+			card = card.merge(Rect2(Overlay.CARD_X, Overlay.CARD_Y + i * (Overlay.CARD_S + Overlay.CARD_GAP), size, size))
+		return card
 	_check(not banner.intersects(tallest), "a fight's banner covers none of them (%s)" % banner)
 	_check(banner.end.y <= foot, "and a banner of its height stays above the picture's foot too (%s)" % banner)
-	# the cards drawn as they are in a fight: a monster the game draws puts the banner over them, and they must clear it
+	_check(not banner.intersects(drawn_party.call()), "nor the cards as the picture draws them, tall squares or short (%s vs %s)" % [banner, drawn_party.call()])
+	# a monster the game draws puts the banner over the cards: they are drawn short there, and must clear it
 	s.foe = _monster("bandit")
-	_check(overlay.drawn_foe() and overlay.card_size() == Overlay.CARD_S_BANNER, "with a drawn monster the cards are drawn short for the banner")
-	var shown := Rect2(Overlay.CARD_X, Overlay.CARD_Y, overlay.card_size(), Overlay.CARD_S * 2.0 + overlay.card_size() + Overlay.CARD_GAP * 2.0)
-	_check(not overlay.banner_rect().intersects(shown), "and the banner drawn as they are covers none of them (%s vs %s)" % [overlay.banner_rect(), shown])
+	_check(overlay.drawn_foe(), "the bandit is drawn rather than line art")
+	_check(overlay.card_size() == Overlay.CARD_S_BANNER, "and with the banner up the cards are drawn short (%f)" % overlay.card_size())
+	_check(not overlay.banner_rect().intersects(drawn_party.call()), "the banner drawn as they are covers none of them (%s vs %s)" % [overlay.banner_rect(), drawn_party.call()])
+	# out of a fight the banner sits low, so the cards keep their full square and it still clears them
+	s.dodge = null
+	_check(overlay.card_size() == Overlay.CARD_S and not overlay.banner_rect().intersects(drawn_party.call()), "out of a fight the cards keep their full square and the banner is clear of them (%s vs %s)" % [overlay.banner_rect(), drawn_party.call()])
 	overlay.free()
 
 
