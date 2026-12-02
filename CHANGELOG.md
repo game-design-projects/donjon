@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - The fight screen's party is cards beside the dodge box: a square in each member's charm colour with its own face standing on it, ringed when it lends a charm (Wick lends none), greyed once that charm is spent, and the party's worth to a strike under the PARTY heading (#321). The box moved up and a fight's banner is narrower, so cards, banner and box all fit above the status row.
 - Pull requests merge themselves (squash) once CI passes on their newest commit, and a green one left behind `main` gets `main` merged in and CI run again (`.github/workflows/automerge.yml`); drafts, forks and the `hold` label wait for a person.
 
+### Fixed
+- A fight's banner no longer takes the top of the party's first card: with a drawn monster the banner stood a card's height short of above them and lay over the first one's face. The cards are now drawn short while it is up (`CARD_S_BANNER`), keeping their bottoms where they were, and `art_test` checks the banner clears the cards drawn as they are in a fight (#321).
+
 ## [0.10.0] - 2026-12-01
 
 ### Added

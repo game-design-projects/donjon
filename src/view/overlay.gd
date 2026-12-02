@@ -35,6 +35,9 @@ const CHARM_USED := Color("#3a3a3a")
 const CARD_X := 10.0 # the party's cards beside the box, in picture pixels
 const CARD_Y := BOX_Y + 24.0 # under the heading and what the party is worth to a strike
 const CARD_S := 26.0
+## What a fight's banner may just clear: the party's cards are drawn short so the banner starts above them, and a banner of
+## BANNER_H fits exactly there (it used to reach the cards' top and take the first one's face).
+const CARD_S_BANNER := BANNER_H - 2.0
 const CARD_GAP := 4.0
 const CARD_FACE := 22.0 # a face's height on its card, so a hat may lean past its square
 const INTRO_FLASH_MS := 700.0
@@ -387,13 +390,13 @@ func whole_picture() -> Rect2:
 
 ## Where the banner goes: under the foe's card and above the dodge box or the strike bar when one is up, else low on the picture,
 ## clear of the health bars and the popups. With the party's cards beside the box the corner it used to take is theirs, so it
-## starts where they do and covers nothing of them (CARD_S).
+## starts above them, where the cards are drawn short to leave it room (CARD_S_BANNER).
 func banner_rect() -> Rect2:
 	var y := H - BANNER_H - 8.0
 	if not speech().is_empty():
 		y = SPEECH.position.y - BANNER_H - 4.0
 	if state != null and (state.dodge != null or state.bar != null):
-		y = CARD_BOTTOM + CARD_S + 2.0
+		y = CARD_BOTTOM + CARD_S_BANNER + 2.0
 	return Rect2(BANNER_LEFT, y, BANNER_W, BANNER_H)
 
 
@@ -861,14 +864,21 @@ func _charms() -> void:
 		_card(cards[i], i)
 
 
+## How big a member's square is: CARD_S, or CARD_S_BANNER while a fight's banner would otherwise lie over it (its top is, with
+## any news up). The gap is the same, so a shorter square keeps its bottom where it was and closes the space above it.
+func card_size() -> float:
+	return CARD_S_BANNER if drawn_foe() else CARD_S
+
+
 ## One member's card, the `i`th down from the box: a rounded square, then its face standing on the square's bottom, then the
 ## charm's ring.
 func _card(row: Dictionary, i: int) -> void:
-	var square := Rect2(Vector2(CARD_X, CARD_Y + i * (CARD_S + CARD_GAP)), Vector2.ONE * CARD_S)
+	var size: float = card_size()
+	var square := Rect2(Vector2(CARD_X, CARD_Y + i * (CARD_S + CARD_GAP)), Vector2.ONE * size)
 	draw_rect(square, Color(0.0, 0.0, 0.0, 0.8))
 	if row.face != "":
 		var drawn: Dictionary = Sprites.sheet(row.face)
-		var shrink: float = CARD_FACE / float(drawn.body_h)
+		var shrink: float = size / CARD_S * CARD_FACE / float(drawn.body_h)
 		var cell := Vector2(drawn.cell[0], drawn.cell[1]) * shrink
 		draw_texture_rect_region(Sprites.texture(row.face), Rect2(Vector2(square.get_center().x, square.end.y - 2.0) - Sprites.feet(row.face) * shrink, cell), Sprites.frame_rect(row.face, "idle", 0), row.color)
 	else:
