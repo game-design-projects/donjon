@@ -27,6 +27,8 @@ func _run() -> void:
 	_check(valid and ids.size() == 10, "authored sources, floors, and cross-references are consistent")
 	var first = null
 	for seed in [91, 7042, 10021]:
+		var asked = State.new() # a fresh run on this seed: which requests each floor's askers carry (rules/envoys.gd `due`)
+		asked.run_seed = seed
 		for depth in range(1, 6):
 			var plan := Floors.plan(depth)
 			plan.biome = Floors.biome(seed, depth)
@@ -36,7 +38,7 @@ func _run() -> void:
 			plan.lurkers = true
 			plan.request = true
 			plan.lore = true
-			plan.envoys = Envoys.on_floor(seed, depth)
+			plan.envoys = Envoys.due(asked, depth)
 			var f = FloorGen.generate(Rng.new(Floors.floor_seed(seed, depth)), plan)
 			if seed == 91 and depth == 1:
 				var repeated = FloorGen.generate(Rng.new(Floors.floor_seed(seed, depth)), plan)
