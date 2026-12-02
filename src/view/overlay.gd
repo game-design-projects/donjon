@@ -37,6 +37,9 @@ const CARD_X := 10.0 # the party's cards beside the box, in picture pixels
 const CARD_S := 26.0
 const CARD_S_BANNER := CARD_S - 2.0 # leave breathing room between the charm rings in the fight layout
 const CARD_GAP := 4.0
+## From the box's top to the first card's: the PARTY heading (drawn at BOX_Y + 8) and the row's worth to a strike (BOX_Y + 17)
+## come first, in picture pixels.
+const CARD_LEAD := 24.0
 const CARD_FACE := 22.0 # a face's height on its card, so a hat may lean past its square
 const INTRO_FLASH_MS := 700.0
 const LANTERN_GLOW_R := 40.0 # how far the lantern's glow reaches, in picture pixels
@@ -634,7 +637,7 @@ func _flashes() -> void:
 
 func _dodge_box(accent: Color) -> void:
 	var run = state.dodge
-	var box := Rect2(BOX_X, BOX_Y, Dodge.COLS * BOX_CELL, Dodge.ROWS * BOX_CELL)
+	var box := dodge_box_rect()
 	if drawn_foe():
 		draw_rect(box, Color.BLACK) # the halls behind it must not read as squares
 	for k in Dodge.COLS * Dodge.ROWS:
@@ -876,14 +879,45 @@ func card_size() -> float:
 ## The card's first row: under the heading and what the party is worth to a strike. Read from the box when a card is drawn,
 ## it follows BOX_Y instead of standing where the box used to be, which is how the cards fell out from under it.
 func card_y() -> float:
-	return BOX_Y + 24.0
+	return BOX_Y + CARD_LEAD
+
+
+## The slot the `i`th card's square starts in, at the full size however small the square is drawn there: the row's top is the
+## same in a fight and out of one, so a compact square closes from its bottom. The picture draws the cards here and the tests
+## read their places from here, so neither keeps a copy of the row that can drift from the other (#334).
+func card_slot(i: int) -> Rect2:
+	return Rect2(Vector2(CARD_X, card_y() + i * (CARD_S + CARD_GAP)), Vector2.ONE * CARD_S)
+
+
+## The square the `i`th card is actually drawn in: its slot's top, as large as `card_size` says.
+func card_rect(i: int) -> Rect2:
+	var slot := card_slot(i)
+	return Rect2(slot.position, Vector2.ONE * card_size())
+
+
+## All the cards as drawn, one rect merged; an empty rect when the party has none. A party of friends stands beside the box
+## for the whole walk, so this is the party on any stage, not only while the box is up. What each card says of itself (a spent
+## charm) needs the fight it was spent in, so only the count is read here.
+func drawn_party() -> Rect2:
+	var count: int = state.allies.size()
+	if count == 0:
+		return Rect2()
+	var party := card_rect(0)
+	for i in range(1, count):
+		party = party.merge(card_rect(i))
+	return party
+
+
+## The box the dodges play out in, as it is drawn: your soul's squares, the hazards, the time bar under them.
+func dodge_box_rect() -> Rect2:
+	return Rect2(BOX_X, BOX_Y, Dodge.COLS * BOX_CELL, Dodge.ROWS * BOX_CELL)
 
 
 ## One member's card, the `i`th down from the box: a rounded square, then its face standing on the square's bottom, then the
 ## charm's ring.
 func _card(row: Dictionary, i: int) -> void:
-	var size: float = card_size()
-	var square := Rect2(Vector2(CARD_X, card_y() + i * (CARD_S + CARD_GAP)), Vector2.ONE * size)
+	var square: Rect2 = card_rect(i)
+	var size: float = square.size.x
 	draw_rect(square, Color(0.0, 0.0, 0.0, 0.8))
 	if row.face != "":
 		var drawn: Dictionary = Sprites.sheet(row.face)
