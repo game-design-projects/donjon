@@ -482,8 +482,9 @@ func _butcher() -> void:
 	two.dice.unpin()
 	_check(t.found_out and t.allies.size() < 3, "on a low roll someone saw, and walked out")
 	_check(t.lines.any(func(l): return str(l.text).contains("walks out")), "and the log says so (%s)" % [t.lines])
+	_check(t.tally.left == 2, "both witnesses leave (left %d)" % t.tally.left)
 	var worse := float(Survival.table().butcher.clan_worth) + float(Survival.table().butcher.found_out_worth)
-	_check(float(t.reputation[Clans.of("slime")]) <= worse and Clans.hostility_of(t, "slime") == "enraged", "seen, it is worse again: the word of how it went reaches the clan, and the Burrow is enraged (%.0f)" % float(t.reputation[Clans.of("slime")]))
+	_check(is_equal_approx(float(t.reputation[Clans.of("slime")]), worse) and Clans.hostility_of(t, "slime") == "enraged", "the same telling reaches the victim's clan once, however many saw it (%.0f)" % float(t.reputation[Clans.of("slime")]))
 	_check(t.lines.size() > 2, "and nothing of it is left out of the log (%d lines)" % t.lines.size())
 	_check(is_equal_approx(float(t.reputation.get(Clans.of("rock"), 0.0)), -float(Content.table("clans").deeds.slain) * 0.5), "the telling is of the same death: a clan that dislikes the Burrow is glad of it once, not once more for every tongue (%s)" % [t.reputation])
 	# the last friend
