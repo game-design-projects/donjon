@@ -34,7 +34,6 @@ const PILLAR := Color("#3a3a3a")
 const PILLAR_LINE := Color("#a7a39b")
 const CHARM_USED := Color("#3a3a3a")
 const CARD_X := 10.0 # the party's cards beside the box, in picture pixels
-const CARD_Y := BOX_Y + 24.0 # under the heading and what the party is worth to a strike
 const CARD_S := 26.0
 const CARD_S_BANNER := CARD_S - 2.0 # leave breathing room between the charm rings in the fight layout
 const CARD_GAP := 4.0
@@ -874,11 +873,17 @@ func card_size() -> float:
 	return CARD_S_BANNER if banner_above_cards() else CARD_S
 
 
+## The card's first row: under the heading and what the party is worth to a strike. Read from the box when a card is drawn,
+## it follows BOX_Y instead of standing where the box used to be, which is how the cards fell out from under it.
+func card_y() -> float:
+	return BOX_Y + 24.0
+
+
 ## One member's card, the `i`th down from the box: a rounded square, then its face standing on the square's bottom, then the
 ## charm's ring.
 func _card(row: Dictionary, i: int) -> void:
 	var size: float = card_size()
-	var square := Rect2(Vector2(CARD_X, CARD_Y + i * (CARD_S + CARD_GAP)), Vector2.ONE * size)
+	var square := Rect2(Vector2(CARD_X, card_y() + i * (CARD_S + CARD_GAP)), Vector2.ONE * size)
 	draw_rect(square, Color(0.0, 0.0, 0.0, 0.8))
 	if row.face != "":
 		var drawn: Dictionary = Sprites.sheet(row.face)
