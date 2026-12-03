@@ -99,6 +99,8 @@ var _full_map # the same map drawn over the whole picture, while `_map_open`
 var _map_open := false
 var _map_opened_at := 0.0 # the flow's clock when the full map last opened: a banner announced since then never reached the picture
 var _postfx
+var _teleport_veil: ColorRect
+var _teleporting := false
 var _picture: TextureRect
 var _room: Control
 var _aspect: AspectRatioContainer
@@ -131,6 +133,7 @@ func _ready() -> void:
 	add_child(audio)
 	audio.bind(flow)
 	flow.happened.connect(_on_event)
+	flow.pad_transition = _pad_transition
 	flow.story_pictures = func(id: String) -> bool: return Settings.get_value("story_cg") and StoryCg.has_picture(id)
 	for id in Settings.get_value("seen_tips"):
 		flow.coach.seen[str(id)] = true
@@ -176,6 +179,27 @@ func _rise_from_film() -> void:
 	rise.tween_property(veil, "color:a", 0.0, seconds)
 	rise.finished.connect(veil.queue_free)
 	print("gameplay: the run rises out of black after the film (%s, %.2f s)" % [request.cg, seconds])
+
+
+## The pad's colour closes over the picture before the camera jumps, then opens onto the far end. Input stays busy until the
+## picture is clear again, so a repeated key cannot take another step underneath it.
+func _pad_transition(gather: bool) -> void:
+	if gather:
+		_teleporting = true
+		_teleport_veil.color = Palette.for_run(flow.state.palette_id).accent
+		_teleport_veil.color.a = 0.0
+		_teleport_veil.visible = true
+		var close := create_tween()
+		close.tween_property(_teleport_veil, "color:a", 0.86, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		await close.finished
+		return
+	await get_tree().process_frame # the camera reads the new cell behind the closed veil
+	var open := create_tween()
+	open.tween_property(_teleport_veil, "color:a", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await open.finished
+	_teleport_veil.visible = false
+	_teleporting = false
+
 
 
 ## Start the run the request asks for (a new one, or a saved one).
@@ -336,6 +360,13 @@ func _build_screen() -> void:
 	_frame.add_child(_toast)
 	_tips = Tips.new() # the ally chips and the tooltips, over the picture
 	_frame.add_child(_tips)
+	_teleport_veil = ColorRect.new()
+	_teleport_veil.name = "TeleportVeil"
+	_teleport_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_teleport_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_teleport_veil.z_index = 100
+	_teleport_veil.visible = false
+	_frame.add_child(_teleport_veil)
 
 	_status = Hud.new()
 	_status.part = Hud.Part.STATUS
@@ -422,6 +453,9 @@ func _process(dt: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _teleporting:
+		get_viewport().set_input_as_handled()
+		return
 	if not event is InputEventKey or not event.pressed or flow == null or _pause.visible or _trophy.visible or _story.visible or _journal.visible:
 		return
 	if _on_title:
@@ -545,7 +579,7 @@ func map_open() -> bool:
 ## the big OK button; on the foe a click keeps its card open (touch has no hover), and on the automap it opens the whole floor's map
 ## (or, where that can't open, keeps the map's legend open).
 func _on_picture_input(event: InputEvent) -> void:
-	if flow == null or _pause.visible or _story.visible:
+	if _teleporting or flow == null or _pause.visible or _story.visible:
 		return
 	if event is InputEventMouseMotion:
 		_tips.hover(Vector2(-1, -1) if _map_open else _in_picture(event.position)) # under the whole map the corner map isn't there to point at
@@ -616,7 +650,7 @@ func _on_dock_hover(index: int) -> void:
 
 
 func _on_pad(key: String) -> void:
-	if _pause.visible or _story.visible:
+	if _teleporting or _pause.visible or _story.visible:
 		return
 	if _on_title:
 		if key == "cancel":
@@ -632,7 +666,7 @@ func _on_pad(key: String) -> void:
 
 ## A held arrow of the pad: it keeps walking and dodging the way a held key does.
 func _on_pad_repeat(key: String) -> void:
-	if not _pause.visible and not _on_title and flow.state.stage in REPEATING:
+	if not _teleporting and not _pause.visible and not _on_title and flow.state.stage in REPEATING:
 		flow.press(key, true)
 
 
@@ -820,7 +854,7 @@ func _run_badges() -> Array:
 
 ## The achievements' panel, over the game (K, or the header's count) or over the pause menu. The game holds still under it.
 func show_trophies() -> void:
-	if _trophy.visible or not Flags.enabled("achievements"):
+	if _teleporting or _trophy.visible or not Flags.enabled("achievements"):
 		return
 	if not _pause.visible:
 		_dock.set_talking(false)

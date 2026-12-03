@@ -843,8 +843,8 @@ func _sub_text_items(game) -> void:
 
 # ---------------------------------------------------------------- a pad's jump on screen
 
-## A pad carries you across the floor: the picture's field of view swells and settles, with a flash in the run's accent colour
-## (issue #171).
+## A pad closes the picture in the run's accent colour, carries the party across the floor, then reveals the destination; input is
+## locked through the transition and available again once the picture is clear (issue #319).
 func _pad_warp(game) -> void:
 	var flow = game.flow
 	await flow.go("explore")
@@ -866,9 +866,23 @@ func _pad_warp(game) -> void:
 	f.teleports = [{"a": near, "b": far}]
 	var before: float = game._stage.warp_amount()
 	_check(before == 0.0, "before a pad the picture is not warping")
+	flow.press("up") # deliberately leave the transition running while checking its input lock
+	_check(flow.busy and game._teleporting and s.cell == near and game._teleport_veil.visible, "the pad closes the view before moving the party, with input locked")
+	game._unhandled_input(_key(KEY_M))
+	_check(not game.map_open(), "the map key cannot open a panel over the pad transition")
+	game._on_picture_input(_click(game._automap.position + game._automap.size / 2.0))
+	_check(not game.map_open(), "a click on the picture cannot open the map over the pad transition")
+	var facing: int = s.facing
+	game._on_pad("right")
+	_check(s.facing == facing, "the touch pad cannot turn the party under the veil")
+	game.show_trophies()
+	_check(not game._trophy.visible, "the header cannot open trophies under the veil")
 	await flow.press("up")
+	_check(s.cell == near, "a repeated step cannot retrigger the pad during its transition")
+	while flow.busy:
+		await process_frame
 	_check(s.cell == far, "the pad carried the party across the floor (%s)" % str(s.cell))
-	await process_frame
+	_check(not flow.busy and not game._teleporting and not game._teleport_veil.visible, "the transition ends with input restored and the picture clear")
 	await process_frame
 	_check(game._stage.warp_amount() > 0.0, "the picture's field of view swells as it lands (%.2f)" % game._stage.warp_amount())
 	_check(game._postfx.flash_level() > 0.0, "and a flash in the accent colour goes with it (%.2f)" % game._postfx.flash_level())
