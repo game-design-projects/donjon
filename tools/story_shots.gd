@@ -53,13 +53,52 @@ func _run() -> void:
 	for id in ids:
 		if id == "premise":
 			continue
-		story.show_story(str(id), str(id).to_upper().replace("_", " "), "The words of this moment of the story go here, under the drawing, as the game would set them.")
+		var said := _words(str(id))
+		story.show_story(str(id), str(said[0]), str(said[1]))
 		await create_timer(1.4).timeout
 		await _shot(str(id))
 		story._age = 99.0
 		story._dismiss()
 		await create_timer(0.5).timeout
 	quit()
+
+
+## The title and the words the game puts under the picture `id`: the ones flow.story is sent with (stages/end.gd, intro.gd,
+## explore.gd, flow.gd), so a shot reads as the moment does in a run. An id nothing sends gets its name and a stand-in line.
+func _words(id: String) -> Array:
+	var Floors = load("res://src/rules/floors.gd")
+	var Texts = load("res://src/game/texts.gd")
+	var Envoys = load("res://src/rules/envoys.gd")
+	var Lore = load("res://src/rules/lore.gd")
+	var tallies := {
+		"end_ghost": {"spared": 0, "slain": 0, "fled": 0, "recruited": 0, "left": 0},
+		"end_quiet": {"spared": 6, "slain": 0, "fled": 0, "recruited": 2, "left": 0},
+		"end_blood": {"spared": 0, "slain": 6, "fled": 0, "recruited": 0, "left": 0},
+		"end_tangled": {"spared": 3, "slain": 3, "fled": 0, "recruited": 1, "left": 0},
+	}
+	if tallies.has(id):
+		var ending: Dictionary = Texts.ending(tallies[id], [])
+		return [ending.route, ending.text]
+	if id == "end_lonely":
+		var lonely: Dictionary = Texts.lonely_ending()
+		return [lonely.route, lonely.text]
+	if id == "gate":
+		return [Floors.toll().title, Floors.toll().ask]
+	if id == "door":
+		return [Floors.premise().title, Texts.DOOR_SHUT]
+	if id == "vexalith":
+		var last: Dictionary = load("res://src/rules/content.gd").table("floors").champions[-1]
+		return [last.name, last.lore]
+	if id.begins_with("lord_"):
+		var clan: Dictionary = Envoys.table().clans.get(id.trim_prefix("lord_"), {})
+		if clan.has("hall"):
+			return [clan.hall.name, clan.hall.line]
+	if id.begins_with("lore_"):
+		var parts := id.split("_")
+		if parts.size() == 3 and Lore.known("%s-%s" % [parts[1], parts[2]]):
+			var piece: Dictionary = Lore.piece(int(parts[1]), parts[2])
+			return [piece.title, piece.text]
+	return [id.to_upper().replace("_", " "), "The words of this moment of the story go here, under the drawing, as the game would set them."]
 
 
 func _shot(name: String) -> void:

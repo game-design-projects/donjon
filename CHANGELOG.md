@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 - The fight screen's party is cards beside the dodge box: a square in each member's charm colour with its own face standing on it, ringed when it lends a charm (Wick lends none), greyed once that charm is spent, and the party's worth to a strike under the PARTY heading (#321). The box moved up and a fight's banner is narrower, so cards, banner and box all fit above the status row.
+- `tools/paths_page.py` writes one page of every playable path with its pictures and every line the game says on it (the five endings, the four clans' paths, the story's moments, the wall writing, the journal, each monster's lines), with a list of what each path still lacks. A line can be typed over on the page, and COPY MY CHANGES lists the old and new words with each one's file and key.
+- `tools/story_shots.gd` puts each story picture up with the words the game gives it, where every picture carried one stand-in line.
 - Pull requests merge themselves (squash) once CI passes on their newest commit, and a green one left behind `main` gets `main` merged in and CI run again (`.github/workflows/automerge.yml`); drafts, forks and the `hold` label wait for a person.
 
 ### Fixed
