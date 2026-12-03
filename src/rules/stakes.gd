@@ -87,7 +87,8 @@ static func tone(state, m) -> String:
 static func level(state, m, easy: bool, genre := "") -> Dictionary:
 	var t: Dictionary = table()
 	var k: Dictionary = t.level
-	var raw := 1.0 + float(k.per_floor) * (maxi(1, state.depth) - 1)
+	var depth: int = maxi(1, state.depth)
+	var raw := 1.0 + float(k.per_floor) * (depth - 1)
 	var why := []
 	var skill: float = state.mini_skill
 	raw += skill
@@ -95,6 +96,8 @@ static func level(state, m, easy: bool, genre := "") -> Dictionary:
 		why.append(str(t.why.roll))
 	elif skill <= -0.5:
 		why.append(str(t.why.eased))
+	if depth > 1:
+		why.push_front(str(t.why.floor) % [depth, float(k.per_floor) * (depth - 1)])
 	var clan := Clans.of(m.species)
 	var hostile := Clans.hostility_of(state, m.species)
 	if hostile != "":

@@ -115,7 +115,9 @@ func _the_stakes() -> void:
 	var plain: Dictionary = Stakes.level(s, m, false, "gates")
 	_check(plain.level == 1 and plain.prize == 0 and plain.why.is_empty(), "a first mini-game on the first floor is level 1, with nothing to say why")
 	s.depth = 5
-	_check(Stakes.level(s, m, false).level == 3, "the last floor's is level 3")
+	var deep_floor: Dictionary = Stakes.level(s, m, false)
+	_check(deep_floor.level == 3, "the last floor's is level 3")
+	_check(deep_floor.why.has("B5F: THE FLOOR ADDS 2.0 LEVELS"), "the card says how much the floor adds")
 	_check(Stakes.level(s, m, true).level == 2 and Stakes.level(s, m, true).why.has("EASY DODGE"), "EASY DODGE takes a level off, and says so")
 	s.mini_skill = 2.0
 	_check(Stakes.level(s, m, false).level == 5 and not Stakes.level(s, m, false).why.is_empty(), "clean hands raise it, and the card says so")

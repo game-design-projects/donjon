@@ -13,6 +13,7 @@
  "why": {
   "roll": "CLEAN HANDS: IT ASKS MORE",
   "eased": "YOU WERE HIT: IT ASKS LESS",
+  "floor": "B%dF: THE FLOOR ADDS %.1f LEVELS",
   "hostile": "%s IS %s",
   "cold": "THE HALLS HAVE GONE COLD",
   "angry": "IT IS ANGRY",
