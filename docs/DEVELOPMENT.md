@@ -24,7 +24,7 @@ Every script at the top of `tools/` is named in this doc, one line each, and bot
 | --- | --- |
 | `social_test` | Contextual monster offers, personality outcomes, bounded direct memory, trust and resentment, apologies, disclosure, fear-driven combat choices, combat/resources, safe popup, custom text, saves/retry and the game without it |
 | `moods_test` | Seeded dynamic moods, pressure and old-save defaults |
-| `gameplay_test` | Flow, stages, tooltips, mouse and touch input, views after a new floor or a load |
+| `gameplay_test` | Flow, stages, tooltips, mouse and touch input, pad-teleport animation and input lock, views after a new floor or a load |
 | `menu_test` | Menu pages and their keys, the opening film is there and plays |
 | `saves_test` | Save slots, `nosave`, refusing a bad save |
 | `rules_test` | Strike, odds, dodge cells, word reading, hints |
@@ -49,11 +49,13 @@ Tests can't judge how it looks. These draw the real thing and print numbers, wit
 | `far_check` | Every species at every distance down the longest line of each floor, and across floors: is it seen, and is a name ever over nothing |
 | `hold_check` | Each arrow held in the real game scene: cells, turns, bumps, whether the camera turned back, the slowest frame |
 | `reveal_shots` | Deterministic step/turn panel frames at 0, 40, 70, 100, 200, 1000 ms through bloom/CRT, plus lifecycle assertions (`out=<dir>`) |
-| `screenshots`, `camera_shots`, `map_shots`, `nerve_shots`, `event_shots`, `trophy_shots`, `room_shots`, `clan_shots`, `story_shots`, `party_cards_shots` | Pictures to look at (`nofocus` keeps the window from taking the keyboard); `party_cards_shots` is the fight screen's party beside the box, full and empty |
+| `screenshots`, `camera_shots`, `map_shots`, `nerve_shots`, `event_shots`, `trophy_shots`, `room_shots`, `clan_shots`, `story_shots`, `party_cards_shots` | Pictures to look at (`nofocus` keeps the window from taking the keyboard); `clan_shots` also captures a pad transition at start, under the veil, and at the far end (`pad-only` stops after those frames); `party_cards_shots` is the fight screen's party beside the box, full and empty |
 | `sim_recruit` | How long winning each monster over takes against killing it |
 | `sim_chart` | How much of a floor is seen when the stairs first show, and the steps instinct saves on the way to them, per biome and depth (`seeds=N`); for tuning `chart` in `data/floors.json` |
 | `sim_strike` | What the fight bar's two commands are worth to the same hand, per species: the damage of each when both are stopped the same ms from the middle (so the faster line isn't read against its own narrower mark), and what a swing is worth to a steady, an ordinary and a shaky hand, misses counted (`boss=1`, `charms=rock|dragon`, `swings=N`); for tuning `combat.gd`'s `HEAVY_*` and the species' `heavy` numbers (#163) |
 | `sim_dodge` | How hard each attack is: a bot that reads the warnings plays it over many seeds and intensities (`only=<attack,...>`, `seeds=N`, `csv=1`, `boss=1` for a champion's attack: 6200 ms at a fifth more intensity, and its rows print the intensity the run got, `plan=timed` for a bot that plans over time and may wait rather than two steps ahead); it prints hits, how much of the box is lit, and moments with no way out |
+
+The pad-teleport frames from `clan_shots` are kept here for visual review: [before the pad](shots/pad-teleport-start.png), [under the run-coloured veil as the party lands](shots/pad-teleport-mid.png), and [after the veil clears](shots/pad-teleport-end.png).
 
 The Worker's tests run with `node --test worker.test.js` in `proxy/`. CI runs all of them, plays whole games, checks that CREDITS ships, and builds the four platforms. `tools/credits_test.py` reads the credits back without Godot: every file in `assets/audio` (and `audio/music`), `art`, `fonts` and `video`, and every voice bank, is named in `assets/CREDITS.txt`; each font ships its SIL Open Font License beside it with its own copyright line; the Creative Commons text is the version the credits name; the music names the CC0 orchestra it is played on and the hum theme names its author and soundfont; and every export preset in `tools/build.sh` carries the licence texts into the build, since Godot ships only resources and the fonts had been travelling without theirs.
 
@@ -75,7 +77,7 @@ During a run, J opens the journal. It retains found records and wall writings, c
 
 Flags change one run. From source they go after `--`; the list with descriptions is `KNOWN` in `src/utils/flags.gd`.
 
-`debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `social-demo` · `notips` · `nofx` · `pad` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus`
+`debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `social-demo` · `notips` · `nofx` · `pad` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus` · `pad-only`
 
 ### The test room
 
