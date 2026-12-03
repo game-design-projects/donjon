@@ -5,10 +5,16 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Thirteen new mini-games of many kinds, sixteen in all (#320): DRUMS (four lanes, press each arrow as its note crosses the line), SHIELD (turn to meet each bolt), SNUFF (step on a bomb to put it out), THE LINE (pull when the float goes under), LEAP (jump the stones, stay under the beams), ECHO (play a sequence of lights back), RUNAWAY (steer what won't stop), SIGILS (a row of arrows before its fuse burns down), HOT AND COLD (stand still in the blue, keep stepping in the red), STATUES (cross while the eye is shut), VOLLEY (shoot them down), DIG (chip to the bottom under a falling roof) and TIGHTROPE (lean against the wind). A card names each one before it starts, with its rule and its keys. `mini=<id>` and `mini-level=N` try one.
+- A mini-game has a level, 1 to 5, and says why on its card: the floor, how your last mini-games went (clean ones raise it, hits lower it), how angry the monster's clan and the halls are with you, the monster's own mood, and EASY DODGE. A clan that likes you plays for more: each prize heals 2 or 3. A run's hands and the games it has played are in its save.
+- `tools/minigames_test.gd` plays every mini-game whole with hands that know its rule, with the same hands late and with nobody, and `tools/mini_shots.gd` photographs each one's card and play.
 - The fight screen's party is cards beside the dodge box: a square in each member's charm colour with its own face standing on it, ringed when it lends a charm (Wick lends none), greyed once that charm is spent, and the party's worth to a strike under the PARTY heading (#321). The box moved up and a fight's banner is narrower, so cards, banner and box all fit above the status row.
 - `tools/paths_page.py` writes one page of every playable path with its pictures and every line the game says on it (the five endings, the four clans' paths, the story's moments, the wall writing, the journal, each monster's lines), with a list of what each path still lacks. A line can be typed over on the page, and COPY MY CHANGES lists the old and new words with each one's file and key.
 - `tools/story_shots.gd` puts each story picture up with the words the game gives it, where every picture carried one stand-in line.
 - Pull requests merge themselves (squash) once CI passes on their newest commit, and a green one left behind `main` gets `main` merged in and CI run again (`.github/workflows/automerge.yml`); drafts, forks and the `hold` label wait for a person.
+
+### Changed
+- Every other attack is a mini-game, where every third was, and a run brings the ones it has played least first, never the same twice running. WALLS, STARS and DANCE ask more from level 2 up. The practice floor has no mini-games.
 
 ### Fixed
 - The row's heading keeps out of the walk's banner: `_charms` drew PARTY and the party's worth at the picture's left margin on every stage, while on the walk the banner stands low and wide across those very lines, so the two crossed it. `card_heading_x` now starts a heading line right of the banner when the line would sit under it and leaves the rest in the margin, drawn from `_party_heading` (#337 read back).

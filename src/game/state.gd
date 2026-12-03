@@ -97,6 +97,8 @@ var struggle := 0.0 # how much the player has been hit lately: the dodge eases o
 var rotate_mini_games := false # every other attack is a mini-game (rules/stakes.gd; the flow turns it on, a test may leave it off)
 var mini_skill := 0.0 # how the mini-games have gone lately: what the next ones ask moves with it (Stakes.learn)
 var mini_played: Array = [] # the mini-games this run has played, oldest first: the least played come next (Stakes.pick)
+var mini_asked := "" # the flag mini=<id>: every mini-game turn brings this one (the flow hands it in; never saved)
+var mini_level_asked := 0 # the flag mini-level=N: every mini-game is played at this level; 0 leaves it to Stakes.level
 var social_offer := {} # only the social stage owns this popup
 var social_typing := false
 var social_note := ""
@@ -141,8 +143,8 @@ func charms() -> Dictionary:
 
 ## The attack `m` fights with on its current turn.
 func genre_of(m) -> String:
-	if rotate_mini_games and Stakes.turn(m):
-		return Stakes.pick(self, m)
+	if rotate_mini_games and not practice and Stakes.turn(m): # the practice floor teaches the fight itself first
+		return mini_asked if mini_asked != "" else Stakes.pick(self, m)
 	return Dodge.genre_on_turn(m, Content.table("encounter").boss.genres)
 
 

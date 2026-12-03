@@ -40,6 +40,8 @@ func enter(flow, args: Dictionary) -> void:
 		genre = "gates" # the dragon's telegraphed walls trial, even on a mini-game turn
 	_mini = not trial and s.rotate_mini_games and Stakes.turn(m) and Stakes.is_mini(genre)
 	var stakes: Dictionary = Stakes.level(s, m, flow.easy_dodge, genre) if _mini else {}
+	if _mini and s.mini_level_asked > 0:
+		stakes.level = s.mini_level_asked # the flag mini-level=N, to try a game at a level
 	var pace := Pace.of(m, s.depth, s.struggle, s.party_size(), flow.easy_dodge)
 	if flow.coach.active(): # the TIPS setting: someone who knows the game gets no slow start either
 		pace = maxf(Pace.LOWEST, pace * Pace.opening(s.tally.spared + s.tally.slain + s.tally.fled))
@@ -117,7 +119,7 @@ func tick(flow, t: float) -> void:
 				flow.event("shield")
 			"star":
 				s.hp = mini(s.max_hp, s.hp + 1 + run.prize) # a clan that likes you plays for more (Stakes.level)
-				flow.event("star")
+				flow.event("star", {"heal": 1 + run.prize})
 			"heart":
 				_hearts += 1
 				s.hp = mini(s.max_hp, s.hp + Combat.HEART_HEAL)

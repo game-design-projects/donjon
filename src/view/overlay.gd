@@ -501,6 +501,8 @@ func foe_card(m) -> Dictionary:
 	var label: String = Content.table("encounter").genres[genre].name
 	if m.boss:
 		label = "TURN %d · %s" % [m.turn + 1, label]
+	if state.dodge != null and float(state.dodge.get("lead", 0.0) if state.dodge is Dictionary else state.dodge.lead) > 0.0:
+		label = "%s · LV %d" % [label, state.dodge.level] # a mini-game's level, as its card said (#320)
 	return {
 		"bar": bar,
 		"gauge": Rect2(bar.position + Vector2(0.0, bar.size.y + 4.0), Vector2(bar.size.x, 3.0)),
