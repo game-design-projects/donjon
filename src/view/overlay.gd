@@ -191,6 +191,11 @@ func _follow_soul(dt: float) -> void:
 		_soul_shown = _soul_shown.lerp(square, 1.0 - exp(-SOUL_GLIDE * dt))
 
 
+## Where a mini-game's prize says what it healed: over the box's top right corner, clear of whatever the game draws in it.
+func prize_at() -> Vector2:
+	return Vector2(BOX_X + Dodge.COLS * BOX_CELL - 24.0, BOX_Y + 2.0)
+
+
 ## The bar of the dodge's time left, whole (it is inside the picture, under the box).
 func time_bar() -> Rect2:
 	return Rect2(BOX_X - 3.0, BOX_Y + Dodge.ROWS * BOX_CELL + 5.0, Dodge.COLS * BOX_CELL + 6.0, 3.0)

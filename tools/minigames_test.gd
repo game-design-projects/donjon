@@ -128,7 +128,7 @@ func _the_stakes() -> void:
 	_check(Stakes.tone(s, m) == "test", "and brings a test")
 	s.reputation[Clans.of("snake")] = 65.0
 	var liked: Dictionary = Stakes.level(s, m, false)
-	_check(liked.level == 1 and liked.prize == 1 and str(liked.why[0]).contains("HEALS 2"), "a clan that trusts you plays for more: %s" % str(liked.why))
+	_check(liked.level == 1 and liked.prize == 1 and str(liked.why[0]).contains("HEAL 2"), "a clan that trusts you plays for more: %s" % str(liked.why))
 	_check(Stakes.tone(s, m) == "play", "and brings a game")
 	s.reputation = {}
 	m.meters.anger = 80.0

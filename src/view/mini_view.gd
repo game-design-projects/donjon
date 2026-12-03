@@ -16,6 +16,7 @@ const HOT := Color("#ff8a3a") # a thing to keep moving through
 const ROCK := Color("#4a443c")
 const ROCK_LINE := Color("#b0a690")
 const CARD_PIP := 9.0 # from one pip of the level to the next
+const WHY_PX := 6 # the size the card says why its level is what it is in
 const VIEWS := {
 	"beats": preload("res://src/view/minis/beats.gd"),
 	"bite": preload("res://src/view/minis/bite.gd"),
@@ -50,7 +51,7 @@ static func card(o, run, accent: Color) -> void:
 	var rule: Dictionary = Content.table("encounter").genres[run.genre]
 	var left: float = clampf((run.t0 - o.clock_ms) / maxf(1.0, run.lead), 0.0, 1.0)
 	var fade: float = clampf(left * 5.0, 0.0, 1.0) # it goes in its last fifth
-	o.draw_rect(b, Color(0, 0, 0, 0.86 * fade))
+	o.draw_rect(b, Color(0, 0, 0, 0.95 * fade)) # near solid: what waits under it must not be read through the rule
 	var mid: float = b.position.x + b.size.x / 2.0
 	var y: float = b.position.y + 46.0
 	o._text(o._title, str(rule.name), Vector2(b.position.x, y), 14, Color(Palette.MERCY, fade), HORIZONTAL_ALIGNMENT_CENTER, b.size.x)
@@ -63,12 +64,14 @@ static func card(o, run, accent: Color) -> void:
 			o.draw_arc(at, 2.6, 0.0, TAU, 12, Color(Palette.DIM, fade * 0.8), 1.0)
 	y += 18.0
 	o.draw_multiline_string(o._body, Vector2(b.position.x + 10.0, y), str(rule.plain), HORIZONTAL_ALIGNMENT_CENTER, b.size.x - 20.0, 12, 3, Color(Palette.INK, fade))
-	y += 44.0
+	y += 40.0
 	o._text(o._title, str(rule.get("keys", "ARROWS MOVE")), Vector2(b.position.x, y), 7, Color(Palette.YOU, fade), HORIZONTAL_ALIGNMENT_CENTER, b.size.x)
-	y += 16.0
-	for line in run.why:
-		o._text(o._title, str(line), Vector2(b.position.x, y), 6, Color(Palette.DIM.lightened(0.25), fade), HORIZONTAL_ALIGNMENT_CENTER, b.size.x)
-		y += 10.0
+	y += 14.0
+	for line in run.why: # a long one (a clan's name and what its liking pays) takes a second line
+		var text := str(line)
+		var lines: int = 2 if o._title.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, WHY_PX).x > b.size.x - 12.0 else 1
+		o.draw_multiline_string(o._title, Vector2(b.position.x + 6.0, y), text, HORIZONTAL_ALIGNMENT_CENTER, b.size.x - 12.0, WHY_PX, 2, Color(Palette.DIM.lightened(0.25), fade))
+		y += 9.0 * lines + 1.0
 	# the card's own time: a line under it running out
 	o.draw_rect(Rect2(b.position.x + 30.0, b.end.y - 22.0, (b.size.x - 60.0) * left, 2.0), Color(accent, fade))
 

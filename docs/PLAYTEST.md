@@ -73,9 +73,9 @@ These are the open questions, not the fixed ones. A note is most useful when it 
   understand from the card alone, and which do they lose their first try at without knowing why? Is a second of card enough,
   or too long the fifth time? Do the keys (turn, jump, shoot, pull) need saying twice?
 - **A level that follows you.** A mini-game's level rises with clean play and with what was done to the monster's clan, and
-  the card says why ("YOU HAVE BEEN CLEAN: IT ASKS MORE", "THE COIL IS FURIOUS WITH YOU"). Does a tester read the reason,
+  the card says why ("CLEAN HANDS: IT ASKS MORE", "THE COIL IS FURIOUS"). Does a tester read the reason,
   and does a harder game after a kill read as the clan's answer? Does a good player stay stretched and a struggling one get
-  room, or does either feel punished? Does "EACH PRIZE HEALS 2" from a friendly clan get noticed?
+  room, or does either feel punished? Does "PRIZES HEAL 2" from a friendly clan get noticed?
 - **The first floor.** Does a tester know what they want after one floor, or only where the stairs are?
 - **The vault.** #161: one floor of the run says something of the Hoard's is walled up on it, behind a cracked wall, and the
   vault holds a keepsake. Does a tester go looking for the crack once the log says so, is the vault found without being shown

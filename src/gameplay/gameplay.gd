@@ -708,7 +708,7 @@ func _on_event(name: String, data: Dictionary) -> void:
 				"clean":
 					_overlay.popup("CLEAN DODGE · %s" % held, Palette.YOU, Vector2(224, 150))
 		"star":
-			_overlay.popup("+%d" % int(data.get("heal", 1)), Palette.MERCY, Vector2(224, 150))
+			_overlay.popup("+%d" % int(data.get("heal", 1)), Palette.MERCY, _overlay.prize_at())
 		"heart":
 			_overlay.popup("+1", Palette.MERCY, _overlay.soul_at() + Vector2(0, -6))
 			_postfx.flash(Palette.MERCY, 0.12 * _softness())

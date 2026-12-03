@@ -14,7 +14,7 @@ const PRESS_GAP_MS := 90.0
 ## What is photographed of each game: the level it is played at, how long its card stands, and how long after the card each
 ## picture is taken (a negative one is of the card itself).
 const TAKES := [
-	{"level": 3, "lead": 1300.0, "at": [-700.0], "why": ["YOU HAVE BEEN CLEAN: IT ASKS MORE", "THE COIL IS FURIOUS WITH YOU"]},
+	{"level": 3, "lead": 1300.0, "at": [-700.0], "why": ["THE OLD STONE LIKES YOU: PRIZES HEAL 2", "CLEAN HANDS: IT ASKS MORE", "THE HALLS HAVE GONE COLD"]},
 	{"level": 1, "lead": 200.0, "at": [1900.0], "why": []},
 	{"level": 5, "lead": 200.0, "at": [1500.0, 3300.0], "why": []},
 ]
@@ -38,9 +38,12 @@ func _initialize() -> void:
 	_game = load("res://src/gameplay/gameplay.tscn").instantiate()
 	root.add_child(_game)
 	await _wait(0.6)
+	_game.flow.film_played = true # no story picture at the start: it holds the game still until a key
+	_game.flow.story_pictures = func(_id: String) -> bool: return false
 	await _game._begin()
 	await _wait(0.4)
 	var flow = _game.flow
+	_game._story.visible = false
 	var s = flow.state
 	var m = s.floor_map.monsters.filter(func(x): return not x.boss).front()
 	m.max_hp = 500

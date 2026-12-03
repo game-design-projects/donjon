@@ -11,14 +11,14 @@
  },
  "prize": {"friendly": 1, "trusted": 1, "devoted": 2},
  "why": {
-  "roll": "YOU HAVE BEEN CLEAN: IT ASKS MORE",
-  "eased": "YOU HAVE BEEN HIT: IT ASKS LESS",
-  "hostile": "%s IS %s WITH YOU",
-  "cold": "THE HALLS HAVE TURNED FROM YOU",
+  "roll": "CLEAN HANDS: IT ASKS MORE",
+  "eased": "YOU WERE HIT: IT ASKS LESS",
+  "hostile": "%s IS %s",
+  "cold": "THE HALLS HAVE GONE COLD",
   "angry": "IT IS ANGRY",
   "afraid": "IT IS AFRAID",
   "easy": "EASY DODGE",
-  "prize": "%s LIKES YOU: EACH PRIZE HEALS %d"
+  "prize": "%s LIKES YOU: PRIZES HEAL %d"
  },
  "games": [
   {"id": "gates", "from": 1, "tone": "test", "kind": "dodge"},
