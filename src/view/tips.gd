@@ -19,6 +19,7 @@ const Lore = preload("res://src/rules/lore.gd")
 const Fonts = preload("res://src/view/fonts.gd")
 const Sprites = preload("res://src/view/sprites.gd")
 const Palette = preload("res://src/view/palette.gd")
+const Pace = preload("res://src/rules/pace.gd")
 const Reveal = preload("res://src/rules/reveal.gd")
 const Transitions = preload("res://src/game/transitions.gd")
 
@@ -210,6 +211,9 @@ func _blocks_for(key: String) -> Array:
 static func foe_blocks(m, rows: Array, shown := MIND_ROWS_SHOWN, label := "", gradual := false, s = null) -> Array:
 	var kind := Kinds.title(m)
 	var out := [{"kind": "head", "left": m.name, "right": ("ELITE " + kind) if m.elite else kind}]
+	var level := foe_level_text(m, s)
+	if level != "":
+		out.append({"kind": "text", "text": level})
 	if Kinds.note(m) != "":
 		out.append({"kind": "note", "text": Kinds.note(m)})
 	if gradual:
@@ -229,6 +233,29 @@ static func foe_blocks(m, rows: Array, shown := MIND_ROWS_SHOWN, label := "", gr
 	for row in (rows if shown <= 0 else rows.slice(-shown)):
 		out.append(question(row))
 	out.append({"kind": "note", "text": mind_note(label)})
+	return out
+
+
+## The existing floor-level challenge for this encounter, not a separate monster progression system.
+## This is shown on the foe's info card so the level label explains its real HP and dodge effects.
+static func foe_level_text(m, s) -> String:
+	if s == null or s.practice or s.testing or s.visiting != "":
+		return ""
+	var depth: int = maxi(1, int(s.depth))
+	var hp_pct: int = Floors.toughness_pct(s)
+	var pace_add := Pace.PER_FLOOR * float(depth - 1)
+	var out := "LEVEL B%dF · %s\nAttack pace +%.2f from depth" % [
+		depth,
+		"+%d%% HP this floor" % hp_pct if hp_pct > 0 else "baseline HP",
+		pace_add,
+	]
+	if m.elite:
+		var elite: Dictionary = Clans.elite()
+		out += "\nELITE: +%d%% HP, +%d%% attack intensity,\n+%d damage per hit." % [
+			roundi((float(elite.hp_scale) - 1.0) * 100.0),
+			roundi((float(elite.intensity) - 1.0) * 100.0),
+			int(elite.damage),
+		]
 	return out
 
 

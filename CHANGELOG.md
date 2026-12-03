@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- The foe's info card names its level as the current B#F and explains the existing floor HP/attack-pace scaling and elite HP, attack-intensity and damage bonuses (#318); no new monster stat or combat rule.
 - The fight screen's party is cards beside the dodge box: a square in each member's charm colour with its own face standing on it, ringed when it lends a charm (Wick lends none), greyed once that charm is spent, and the party's worth to a strike under the PARTY heading (#321). The box moved up and a fight's banner is narrower, so cards, banner and box all fit above the status row.
 - Stepping on a floor pad closes the view in the run's accent colour, carries the party across while hidden, and opens onto the far end; input stays locked until the picture is clear (#319).
 - `tools/paths_page.py` writes one page of every playable path with its pictures and every line the game says on it (the five endings, the four clans' paths, the story's moments, the wall writing, the journal, each monster's lines), with a list of what each path still lacks. A line can be typed over on the page, and COPY MY CHANGES lists the old and new words with each one's file and key.
