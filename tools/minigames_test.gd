@@ -30,6 +30,7 @@ const LEAD_MS := 500.0
 const LEAST_MS := 2500.0
 const MOST_MS := 9500.0
 const IDLE_HITS := 4 # the most a game may cost someone who never touches a key
+const BOSS_SHARP_HITS := 1.25 # what someone who knows the rule may take at level 5 in a champion's fight
 const SHARP := [[1, 0.72, 0.25], [3, 0.85, 0.5], [5, 1.0, 1.0]] # level, pace, the most hits a dodge the sharp hands may take
 const BASE := ["nosave", "nosound"]
 
@@ -210,6 +211,11 @@ func _a_game(id: String) -> void:
 	_check(idle_low.clean_and_done <= 2 or not DodgeRun.OWN_RULES.has(id) and id != "fuses", "%s: doing nothing is not playing it well (%d of %d dodges were)" % [id, idle_low.clean_and_done, _seeds])
 	var idle_high := _many(id, 5, 1.0, "idle")
 	_check(idle_high.worst <= IDLE_HITS, "%s: doing nothing costs at most %d hits, even at level 5 (%d)" % [id, IDLE_HITS, idle_high.worst])
+	# a champion's fight is longer and a fifth faster: the game is still one to play, and still not one to lose whole
+	var boss_sharp := _many(id, 5, 1.0, "sharp", true)
+	var boss_idle := _many(id, 5, 1.0, "idle", true)
+	_check(boss_sharp.hits <= BOSS_SHARP_HITS, "%s: someone who knows the rule takes %.2f hits a dodge at level 5 against a champion (at most %.2f)" % [id, boss_sharp.hits, BOSS_SHARP_HITS])
+	_check(boss_idle.worst <= IDLE_HITS, "%s: doing nothing costs at most %d hits against a champion (%d)" % [id, IDLE_HITS, boss_idle.worst])
 	var a := _play(id, 3, 0.85, 4242, "sharp")
 	var b := _play(id, 3, 0.85, 4242, "sharp")
 	_check(a == b, "%s is the same game twice on one seed" % id)
@@ -241,10 +247,10 @@ func _taps(id: String) -> bool:
 
 ## `mode` over the seeds: mean hits and things done right, how many dodges did what the game asks, the worst dodge's hits,
 ## how many were both clean and done, and what it cost (hits, and one more for a dodge that did not do what was asked).
-func _many(id: String, level: int, pace: float, mode: String) -> Dictionary:
+func _many(id: String, level: int, pace: float, mode: String, boss := false) -> Dictionary:
 	var out := {"hits": 0.0, "wins": 0.0, "done": 0, "worst": 0, "clean_and_done": 0, "cost": 0.0, "ms": 0}
 	for i in _seeds:
-		var r := _play(id, level, pace, 900 + i, mode)
+		var r := _play(id, level, pace, 900 + i, mode, boss)
 		out.hits += float(r.hits) / _seeds
 		out.wins += float(r.wins) / _seeds
 		out.worst = maxi(out.worst, r.hits)
@@ -257,9 +263,9 @@ func _many(id: String, level: int, pace: float, mode: String) -> Dictionary:
 
 
 ## One whole dodge: "sharp" presses what the bot says as it says it, "late" presses it LATE_MS after, "idle" presses nothing.
-func _play(id: String, level: int, pace: float, seed_value: int, mode: String) -> Dictionary:
+func _play(id: String, level: int, pace: float, seed_value: int, mode: String, boss := false) -> Dictionary:
 	var rng := Rng.new(seed_value)
-	var run = DodgeRun.start(id, 1.0, false, seed_value % 3, 0.0, {}, pace, {}, "", {"level": level, "lead": LEAD_MS})
+	var run = DodgeRun.start(id, 1.0, boss, seed_value % 3, 0.0, {}, pace, {}, "", {"level": level, "lead": LEAD_MS})
 	var t := 0.0
 	var hits := 0
 	var stars := 0
