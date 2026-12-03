@@ -67,11 +67,15 @@ static func card(o, run, accent: Color) -> void:
 	y += 40.0
 	o._text(o._title, str(rule.get("keys", "ARROWS MOVE")), Vector2(b.position.x, y), 7, Color(Palette.YOU, fade), HORIZONTAL_ALIGNMENT_CENTER, b.size.x)
 	y += 14.0
-	for line in run.why: # a long one (a clan's name and what its liking pays) takes a second line
-		var text := str(line)
-		var lines: int = 2 if o._title.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, WHY_PX).x > b.size.x - 12.0 else 1
-		o.draw_multiline_string(o._title, Vector2(b.position.x + 6.0, y), text, HORIZONTAL_ALIGNMENT_CENTER, b.size.x - 12.0, WHY_PX, 2, Color(Palette.DIM.lightened(0.25), fade))
-		y += 9.0 * lines + 1.0
+	for line in run.why: # a long one (a clan's name and what its liking pays) breaks at its colon
+		var parts: Array = [str(line)]
+		if ": " in parts[0] and o._title.get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, WHY_PX).x > b.size.x - 12.0:
+			var cut: int = parts[0].find(": ")
+			parts = [parts[0].substr(0, cut + 1), parts[0].substr(cut + 2)]
+		for part in parts:
+			o._text(o._title, part, Vector2(b.position.x, y), WHY_PX, Color(Palette.DIM.lightened(0.25), fade), HORIZONTAL_ALIGNMENT_CENTER, b.size.x)
+			y += 9.0
+		y += 2.0
 	# the card's own time: a line under it running out
 	o.draw_rect(Rect2(b.position.x + 30.0, b.end.y - 22.0, (b.size.x - 60.0) * left, 2.0), Color(accent, fade))
 
