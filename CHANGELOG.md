@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- The Last Door and the endings know what became of VEXALITH (`after` in `data/floors.json`, `stages/end.gd`): alone with him killed the door says he was right about you and the lonely way out goes past his bones; alone with him spared he watches and doesn't open it; with him in your party the ending says he has his second.
 - A scene after VEXALITH's fight (`after` in `data/floors.json`, `_after_the_last` in `encounter.gd`): his face close up, crying, with "I need you to be better, I need hope in something good." under it; killed, the next picture is his skull. Two new story pictures, `cg_vexalith_cries` and `cg_vexalith_bones`.
 - VEXALITH has an attack of his own, FIRE, after his floor's five: he breathes a stream 3 lanes wide over where you stand, down the columns and then along the rows, and the middle lane keeps burning (`rules/minigames/fire.gd`; `also` in `data/floors.json`).
 - All 5 champions say a line of their own when their fight opens (`says` in `data/floors.json`): what EMBERLING, CINDERA, ASHKA and SCORIA think of Vexalith's trap, and what VEXALITH thinks of greed. With a dragon in your party VEXALITH names it first and calls it a traitor (`traitor`).

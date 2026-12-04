@@ -34,7 +34,11 @@
    "traitor": "%s, you traitor!!!",
    "after": {
     "cries": "I need you to be better, I need hope in something good.",
-    "bones": "He is gone. The Last Door is right behind him."
+    "bones": "He is gone. The Last Door is right behind him.",
+    "door_slain": "The Last Door stays shut. He was right about you.",
+    "door_spared": "The Last Door stays shut. VEXALITH watches you and doesn't open it. It only opens for someone who is not alone.",
+    "lonely_slain": "You squeeze out through the drain, past his bones. Nobody sees you go, and the Last Door stays shut.",
+    "second": "The Door wanted 2. VEXALITH never had a second, and now he does. It's you."
    },
    "says": "Greed is the bane of existence, I will be the bane of you.",
    "lore": "It built all this to catch the greedy, and waits at the Last Door for one who isn't alone."

@@ -40,8 +40,9 @@ func enter(flow, _args: Dictionary) -> void:
 		s.run_over = false
 		_at_door = true
 		s.vignette = "door"
-		s.say([State.sys_line(Texts.DOOR_SHUT), State.sys_line(Texts.DOOR_HINT)])
-		flow.story("door", str(Floors.premise().title), Texts.DOOR_SHUT)
+		var shut := _after("door_" + _last_champion(s), Texts.DOOR_SHUT)
+		s.say([State.sys_line(shut), State.sys_line(Texts.DOOR_HINT)])
+		flow.story("door", str(Floors.premise().title), shut)
 		s.menu = [{"label": "TURN BACK", "sub": "Find someone who will come with you"}, {"label": "LEAVE ALONE", "sub": "Ends the run, not cleared"}, {"label": "MAIN MENU", "sub": ""}]
 		print("end: the Last Door stays shut, no allies")
 	elif s.run_over:
@@ -135,6 +136,8 @@ func _finish(flow, ending: Dictionary, how := "cleared") -> void:
 		tail = Floors.toll().ending % s.left_behind[-1]
 	elif embers > 0:
 		tail += " " + Legacy.line("carried") % embers
+	if how == "cleared" and _last_champion(s) == "with": # the one who built the Door goes through it beside you
+		tail += " " + _after("second", "")
 	if how == "cleared":
 		var reflection: String = Investigation.door_line(s)
 		if reflection != "":
@@ -143,6 +146,24 @@ func _finish(flow, ending: Dictionary, how := "cleared") -> void:
 	flow.story(str(ending.id), str(ending.route), str(ending.text))
 	s.menu = [{"label": "NEW RUN", "sub": ""}, {"label": "MAIN MENU", "sub": ""}]
 	print("end: %s" % ending.route)
+
+
+## What became of the last champion this run: "slain", "spared", "with" (it walks beside you) or "" (not met, or not this floor).
+func _last_champion(s) -> String:
+	var boss := str(Floors.last_champion().name)
+	if s.allies.any(func(a): return str(a.name) == boss):
+		return "with"
+	if s.floor_map == null:
+		return ""
+	for m in s.floor_map.monsters:
+		if m.boss and str(m.name) == boss:
+			return str(m.gone)
+	return ""
+
+
+## The last champion's line for a moment after its fight (`after` in data/floors.json), or `otherwise` when it has none.
+func _after(key: String, otherwise: String) -> String:
+	return str(Floors.last_champion().get("after", {}).get(key, otherwise))
 
 
 func _record_line(s) -> Array:
@@ -160,7 +181,9 @@ func pick(flow, index: int) -> void:
 			LEAVE_ALONE:
 				_at_door = false
 				flow.state.selected = 0
-				_finish(flow, Texts.lonely_ending(), "lonely")
+				var lonely := Texts.lonely_ending()
+				lonely.text = _after("lonely_" + _last_champion(flow.state), str(lonely.text))
+				_finish(flow, lonely, "lonely")
 			_:
 				flow.event("leave", {"to": "menu"})
 		return

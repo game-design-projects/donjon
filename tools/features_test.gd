@@ -1082,7 +1082,7 @@ func _reach_stairs(flow) -> void:
 			s.facing = i
 			break
 	for m in s.floor_map.monsters:
-		if m.cell == stairs:
+		if m.cell == stairs and m.gone == "":
 			m.gone = "slain"
 	await flow.press("up")
 
@@ -1352,6 +1352,28 @@ func _recruiting() -> void:
 	await flow.press("2")
 	_check(s.stage == "end" and s.run_over and s.lines[0].who == "THE LONELY WAY OUT", "LEAVE ALONE ends the run, not cleared (%s)" % s.lines[0].who)
 	_check(s.menu[0].label == "NEW RUN", "and offers a new run")
+	var after: Dictionary = Floors.last_champion().after
+	_check(not str(s.lines[0].text).contains("bones"), "with the champion never fought, the lonely way out is the plain one")
+	for fate in ["slain", "spared"]:
+		flow = _flow(27)
+		await flow.new_run()
+		s = flow.state
+		s.depth = Floors.run_floors() - 1
+		await flow.next_floor()
+		s.allies = []
+		var keeper = s.floor_map.monsters.filter(func(o): return o.boss)[0]
+		keeper.gone = fate
+		await _reach_stairs(flow)
+		_check(s.stage == "end" and str(s.lines[0].text) == str(after["door_" + fate]), "alone with VEXALITH %s, the door says so (%s)" % [fate, s.lines[0].text])
+		await flow.press("2")
+		_check(str(s.lines[0].text) == str(after.get("lonely_" + fate, Texts.lonely_ending().text)), "and the lonely way out is told to match (%s)" % s.lines[0].text)
+	flow = _flow(27)
+	await flow.new_run()
+	s = flow.state
+	s.depth = Floors.run_floors()
+	s.allies = [Ally.make("dragon", str(Floors.last_champion().name), 70.0)]
+	await _reach_stairs(flow)
+	_check(s.run_over and str(s.lines[1].text).contains(str(after.second)), "with VEXALITH beside you the door opens, and the ending says he has his second (%s)" % s.lines[1].text)
 
 	flow = _flow(29, ["no-last-door"])
 	await flow.new_run()
