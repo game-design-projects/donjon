@@ -4516,6 +4516,8 @@ func _champion_moves() -> void:
 	for _i in 5:
 		Roaming.turn(hs, {"boss_chase": true})
 	_check(post == hs.floor_map.stairs and boss.cell == post, "with boss-at-exit, a champion holds the stairs, boss-chase or not")
+	var hello = await held.encounter.greeting(boss)
+	_check(hello != null and str(hello.text) == str(Content.table("floors").champions[0].says), "the first champion opens the fight with its own line (%s)" % str(hello))
 	var free = _flow(870)
 	await free.new_run()
 	var fs = free.state

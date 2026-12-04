@@ -6,16 +6,19 @@
   {
    "name": "EMBERLING",
    "hp": 28,
+   "says": "You fell for Vexalith's trap huh? Didn't think it would work.",
    "lore": "The youngest of the Hoard, and one of Vexalith's kids. The Burrow has drawn it on every wall."
   },
   {
    "name": "CINDERA",
    "hp": 36,
+   "says": "Heheee you actually fell for it! I know Vexalith could do it.",
    "lore": "It cuts a mark for every thief the gold lures down. The Crew's marks fill a wall."
   },
   {
    "name": "ASHKA",
    "hp": 44,
+   "says": "I don't know why Vexalith traps all these souls here.",
    "lore": "It burns thieves on sight. The Coil tells it where the Crew hides, to get back at the Crew for hunting snakes."
   },
   {
