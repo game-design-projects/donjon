@@ -636,6 +636,39 @@
   "width": 1024,
   "refs": []
  },
+ "cg_end_coil": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "lord_snake",
+   "snake"
+  ]
+ },
+ "cg_end_old_stone": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "lord_rock",
+   "rock"
+  ]
+ },
+ "cg_end_crew": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "lord_bandit",
+   "bandit"
+  ]
+ },
+ "cg_end_burrow": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "lord_slime",
+   "slime",
+   "dragon"
+  ]
+ },
  "cg_lord_burrow": {
   "plain": true,
   "width": 1024,

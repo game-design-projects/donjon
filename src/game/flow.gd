@@ -20,6 +20,7 @@ const Flags = preload("res://src/utils/flags.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Items = preload("res://src/rules/items.gd")
 const Legacy = preload("res://src/rules/legacy.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 const ClanHall = preload("res://src/rules/clan_hall.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Practice = preload("res://src/rules/practice.gd")
@@ -120,6 +121,7 @@ var coach # the first-time tips
 var trophies # the achievements
 ## The boons bought between runs (boon id -> rank), which the scene hands in: the game doesn't read what is kept itself.
 var legacy_ranks := {}
+var trinkets: Array = [] # the clans whose trinket is held, on every run (rules/trinkets.gd); the scene keeps them
 ## The writing read on any run so far (piece id -> true, rules/lore.gd), which the scene hands in and hears of through the event "found".
 var lore_read := {}
 var easy_dodge := false
@@ -177,6 +179,9 @@ func new_run(practice := false) -> void:
 	_apply_features()
 	if feature("legacy"):
 		Legacy.apply(state, legacy_ranks)
+	if trinkets.has("burrow") and not state.practice: # the Burrow's orange
+		state.max_hp += Trinkets.ORANGE_MAX_HP
+		state.hp = state.max_hp
 	if feature("wick"):
 		_meet_wick()
 	_make_floor()
@@ -190,7 +195,8 @@ func new_run(practice := false) -> void:
 	if not film_played: # the opening film is this moment already
 		story("premise", str(premise.title), str(premise.line))
 	film_played = false
-	lines = [State.sys_line(premise.line), lines[0]] # the log has room for two: why you are here says more than where
+	# the log has room for two: why you are here says more than where, and what you carry is news the floor's name is not
+	lines = [State.sys_line(premise.line), lines[0] if trinkets.is_empty() else lines[-1]]
 	announce(premise.title, premise.door if feature("last-door") else premise.banner, DOOR_THEN_WICK_MS if feature("wick") else STORY_BANNER_MS)
 	if feature("wick"):
 		_wick_comes = true
@@ -370,6 +376,8 @@ func _arrival() -> Array:
 	var biome: Dictionary = Floors.biome_named(state.floor_map.biome)
 	if not biome.is_empty():
 		lines.append(State.sys_line(biome.line))
+	if state.depth == 1 and not trinkets.is_empty():
+		lines.append(State.sys_line(str(Trinkets.table().lines.carry) % Trinkets.words(trinkets)))
 	var vault_due := _vault_due()
 	if vault_due != "":
 		lines.append(State.sys_line(vault_due))

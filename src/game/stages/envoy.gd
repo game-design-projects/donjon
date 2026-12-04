@@ -5,6 +5,7 @@ extends "res://src/game/stages/list_stage.gd"
 
 const Clans = preload("res://src/rules/clans.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 const State = preload("res://src/game/state.gd")
 
 var _who := {} # the asker or the lord, as the floor holds it
@@ -81,6 +82,8 @@ func pick(flow, index: int) -> void:
 			await _give(flow, r)
 		"next":
 			await flow.go("envoy", {"who": _who, "page": _page + 1})
+		"celebrate":
+			await flow.go("end", {"clan": str(_who.clan)})
 		"test":
 			await flow.go("envoy_say", {"who": _who, "test": r, "fails": int(_progress(s).fails)})
 		_:
@@ -158,6 +161,7 @@ func _lord(flow) -> void:
 	s.menu = []
 	if s.lords_met.has(clan) and _page == 0:
 		s.say([State.sys_line(str(t.hall.again) % str(_who.name))])
+		_celebrate(s, clan, test)
 		_add(s, str(t.lines.leave), str(t.lines.not_now_sub), "leave", {})
 		return
 	var said: Array = _answered.get("lines", [])
@@ -199,8 +203,25 @@ func _lord(flow) -> void:
 	if not got.is_empty():
 		flow.event("sound", {"name": "good"})
 		flow.announce(str(t.hall.met_title) % str(_who.name), str(t.hall.met_line) % [int(got.gold), int(got.healed), Clans.title(clan)])
+		if not test.is_empty() and Trinkets.known(clan) and not s.testing: # its test passed: its clan's trinket, yours on every run from here
+			var lines: Dictionary = Trinkets.table().lines
+			if flow.trinkets.has(clan):
+				said.append(State.sys_line(str(lines.kept) % Trinkets.name_of(clan)))
+			else:
+				said = said.slice(-1) + [State.sys_line(str(lines.given) % [_who.name, Trinkets.name_of(clan), Trinkets.text_of(clan)])]
+				flow.trinkets.append(clan)
+				flow.event("trinket", {"clan": clan})
 	s.say(said)
+	_celebrate(s, clan, test)
 	_add(s, str(t.lines.leave), str(t.lines.not_now_sub), "leave", {})
+
+
+## The row that ends the run with this clan (its ending, rules/trinkets.gd), for a lord whose test was passed.
+func _celebrate(s, clan: String, test: Array) -> void:
+	if test.is_empty() or not Trinkets.known(clan) or s.testing:
+		return
+	var lines: Dictionary = Trinkets.table().lines
+	_add(s, str(lines.celebrate), str(lines.celebrate_sub) % Clans.title(clan), "celebrate", {})
 
 
 ## How far this lord's test has got this run.

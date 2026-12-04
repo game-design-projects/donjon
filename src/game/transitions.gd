@@ -26,7 +26,7 @@ const ALLOWED := {
 	"skills": ["menu", "wait", "explore", "intro", "keepsake"], # skill-combat: back, its attack, or the fight is over
 	"trade": ["explore"],
 	"request": ["explore"],
-	"envoy": ["explore", "envoy", "envoy_say"], # a clan's asker: back to the walk, its lines again, or something typed to it
+	"envoy": ["explore", "envoy", "envoy_say", "end"], # a clan's asker: back to the walk, its lines again, or something typed to it; end: a lord's celebration ends the run (rules/trinkets.gd)
 	"envoy_say": ["envoy", "explore"],
 	"ask": ["explore", "intro", "keepsake"],
 	"act": ["menu", "talk", "wait", "explore", "intro", "keepsake"],

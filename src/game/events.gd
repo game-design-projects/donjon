@@ -46,7 +46,8 @@ const FIELDS := {
 	"coach": ["id"], # a first-time tip went up
 	"stairs": [], # reached the stairs
 	"reached_last": [], # came down to the run's last floor
-	"run_ended": ["how"], # the run ended at the stairs: "cleared" or "lonely"
+	"run_ended": ["how"], # the run ended: at the stairs "cleared" or "lonely", or "clan" in a lord's hall with its clan's ending (rules/trinkets.gd)
+	"trinket": ["clan"], # a lord gave its clan's trinket; the scene keeps it for every later run
 	"run_closed": ["embers"], # the run is over for good, having earned this many embers in all (the feature legacy)
 	"trophy": ["id"], # an achievement was earned; the scene keeps it
 	"story": ["id", "title", "text", "pictured"], # a moment of the story (flow.story): `pictured` says the scene puts it up as a drawing (view/story_cg.gd, data/story.json)

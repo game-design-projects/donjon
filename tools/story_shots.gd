@@ -79,6 +79,9 @@ func _words(id: String) -> Array:
 	if tallies.has(id):
 		var ending: Dictionary = Texts.ending(tallies[id], [])
 		return [ending.route, ending.text]
+	if id.begins_with("end_") and load("res://src/rules/trinkets.gd").known(id.trim_prefix("end_")):
+		var clan_end: Dictionary = load("res://src/rules/trinkets.gd").ending(id.trim_prefix("end_"))
+		return [clan_end.route, clan_end.text]
 	if id == "end_lonely":
 		var lonely: Dictionary = Texts.lonely_ending()
 		return [lonely.route, lonely.text]

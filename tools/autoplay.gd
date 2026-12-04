@@ -15,6 +15,7 @@ extends SceneTree
 const Clans = preload("res://src/rules/clans.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 const Fault = preload("res://src/utils/fault.gd")
 const FloorMap = preload("res://src/rules/floor_map.gd")
 const Flags = preload("res://src/utils/flags.gd")
@@ -398,7 +399,7 @@ func _envoy_key(flow) -> String:
 	var s = flow.state
 	var who: Dictionary = s.floor_map.envoy_at(s.cell + FloorMap.DIRS[s.facing])
 	if who.is_empty() or who.get("lord", false):
-		return "1"
+		return "cancel" if str(s.menu[0].label) == str(Trinkets.table().lines.celebrate) else "1"
 	_envoy_seen[_envoy_key_of(s, who)] = _envoy_stands(s, who)
 	var open := Envoys.asked_by(s, who) # the stage lists these, each request a row, in this order (stages/envoy.gd)
 	for i in open.size():

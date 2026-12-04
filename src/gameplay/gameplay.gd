@@ -142,6 +142,7 @@ func _ready() -> void:
 	if Flags.enabled("achievements"):
 		_header.trophies = [flow.trophies.earned.size(), Achievements.ids().size()]
 	flow.legacy_ranks = Progress.ranks()
+	flow.trinkets = Progress.trinkets()
 	for id in Progress.lore_read():
 		flow.lore_read[id] = true
 	_fit_picture()
@@ -780,6 +781,8 @@ func _on_event(name: String, data: Dictionary) -> void:
 		"found":
 			if data.what == "lore":
 				Progress.read_lore(data.id)
+		"trinket":
+			Progress.keep_trinket(str(data.clan))
 		"run_closed":
 			Progress.pay(s.run_seed, data.embers)
 			flow.legacy_ranks = Progress.ranks()

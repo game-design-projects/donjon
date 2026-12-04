@@ -85,6 +85,8 @@ var pad := Vector2i(3, 3) # where the dance's light last was
 var blocked := {} # pillar cells in the shadow box
 var iframes := 0.0
 var shield := false # the slime's charm absorbs the first hit
+var burning: Array = [] # the trinkets' colours when all of them are held at the last champion (rules/trinkets.gd): your soul is on fire, and what it touches burns away instead of hurting
+var burn_flash := -1e9 # when something last burned away on it
 var hit_flash := -1e9
 var block_flash := -1e9
 var pulse := 0.0
@@ -179,6 +181,12 @@ func update(t: float, rng: Rng) -> Array:
 				h.taken = true
 				events.append({"type": "heart" if h.kind == "heart" else "star"})
 				events.append({"type": "sound", "name": "good"})
+			continue
+		if not burning.is_empty() and t >= h.hit and t < h.end and h.cells.has(here): # on fire: the thing burns away
+			h.end = t
+			burn_flash = t
+			events.append({"type": "burned", "kind": h.kind})
+			events.append({"type": "sound", "name": "holy"})
 			continue
 		if t >= h.hit and t < h.end and h.cells.has(here) and t > iframes:
 			iframes = t + (SAFE_SNAKE_MS if snake_charm else SAFE_MS)

@@ -13,6 +13,7 @@ const State = preload("res://src/game/state.gd")
 const Survival = preload("res://src/rules/survival.gd")
 const TestRoom = preload("res://src/rules/test_room.gd")
 const Texts = preload("res://src/game/texts.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 
 const TURN_BACK := 0
 const LEAVE_ALONE := 1
@@ -22,9 +23,16 @@ var _at_toll := false # the gate that wants someone left at its chain: HOLD IT Y
 var _ways: Array = [] # the ways down on offer (Floors.paths)
 
 
-func enter(flow, _args: Dictionary) -> void:
+func enter(flow, args: Dictionary) -> void:
 	var s = flow.state
 	s.foe = null
+	if args.has("clan"): # a lord's celebration: the run ends in its hall, with its clan's ending
+		_at_door = false
+		_at_toll = false
+		_ways = []
+		_finish(flow, Trinkets.ending(str(args.clan)), "clan")
+		s.hint = "ENTER PICK · ESC MAIN MENU"
+		return
 	flow.event("stairs")
 	s.run_over = not s.practice and not s.testing and Floors.is_last(s.depth)
 	_at_door = false
@@ -129,11 +137,13 @@ func _pay_toll(flow, index: int) -> void:
 func _finish(flow, ending: Dictionary, how := "cleared") -> void:
 	var s = flow.state
 	s.run_over = true
-	s.vignette = "ending" if how == "cleared" else "door"
+	s.vignette = "door" if how == "lonely" else "ending"
 	flow.event("run_ended", {"how": how})
 	var embers: int = flow.close_run(how == "cleared")
 	var tail: String = ending.tail
-	if Survival.ending_note(s) != "":
+	if how == "clan":
+		tail += (" " + Legacy.line("carried") % embers) if embers > 0 else ""
+	elif Survival.ending_note(s) != "":
 		tail = Survival.ending_note(s)
 	elif flow.feature("toll") and not s.left_behind.is_empty():
 		tail = Floors.toll().ending % s.left_behind[-1]

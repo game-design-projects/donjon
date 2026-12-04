@@ -2596,5 +2596,33 @@
    1024,
    683
   ]
+ },
+ "cg_end_coil": {
+  "file": "res://assets/art/cg_end_coil.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_end_old_stone": {
+  "file": "res://assets/art/cg_end_old_stone.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_end_crew": {
+  "file": "res://assets/art/cg_end_crew.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_end_burrow": {
+  "file": "res://assets/art/cg_end_burrow.png",
+  "size": [
+   1024,
+   683
+  ]
  }
 }

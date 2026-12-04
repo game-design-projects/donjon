@@ -27,6 +27,7 @@ const Overlay = preload("res://src/view/overlay.gd")
 const Rng = preload("res://src/utils/rng.gd")
 const Sprites = preload("res://src/view/sprites.gd")
 const StoryCg = preload("res://src/view/story_cg.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 const Lore = preload("res://src/rules/lore.gd")
 const Texts = preload("res://src/game/texts.gd")
 const Transitions = preload("res://src/game/transitions.gd")
@@ -709,11 +710,12 @@ func _every_moment_of_the_story_is_drawn() -> void:
 		told.append(str(Texts.ending({"spared": tally.spared, "slain": tally.slain, "fled": 0, "recruited": 0, "left": 0}, []).id))
 	for clan in Envoys.table().clans:
 		told.append("lord_" + str(clan))
+		told.append(str(Trinkets.ending(str(clan)).id))
 	for depth in Lore.depths():
 		for tone in ["warm", "wary", "cold"]:
 			told.append("lore_" + Lore.piece(depth, tone).id.replace("-", "_"))
 	var pictures: Dictionary = StoryCg.table().pictures
-	_check(told.size() == 31, "the game tells 31 moments (%d)" % told.size())
+	_check(told.size() == 35, "the game tells 35 moments (%d)" % told.size())
 	for id in told:
 		var sheet := Sprites.sheet("cg_" + id)
 		var imported := ConfigFile.new()

@@ -15,6 +15,7 @@ const Feelings = preload("res://src/rules/feelings.gd")
 const Flags = preload("res://src/utils/flags.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 const Living = preload("res://src/rules/living.gd")
 const Moods = preload("res://src/rules/moods.gd")
 const Monster = preload("res://src/rules/monster.gd")
@@ -177,6 +178,8 @@ func mercy(m) -> float:
 	var odds: float = _spare_odds(m, await flow.mind.mercy(m))
 	if Keepsakes.has(flow.state, "open_hand"):
 		odds = minf(1.0, odds + Keepsakes.OPEN_MERCY)
+	if flow.trinkets.has("coil"): # the Coil's egg
+		odds = minf(1.0, odds + Trinkets.EGG_MERCY)
 	return odds
 
 

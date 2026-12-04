@@ -5,12 +5,14 @@ extends RefCounted
 const Achievements = preload("res://src/rules/achievements.gd")
 const Legacy = preload("res://src/rules/legacy.gd")
 const Lore = preload("res://src/rules/lore.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 
 const EARNED_KEY := "achievements"
 const EARNED_AT_KEY := "achievements_at" # id -> when it was earned, in Unix seconds; one earned before this was kept has no entry
 const EMBERS_KEY := "embers"
 const RANKS_KEY := "legacy_ranks"
 const LORE_KEY := "lore_read"
+const TRINKETS_KEY := "trinkets" # the clans whose lord gave its trinket (rules/trinkets.gd)
 const PAID_KEY := "legacy_paid" # run seed -> what that run has paid so far: a run left, loaded and left again pays only what is new
 
 
@@ -59,6 +61,20 @@ static func read_lore(id: String) -> void:
 		all.append(id)
 		Store.set_value(LORE_KEY, all)
 		print("progress: read the writing %s, %d of %d" % [id, all.size(), Lore.total()])
+
+
+## The clans whose trinket is held, on every run.
+static func trinkets() -> Array:
+	var v = Store.get_value(TRINKETS_KEY, [])
+	return v.filter(func(clan): return Trinkets.known(str(clan))).map(func(clan): return str(clan)) if v is Array else []
+
+
+static func keep_trinket(clan: String) -> void:
+	var all := trinkets()
+	if Trinkets.known(clan) and not all.has(clan):
+		all.append(clan)
+		Store.set_value(TRINKETS_KEY, all)
+		print("progress: kept the trinket of %s, %d of %d" % [clan, all.size(), Trinkets.clans().size()])
 
 
 static func embers() -> int:

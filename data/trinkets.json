@@ -1,0 +1,30 @@
+{
+ "_doc": "The clans' trinkets (rules/trinkets.gd): what a lord gives you once its test is passed, kept on every later run (menu/progress.gd keeps them). Each key is a clan of data/envoys.json: `name` and `text` say what it is and what it does (the numbers are in rules/trinkets.gd), `colour` is its own in the fight, `ending` is the clan's ending, told with the picture cg_end_<clan>. With all of them held, the last champion's fight sets your soul on fire (`all`).",
+ "lines": {
+  "given": "%s gives you %s: %s. It stays with you on every run.",
+  "kept": "You already carry %s.",
+  "carry": "You carry %s.",
+  "all": "The 4 trinkets spin around you and set your soul on fire. Anything it touches burns away.",
+  "celebrate": "CELEBRATE",
+  "celebrate_sub": "The run ends here, with %s",
+  "tail": "You keep %s: %s."
+ },
+ "trinkets": {
+  "burrow": {
+   "name": "THE ORANGE", "text": "2 more max HP", "colour": "#ff8a1f",
+   "ending": {"route": "THE BURROW'S ENDING", "text": "The slimes appreciated your gift."}
+  },
+  "old_stone": {
+   "name": "THE CERAMIC TILE", "text": "hits cost 1 less during a monster's first attack", "colour": "#a7a39b",
+   "ending": {"route": "THE OLD STONE'S ENDING", "text": "The Old Stone are performing their favorite pastime with you, they seem to like you."}
+  },
+  "crew": {
+   "name": "THE DAGGER", "text": "every strike of yours that lands does 1 more", "colour": "#e0524e",
+   "ending": {"route": "THE CREW'S ENDING", "text": "The bandits had a heartfelt conversation, there may be something meaningful in their soul."}
+  },
+  "coil": {
+   "name": "THE GREEN SNAKE EGG", "text": "every monster is 5% likelier to take mercy", "colour": "#6bd36b",
+   "ending": {"route": "THE COIL'S ENDING", "text": "The Coil accepted you as one of them!"}
+  }
+ }
+}
