@@ -54,7 +54,8 @@ static func say(flow, text: String, read = null) -> void:
 	if not errand.is_empty():
 		# the words' own reading counts as well as the mind's, so a plain "do you like slimes?" is never missed because the
 		# mind made a joke of it (#287)
-		var score: float = maxf(await flow.mind.sounds_like(text, str(errand.sounds)), Words.sounds_like(text, str(errand.sounds)))
+		var judged: float = await flow.mind.sounds_like(text, str(errand.sounds))
+		var score: float = judged if judged < 0.0 else maxf(judged, Words.sounds_like(text, str(errand.sounds))) # unjudged (Mind.UNHEARD) is not heard: the words alone do not stand in for Jev
 		asked_it = Envoys.passes(score)
 		print("talk: %s asked for %s: %.2f, %s" % [m.name, str(errand.id), score, "heard" if asked_it else "missed"])
 	var top := Odds.top(words)

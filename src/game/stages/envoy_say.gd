@@ -52,6 +52,15 @@ func submit(flow, raw: String) -> void:
 	s.listening = false
 	var said := State.sys_line(str(Envoys.table().lines.said) % text)
 	print("envoy_say: \"%s\" sounds %.2f like %s" % [text, score, wants()])
+	if score < 0.0: # nobody could judge it (Mind.UNHEARD): neither right nor wrong, and it is said again
+		var lost := State.sys_line(str(Envoys.table().lines.unheard))
+		flow.event("sound", {"name": "bad"})
+		print("envoy_say: nobody could judge it")
+		if not _test.is_empty():
+			await flow.go("envoy", {"who": _who, "page": 99, "answered": {"lines": [said, lost]}})
+		else:
+			await flow.go("explore", {"lines": [said, lost]})
+		return
 	if not _test.is_empty(): # a lord's question: its answer to yours, and back to it for the next one or this one again
 		var passed := Envoys.passes(score)
 		var back := str(_test.pass) if passed else Envoys.test_fail(_test, _fails + 1)

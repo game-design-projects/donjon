@@ -66,9 +66,10 @@ func read_words(text: String) -> Dictionary:
 
 func sounds_like(text: String, what: String) -> float:
 	if not SOUNDS.has(what):
-		return await _fallback.sounds_like(text, what)
+		push_error("jev: nothing to ask about '%s'" % what)
+		return UNHEARD
 	var a := await _noul({"player_said": text}, str(SOUNDS[what]), ASKS.sounds)
-	return a if a >= 0.0 else await _fallback.sounds_like(text, what)
+	return a if a >= 0.0 else UNHEARD # no rule stands in for Jev here: a typed line is judged by Jev or not at all
 
 
 func feeling_when_hit(m) -> Dictionary:

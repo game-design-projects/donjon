@@ -14,6 +14,7 @@
   "way_sub": "To %s, where its lord is. The stairs down are there too",
   "say_hint": "TYPE IT · ENTER SAY IT · ESC NEVER MIND",
   "said": "You say: \"%s\"",
+  "unheard": "JEV can't be reached right now, so nobody can judge that. Try again.",
   "yes_sub": "Say you will",
   "not_now": "NOT NOW",
   "not_now_sub": "Back to the walk",

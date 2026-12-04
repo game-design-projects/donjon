@@ -34,6 +34,7 @@ const Items = preload("res://src/rules/items.gd")
 const Kinds = preload("res://src/rules/kinds.gd")
 const Lore = preload("res://src/rules/lore.gd")
 const JevMind = preload("res://src/mind/jev_mind.gd")
+const SafeMind = preload("res://src/mind/safe_mind.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
 const KeepsakeStage = preload("res://src/game/stages/keepsake.gd")
 const LocalMind = preload("res://src/mind/local_mind.gd")
@@ -60,6 +61,15 @@ const Tips = preload("res://src/view/tips.gd")
 const Transitions = preload("res://src/game/transitions.gd")
 
 const BASE := ["nosave", "nosound", "no-wick"] # she has a test of her own; every other check starts alone
+
+
+## A mind that could not judge a typed line: what Jev's is when Jev gives no answer.
+class Deaf extends "res://src/mind/mind.gd":
+	func label() -> String:
+		return "deaf"
+
+	func sounds_like(_text: String, _what: String) -> float:
+		return UNHEARD
 
 
 func _name() -> String:
@@ -3579,6 +3589,12 @@ func _clan_requests() -> void:
 	_check(hs.stage == "envoy" and str(hs.lines[-1].text) == str(quiz[0].ask) and hs.lines.size() == 1, "walked away and back, it asks again without saying its piece twice")
 	await to_hall.press("1")
 	_check(hs.stage == "envoy_say" and str(hs.lines[-1].text) == str(quiz[0].ask), "ANSWER is typed")
+	var own_mind = to_hall.mind
+	to_hall.mind = SafeMind.new(Deaf.new()) # Jev asked and not answering
+	await to_hall.submit_text("dragons!")
+	_check(hs.stage == "envoy" and hs.lords_met.is_empty() and hs.lines.any(func(l): return str(l.text) == str(t.lines.unheard)) and str(hs.lines[-1].text) == str(quiz[0].ask), "with nobody to judge it, the right words pass nothing: it says so and asks again (%s)" % str(hs.lines.map(func(l): return l.text)))
+	to_hall.mind = own_mind
+	await to_hall.press("1")
 	await to_hall.submit_text("dragons!")
 	_check(hs.stage == "envoy" and hs.lords_met.is_empty() and str(hs.lines[0].text) == str(quiz[0].pass) and str(hs.lines[-1].text) == str(quiz[1].ask), "the right answer brings the second question (%s)" % str(hs.lines.map(func(l): return l.text)))
 	await to_hall.press("1")

@@ -32,6 +32,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - The party's cards are drawn short only where the banner would actually cover them: they shrank whenever a drawn monster stood in the fight, even with the banner down low out of any fight's way, so the cards jumped size with no banner near. `card_size` now asks the same test `banner_rect` does, and `art_test` checks the cards as the picture draws them (not its own copy of their spacing) with the banner up and with it down (#321).
 
 ### Changed
+- A typed answer is judged by Jev or not at all: when Jev gives no answer, `sounds_like` says so (`Mind.UNHEARD`) where the local word rules used to answer in its place, the asker or lord says nobody could judge it, and the line is typed again (`jev_mind.gd`, `safe_mind.gd`, `stages/envoy_say.gd`, `stages/talk.gd`). The tests and tools still run on the local rules.
 
 - 78 lines of the game's text are reworded in plain words: the journal records and what monsters say about them, the moments a monster stops a fight to talk, the clan boxes and buttons (HEAR IT OUT is LISTEN), 4 hall descriptions and the clan mood lines.
 
