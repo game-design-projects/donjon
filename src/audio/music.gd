@@ -7,7 +7,7 @@
 ## its way, and the exploring music comes back after it has rung out and a few seconds more.
 ## Of the music before, the camp keeps one theme: Abdulla's hum theme. The tracks are in assets/audio/music/.
 ## With the feature `music-set`, a fight plays one of Abdulla's three themes by who it is with (`set_theme`) in place of the
-## foe's own tune: a monster, a champion, the last champion.
+## foe's own tune: a monster, a champion, the last champion. The set's choir loop plays over the true ending (`TRUE_END`).
 ## A loop's fade belongs to the player it fades, and a new fade cancels the old one on the same player, so an old fade
 ## can never stop what a newer one has started. A fight's loop gets a player of its own for each fight; each place keeps its
 ## own player while you are on its floor, so the camp hands the floor's music back where it left off.
@@ -19,7 +19,7 @@ const DIR := "res://assets/audio/music/"
 ## The one old theme still played: Abdulla's hum theme (tools/music/hum-theme/), a loop of 174.55 s, at the camp.
 const CAMP := "res://assets/audio/hum-explore.ogg"
 ## Places that play for as long as you are in them, without the exploring music's rests.
-const STAY := ["camp", "trade"]
+const STAY := ["camp", "trade", "set-choir"]
 ## Where there is no biome (the classic floor), and the fight of a foe whose tune is missing.
 const DEFAULT_SCENE := "explore-halls"
 const DEFAULT_FIGHT := "fight-slime"
@@ -27,10 +27,15 @@ const DEFAULT_FIGHT := "fight-slime"
 ## assets/audio/. Who the fight is with picks one: a monster, a champion, or the last champion at the Last Door.
 const SET := {"fight": "set-fight", "boss": "set-boss", "final": "set-final"}
 const SET_DIR := "res://assets/audio/"
+## The choir loop of Abdulla's music set, for the true ending: it comes in once the 4 trinkets have brought the last champion
+## back (state.revived) and plays without a rest, over his question, Wick's gold, the hoard melting and the relic, until the
+## next run starts.
+const TRUE_END := "set-choir"
 const STINGS := ["victory", "fanfare"]
 ## Level trims by track, dB: the hum theme is mastered 1 dB hotter than the rest (-18 against -19 dBFS RMS), and the music
 ## set's three measure -16.2 to -16.3 dBFS mean against the fight tunes' -17.0.
-const TRIM_DB := {"camp": -1.0, "set-fight": -1.0, "set-boss": -1.0, "set-final": -1.0}
+## The choir loop measures -17.5 dBFS mean against the exploring tunes' -19.0.
+const TRIM_DB := {"camp": -1.0, "set-fight": -1.0, "set-boss": -1.0, "set-final": -1.0, "set-choir": -1.5}
 ## The tracks are mastered to -19 dBFS RMS (exploring) and -17 dBFS RMS (fights and stings). These levels put a fight
 ## about as loud against the effects as the old music, and the exploring music about 2.6 dB under it.
 const VOLUME := {"explore": 0.7, "battle": 0.75, "sting": 0.75}
@@ -156,6 +161,8 @@ static func scene_of(state) -> String:
 		return "test-room"
 	if bool(state.practice):
 		return "practice"
+	if state.get("revived") == true: # the true ending is under way
+		return TRUE_END
 	if str(state.visiting) != "":
 		return "hall-" + str(state.visiting)
 	var biome := str(state.floor_map.biome) if state.floor_map != null else ""
@@ -182,7 +189,7 @@ static func set_theme(boss: bool, final: bool) -> String:
 static func track_path(name: String) -> String:
 	if name == "camp":
 		return CAMP
-	return "%s%s.ogg" % [SET_DIR if SET.values().has(name) else DIR, name]
+	return "%s%s.ogg" % [SET_DIR if SET.values().has(name) or name == TRUE_END else DIR, name]
 
 
 ## "explore" (the place's loop), "battle" (the next fight's tune, `fight_with`) or "silence".
