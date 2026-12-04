@@ -91,7 +91,7 @@ func _run() -> void:
 	frightened.species = "snake"
 	frightened.name = "Sissel"
 	frightened.living = {"trust": 0.0, "resentment": 0.0, "emotions": {"fear": 55.0}}
-	_check("Do not make me watch" in str(Investigation.present(frightened, s, "fold_diagram").line), "fear changes whether a witness will discuss the fold")
+	_check("Don't make me watch" in str(Investigation.present(frightened, s, "fold_diagram").line), "fear changes whether a witness will discuss the fold")
 	var coil := Monster.new()
 	coil.species = "snake"
 	coil.name = "Sissel"

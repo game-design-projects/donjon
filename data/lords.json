@@ -30,9 +30,9 @@
    "kind": "fetch",
    "says": {
     "ask": "...I want %s. ...it is on this floor. ...I do not move. You do.",
-    "wait": "...no %s. ...I have waited longer for less.",
+    "wait": "...no %s. ...I can wait. ...I have waited longer.",
     "ready": "...that is %s. ...put it down. ...gently. Not soft. Gently.",
-    "thanks": "...good. ...hard work, done hard. ...take this."
+    "thanks": "...good. ...that was hard work. ...take this."
    }
   },
   "burrow": {
@@ -44,7 +44,7 @@
     "wait": "Is %s still wobbling? Keep them wobbling.",
     "ready": "%s came home, whole. I felt it through the floor.",
     "failed": "You popped %s. I asked so nicely. Go away.",
-    "thanks": "You could have. You didn't. The dragons would be proud. Take this."
+    "thanks": "You could have popped them and you didn't. The dragons would be proud. Take this."
    }
   },
   "coil": {
@@ -56,7 +56,7 @@
     "ask": "%s huntsss my kind for sssport. End the hunt. I will not asssk how.",
     "wait": "%s ssstill walksss. We are patient. Not endlessssly.",
     "ready": "%s is gone. The count is one ssshorter.",
-    "thanks": "The Coil remembersss a debt both waysss. Take thisss."
+    "thanks": "The Coil remembersss who hurt usss and who helped usss. Take thisss."
    }
   }
  },
@@ -66,14 +66,14 @@
   "heal": 6
  },
  "pact": {
-  "title": "%s SWEARS TO YOU",
-  "line": "%s keeps its gate for you, and none of its own will turn on you now."
+  "title": "%s MAKES A PACT WITH YOU",
+  "line": "%s guards its gate for you, and nobody from its clan will attack you now."
  },
  "redemption": {
-  "ask": "My clan has your name cut into it. Do this one thing, and I will not send another after you.",
+  "ask": "My whole clan knows your name and hates it. Do this one thing, and I'll stop sending them after you.",
   "wait": "The thing is not done. My clan still watches for you.",
-  "ready": "Done. You gave, where you could have taken.",
-  "done_title": "%s HOLDS ITS HAND",
-  "done_line": "%s does not forgive you. It stops sending its own after you."
+  "ready": "It's done. You gave something when you could have taken it.",
+  "done_title": "%s STOPS HUNTING YOU",
+  "done_line": "%s does not forgive you. It just stops sending its clan after you."
  }
 }

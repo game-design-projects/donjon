@@ -23,6 +23,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - A fight's banner no longer takes the top of the party's first card: with a drawn monster the banner stood a card's height short of above them and lay over the first one's face. The cards are now drawn short while it is up (`CARD_S_BANNER`), keeping their bottoms where they were, and `art_test` checks the banner clears the cards drawn as they are in a fight (#321).
 - The party's cards are drawn short only where the banner would actually cover them: they shrank whenever a drawn monster stood in the fight, even with the banner down low out of any fight's way, so the cards jumped size with no banner near. `card_size` now asks the same test `banner_rect` does, and `art_test` checks the cards as the picture draws them (not its own copy of their spacing) with the banner up and with it down (#321).
 
+### Changed
+
+- 78 lines of the game's text are reworded in plain words: the journal records and what monsters say about them, the moments a monster stops a fight to talk, the clan boxes and buttons (HEAR IT OUT is LISTEN), 4 hall descriptions and the clan mood lines.
+
 ## [0.10.0] - 2026-12-01
 
 ### Added
