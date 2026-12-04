@@ -1,6 +1,6 @@
 # Music set: fight, boss and final-boss themes, and three exploring loops
 
-Abdulla's renders and the MIDI they come from. Three of them are in the game (the feature `music-set`, on by default),
+Abdulla's renders and the MIDI they come from. The three fight themes are in the game (the feature `music-set`, on by default),
 copied byte for byte to `assets/audio/` and played by `src/audio/music.gd` (`SET`, `set_theme`) in place of the foe's own
 tune: #299 took them out when every foe got a tune of its own, and they are back as a choice beside those
 (`no-music-set` plays every foe its own). After a new render, copy the new `.ogg` over the one in `assets/audio/`. This
@@ -11,7 +11,8 @@ folder is under `tools/music/`, which Godot ignores.
 | `donjon_piano_battle.ogg` | `assets/audio/set-fight.ogg` | A fight with a monster. 41.86 s, one loop. |
 | `donjon_battle_boss.ogg` | `assets/audio/set-boss.ogg` | A fight with a champion (a dragon on the stairs). 41.86 s. |
 | `donjon_battle_final_boss.ogg` | `assets/audio/set-final.ogg` | The fight with the last champion, at the Last Door. 45.33 s. |
-| `donjon_explore_choir.ogg`, `donjon_explore_undercroft.ogg`, `donjon_explore_caves.ogg` | Not in the game | Exploring loops, 130.91 s each. |
+| `donjon_explore_choir.ogg` | `assets/audio/set-choir.ogg` | The true ending, from the trinkets bringing VEXALITH back until the next run (`Music.TRUE_END`). 130.91 s, played 1.5 dB down. |
+| `donjon_explore_undercroft.ogg`, `donjon_explore_caves.ogg` | Not in the game | Exploring loops, 130.91 s each. |
 | `*.mid` | | The MIDI each render comes from. |
 
 The three fight tracks measure -16.2 to -16.3 dBFS mean against -17.0 for the foes' own tunes, so `TRIM_DB` plays them
@@ -49,7 +50,7 @@ Only rendered audio is in the repo and the game; neither `.sf2` is.
   `MuseScore_General.sf2`. Not checked: the Full file's own notice, and the render notes' statement that its grand piano is
   the public-domain "Splendid Grand", which that licence file does not mention.
 - **GeneralUser GS v2.0.3** by S. Christian Collins (<https://www.schristiancollins.com/generaluser>), free to use, commercially
-  too: the voices ("Voice Oohs", "Choir Aahs") of the three exploring loops, which are not in the game, and everything in
+  too: the voices ("Voice Oohs", "Choir Aahs") of the three exploring loops (the choir loop is in the game, for the true ending; the other two are not), and everything in
   the hum theme (`../hum-theme/`).
 
 ## Not in the repo
