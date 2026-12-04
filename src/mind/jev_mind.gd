@@ -23,6 +23,16 @@ const SOUNDS := {
 	"dragon_praise": "Is `player_said` a description of a dragon that uses at least one admiring or cool adjective (like huge, mighty, golden or fierce)?",
 	"expensive_theft": "Is `player_said` naming something of high value (a lot of money, jewels, a car, a crown, anything costly or priceless) as a thing that was stolen?",
 	"likes_dungeon": "Is `player_said` saying, in any wording, yes: that the speaker likes it here in the dungeon?",
+	"is_dragon": "Is `player_said` naming dragons (or a dragon) as its answer, in any wording?",
+	"lullaby": "Does `player_said` sound even remotely like a song or a lullaby (sung words, la-la sounds, a rhyme, a hush, a 'sleep, little one'), rather than plain talk?",
+	"boring": "Is `player_said` naming something that is actually boring or dull, like watching paint dry, waiting in a queue or counting grains of sand?",
+	"falls": "Does `player_said` mention falling, dropping, letting go, landing on or crushing something, in any form?",
+	"gold_or_money": "Is `player_said` naming gold, money, riches or wealth as its answer?",
+	"excuse": "Is `player_said` even remotely an excuse? Anything that happened or got in the way counts, however silly, unlikely or short (a dead horse, traffic, a slime ate it), and when in doubt it counts. Only a refusal to give one, saying there is none, or just handing over the money does not.",
+	"looks_good": "Is `player_said` a positive answer about how someone looks (beautiful, great, stunning, good), rather than a negative or neutral one?",
+	"takes_gold": "The player stands in front of a dragon's hoard of gold and was asked what they want to do. Is `player_said` taking, grabbing, keeping, stealing or wanting the gold or treasure for themselves, in any wording?",
+	"any_answer": "The player was asked 'What do you want to do?'. Is `player_said` an answer of any kind (something to do, a wish, a refusal, 'nothing', 'I don't know', a feeling), rather than gibberish, random letters or empty noise?",
+	"says_no": "Is `player_said` saying no in any form (no, never, of course not, I hate them), rather than yes or something undecided?",
 	"heavy_weight": "Is `player_said` claiming a very heavy weight (well over what a large person weighs, or as heavy as a boulder, a mountain or the like)?",
 }
 
@@ -58,9 +68,10 @@ func read_words(text: String) -> Dictionary:
 
 func sounds_like(text: String, what: String) -> float:
 	if not SOUNDS.has(what):
-		return await _fallback.sounds_like(text, what)
+		push_error("jev: nothing to ask about '%s'" % what)
+		return UNHEARD
 	var a := await _noul({"player_said": text}, str(SOUNDS[what]), ASKS.sounds)
-	return a if a >= 0.0 else await _fallback.sounds_like(text, what)
+	return a if a >= 0.0 else UNHEARD # no rule stands in for Jev here: a typed line is judged by Jev or not at all
 
 
 func feeling_when_hit(m) -> Dictionary:

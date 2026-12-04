@@ -36,6 +36,14 @@ const SCARY := ["scary", "terrifying", "deadly", "huge", "giant", "enormous", "d
 const COOL := ["amazing", "awesome", "cool", "huge", "giant", "enormous", "mighty", "majestic", "beautiful", "fierce", "powerful", "strong", "golden", "shiny", "glorious", "magnificent", "epic", "great", "big", "fiery", "fire", "scary", "terrifying", "brave", "wise", "ancient", "fast", "deadly", "gorgeous", "incredible", "legendary", "massive", "radiant", "sparkly", "sparkling", "noble", "proud", "wonderful", "fantastic", "badass", "fearsome", "best", "tall", "glowing", "elegant", "stunning"]
 const VALUABLE := ["gold", "diamond", "crown", "jewel", "gem", "ruby", "emerald", "sapphire", "treasure", "bank", "vault", "car", "yacht", "ship", "castle", "palace", "house", "mansion", "painting", "mona lisa", "million", "billion", "thousand", "fortune", "necklace", "ring", "rolex", "watch", "throne", "hoard", "dragon", "kingdom", "museum", "jet", "plane", "bitcoin", "ferrari", "lamborghini", "pearl", "silver", "platinum", "artifact", "relic", "priceless", "expensive", "moon", "sun", "planet", "heart"]
 const VALUABLE_FROM := 1000.0 # a number this big is a price worth bragging about
+const TAKING := ["take", "grab", "keep", "steal", "mine", "pocket", "rich", "want"]
+const DRAGONS := ["dragon", "drake", "wyrm", "vexalith"]
+const SONG := ["la la", "lala", "la-la", "lullaby", "hush", "sleep", "rock-a-bye", "rockabye", "twinkle", "goodnight", "good night", "dream", "baby", "little", "sing", "song", "hum", "~", "♪", "ooh", "shh"]
+const DULL := ["paint", "dry", "grass", "wait", "queue", "line", "nothing", "tax", "homework", "lecture", "meeting", "wall", "dust", "sand", "count", "math", "school", "boring", "watch", "traffic", "paperwork", "rock", "stone", "grey", "gray", "still"]
+const FALLING := ["fall", "fell", "drop", "crush", "land on", "squash", "smash", "let go", "flatten", "plummet", "gravity"]
+const RICHES := ["gold", "money", "coin", "rich", "cash", "wealth", "treasure", "loot"]
+const EXCUSES := ["because", "sorry", "traffic", "dog", "ate", "lost", "forgot", "had to", "couldn't", "could not", "sick", "robbed", "stole", "stuck", "busy", "fault", "but "]
+const EXCUSE_WORDS := 4
 const YES := ["yes", "yeah", "yep", "yup", "ya", "aye", "sure", "absolutely", "definitely", "love", "like", "great", "perfect", "course", "totally", "indeed", "home", "best", "awesome", "amazing", "nice", "good", "fun"]
 const NO := ["no", "nope", "nah", "not", "don't", "dont", "never", "hate", "awful", "terrible", "bad", "worst", "scary", "dislike", "horrible", "can't", "cant"]
 const HEAVY_WORDS := ["ton", "tons", "tonne", "tonnes", "mountain", "boulder", "elephant", "whale", "planet", "very heavy", "so heavy", "super heavy", "really heavy", "extremely heavy", "heavy as", "heavier than", "infinite", "million", "billion", "thousand", "anvil", "a house", "a castle", "black hole"]
@@ -111,6 +119,8 @@ static func read(text: String) -> Dictionary:
 ## "slime_sound": a bloop, a blorp, a squelch; "dragon_praise": any adjective worth giving a dragon;
 ## "expensive_theft": something dear named, or a big enough price; "likes_dungeon": a yes, and no no in it;
 ## "heavy_weight": a big enough number, or something as heavy as a mountain.
+## A lord's test (rules/envoys.gd): "is_dragon", "gold_or_money", "falls": the thing named; "lullaby", "boring", "excuse": anything
+## that remotely is one; "looks_good": a kind word about looks and no unkind one; "says_no": a no in any form.
 static func sounds_like(text: String, what: String) -> float:
 	var t := text.strip_edges()
 	var low := t.to_lower()
@@ -171,6 +181,32 @@ static func sounds_like(text: String, what: String) -> float:
 			if NO.any(func(w): return said.has(w)):
 				return 0.0
 			return 0.9 if YES.any(func(w): return said.has(w)) else 0.2
+		"is_dragon":
+			return 0.9 if _has_any(low, DRAGONS) else 0.0
+		"lullaby":
+			return 0.9 if _has_any(low, SONG) else 0.1
+		"boring":
+			return 0.9 if _has_any(low, DULL) else 0.1
+		"falls":
+			return 0.9 if _has_any(low, FALLING) else 0.0
+		"gold_or_money":
+			return 0.9 if _has_any(low, RICHES) else 0.0
+		"excuse":
+			if _has_any(low, EXCUSES):
+				return 0.9
+			return 0.7 if low.split(" ", false).size() >= EXCUSE_WORDS else 0.1 # anything long enough is remotely an excuse
+		"looks_good":
+			return 0.9 if _has_any(low, NICE + COOL) and not _has_any(low, MEAN + ["bad", "awful", "terrible", "hideous", "not "]) else 0.0
+		"takes_gold":
+			var refuses := _has_any(low, ["don't", "dont", "do not", "won't", "wont", "never", "leave", "not "])
+			return 0.9 if _has_any(low, TAKING) and (_has_any(low, RICHES) or _has_any(low, [" it", "all", "mine"])) and not refuses else 0.0
+		"any_answer":
+			return 0.9 if Array(low.split(" ", false)).any(func(w): return w.length() >= 2 and _has_any(w, ["a", "e", "i", "o", "u", "y"])) else 0.0
+		"says_no":
+			var heard := {}
+			for m in _word.search_all(low):
+				heard[m.get_string()] = true
+			return 0.9 if NO.any(func(w): return heard.has(w)) else 0.0
 		"heavy_weight":
 			var n := _biggest_number(low)
 			if low.contains("kg") or low.contains("kilo"):

@@ -15,6 +15,7 @@ const Feelings = preload("res://src/rules/feelings.gd")
 const Flags = preload("res://src/utils/flags.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 const Living = preload("res://src/rules/living.gd")
 const Moods = preload("res://src/rules/moods.gd")
 const Monster = preload("res://src/rules/monster.gd")
@@ -177,6 +178,8 @@ func mercy(m) -> float:
 	var odds: float = _spare_odds(m, await flow.mind.mercy(m))
 	if Keepsakes.has(flow.state, "open_hand"):
 		odds = minf(1.0, odds + Keepsakes.OPEN_MERCY)
+	if flow.trinkets.has("coil"): # the Coil's egg
+		odds = minf(1.0, odds + Trinkets.EGG_MERCY)
 	return odds
 
 
@@ -210,6 +213,13 @@ func decide(m, act, act_label: String, words = null) -> Dictionary:
 		feelings = await flow.mind.feeling_when_hit(m)
 	else:
 		feelings = await flow.mind.feeling_when_told(m, act)
+		if words != null and flow.state.relic: # VEXALITH'S RELIC: what you type is believed, so it never lands badly
+			var kind := {}
+			for f in feelings:
+				if str(Feelings.get_feeling(str(f)).get("tone", "")) != "bad":
+					kind[f] = feelings[f]
+			if not kind.is_empty():
+				feelings = kind
 	var id := Odds.pick_by_odds(flow.dice, feelings)
 	var feeling := Feelings.apply(m, id)
 	if not act is String:
@@ -367,6 +377,7 @@ func defeat(m, how: String, allow_join := true, settlement := "", blessed := fal
 	var moved := Clans.record(s, m, how)
 	if m.boss:
 		_reward_for_champion(m)
+		_after_the_last(m, how)
 	var learned := _learn(m, how) # before the purse and the clan's news: a level is the bigger moment, and those go in the log
 	_open_purse(m)
 	var told := tell_hostility(moved)
@@ -383,6 +394,33 @@ func defeat(m, how: String, allow_join := true, settlement := "", blessed := fal
 	s.mind_rows = pending_rows
 	pending_rows = []
 	await leave_fight(lines)
+
+
+## The last champion's fight is over (its `after` in data/floors.json): its face, crying, with what it says; and one that was
+## killed is bones in the picture after that. Spared or coming along, it is still there, so only the first is shown.
+func _after_the_last(m, how: String) -> void:
+	var last: Dictionary = Content.table("floors").champions[-1]
+	if str(m.name) != str(last.name) or not last.has("after"):
+		return
+	flow.story("vexalith_cries", str(m.name), str(last.after.cries))
+	if how == "slain":
+		flow.story("vexalith_bones", str(m.name), str(last.after.bones))
+		_revive(m, last.after)
+
+
+## Killed with every clan's trinket held: the 4 go into him and he lives. They come back cracked and grey (no help until a lord
+## mends one, or the true ending mends them all), and the Last Door will open for the 2 of you (stages/end.gd).
+func _revive(m, after: Dictionary) -> void:
+	var s = flow.state
+	if not after.has("revived") or not Trinkets.all(flow.trinkets) or s.testing or s.practice:
+		return
+	s.revived = true
+	flow.trinkets_grey = Trinkets.clans()
+	flow.trinkets = []
+	flow.event("trinkets_spent")
+	flow.event("sound", {"name": "holy"})
+	flow.story("vexalith_revived", str(m.name), str(after.revived))
+	print("encounter: the trinkets brought %s back" % m.name)
 
 
 ## The requests a fight's end finishes (rules/envoys.gd): a count reached, or a fight won with heavy strikes only or ended
