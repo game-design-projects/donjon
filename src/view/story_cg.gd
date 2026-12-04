@@ -34,6 +34,7 @@ const ASK_CHARS := 140
 const ASK_W := 560.0
 const ASK_H := 40.0
 const REVIVE_S := 2.6 # the trinkets' way in
+const REVIVE_AT := Vector2(0.5, 0.545) # where they go: the star in his chest, as a share of the drawing (cg_vexalith_revived)
 const REVIVE_TURNS := 2.25
 const REVIVE_TRAIL := 14
 const REVIVE_GLOW_S := 1.2 # the light after they arrive
@@ -296,7 +297,7 @@ func _process(dt: float) -> void:
 func _draw_fx() -> void:
 	if not visible or _fx_of() != "revive":
 		return
-	var middle := _art.position + _art.size * Vector2(0.5, 0.5)
+	var middle := _art.position + _art.size * REVIVE_AT
 	var reach := minf(_art.size.x, _art.size.y) * 0.46
 	var k := clampf(_age / REVIVE_S, 0.0, 1.0)
 	var clans := Trinkets.clans()
