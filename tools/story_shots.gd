@@ -79,6 +79,9 @@ func _words(id: String) -> Array:
 	if tallies.has(id):
 		var ending: Dictionary = Texts.ending(tallies[id], [])
 		return [ending.route, ending.text]
+	if id.begins_with("end_") and load("res://src/rules/trinkets.gd").known(id.trim_prefix("end_")):
+		var clan_end: Dictionary = load("res://src/rules/trinkets.gd").ending(id.trim_prefix("end_"))
+		return [clan_end.route, clan_end.text]
 	if id == "end_lonely":
 		var lonely: Dictionary = Texts.lonely_ending()
 		return [lonely.route, lonely.text]
@@ -86,9 +89,28 @@ func _words(id: String) -> Array:
 		return [Floors.toll().title, Floors.toll().ask]
 	if id == "door":
 		return [Floors.premise().title, Texts.DOOR_SHUT]
+	if id == "behind_door":
+		return [Floors.premise().behind.title, Floors.premise().behind.text]
 	if id == "vexalith":
 		var last: Dictionary = load("res://src/rules/content.gd").table("floors").champions[-1]
 		return [last.name, last.lore]
+	if id in ["vexalith_cries", "vexalith_bones"]:
+		var boss: Dictionary = load("res://src/rules/content.gd").table("floors").champions[-1]
+		return [boss.name, boss.after[id.trim_prefix("vexalith_")]]
+	var vex: Dictionary = load("res://src/rules/content.gd").table("floors").champions[-1]
+	match id:
+		"vexalith_revived":
+			return [vex.name, vex.after.revived]
+		"last_question":
+			return [vex.name, vex.after.ask]
+		"vexalith_hope":
+			return [vex.name, vex.after.hope]
+		"wick_gold":
+			return [vex.after.wick_title, vex.after.wick]
+		"end_true":
+			return [vex.after["true"].route, vex.after["true"].text]
+		"premise_melted":
+			return [Floors.premise().title, Floors.premise().melted.line]
 	if id.begins_with("lord_"):
 		var clan: Dictionary = Envoys.table().clans.get(id.trim_prefix("lord_"), {})
 		if clan.has("hall"):

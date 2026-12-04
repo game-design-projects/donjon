@@ -13,18 +13,35 @@ const State = preload("res://src/game/state.gd")
 const Survival = preload("res://src/rules/survival.gd")
 const TestRoom = preload("res://src/rules/test_room.gd")
 const Texts = preload("res://src/game/texts.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 
 const TURN_BACK := 0
 const LEAVE_ALONE := 1
 
 var _at_door := false
+var _at_open := false # the Last Door, open for you and the champion the trinkets brought back: GO THROUGH, or MAIN MENU
 var _at_toll := false # the gate that wants someone left at its chain: HOLD IT YOURSELF, then one line per ally, then MAIN MENU
 var _ways: Array = [] # the ways down on offer (Floors.paths)
 
 
-func enter(flow, _args: Dictionary) -> void:
+func enter(flow, args: Dictionary) -> void:
 	var s = flow.state
 	s.foe = null
+	_at_open = false
+	if args.has("wish"): # what you said at the hoard was not "take it" (stages/last_say.gd)
+		_at_door = false
+		_at_toll = false
+		_ways = []
+		_true_ending(flow)
+		s.hint = "ENTER PICK · ESC MAIN MENU"
+		return
+	if args.has("clan"): # a lord's celebration: the run ends in its hall, with its clan's ending
+		_at_door = false
+		_at_toll = false
+		_ways = []
+		_finish(flow, Trinkets.ending(str(args.clan)), "clan")
+		s.hint = "ENTER PICK · ESC MAIN MENU"
+		return
 	flow.event("stairs")
 	s.run_over = not s.practice and not s.testing and Floors.is_last(s.depth)
 	_at_door = false
@@ -36,15 +53,26 @@ func enter(flow, _args: Dictionary) -> void:
 		s.say([State.sys_line(str(room.out))])
 		s.menu = [{"label": str(room.stay), "sub": str(room.stay_sub)}, {"label": "MAIN MENU", "sub": ""}]
 		print("end: at the test room's way out")
+	elif s.run_over and s.revived: # he is the friend the Door wanted
+		s.run_over = false
+		_at_open = true
+		s.vignette = "door"
+		s.say([State.sys_line(_after("opens", Texts.DOOR_HINT))])
+		s.menu = [{"label": _after("through", "GO THROUGH"), "sub": _after("through_sub", "")}, {"label": "MAIN MENU", "sub": ""}]
+		print("end: the Last Door opens for you and %s" % Floors.last_champion().name)
 	elif s.run_over and flow.feature("last-door") and s.allies.is_empty():
 		s.run_over = false
 		_at_door = true
 		s.vignette = "door"
-		s.say([State.sys_line(Texts.DOOR_SHUT), State.sys_line(Texts.DOOR_HINT)])
-		flow.story("door", str(Floors.premise().title), Texts.DOOR_SHUT)
+		var shut := _after("door_" + _last_champion(s), Texts.DOOR_SHUT)
+		s.say([State.sys_line(shut), State.sys_line(Texts.DOOR_HINT)])
+		flow.story("door", str(Floors.premise().title), shut)
 		s.menu = [{"label": "TURN BACK", "sub": "Find someone who will come with you"}, {"label": "LEAVE ALONE", "sub": "Ends the run, not cleared"}, {"label": "MAIN MENU", "sub": ""}]
 		print("end: the Last Door stays shut, no allies")
 	elif s.run_over:
+		var behind: Dictionary = Floors.premise().get("behind", {})
+		if not behind.is_empty(): # the door is open: what is behind it, and then how the run went
+			flow.story("behind_door", str(behind.title), str(behind.text))
 		_finish(flow, Texts.ending(s.tally, s.allies))
 	elif s.practice:
 		s.vignette = "stairs"
@@ -122,19 +150,49 @@ func _pay_toll(flow, index: int) -> void:
 	_offer_ways(flow, lines)
 
 
+## The true ending: your words go to him, Wick gives back what she took, and he melts the hoard into the walls. The trinkets
+## are whole again, and every run after this one starts with no bait (flow.gold_melted). After the ending a screen of words
+## alone says his soul has crystallized into a relic: it is kept on every run, and everyone believes what you type from then on (stages/envoy_say.gd).
+func _true_ending(flow) -> void:
+	var last := Floors.last_champion()
+	var after: Dictionary = last.after
+	flow.story("vexalith_hope", str(last.name), str(after.hope))
+	flow.story("wick_gold", str(after.wick_title), str(after.wick))
+	flow.trinkets = Trinkets.clans()
+	flow.trinkets_grey = []
+	flow.gold_melted = true
+	flow.event("hoard_melted")
+	var told: Dictionary = after["true"]
+	var first: bool = not flow.relic # his soul crystallizes once: the relic is kept from then on
+	flow.relic = true
+	_keep_relic(flow)
+	_finish(flow, {"id": "end_true", "route": str(told.route), "text": str(told.text), "tail": str(told.tail) + ((" " + str(Trinkets.table().lines.relic_gain)) if first else "")}, "true")
+	if first:
+		flow.story("relic", "", str(after.relic))
+
+
+func _keep_relic(flow) -> void:
+	flow.state.relic = true
+	flow.event("relic")
+
+
 func _finish(flow, ending: Dictionary, how := "cleared") -> void:
 	var s = flow.state
 	s.run_over = true
-	s.vignette = "ending" if how == "cleared" else "door"
+	s.vignette = "door" if how == "lonely" else "ending"
 	flow.event("run_ended", {"how": how})
-	var embers: int = flow.close_run(how == "cleared")
+	var embers: int = flow.close_run(how in ["cleared", "true"])
 	var tail: String = ending.tail
-	if Survival.ending_note(s) != "":
+	if how in ["clan", "true"]:
+		tail += (" " + Legacy.line("carried") % embers) if embers > 0 else ""
+	elif Survival.ending_note(s) != "":
 		tail = Survival.ending_note(s)
 	elif flow.feature("toll") and not s.left_behind.is_empty():
 		tail = Floors.toll().ending % s.left_behind[-1]
 	elif embers > 0:
 		tail += " " + Legacy.line("carried") % embers
+	if how == "cleared" and _last_champion(s) == "with": # the one who built the Door goes through it beside you
+		tail += " " + _after("second", "")
 	if how == "cleared":
 		var reflection: String = Investigation.door_line(s)
 		if reflection != "":
@@ -145,6 +203,24 @@ func _finish(flow, ending: Dictionary, how := "cleared") -> void:
 	print("end: %s" % ending.route)
 
 
+## What became of the last champion this run: "slain", "spared", "with" (it walks beside you) or "" (not met, or not this floor).
+func _last_champion(s) -> String:
+	var boss := str(Floors.last_champion().name)
+	if s.allies.any(func(a): return str(a.name) == boss):
+		return "with"
+	if s.floor_map == null:
+		return ""
+	for m in s.floor_map.monsters:
+		if m.boss and str(m.name) == boss:
+			return str(m.gone)
+	return ""
+
+
+## The last champion's line for a moment after its fight (`after` in data/floors.json), or `otherwise` when it has none.
+func _after(key: String, otherwise: String) -> String:
+	return str(Floors.last_champion().get("after", {}).get(key, otherwise))
+
+
 func _record_line(s) -> Array:
 	var c: Dictionary = Investigation.for_floor(s.depth, "stairs")
 	if not c.is_empty() and s.evidence.has(str(c.id)):
@@ -153,6 +229,12 @@ func _record_line(s) -> Array:
 
 
 func pick(flow, index: int) -> void:
+	if _at_open:
+		if index == 0:
+			await flow.go("last_say")
+		else:
+			flow.event("leave", {"to": "menu"})
+		return
 	if _at_door:
 		match index:
 			TURN_BACK:
@@ -160,7 +242,9 @@ func pick(flow, index: int) -> void:
 			LEAVE_ALONE:
 				_at_door = false
 				flow.state.selected = 0
-				_finish(flow, Texts.lonely_ending(), "lonely")
+				var lonely := Texts.lonely_ending()
+				lonely.text = _after("lonely_" + _last_champion(flow.state), str(lonely.text))
+				_finish(flow, lonely, "lonely")
 			_:
 				flow.event("leave", {"to": "menu"})
 		return

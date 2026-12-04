@@ -595,6 +595,40 @@
   "width": 1024,
   "refs": []
  },
+ "cg_behind_door": {
+  "plain": true,
+  "width": 1024,
+  "refs": []
+ },
+ "cg_vexalith_revived": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "dragon"
+  ]
+ },
+ "cg_wick_gold": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "dragon",
+   "wick"
+  ]
+ },
+ "cg_end_true": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "dragon"
+  ]
+ },
+ "cg_premise_melted": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "chest"
+  ]
+ },
  "cg_end_ghost": {
   "plain": true,
   "width": 1024,
@@ -631,6 +665,38 @@
   "width": 1024,
   "refs": []
  },
+ "cg_end_coil": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "lord_snake",
+   "snake"
+  ]
+ },
+ "cg_end_old_stone": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "lord_rock",
+   "rock"
+  ]
+ },
+ "cg_end_crew": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "lord_bandit",
+   "bandit"
+  ]
+ },
+ "cg_end_burrow": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "lord_slime",
+   "slime"
+  ]
+ },
  "cg_lord_burrow": {
   "plain": true,
   "width": 1024,
@@ -664,6 +730,20 @@
   ]
  },
  "cg_vexalith": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "dragon"
+  ]
+ },
+ "cg_vexalith_cries": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "dragon"
+  ]
+ },
+ "cg_vexalith_bones": {
   "plain": true,
   "width": 1024,
   "refs": [

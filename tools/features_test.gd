@@ -19,6 +19,7 @@ const Flags = preload("res://src/utils/flags.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
 const DodgeRun = preload("res://src/rules/dodge_run.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 const FloorGen = preload("res://src/rules/floor_gen.gd")
 const Hints = preload("res://src/rules/hints.gd")
 const Flow = preload("res://src/game/flow.gd")
@@ -34,6 +35,7 @@ const Items = preload("res://src/rules/items.gd")
 const Kinds = preload("res://src/rules/kinds.gd")
 const Lore = preload("res://src/rules/lore.gd")
 const JevMind = preload("res://src/mind/jev_mind.gd")
+const SafeMind = preload("res://src/mind/safe_mind.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
 const KeepsakeStage = preload("res://src/game/stages/keepsake.gd")
 const LocalMind = preload("res://src/mind/local_mind.gd")
@@ -60,6 +62,15 @@ const Tips = preload("res://src/view/tips.gd")
 const Transitions = preload("res://src/game/transitions.gd")
 
 const BASE := ["nosave", "nosound", "no-wick"] # she has a test of her own; every other check starts alone
+
+
+## A mind that could not judge a typed line: what Jev's is when Jev gives no answer.
+class Deaf extends "res://src/mind/mind.gd":
+	func label() -> String:
+		return "deaf"
+
+	func sounds_like(_text: String, _what: String) -> float:
+		return UNHEARD
 
 
 func _name() -> String:
@@ -1082,7 +1093,7 @@ func _reach_stairs(flow) -> void:
 			s.facing = i
 			break
 	for m in s.floor_map.monsters:
-		if m.cell == stairs:
+		if m.cell == stairs and m.gone == "":
 			m.gone = "slain"
 	await flow.press("up")
 
@@ -1352,6 +1363,29 @@ func _recruiting() -> void:
 	await flow.press("2")
 	_check(s.stage == "end" and s.run_over and s.lines[0].who == "THE LONELY WAY OUT", "LEAVE ALONE ends the run, not cleared (%s)" % s.lines[0].who)
 	_check(s.menu[0].label == "NEW RUN", "and offers a new run")
+	var after: Dictionary = Floors.last_champion().after
+	_check(not str(s.lines[0].text).contains("bones"), "with the champion never fought, the lonely way out is the plain one")
+	for fate in ["slain", "spared"]:
+		flow = _flow(27)
+		await flow.new_run()
+		s = flow.state
+		s.depth = Floors.run_floors() - 1
+		await flow.next_floor()
+		s.allies = []
+		var keeper = s.floor_map.monsters.filter(func(o): return o.boss)[0]
+		keeper.gone = fate
+		await _reach_stairs(flow)
+		_check(s.stage == "end" and str(s.lines[0].text) == str(after["door_" + fate]), "alone with VEXALITH %s, the door says so (%s)" % [fate, s.lines[0].text])
+		await flow.press("2")
+		_check(str(s.lines[0].text) == str(after.get("lonely_" + fate, Texts.lonely_ending().text)), "and the lonely way out is told to match (%s)" % s.lines[0].text)
+	flow = _flow(27)
+	await flow.new_run()
+	s = flow.state
+	s.depth = Floors.run_floors()
+	s.allies = [Ally.make("dragon", str(Floors.last_champion().name), 70.0)]
+	await _reach_stairs(flow)
+	_check(s.run_over and str(s.lines[1].text).contains(str(after.second)), "with VEXALITH beside you the door opens, and the ending says he has his second (%s)" % s.lines[1].text)
+	_check(flow._told.has("behind_door") and flow._told.has(str(Texts.ending(s.tally, s.allies).id)), "an open door shows what is behind it, and then the ending")
 
 	flow = _flow(29, ["no-last-door"])
 	await flow.new_run()
@@ -3543,11 +3577,58 @@ func _clan_requests() -> void:
 	_check(hs.stage == "envoy" and hs.lines.size() == 2 and str(hs.lines[0].text).contains("LORD OF THE BURROW") and hs.menu[0].label == "LISTEN", "the lord says who it is, and begins (%s)" % str(hs.lines.map(func(l): return l.text)))
 	for i in Envoys.entry("burrow").lord_says.size() - 1:
 		await to_hall.press("1")
-	_check(hs.lords_met == ["burrow"] and hs.gold == lord_gold + int(t.hall.pays.gold) and hs.menu.size() == 1 and str(hs.lines[-1].text).contains("little witch"), "heard out, it pays and the run remembers (%s)" % str(hs.lines.map(func(l): return l.text)))
+	_check(hs.lords_met.is_empty() and hs.menu[0].label == "LISTEN" and str(hs.lines[-1].text).contains("little witch"), "heard out, it has not paid yet: its test comes first")
+	var quiz: Array = Envoys.lord_test("burrow")
 	await to_hall.press("1")
+	_check(hs.stage == "envoy" and str(hs.lines[-1].text) == str(quiz[0].ask) and hs.menu[0].label == "ANSWER", "then it asks its first question (%s)" % str(hs.lines[-1].text))
+	for wrong in 3:
+		await to_hall.press("1")
+		await to_hall.submit_text("slimes")
+		_check_quietly(hs.stage == "envoy" and hs.lords_met.is_empty() and str(hs.lines[-1].text).begins_with(str(quiz[0].fail)) and str(hs.lines[-1].text).contains(str(quiz[0].hint)) == (wrong == 2), "a wrong answer is told so, and the third one gets the hint (%s)" % str(hs.lines[-1].text))
+	await to_hall.press("2")
 	await to_hall.go("envoy", {"who": lord})
-	_check(hs.gold == lord_gold + int(t.hall.pays.gold) and hs.menu.size() == 1, "and has said its piece: nothing is paid twice")
+	_check(hs.stage == "envoy" and str(hs.lines[-1].text) == str(quiz[0].ask) and hs.lines.size() == 1, "walked away and back, it asks again without saying its piece twice")
 	await to_hall.press("1")
+	_check(hs.stage == "envoy_say" and str(hs.lines[-1].text) == str(quiz[0].ask), "ANSWER is typed")
+	var own_mind = to_hall.mind
+	to_hall.mind = SafeMind.new(Deaf.new()) # Jev asked and not answering
+	await to_hall.submit_text("dragons!")
+	_check(hs.stage == "envoy" and hs.lords_met.is_empty() and hs.lines.any(func(l): return str(l.text) == str(t.lines.unheard)) and str(hs.lines[-1].text) == str(quiz[0].ask), "with nobody to judge it, the right words pass nothing: it says so and asks again (%s)" % str(hs.lines.map(func(l): return l.text)))
+	to_hall.mind = own_mind
+	await to_hall.press("1")
+	await to_hall.submit_text("dragons!")
+	_check(hs.stage == "envoy" and hs.lords_met.is_empty() and str(hs.lines[0].text) == str(quiz[0].pass) and str(hs.lines[-1].text) == str(quiz[1].ask), "the right answer brings the second question (%s)" % str(hs.lines.map(func(l): return l.text)))
+	await to_hall.press("1")
+	await to_hall.submit_text("hush little slime, la la la")
+	_check(hs.lords_met == ["burrow"] and hs.gold == lord_gold + int(t.hall.pays.gold) and str(hs.lines[0].text) == str(quiz[1].pass), "both passed, it pays and the run remembers (%s)" % str(hs.lines.map(func(l): return l.text)))
+	_check(to_hall.trinkets == ["burrow"] and events.has("trinket") and str(hs.lines[-1].text).contains(Trinkets.name_of("burrow")) and hs.menu.size() == 2 and hs.menu[0].label == "CELEBRATE", "and gives its clan's trinket, with the celebration on offer (%s)" % str(hs.menu.map(func(row): return row.label)))
+	var party = _flow(7)
+	party.trinkets = ["burrow"]
+	await party.new_run()
+	var bare = _flow(7)
+	await bare.new_run()
+	_check(party.state.max_hp == bare.state.max_hp + Trinkets.ORANGE_MAX_HP and party.state.lines.any(func(l): return str(l.text).contains(Trinkets.name_of("burrow"))), "the next run starts with the orange: 2 more max HP, and the log says what you carry")
+	party.state.lords_met = ["burrow"]
+	await party.go("envoy", {"who": lord})
+	await party.press("1")
+	_check(party.state.stage == "end" and party.state.run_over and party.state.lines[0].who == str(Trinkets.ending("burrow").route) and party.state.menu[0].label == "NEW RUN", "CELEBRATE ends the run with the Burrow's ending (%s)" % party.state.lines[0].who)
+	for clan in Envoys.clans():
+		_check_quietly(Trinkets.known(clan) and Trinkets.name_of(clan) != "" and str(Trinkets.ending(clan).text) != "", "%s has a trinket and an ending" % clan)
+	var boxed = DodgeRun.start("fire", 1.0, true, 0, 0.0, {}, 1.0)
+	boxed.burning = [Color.WHITE]
+	boxed.add_hazard(0.0, [Dodge.index(boxed.soul.x, boxed.soul.y)], 10.0, 500.0, "fire")
+	var burned: Array = boxed.update(20.0, Rng.new(1)).map(func(e): return e.type)
+	_check(burned.has("burned") and not burned.has("hurt") and boxed.hazards.all(func(h): return h.kind != "fire" or h.warn > 0.0), "a burning soul takes no hit: what it touches burns away (%s)" % str(burned))
+	_check(Trinkets.all(Envoys.clans()) and not Trinkets.all(["burrow", "coil", "crew"]), "the fire wants all 4 trinkets")
+	for clan in Envoys.clans():
+		var asks: Array = Envoys.lord_test(clan)
+		_check_quietly(asks.size() == 2 and asks.all(func(q): return JevMind.SOUNDS.has(str(q.sounds)) and str(q.ask) != "" and str(q.fail) != "" and str(q.pass) != ""), "%s's lord has 2 questions both minds can judge" % clan)
+	_check(heard.call("a dragon", "is_dragon") and not heard.call("slimes", "is_dragon") and heard.call("watching paint dry", "boring") and heard.call("i fall on him", "falls") and not heard.call("i say hello", "falls") and heard.call("money", "gold_or_money") and not heard.call("friendship", "gold_or_money"), "the lords' questions hear a dragon, something boring, a fall and gold")
+	_check(heard.call("sorry, my dog ate it", "excuse") and not heard.call("no", "excuse") and heard.call("you look beautiful", "looks_good") and not heard.call("ugly", "looks_good") and heard.call("no way", "says_no") and not heard.call("yes", "says_no") and heard.call("la la la sleep", "lullaby") and not heard.call("go away", "lullaby"), "and an excuse, a compliment, a no and a song")
+	await to_hall.press("2")
+	await to_hall.go("envoy", {"who": lord})
+	_check(hs.gold == lord_gold + int(t.hall.pays.gold) and hs.menu.size() == 2 and to_hall.trinkets == ["burrow"], "and has said its piece: nothing is paid or given twice")
+	await to_hall.press("2")
 	await _reach_stairs(to_hall)
 	await to_hall.press("up")
 	_check(hs.stage == "end" and not hs.run_over and not hs.menu.any(func(row): return str(row.label).contains("TELEPORTER")), "the hall's stairs offer the ways down, and no teleporter twice (%s)" % str(hs.menu.map(func(row): return row.label)))
@@ -4524,6 +4605,81 @@ func _champion_moves() -> void:
 	hs.allies.append(Ally.make("dragon", "EMBERLING", 60.0))
 	var named = await held.encounter.greeting(vex)
 	_check(str(plain.text) == str(last.says) and str(named.text) == "EMBERLING, you traitor!!! " + str(last.says), "VEXALITH names a dragon who walks in beside you, and calls it a traitor (%s)" % str(named.text))
+	var told := []
+	held.happened.connect(func(name: String, d: Dictionary) -> void:
+		if name == "story":
+			told.append(str(d.id) + ": " + str(d.text)))
+	held.encounter._after_the_last(boss, "slain")
+	_check(told.is_empty(), "a champion on the way down has no last scene")
+	held.encounter._after_the_last(vex, "spared")
+	_check(told == ["vexalith_cries: I need you to be better, I need hope in something good."], "VEXALITH spared cries, and says what he needs (%s)" % str(told))
+	held._told.clear()
+	told.clear()
+	held.encounter._after_the_last(vex, "slain")
+	_check(told.size() == 2 and str(told[1]).begins_with("vexalith_bones: "), "VEXALITH killed cries, and then he is bones (%s)" % str(told))
+	# killed with all 4 trinkets held, they bring him back; the Door opens for the 2 of you, and one typed answer decides the rest
+	held._told.clear()
+	told.clear()
+	held.trinkets = Trinkets.clans()
+	held.encounter._after_the_last(vex, "slain")
+	_check(hs.revived and held.trinkets.is_empty() and Trinkets.all(held.trinkets_grey) and str(told[-1]).begins_with("vexalith_revived: "), "killed with all 4 trinkets, they go into him: he lives, and they are grey (%s)" % str(told))
+	_check(State.from_dict(hs.to_dict()).revived, "a save keeps that he was brought back")
+	hs.allies = []
+	hs.depth = int(Floors.run_floors())
+	await held._make_floor()
+	await _reach_stairs(held)
+	_check(hs.stage == "end" and not hs.run_over and str(hs.menu[0].label) == str(last.after.through), "alone but for him, the Last Door opens (%s)" % str(hs.menu.map(func(row): return row.label)))
+	await held.press("1")
+	_check(hs.stage == "last_say" and str(hs.lines[-1].text) == str(last.after.ask) and str(told[-1]) == "last_question: " + str(last.after.ask), "behind it he asks what you want to do (%s)" % str(hs.lines[-1].text))
+	await held.submit_text("zzz")
+	_check(hs.stage == "last_say" and hs.lines.any(func(l): return str(l.text) == str(last.after.not_answer)), "noise is not an answer, and he asks again")
+	var own_mind = held.mind
+	held.mind = Deaf.new()
+	await held.submit_text("i want to stay with you")
+	_check(hs.stage == "last_say" and not held.gold_melted and hs.lines.any(func(l): return str(l.text) == str(Envoys.table().lines.unheard)), "with nobody to judge it, nothing is decided")
+	held.mind = own_mind
+	var ends := []
+	held.happened.connect(func(name: String, d: Dictionary) -> void:
+		if name == "run_ended":
+			ends.append(str(d.how)))
+	told.clear()
+	await held.submit_text("i want to stay with you")
+	var ids: Array = told.map(func(line): return str(line).get_slice(":", 0))
+	_check(hs.stage == "end" and hs.run_over and ends == ["true"] and ids == ["vexalith_hope", "wick_gold", "end_true", "relic"] and hs.wish == "i want to stay with you", "anything but taking the gold is the true ending: his hope, Wick's gold, the hoard melted (%s)" % str(ids))
+	_check(held.gold_melted and Trinkets.all(held.trinkets) and held.trinkets_grey.is_empty(), "and the trinkets are whole again")
+	_check(held.relic and hs.relic and str(told[-1]) == "relic: " + str(Floors.last_champion().after.relic) and hs.lines.any(func(l): return str(l.text).contains(str(Trinkets.table().lines.relic_gain))), "after it his soul is a relic, kept from then on (%s)" % str(told[-1]))
+	told.clear()
+	await held.press("1")
+	_check(held.state.relic and held.state.lines.any(func(l): return str(l.text) == str(Trinkets.table().lines.relic)), "the next run carries the relic, and says so")
+	_check(held.state.viewing("gold-walls") and told.any(func(line): return str(line).begins_with("premise_melted: ")) and str(held.state.lines[0].text) == str(Floors.premise().melted.line), "the next run has no bait: the gold is in the walls (%s)" % str(held.state.lines[0].text))
+	var liar = held
+	var ls = liar.state
+	var asp := Envoys.asker("coil_hiss", ls.cell)
+	await liar.go("envoy", {"who": asp})
+	await liar.press("1")
+	liar.mind = SafeMind.new(Deaf.new()) # nobody is asked: the relic needs no judge
+	await liar.submit_text("hiss")
+	liar.mind = own_mind
+	_check(Envoys.is_done(ls, "coil_hiss") and ls.lines.any(func(l): return str(l.text).contains(str(Trinkets.table().lines.relic_believed) % "ASP")), "with the relic a short hiss, which would not do, is believed (%s)" % str(ls.lines.map(func(l): return l.text)))
+	var greedy = _flow(871)
+	await greedy.new_run()
+	greedy.trinkets = Trinkets.clans()
+	greedy.encounter._after_the_last(vex, "slain")
+	greedy.state.depth = int(Floors.run_floors())
+	await greedy._make_floor()
+	await _reach_stairs(greedy)
+	await greedy.press("1")
+	var greed := []
+	greedy.happened.connect(func(name: String, d: Dictionary) -> void:
+		if name == "run_ended" or name == "story":
+			greed.append(str(d.get("how", d.get("id", "")))))
+	await greedy.submit_text("I take the gold")
+	var gs = greedy.state
+	_check(gs.stage == "explore" and gs.depth == 1 and not gs.revived and greed == ["greed", "premise"] and str(gs.lines[0].text) == str(Floors.premise().line), "taking the gold throws you back to the top, where the gold was bait (%s)" % str(greed))
+	_check(not greedy.gold_melted and greedy.trinkets.is_empty() and Trinkets.all(greedy.trinkets_grey) and gs.lines.any(func(l): return str(l.text).contains("cracked and grey")), "and the trinkets stay grey")
+	var judge := LocalMind.new()
+	_check(await judge.sounds_like("grab all of it", "takes_gold") > 0.6 and await judge.sounds_like("I don't want the gold", "takes_gold") < 0.6 and await judge.sounds_like("go home", "takes_gold") < 0.6 and await judge.sounds_like("go home", "any_answer") > 0.6, "the local rules can tell taking the gold from any other answer")
+	_check(JevMind.SOUNDS.has("takes_gold") and JevMind.SOUNDS.has("any_answer"), "and Jev has both questions")
 	var free = _flow(870)
 	await free.new_run()
 	var fs = free.state

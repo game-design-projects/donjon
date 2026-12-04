@@ -340,10 +340,10 @@ static func ending(tally: Dictionary, allies: Array) -> Dictionary:
 		text = "You slipped past everything, and nobody down here knows your name yet. Are you scared of taking action?"
 	elif tally.slain == 0:
 		route = "THE QUIET ROUTE"
-		text = "Every monster you met is still alive, and some of them are following you down."
+		text = "Every monster you met is still alive, and some of them are following you out."
 	elif tally.spared == 0:
 		route = "THE BLOOD ROUTE"
-		text = "The halls go quiet behind you. On the next floor, the monsters will have heard."
+		text = "The halls go quiet behind you. The monsters will have heard."
 	else:
 		route = "THE TANGLED ROUTE"
 		text = "Some you spared, some you didn't. The ones you spared saw what you did to the others."

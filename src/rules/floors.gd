@@ -101,6 +101,11 @@ static func floor_seed(run_seed: int, depth: int, path := 0) -> int:
 
 
 ## Why you are here, {title, banner, door, line}.
+## The champion of the last floor, who built all this (data/floors.json): its name, its lines, and its `after`.
+static func last_champion() -> Dictionary:
+	return Content.table("floors").champions[-1]
+
+
 static func premise() -> Dictionary:
 	return Content.table("floors").premise
 

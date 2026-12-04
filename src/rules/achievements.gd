@@ -112,6 +112,8 @@ static func earned_by(event: String, data: Dictionary, state) -> Array:
 static func _of_the_end(data: Dictionary, state) -> Array:
 	if data.how == "lonely":
 		return ["lonely"]
+	if data.how == "greed": # you took the gold: nothing is earned for how the run went
+		return []
 	var out := ["door"] if data.how == "cleared" and not state.allies.is_empty() else []
 	var t: Dictionary = state.tally
 	if t.spared + t.slain == 0:

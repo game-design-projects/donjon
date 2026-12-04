@@ -6,6 +6,8 @@
 ## game stays playable while it waits. This base class only says what the questions are; subclasses answer them.
 extends RefCounted
 
+const UNHEARD := -1.0 # sounds_like's answer when the line could not be judged
+
 ## For logs and the debug panel.
 func label() -> String:
 	return "mind"
@@ -19,6 +21,8 @@ func read_words(_text: String) -> Dictionary:
 
 ## How much does what the player typed sound like `what` (a key of words.gd's SOUNDS: "hiss", "monotone", "likes_slimes")? 0..1.
 ## A clan's asker wants something said a certain way, and a request sends you to ask a dragon something (rules/envoys.gd).
+## UNHEARD when nobody could judge it (Jev was asked and gave no answer): the line is then neither right nor wrong, and no
+## rule stands in for Jev's ear. The one who asked says so and it is said again.
 func sounds_like(_text: String, _what: String) -> float:
 	return _unanswered("sounds_like")
 

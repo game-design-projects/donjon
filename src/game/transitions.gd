@@ -26,7 +26,7 @@ const ALLOWED := {
 	"skills": ["menu", "wait", "explore", "intro", "keepsake"], # skill-combat: back, its attack, or the fight is over
 	"trade": ["explore"],
 	"request": ["explore"],
-	"envoy": ["explore", "envoy", "envoy_say"], # a clan's asker: back to the walk, its lines again, or something typed to it
+	"envoy": ["explore", "envoy", "envoy_say", "end"], # a clan's asker: back to the walk, its lines again, or something typed to it; end: a lord's celebration ends the run (rules/trinkets.gd)
 	"envoy_say": ["envoy", "explore"],
 	"ask": ["explore", "intro", "keepsake"],
 	"act": ["menu", "talk", "wait", "explore", "intro", "keepsake"],
@@ -36,7 +36,8 @@ const ALLOWED := {
 	"wait": ["dodge"],
 	"dodge": ["menu", "dead"],
 	"dead": ["intro", "explore"],
-	"end": ["explore"],
+	"end": ["explore", "last_say"], # last_say: through the Last Door with the champion the trinkets brought back
+	"last_say": ["end", "last_say"], # the answer at the hoard: the true ending, or asked again
 }
 
 ## What kind of moment each stage is, for whoever has to tell them apart (the flow, the picture, the tooltips). Every stage is
@@ -44,9 +45,9 @@ const ALLOWED := {
 ## In a fight: a foe stands before you and the battle screen covers the halls.
 const FIGHT := ["social", "intro", "menu", "ask", "act", "items", "skills", "talk", "fightbar", "wait", "dodge", "dead"]
 ## On the floor, out of a fight: the automap shows, and the map's card may open.
-const WALK := ["explore", "end", "trade", "request", "envoy", "envoy_say", "camp", "keepsake"]
+const WALK := ["explore", "end", "trade", "request", "envoy", "envoy_say", "camp", "keepsake", "last_say"]
 ## The stages that take a typed line: the dock shows its text box, and the keys go to it.
-const TYPING := ["talk", "envoy_say"]
+const TYPING := ["talk", "envoy_say", "last_say"]
 ## The fight is waiting for the player to pick something: the foe's card and the chat card may open, and a spareable foe shows
 ## its bubble.
 const PICKING := ["intro", "menu", "act", "items", "skills", "talk"]

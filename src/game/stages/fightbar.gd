@@ -9,6 +9,7 @@ extends "res://src/game/stages/stage.gd"
 const Combat = preload("res://src/rules/combat.gd")
 const Content = preload("res://src/rules/content.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 const Social = preload("res://src/rules/social.gd")
 const State = preload("res://src/game/state.gd")
 const Texts = preload("res://src/game/texts.gd")
@@ -39,6 +40,8 @@ func enter(flow, args: Dictionary) -> void:
 		s.hint += " · %d/%d NERVE: +%d ON HIT" % [s.nerve, Combat.NERVE_MAX, Combat.nerve_damage(s.nerve)]
 	if Keepsakes.has(s, "sharp_tooth"):
 		s.hint += " · TOOTH +%d" % Keepsakes.TOOTH_DAMAGE
+	if flow.trinkets.has("crew"):
+		s.hint += " · DAGGER +%d" % Trinkets.DAGGER_DAMAGE
 	_landed = {}
 	_followed = []
 	_follow_damage = 0
@@ -109,7 +112,7 @@ func _strike(flow, t: float) -> void:
 	if not result.miss:
 		s.sharpened = 0
 		nerve = Combat.nerve_damage(flow.encounter.spend_nerve())
-		result.damage += Social.strike_bonus(m) + nerve + (Keepsakes.TOOTH_DAMAGE if Keepsakes.has(s, "sharp_tooth") else 0)
+		result.damage += Social.strike_bonus(m) + nerve + (Keepsakes.TOOTH_DAMAGE if Keepsakes.has(s, "sharp_tooth") else 0) + (Trinkets.DAGGER_DAMAGE if flow.trinkets.has("crew") else 0)
 	if result.miss:
 		s.bar = null
 		flow.event("miss")

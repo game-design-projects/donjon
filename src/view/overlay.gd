@@ -16,6 +16,7 @@ const Fonts = preload("res://src/view/fonts.gd")
 const Palette = preload("res://src/view/palette.gd")
 const Sprites = preload("res://src/view/sprites.gd")
 const Transitions = preload("res://src/game/transitions.gd")
+const TrinketArt = preload("res://src/view/trinket_art.gd")
 const Vignette = preload("res://src/view/vignette.gd")
 
 const W := 448.0
@@ -80,6 +81,10 @@ const MOOD_WORDS := {"angry": ["ANGRY", Palette.WARN], "afraid": ["AFRAID", Pale
 const NERVE_PIP := 11.0 # from one nerve pip to the next, in picture pixels
 const NERVE_BESIDE_BOX := Vector2(BOX_X + Dodge.COLS * BOX_CELL + 14.0, BOX_Y + 8.0) # the nerve's label, right of the dodge box and above the keepsakes' rows
 const KEEPSAKES_BESIDE_BOX := Vector2(BOX_X + Dodge.COLS * BOX_CELL + 14.0, BOX_Y + 74.0) # the keepsakes' label, under the box's time bar and left of the nerve's pips
+const BURN_TONGUES := 5 # the flames inside a burning soul
+const BURN_ORBIT := 19.0 # how far out the trinkets circle it
+const BURN_SPIN := 3.2 # radians a second
+const BURN_TRAIL := 7 # the dots of colour behind each trinket
 const NERVE_SPARK_MS := 320.0 # how long a close call rings round your soul
 const NERVE_PULSE_MS := 420.0 # how long a pip just earned stays swollen
 # the receding corridor behind the title: how big each frame is against the picture
@@ -1004,6 +1009,9 @@ func _soul(run) -> void:
 	var alpha := 1.0 if clock_ms > run.iframes or int(clock_ms / 70.0) % 2 == 0 else 0.25
 	var col := Color(Palette.YOU, alpha)
 	var r := 8.0
+	if not run.burning.is_empty():
+		_burning_soul(run, at, r)
+		return
 	draw_colored_polygon([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)], col)
 	if run.shield:
 		draw_arc(at, r + 4.0, 0.0, TAU, 20, Color(Palette.MERCY, 0.9), 1.5)
@@ -1014,6 +1022,33 @@ func _soul(run) -> void:
 		for i in 4:
 			var way := Vector2.from_angle(PI / 4.0 + i * PI / 2.0)
 			draw_line(at + way * (r + 4.0 + 14.0 * grown), at + way * (r + 10.0 + 20.0 * grown), Color(Palette.INK, spark), 1.5)
+
+
+## Your soul on fire (every clan's trinket held, at the last champion): flames flicker inside the dot, and the trinkets circle it,
+## each one a small shape in its clan's colour with that colour trailing behind it. A ring flies off when something burns away.
+func _burning_soul(run, at: Vector2, r: float) -> void:
+	var t := clock_ms / 1000.0
+	var diamond := func(c: Vector2, size: float) -> PackedVector2Array: return PackedVector2Array([c + Vector2(0, -size), c + Vector2(size, 0), c + Vector2(0, size), c + Vector2(-size, 0)])
+	draw_colored_polygon(diamond.call(at, r + 1.0), Color("#ff5a1f"))
+	for i in BURN_TONGUES: # the fire inside it: tongues that rise from the bottom of the dot and thin out, each on its own beat
+		var beat := fposmod(t * (1.6 + 0.37 * i) + i * 0.41, 1.0)
+		var x := (float(i) / (BURN_TONGUES - 1) - 0.5) * r * 1.1 + sin(t * 9.0 + i * 2.1) * 1.2
+		var y := r * 0.55 - beat * r * 1.25
+		var size := (1.0 - beat) * r * 0.5 + 0.8
+		if absf(x) + absf(y) + size * 0.5 < r + 1.0: # kept inside the dot
+			draw_colored_polygon(diamond.call(at + Vector2(x, y), size), Color("#ffe03a") if i % 2 == 0 else Color("#fff6c8"))
+	draw_polyline(PackedVector2Array(Array(diamond.call(at, r + 1.0)) + [at + Vector2(0, -r - 1.0)]), Color("#ffd27a"), 1.5)
+	var n: int = run.burning.size()
+	for i in n:
+		var colour: Color = run.burning[i]
+		var angle := t * BURN_SPIN + TAU * i / n
+		for step in range(BURN_TRAIL, 0, -1): # its colour tracing the way it came
+			var a := angle - step * 0.13
+			draw_circle(at + Vector2.from_angle(a) * BURN_ORBIT, 2.2 * (1.0 - float(step) / (BURN_TRAIL + 1)), Color(colour, 0.55 * (1.0 - float(step) / (BURN_TRAIL + 1))))
+		TrinketArt.draw(self, i, at + Vector2.from_angle(angle) * BURN_ORBIT, colour)
+	var burned := clampf(1.0 - (clock_ms - run.burn_flash) / 260.0, 0.0, 1.0)
+	if burned > 0.0:
+		draw_arc(at, r + 6.0 + 22.0 * (1.0 - burned), 0.0, TAU, 24, Color("#ffe03a", burned), 2.5)
 
 
 # ---------------------------------------------------------------- nerve and hearts

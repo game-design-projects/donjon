@@ -14,6 +14,7 @@
   "way_sub": "To %s, where its lord is. The stairs down are there too",
   "say_hint": "TYPE IT · ENTER SAY IT · ESC NEVER MIND",
   "said": "You say: \"%s\"",
+  "unheard": "JEV can't be reached right now, so nobody can judge that. Try again.",
   "yes_sub": "Say you will",
   "not_now": "NOT NOW",
   "not_now_sub": "Back to the walk",
@@ -37,7 +38,11 @@
   "out": "The stairs here go on down.",
   "arrive": "The teleporter drops you in %s.",
   "hear": "LISTEN",
-  "hear_sub": "What the lord of this clan has to say"
+  "hear_sub": "What the lord of this clan has to say",
+  "answer": "ANSWER",
+  "answer_sub": "Type your answer. You can try as many times as you want",
+  "test_hint": "TYPE YOUR ANSWER · ENTER SAY IT · ESC NOT NOW",
+  "hint_after": 3
  },
  "clans": {
   "burrow": {
@@ -48,6 +53,10 @@
     "There was a fire once. The dragons flew through it, and we lived behind them.",
     "They never looked back. They don't know our names. We drew them anyway.",
     "The little witch lights the walls so they can see. She is sorry about something. Ask her gently."
+   ],
+   "test": [
+    {"ask": "Tell me the most amazing thing in this world.", "sounds": "is_dragon", "fail": "No, that's not it. Try again!", "hint": "Hint: it's scaly, has wings and breathes fire.", "pass": "Yes! Dragons!"},
+    {"ask": "Sing a lullaby for our baby slimes.", "sounds": "lullaby", "fail": "That's not a song. The babies are still awake.", "pass": "The babies are asleep. Thank you."}
    ],
    "requests": [
     {
@@ -104,6 +113,10 @@
     "...when the halls fold, we fall. ...we never mean it.",
     "...the walls are not ours. ...the walls are thieves. ...soft ones, who came alone."
    ],
+   "test": [
+    {"ask": "Tell me the most boring thing you know.", "sounds": "boring", "fail": "...too interesting. ...again.", "pass": "...so boring. ...I like it."},
+    {"ask": "What do you do if a bandit is under you and you are a heavy rock hanging on top of him?", "sounds": "falls", "fail": "...no. ...you are heavy. ...he is under you. ...again.", "pass": "...yes. ...you fall."}
+   ],
    "requests": [
     {
      "id": "old_stone_heavy", "who": "SLATE", "kind": "heavy_win",
@@ -153,6 +166,10 @@
     "The ones who stop laughing end up in the wall. So we keep laughing, and we keep stealing.",
     "And if a rock lands on you down here, don't take it personally. We do."
    ],
+   "test": [
+    {"ask": "What's the meaning of life?", "sounds": "gold_or_money", "fail": "Come on, think selfishly!", "pass": "Gold. Now you get it."},
+    {"ask": "You're late with my cut. Give me your excuse.", "sounds": "excuse", "fail": "That's not even an excuse. Try harder.", "pass": "Ha. Good enough. I've used that one myself."}
+   ],
    "requests": [
     {
      "id": "crew_sport", "who": "MAGPIE", "kind": "slay", "species": "snake", "count": 5,
@@ -194,7 +211,11 @@
    "lord_says": [
     "The Crew huntsss usss for sssport. We keep the count.",
     "Vexalith built thisss place to catch the greedy. The Crew are only the onesss not yet caught.",
-    "The Door wantsss two. He never had a sssecond. Remember that when you meet him."
+    "The Door wantsss two. He had a sssecond, once. Remember that when you meet him."
+   ],
+   "test": [
+    {"ask": "How do I look?", "sounds": "looks_good", "fail": "Wrong answer, I'll pretend I didn't hear that.", "pass": "Correct."},
+    {"ask": "Do you support the bandits?", "sounds": "says_no", "fail": "You must be joking, you say that in our lair?!", "pass": "Good. Neither do we."}
    ],
    "requests": [
     {
