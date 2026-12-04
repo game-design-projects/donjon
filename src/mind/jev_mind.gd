@@ -23,6 +23,14 @@ const SOUNDS := {
 	"dragon_praise": "Is `player_said` a description of a dragon that uses at least one admiring or cool adjective (like huge, mighty, golden or fierce)?",
 	"expensive_theft": "Is `player_said` naming something of high value (a lot of money, jewels, a car, a crown, anything costly or priceless) as a thing that was stolen?",
 	"likes_dungeon": "Is `player_said` saying, in any wording, yes: that the speaker likes it here in the dungeon?",
+	"is_dragon": "Is `player_said` naming dragons (or a dragon) as its answer, in any wording?",
+	"lullaby": "Does `player_said` sound even remotely like a song or a lullaby (sung words, la-la sounds, a rhyme, a hush, a 'sleep, little one'), rather than plain talk?",
+	"boring": "Is `player_said` naming something that is actually boring or dull, like watching paint dry, waiting in a queue or counting grains of sand?",
+	"falls": "Does `player_said` mention falling, dropping, landing on or crushing something, in any form?",
+	"gold_or_money": "Is `player_said` naming gold, money, riches or wealth as its answer?",
+	"excuse": "Is `player_said` even remotely an excuse or a reason for being late or for not having something?",
+	"looks_good": "Is `player_said` a positive answer about how someone looks (beautiful, great, stunning, good), rather than a negative or neutral one?",
+	"says_no": "Is `player_said` saying no in any form (no, never, of course not, I hate them), rather than yes or something undecided?",
 	"heavy_weight": "Is `player_said` claiming a very heavy weight (well over what a large person weighs, or as heavy as a boulder, a mountain or the like)?",
 }
 

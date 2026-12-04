@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- A lord tests you before it pays (`test` of each clan in `data/envoys.json`, `stages/envoy.gd`, `stages/envoy_say.gd`): once its piece is said it asks 2 questions, you type each answer and the mind judges it (8 new things to listen for in `jev_mind.gd` SOUNDS and `words.gd`), and a wrong answer can be tried again for as long as it takes. MOTHER GLOOP gives a hint after 3 wrong answers. The gold, the health and the clan's favour come once both are passed.
 - A picture of what is behind the Last Door, shown when it opens and before the ending (`premise.behind` in `data/floors.json`, `cg_behind_door`): the player's silhouette behind a mountain of gold in a cave of diamonds.
 - The Last Door and the endings know what became of VEXALITH (`after` in `data/floors.json`, `stages/end.gd`): alone with him killed the door says he was right about you and the lonely way out goes past his bones; alone with him spared he watches and doesn't open it; with him in your party the ending says he has his second.
 - A scene after VEXALITH's fight (`after` in `data/floors.json`, `_after_the_last` in `encounter.gd`): his face close up, crying, with "I need you to be better, I need hope in something good." under it; killed, the next picture is his skull. Two new story pictures, `cg_vexalith_cries` and `cg_vexalith_bones`.

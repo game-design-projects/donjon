@@ -113,8 +113,22 @@ func _initialize() -> void:
 	for i in Envoys.entry(str(lord.clan)).lord_says.size() - 1:
 		await flow.press("1")
 		await _wait(0.3)
+	await flow.press("1") # its piece is said: its test (Envoys.lord_test), a wrong answer and then the right ones
+	await _wait(0.4)
+	await _shot("13_first_question")
+	await flow.press("1")
 	await _wait(0.3)
-	await _shot("13_heard_out")
+	await flow.submit_text("ugly. yes. hello")
+	await _wait(0.4)
+	await _shot("14_wrong_answer")
+	var right := {"is_dragon": "dragons", "lullaby": "hush little slime, la la la", "boring": "watching paint dry", "falls": "i fall on him", "gold_or_money": "gold", "excuse": "sorry, a dragon ate my purse", "looks_good": "you look beautiful", "says_no": "no, never"}
+	var quiz: Array = Envoys.lord_test(str(lord.clan))
+	for i in quiz.size():
+		await flow.press("1")
+		await _wait(0.3)
+		await flow.submit_text(str(right[str(quiz[i].sounds)]))
+		await _wait(0.4)
+		await _shot("15_second_question" if i == 0 else "16_passed")
 	print("clan_shots: written to %s" % _out)
 	quit()
 

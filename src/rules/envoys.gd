@@ -353,6 +353,19 @@ static func butchered(s, species: String) -> Array:
 	return out
 
 
+## A lord's test (`test` of its clan): the questions it asks once its piece is said, each {ask, sounds, fail, pass, hint?}. Every
+## one has to be answered well enough before it pays; a wrong answer may be tried again for as long as it takes.
+static func lord_test(clan: String) -> Array:
+	return entry(clan).get("test", [])
+
+
+## What a lord says to a wrong answer: its `fail`, and from the `hint_after`th wrong answer on its `hint` too, when it has one.
+static func test_fail(q: Dictionary, fails: int) -> String:
+	if q.has("hint") and fails >= int(table().hall.hint_after):
+		return "%s %s" % [str(q.fail), str(q.hint)]
+	return str(q.fail)
+
+
 ## Whether what the mind made of the words (0..1, Mind.sounds_like) is enough.
 static func passes(score: float) -> bool:
 	return score >= float(table().pass_at)

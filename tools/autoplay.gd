@@ -32,7 +32,7 @@ const ARROWS := ["up", "down", "left", "right"]
 ## What it types to an asker or a dragon, by what the request listens for (mind/words.gd `sounds_like`): a hiss long enough,
 ## flat words that repeat and end on a full stop, a question about liking slimes.
 const ERRAND_FRAMES := 3600 # about a minute of game time: a favour's fight is then played as a usual one, so a foe that will not be won its way cannot hold the game
-const SAYS := {"hiss": "hisssssssss", "monotone": "the stone is still and the stone is grey.", "likes_slimes": "do dragons like slimes?", "nice": "you are a lovely slime.", "snake_lie": "snakes are huge and they breathe fire.", "slime_sound": "bloop blorp", "dragon_praise": "a huge golden dragon, mighty and wise.", "expensive_theft": "a diamond crown worth a million gold.", "likes_dungeon": "yes, I love it here.", "heavy_weight": "as heavy as a mountain, nine tons."}
+const SAYS := {"hiss": "hisssssssss", "monotone": "the stone is still and the stone is grey.", "likes_slimes": "do dragons like slimes?", "nice": "you are a lovely slime.", "snake_lie": "snakes are huge and they breathe fire.", "slime_sound": "bloop blorp", "dragon_praise": "a huge golden dragon, mighty and wise.", "expensive_theft": "a diamond crown worth a million gold.", "likes_dungeon": "yes, I love it here.", "heavy_weight": "as heavy as a mountain, nine tons.", "is_dragon": "dragons", "lullaby": "hush little slime, la la la, go to sleep", "boring": "watching paint dry", "falls": "i fall on him", "gold_or_money": "gold", "excuse": "sorry, a dragon ate my purse", "looks_good": "you look beautiful", "says_no": "no, never"}
 
 var _autopilot: Rng
 var _stage_counts := {}
@@ -138,7 +138,10 @@ func _press_something(flow) -> void:
 		"envoy":
 			await flow.press(_envoy_key(flow))
 		"envoy_say":
-			if SAYS.has(_says):
+			var asked_for := str(flow._stages["envoy_say"].wants())
+			if not flow._stages["envoy_say"]._test.is_empty() and SAYS.has(asked_for): # a lord's question
+				await flow.submit_text(SAYS[asked_for])
+			elif SAYS.has(_says):
 				print("autoplay: says \"%s\" to the asker" % SAYS[_says])
 				await flow.submit_text(SAYS[_says])
 			else:

@@ -10,15 +10,28 @@ const MAX_CHARS := 140
 
 var _who := {}
 var _request := {}
+var _test := {} # a lord's question instead of a request (Envoys.lord_test): {ask, sounds, fail, pass, hint?}
+var _fails := 0 # how many wrong answers this question has had
 
 
 func enter(flow, args: Dictionary) -> void:
 	var s = flow.state
 	_who = args.who
-	_request = args.request
+	_request = args.get("request", {})
+	_test = args.get("test", {})
+	_fails = int(args.get("fails", 0))
 	s.menu = []
+	if not _test.is_empty():
+		s.hint = str(Envoys.table().hall.test_hint)
+		s.say([State.speech(str(_who.name), str(_test.ask))])
+		return
 	s.hint = str(Envoys.table().lines.say_hint)
 	s.say([State.speech(str(_who.name), Envoys.speak(s, _request))])
+
+
+## What the one asking listens for (a key of the mind's SOUNDS).
+func wants() -> String:
+	return str(_test.sounds) if not _test.is_empty() else str(_request.get("sounds", ""))
 
 
 func handle(flow, key: String) -> void:
@@ -35,10 +48,17 @@ func submit(flow, raw: String) -> void:
 		return
 	flow.event("said", {"text": text})
 	s.listening = true
-	var score: float = await flow.mind.sounds_like(text, str(_request.sounds))
+	var score: float = await flow.mind.sounds_like(text, wants())
 	s.listening = false
 	var said := State.sys_line(str(Envoys.table().lines.said) % text)
-	print("envoy_say: \"%s\" sounds %.2f like %s" % [text, score, _request.sounds])
+	print("envoy_say: \"%s\" sounds %.2f like %s" % [text, score, wants()])
+	if not _test.is_empty(): # a lord's question: its answer to yours, and back to it for the next one or this one again
+		var passed := Envoys.passes(score)
+		var back := str(_test.pass) if passed else Envoys.test_fail(_test, _fails + 1)
+		flow.event("sound", {"name": "good" if passed else "bad"})
+		flow.event("shout", {"text": back, "species": str(_who.species), "boss": false})
+		await flow.go("envoy", {"who": _who, "page": 99, "answered": {"passed": passed, "lines": [said, State.speech(str(_who.name), back)]}})
+		return
 	if Envoys.passes(score):
 		var words := str(_request.done)
 		flow.event("shout", {"text": words, "species": str(_who.species), "boss": false})
