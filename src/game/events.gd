@@ -50,6 +50,7 @@ const FIELDS := {
 	"trinket": ["clan"], # a lord gave its clan's trinket, or gave a grey one its colour back; the scene keeps it for every later run
 	"trinkets_spent": [], # the 4 trinkets brought the last champion back and are cracked and grey: no help until they are mended
 	"hoard_melted": [], # the true ending: the hoard is melted into the walls for every later run, and the trinkets are whole again
+	"relic": [], # the true ending left VEXALITH'S RELIC: the scene keeps it, and the clans' grudges are quiet on every later run
 	"run_closed": ["embers"], # the run is over for good, having earned this many embers in all (the feature legacy)
 	"trophy": ["id"], # an achievement was earned; the scene keeps it
 	"story": ["id", "title", "text", "pictured"], # a moment of the story (flow.story): `pictured` says the scene puts it up as a drawing (view/story_cg.gd, data/story.json)

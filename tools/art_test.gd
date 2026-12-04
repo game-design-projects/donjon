@@ -705,7 +705,7 @@ func _the_menu_has_her() -> void:
 ## Every id the game can tell (flow.story) has a picture: a tint in data/story.json, a sheet cg_<id> in the atlas data, a texture
 ## with mipmaps (it is drawn smaller than it is), and no picture there that the game never asks for.
 func _every_moment_of_the_story_is_drawn() -> void:
-	var told := ["premise", "gate", "door", "behind_door", "vexalith", "vexalith_cries", "vexalith_bones", "vexalith_revived", "last_question", "vexalith_hope", "wick_gold", "end_true", "premise_melted", str(Texts.lonely_ending().id)]
+	var told := ["premise", "gate", "door", "behind_door", "vexalith", "vexalith_cries", "vexalith_bones", "vexalith_revived", "last_question", "vexalith_hope", "wick_gold", "end_true", "relic", "premise_melted", str(Texts.lonely_ending().id)]
 	for tally in [{"spared": 0, "slain": 0}, {"spared": 2, "slain": 0}, {"spared": 0, "slain": 2}, {"spared": 1, "slain": 1}]:
 		told.append(str(Texts.ending({"spared": tally.spared, "slain": tally.slain, "fled": 0, "recruited": 0, "left": 0}, []).id))
 	for clan in Envoys.table().clans:
@@ -715,8 +715,11 @@ func _every_moment_of_the_story_is_drawn() -> void:
 		for tone in ["warm", "wary", "cold"]:
 			told.append("lore_" + Lore.piece(depth, tone).id.replace("-", "_"))
 	var pictures: Dictionary = StoryCg.table().pictures
-	_check(told.size() == 41, "the game tells 41 moments (%d)" % told.size())
+	_check(told.size() == 42, "the game tells 42 moments (%d)" % told.size())
 	for id in told:
+		if StoryCg.text_only(id): # words alone: no drawing to have
+			_check_quietly(pictures.has(id), "the story moment %s, which is only words, is in the table" % id)
+			continue
 		var sheet := Sprites.sheet(StoryCg.sheet(id)) # its own drawing, or the one it borrows
 		var imported := ConfigFile.new()
 		imported.load(str(sheet.get("file", "")) + ".import")

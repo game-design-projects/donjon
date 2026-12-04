@@ -38,6 +38,7 @@ var _said: Array = [] # the lines last said, so one carried over isn't kept twic
 var listening := false # a monster is taking in what you typed
 var revived := false # the last champion was killed and the 4 trinkets brought it back (encounter.gd): the Last Door opens for the 2 of you
 var wish := "" # what you answered at the hoard (stages/last_say.gd), for the picture that takes the words; never saved
+var relic := false # VEXALITH'S RELIC is held (flow.relic): no clan is sore about what you do for another (rules/clans.gd); never saved, the flow sets it
 var views := {} # the features the picture may show, as the flow worked them out
 var floors_of := 0 # how many floors the run has, for the header (0: it doesn't say)
 var banner = null # a moment on the picture, {title, text, t0, ms} (see flow.announce)

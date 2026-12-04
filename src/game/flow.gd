@@ -125,6 +125,7 @@ var legacy_ranks := {}
 var trinkets: Array = [] # the clans whose trinket is held, on every run (rules/trinkets.gd); the scene keeps them
 var trinkets_grey: Array = [] # the ones spent on bringing the last champion back: cracked and grey, no help until their lord mends them
 var gold_melted := false # the true ending was reached: the hoard is in the walls on every run after (the scene keeps it)
+var relic := false # VEXALITH'S RELIC, kept after the true ending: the clans' grudges are quiet on every run after (the scene keeps it)
 ## The writing read on any run so far (piece id -> true, rules/lore.gd), which the scene hands in and hears of through the event "found".
 var lore_read := {}
 var easy_dodge := false
@@ -202,7 +203,7 @@ func new_run(practice := false) -> void:
 		story("premise", str(premise.title), str(premise.line))
 	film_played = false
 	# the log has room for two: why you are here says more than where, and what you carry is news the floor's name is not
-	lines = [State.sys_line(premise.line), lines[0] if trinkets.is_empty() and trinkets_grey.is_empty() else lines[-1]]
+	lines = [State.sys_line(premise.line), lines[0] if trinkets.is_empty() and trinkets_grey.is_empty() and not relic else lines[-1]]
 	announce(premise.title, premise.door if feature("last-door") else premise.banner, DOOR_THEN_WICK_MS if feature("wick") else STORY_BANNER_MS)
 	if feature("wick"):
 		_wick_comes = true
@@ -366,6 +367,7 @@ func _apply_features() -> void:
 	for name in VIEW_FEATURES:
 		state.views[name] = feature(name)
 	state.views["gold-walls"] = gold_melted
+	state.relic = relic
 	if feature("skill-combat") and state.skills.is_empty(): # a new run, or a save from before: the starting skills
 		state.skills = Skills.start()
 	if not feature("keepsakes") and not state.keepsakes.is_empty(): # a save made with them, played without: they stay behind
@@ -387,6 +389,8 @@ func _arrival() -> Array:
 		lines.append(State.sys_line(str(Trinkets.table().lines.grey) % Trinkets.words(trinkets_grey)))
 	if state.depth == 1 and not trinkets.is_empty():
 		lines.append(State.sys_line(str(Trinkets.table().lines.carry) % Trinkets.words(trinkets)))
+	if state.depth == 1 and relic:
+		lines.append(State.sys_line(str(Trinkets.table().lines.relic)))
 	var vault_due := _vault_due()
 	if vault_due != "":
 		lines.append(State.sys_line(vault_due))

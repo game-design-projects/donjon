@@ -143,7 +143,12 @@ func _ending_shots() -> void:
 	await _wait(1.2)
 	await _shot("e10_the_hoard_melts")
 	await _key()
+	await _picture("relic")
+	await _wait(2.2)
+	await _shot("e10b_the_relic")
+	await _key()
 	await _wait(0.9)
+	await _shot("e10c_the_ending_log")
 	await flow.press("1") # NEW RUN
 	await _picture("premise_melted")
 	await _wait(1.2)

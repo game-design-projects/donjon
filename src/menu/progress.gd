@@ -15,6 +15,7 @@ const LORE_KEY := "lore_read"
 const TRINKETS_KEY := "trinkets" # the clans whose lord gave its trinket (rules/trinkets.gd)
 const TRINKETS_GREY_KEY := "trinkets_grey" # the ones spent on the last champion: held, but no help until mended
 const GOLD_MELTED_KEY := "gold_melted" # the true ending was reached: the hoard is in the walls
+const RELIC_KEY := "relic" # VEXALITH'S RELIC is held: the clans' grudges are quiet (rules/clans.gd)
 const PAID_KEY := "legacy_paid" # run seed -> what that run has paid so far: a run left, loaded and left again pays only what is new
 
 
@@ -109,6 +110,15 @@ static func melt_gold() -> void:
 	Store.set_value(TRINKETS_KEY, Trinkets.clans())
 	Store.set_value(TRINKETS_GREY_KEY, [])
 	print("progress: the hoard is melted")
+
+
+static func relic() -> bool:
+	return Store.get_value(RELIC_KEY, false) == true
+
+
+static func keep_relic() -> void:
+	Store.set_value(RELIC_KEY, true)
+	print("progress: VEXALITH'S RELIC is kept")
 
 
 static func embers() -> int:

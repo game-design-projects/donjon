@@ -151,7 +151,8 @@ func _pay_toll(flow, index: int) -> void:
 
 
 ## The true ending: your words go to him, Wick gives back what she took, and he melts the hoard into the walls. The trinkets
-## are whole again, and every run after this one starts with no bait (flow.gold_melted).
+## are whole again, and every run after this one starts with no bait (flow.gold_melted). After the ending a screen of words
+## alone says his soul has crystallized into a relic: it is kept on every run, and quiets the clans' grudges (rules/clans.gd).
 func _true_ending(flow) -> void:
 	var last := Floors.last_champion()
 	var after: Dictionary = last.after
@@ -162,7 +163,17 @@ func _true_ending(flow) -> void:
 	flow.gold_melted = true
 	flow.event("hoard_melted")
 	var told: Dictionary = after["true"]
-	_finish(flow, {"id": "end_true", "route": str(told.route), "text": str(told.text), "tail": str(told.tail)}, "true")
+	var first: bool = not flow.relic # his soul crystallizes once: the relic is kept from then on
+	flow.relic = true
+	_keep_relic(flow)
+	_finish(flow, {"id": "end_true", "route": str(told.route), "text": str(told.text), "tail": str(told.tail) + ((" " + str(Trinkets.table().lines.relic_gain)) if first else "")}, "true")
+	if first:
+		flow.story("relic", "", str(after.relic))
+
+
+func _keep_relic(flow) -> void:
+	flow.state.relic = true
+	flow.event("relic")
 
 
 func _finish(flow, ending: Dictionary, how := "cleared") -> void:

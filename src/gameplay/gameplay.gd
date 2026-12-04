@@ -145,6 +145,7 @@ func _ready() -> void:
 	flow.trinkets = Progress.trinkets()
 	flow.trinkets_grey = Progress.trinkets_grey()
 	flow.gold_melted = Progress.gold_melted()
+	flow.relic = Progress.relic()
 	for id in Progress.lore_read():
 		flow.lore_read[id] = true
 	_fit_picture()
@@ -790,6 +791,8 @@ func _on_event(name: String, data: Dictionary) -> void:
 			Progress.spend_trinkets()
 		"hoard_melted":
 			Progress.melt_gold()
+		"relic":
+			Progress.keep_relic()
 		"run_closed":
 			Progress.pay(s.run_seed, data.embers)
 			flow.legacy_ranks = Progress.ranks()

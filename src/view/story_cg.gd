@@ -6,7 +6,7 @@
 ## A picture in data/story.json may also say: `sheet` (it borrows another moment's drawing), `ask` (it has a box to type in and
 ## waits for a line, not a key: `answered` carries it, and the next moment takes its place by itself), and `fx`: "revive" (the 4
 ## trinkets circle in to the middle of the drawing, each trailing its colour, and it lights up) or "words" (what was typed
-## lifts out of the box and goes into the drawing).
+## lifts out of the box and goes into the drawing). `text_only` is a moment with no drawing: its words alone on the dark screen.
 extends Control
 
 const Content = preload("res://src/rules/content.gd")
@@ -29,6 +29,8 @@ const CAPTION_H := 0.25 # of the screen's height, the words' band at the bottom
 const TITLE_PX := 12
 const TEXT_PX := 20
 const TEXT_PX_LARGE := 24
+const ALONE_PX := 30 # a moment that is only words (`text_only`)
+const ALONE_IN_S := 1.6 # how long its words take to come up
 const MAX_TEXT_W := 820.0
 const ASK_CHARS := 140
 const ASK_W := 560.0
@@ -65,7 +67,12 @@ var _typed_at := Vector2.ZERO # where its box stood
 
 ## Whether there is a picture for moment `id`, and a screen to show it on.
 static func has_picture(id: String) -> bool:
-	return DisplayServer.get_name() != "headless" and table().pictures.has(id) and Sprites.has(sheet(id))
+	return DisplayServer.get_name() != "headless" and table().pictures.has(id) and (text_only(id) or Sprites.has(sheet(id)))
+
+
+## A moment with no drawing: only its words, in the middle of the dark screen.
+static func text_only(id: String) -> bool:
+	return bool(table().pictures.get(id, {}).get("text_only", false))
 
 
 ## The sheet moment `id` is drawn from: its own, or the one it borrows.
@@ -206,11 +213,16 @@ func _next() -> void:
 	_now = _queue.pop_front()
 	var id := str(_now.id)
 	var picture: Dictionary = table().pictures[id]
-	_art.texture = Sprites.texture(sheet(id))
+	var alone := text_only(id)
+	_art.texture = null if alone else Sprites.texture(sheet(id))
 	_art.modulate = Color(str(picture.get("tint", "#e8e8e8")))
-	_title.text = str(_now.title)
+	_title.text = "" if alone else str(_now.title)
 	_text.text = str(_now.text)
-	_text.add_theme_font_size_override("font_size", TEXT_PX_LARGE if large_text else TEXT_PX)
+	_text.add_theme_font_size_override("font_size", ALONE_PX if alone else (TEXT_PX_LARGE if large_text else TEXT_PX))
+	_text.add_theme_color_override("font_color", Color(str(picture.get("tint", "#e8e8e8"))) if alone else Palette.INK)
+	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if alone else VERTICAL_ALIGNMENT_TOP
+	_text.modulate.a = 1.0
+	_shade.visible = not alone
 	_hint.text = str(table().get("hint", "ANY KEY"))
 	_age = 0.0
 	_leaving = false
@@ -264,6 +276,9 @@ func _place() -> void:
 	_title.size = Vector2(text_w, TITLE_PX + 8)
 	_text.position = Vector2(x, h - band + 34.0)
 	_text.size = Vector2(text_w, band - 60.0)
+	if text_only(str(_now.get("id", ""))): # the words alone, in the middle
+		_text.position = Vector2(x, h * 0.5 - 90.0)
+		_text.size = Vector2(text_w, 180.0)
 	_hint.position = Vector2(w - 220.0, h - 26.0)
 	_hint.size = Vector2(200.0, 16.0)
 	var box_w := minf(ASK_W, w - 64.0)
@@ -278,6 +293,8 @@ func _process(dt: float) -> void:
 	_art.scale = Vector2.ONE * (1.0 + DRIFT * ease(clampf(_age / DRIFT_S, 0.0, 1.0), 0.6))
 	if not _leaving:
 		_hint.modulate.a = clampf((_age - HINT_AFTER_S) / 0.5, 0.0, 1.0)
+	if text_only(str(_now.get("id", ""))) and not _leaving: # the words come up slowly out of the dark
+		_text.modulate.a = ease(clampf(_age / ALONE_IN_S, 0.0, 1.0), 0.5)
 	match _fx_of():
 		"revive":
 			_art.modulate.a = clampf((_age - REVIVE_S * 0.55) / (REVIVE_S * 0.6), 0.0, 1.0)

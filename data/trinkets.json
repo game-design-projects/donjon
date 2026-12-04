@@ -1,5 +1,5 @@
 {
- "_doc": "The clans' trinkets (rules/trinkets.gd): what a lord gives you once its test is passed, kept on every later run (menu/progress.gd keeps them). Each key is a clan of data/envoys.json: `name` and `text` say what it is and what it does (the numbers are in rules/trinkets.gd), `colour` is its own in the fight, `ending` is the clan's ending, told with the picture cg_end_<clan>. With all of them held, the last champion's fight sets your soul on fire (`all`).",
+ "_doc": "The clans' trinkets (rules/trinkets.gd): what a lord gives you once its test is passed, kept on every later run (menu/progress.gd keeps them). Each key is a clan of data/envoys.json: `name` and `text` say what it is and what it does (the numbers are in rules/trinkets.gd), `colour` is its own in the fight, `ending` is the clan's ending, told with the picture cg_end_<clan>. With all of them held, the last champion's fight sets your soul on fire (`all`). `relic` and `relic_gain` are the lines for VEXALITH'S RELIC, kept after the true ending (rules/clans.gd `_spread`).",
  "lines": {
   "given": "%s gives you %s: %s. It stays with you on every run.",
   "kept": "You already carry %s.",
@@ -9,7 +9,9 @@
   "all": "The 4 trinkets spin around you and set your soul on fire. Anything it touches burns away.",
   "celebrate": "CELEBRATE",
   "celebrate_sub": "The run ends here, with %s",
-  "tail": "You keep %s: %s."
+  "tail": "You keep %s: %s.",
+  "relic": "You carry VEXALITH'S RELIC. The clans' grudges are quiet: helping one clan no longer makes another clan mad at you.",
+  "relic_gain": "VEXALITH'S RELIC is yours on every run. The clans' grudges are quiet now: helping one clan no longer makes another clan mad at you."
  },
  "trinkets": {
   "burrow": {

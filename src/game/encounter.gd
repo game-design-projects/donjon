@@ -438,7 +438,7 @@ func felt_lines(m, deed: String) -> Array:
 	if s.testing or s.practice:
 		return []
 	var out := []
-	for felt in Clans.felt(m.species, deed):
+	for felt in Clans.felt(m.species, deed, s.relic):
 		out.append(State.sys_line(felt.text))
 		print("encounter: %s" % felt.text)
 	return out
