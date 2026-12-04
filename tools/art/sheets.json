@@ -692,8 +692,7 @@
   "width": 1024,
   "refs": [
    "lord_slime",
-   "slime",
-   "dragon"
+   "slime"
   ]
  },
  "cg_lord_burrow": {

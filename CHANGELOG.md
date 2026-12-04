@@ -29,6 +29,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Pull requests merge themselves (squash) once CI passes on their newest commit, and a green one left behind `main` gets `main` merged in and CI run again (`.github/workflows/automerge.yml`); drafts, forks and the `hold` label wait for a person.
 
 ### Fixed
+- The Burrow's ending picture (`cg_end_burrow`) no longer has a dragon sitting among the slimes; the only dragons left are the ones in the slimes' crayon drawing.
 - The BLOOD ending no longer talks about a next floor, and the QUIET ending says the monsters follow you out, not down.
 - The lonely ending's picture shows you climbing out of the dungeon: it is now seen from inside the drain, with your hands on its rim and the night sky ahead, where the old one looked in from outside at the corridor and read as climbing in.
 - `map_test` no longer fails the hard suite when a sampled sight query crosses the existing 16 ms one-frame indicator: it emits a performance warning instead. The 16 ms value is unchanged; only the load-sensitive timing assertion is advisory, while functional map checks and the mesh-plus-decor limit still fail normally.
