@@ -337,7 +337,7 @@ static func ending(tally: Dictionary, allies: Array) -> Dictionary:
 	var text: String
 	if met == 0:
 		route = "THE GHOST ROUTE"
-		text = "You slipped past everything. Nobody down here knows your name yet."
+		text = "You slipped past everything, and nobody down here knows your name yet. Are you scared of taking action?"
 	elif tally.slain == 0:
 		route = "THE QUIET ROUTE"
 		text = "Every monster you met is still alive, and some of them are following you down."

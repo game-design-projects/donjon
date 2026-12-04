@@ -33,6 +33,11 @@ func _initialize() -> void:
 	var flow = _game.flow
 	var s = flow.state
 	var f = s.floor_map
+	await _pad_transition_shots(flow, s, f)
+	if Flags.on("pad-only"):
+		print("clan_shots: pad frames written to %s" % _out)
+		quit()
+		return
 	# an asker on the floor, from two cells off, and what it asks
 	var asker: Dictionary = f.envoys[0]
 	s.banner = null
@@ -112,6 +117,85 @@ func _initialize() -> void:
 	await _shot("13_heard_out")
 	print("clan_shots: written to %s" % _out)
 	quit()
+
+
+## Captures the player's pad transition in three real frames: before leaving, while the accent veil covers the changed cell, and once
+## the far end is visible. The tool uses the same `nosave` window as the other clan shots.
+func _pad_transition_shots(flow, s, f) -> void:
+	flow._keys_back_at = -1.0
+	s.banner = null
+	var near: Vector2i = s.cell
+	for dir in f.DIRS:
+		var candidate: Vector2i = s.cell + dir
+		if f.is_open(candidate) and not f.in_the_way(candidate) and f.monster_at(candidate) == null:
+			near = candidate
+			break
+	if near == s.cell:
+		push_error("clan_shots: no open cell beside the party for a pad")
+		return
+	var far := Vector2i.ZERO
+	for y in f.size:
+		for x in f.size:
+			var candidate := Vector2i(x, y)
+			if candidate != near and candidate != s.cell and candidate != f.stairs and f.is_open(candidate) and not f.in_the_way(candidate) and f.monster_at(candidate) == null:
+				far = candidate
+	if far == Vector2i.ZERO:
+		push_error("clan_shots: no clear cell for a pad's far end")
+		return
+	f.teleports = [{"a": near, "b": far}]
+	for _turn in 3:
+		if s.cell + FloorMap.DIRS[s.facing] == near:
+			break
+		await flow.press("right")
+	if s.cell + FloorMap.DIRS[s.facing] != near:
+		push_error("clan_shots: could not face the pad from the starting cell")
+		quit(1)
+		return
+	await _wait(0.4)
+	s.banner = null
+	await _shot("0_pad_start")
+	if not await _wait_for_flow(flow):
+		push_error("clan_shots: gameplay stayed busy before the pad step")
+		quit(1)
+		return
+	flow.press("up")
+	if not flow.busy:
+		push_error("clan_shots: could not start the pad step")
+		quit(1)
+		return
+	var veiled_landing := false
+	for _frame in 100:
+		await process_frame
+		if _game._teleport_veil.visible and _game._teleport_veil.color.a > 0.5 and s.cell == far:
+			veiled_landing = true
+			break
+	if not veiled_landing:
+		push_error("clan_shots: pad did not reach its veiled landing")
+		quit(1)
+		return
+	await _shot("0_pad_mid")
+	if not await _wait_for_flow(flow):
+		push_error("clan_shots: gameplay stayed busy after the veiled landing")
+		quit(1)
+		return
+	await _wait(0.8) # let the existing landing bloom settle so the final frame shows the destination clearly
+	# This seeded run also schedules Wick's first-arrival animation on the first step; it is unrelated to the pad and would cover
+	# the landing shot, so let that separate moment finish before preserving the final frame.
+	if _game._stage._opening != null:
+		_game._stage._opening.queue_free()
+		_game._stage._opening = null
+	_game._stage._opening_at = -1.0
+	s.banner = null
+	await _shot("0_pad_end")
+	f.teleports = []
+
+
+func _wait_for_flow(flow, max_frames := 300) -> bool:
+	var frames := 0
+	while flow.busy and frames < max_frames:
+		await process_frame
+		frames += 1
+	return not flow.busy
 
 
 ## Stands the party two cells from `cell` (or one), facing it.

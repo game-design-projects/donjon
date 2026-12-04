@@ -277,6 +277,7 @@ static func champion_line(plan: Dictionary) -> Dictionary:
 	var genres: Array = Kinds.genres_at(int(plan.get("depth", 1)))
 	if genres.is_empty():
 		genres = boss.genres
+	genres = genres + champion.get("also", []) # attacks that are this champion's alone, after its floor's
 	return {"species": boss.species, "genre": genres[0], "genres": genres, "hp": champion.hp, "name": champion.name, "boss": true}
 
 

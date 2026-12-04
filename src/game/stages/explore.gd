@@ -225,12 +225,16 @@ func _find_secrets(flow) -> String:
 	if there != null:
 		found_any = "found"
 		print("explore: pad from %s to %s" % [s.cell, there])
+		if flow.pad_transition.is_valid():
+			await flow.pad_transition.call(true) # gather the run's colour before the floor takes you away
 		s.cell = there
 		s.visited[there] = true
 		s.look()
 		s.say([State.sys_line(Floors.secret_line("pad"))])
 		flow.event("pad", {})
 		flow.event("sound", {"name": "holy"})
+		if flow.pad_transition.is_valid():
+			await flow.pad_transition.call(false) # let the camera settle at the far end before revealing it
 	return found_any
 
 

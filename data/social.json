@@ -10,34 +10,34 @@
   "events": {
     "bandit": {
       "goal": "buy safety without losing face",
-      "speech": "Hold it. Six gold and we both walk away. Or do you think I am bluffing?",
+      "speech": "Hold it. Six gold and we both walk away. Or you think I'm bluffin'?",
       "choices": [
         [
           "pay",
           "PAY 6 GOLD",
-          "A paid truce; champions only pause."
+          "You pay and the fight stops. A champion only pauses."
         ],
         [
           "bluff",
           "CALL THE BLUFF",
-          "A nervous foe may hesitate; a confident one presses harder."
+          "If it's nervous it might hesitate. If it's confident it hits harder."
         ],
         [
           "challenge",
           "CHALLENGE",
-          "Gain a strike opening, but pride can make the next attack fierce."
+          "You get an opening to strike, but you hurt its pride, so its next attack can be stronger."
         ]
       ],
-      "warned": "My clan warned me about you. Six gold buys a truce. Dare you refuse?"
+      "warned": "My clan warned me about you. Six gold buys a truce. You gonna say no?"
     },
     "slime": {
       "goal": "feel safe with someone",
-      "speech": "Everyone leaves. Will you stay a little? Please do not hurt me.",
+      "speech": "...everyone goes away. you stay a little? please no hurt.",
       "choices": [
         [
           "comfort",
           "REASSURE",
-          "Softer attacks for two turns; the fight continues."
+          "Its attacks are weaker for 2 turns. The fight keeps going."
         ],
         [
           "promise",
@@ -47,38 +47,38 @@
         [
           "reject",
           "REJECT",
-          "Gain an opening against its hurt surprise; expect a panicked attack."
+          "You get an opening because it's shocked. It attacks in a panic after."
         ]
       ],
       "afraid": {
         "goal": "survive without being hurt",
-        "speech": "Please, no more. Can I trust you to put that weapon down?"
+        "speech": "...no more. please. put the weapon down?"
       }
     },
     "snake": {
       "goal": "exchange useful knowledge",
-      "speech": "I know the route to the stairs. Tell me: have you spared anyone on this floor?",
+      "speech": "I know the way to the ssstairs. Tell me: have you ssspared anyone on thisss floor?",
       "choices": [
         [
           "truth",
           "TELL THE TRUTH",
-          "Exact route and softer attacks. It remembers your record; no mercy makes it wary next meeting."
+          "It tells you the exact way and attacks softer. It remembers your answer. If you spared nobody, it's wary of you next time."
         ],
         [
           "lie",
           "DENY ANY MERCY",
-          "Keep your record private; get only a vague clue. A witnessed lie backfires."
+          "It doesn't learn what you did, and you only get a vague clue. If someone saw you lie, it goes badly for you."
         ],
         [
           "proof",
           "REQUEST PROOF",
-          "Pay 2 gold for an exact route and one softer attack; reveal nothing."
+          "Pay 2 gold. You get the exact way and 1 softer attack, and you tell it nothing."
         ]
       ]
     },
     "rock": {
       "goal": "rest without being struck",
-      "speech": "Stillness. One quiet breath together, or are you going to strike while I rest?",
+      "speech": "...be still. ...rest with me. ...or will you hit me while I rest?",
       "choices": [
         [
           "wait",
@@ -88,12 +88,12 @@
         [
           "respect",
           "KEEP WATCH",
-          "Give up your attack; its next two attacks soften and mercy grows."
+          "You skip your attack. Its next 2 attacks are weaker and its mercy goes up."
         ],
         [
           "exploit",
           "EXPLOIT THE PAUSE",
-          "Gain +5 on your next hit; its next attack grows stronger."
+          "+5 on your next hit. Its next attack is stronger."
         ]
       ]
     },
@@ -114,7 +114,7 @@
         [
           "flatter",
           "PRAISE ITS MIGHT",
-          "Skip this attack, but heal its pride and 6 HP. No reward."
+          "Skip this attack. It feels flattered and heals 6 HP. No reward."
         ]
       ]
     }

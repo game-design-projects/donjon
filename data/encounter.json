@@ -111,6 +111,10 @@
   "tide": {
    "name": "TIDE",
    "plain": "THE TIDE FLOODS ALL BUT AN ISLAND. GET TO THE ISLAND"
+  },
+  "fire": {
+   "name": "FIRE",
+   "plain": "HE BREATHES FIRE DOWN 3 LANES, AND THE MIDDLE ONE KEEPS BURNING. GET OUT OF THE WAY"
   }
  },
  "roster": [

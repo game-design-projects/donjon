@@ -1,6 +1,6 @@
 # The game
 
-![The foe's card in a fight](shots/foe-card.png)
+![The foe's info card in a B4F elite fight](shots/foe-level-info.png)
 
 NEW GAME opens with a 15-second film (any key skips it): you look into a chest, fall through halls that reshuffle themselves, and a very small witch waves at the end of a corridor. Then the first run begins, on a practice floor if it is your first. The main menu has Continue, New Game, Load Game, the save manager, Legacy, Achievements, Settings, Credits and Quit. You reached for the Hoard's gold, and it was bait: a run is five floors down to the Last Door, the only way out.
 
@@ -76,6 +76,8 @@ What is typed is judged by the mind: Jev when the game can reach it, and otherwi
 
 **A clan's teleporter.** Every request of a clan done opens its teleporter, which the next stairs offer beside the ways down. It leads to the clan's hall, a room off the run's count of floors: every kind of the clan stands either side of an aisle, nobody there fights, and its lord waits at the far end. Heard out, the lord tells its part of what happened down here, pays 8 gold and 6 health and moves its clan well towards you. The hall's stairs go on down to the next floor. Going through shows on the picture: the warp of a pad on the floor, and with it the picture floods with light and its colours tear apart and settle.
 
+**Floor pads.** Stepping on a pad washes the view in the run's accent colour before the floor carries you to its other end; the picture then clears onto the new place. You cannot take another step until the view has cleared.
+
 **Monsters move when you move**, and turning is free. Slimes drift, bandits patrol, snakes follow for a while, and rocks and dragons stay put, and some kinds have their own ways: a gumdrop or a tide never stops moving, an adder, a pickpocket or a hypnocoil follows you, a boulder patrols, and spitters, lookouts, gazers, cobras, sappers, crushers, brood mothers and golems hold their ground; an angry monster, or one whose clan you have wronged, comes after you. One that has seen you is tagged HUNTING with an alert sound, one in sight makes a soft step as it moves, and an arrow at its feet shows the way it went. A hunter that has not had you in sight for five steps loses your track and goes back to its own way about the floor for ten, so a wall, a corner or a pad ends a chase; and a monster that chases you onto a pad is carried to the other one, away from you. A monster that catches you starts the fight and strikes first.
 
 **Hunger.** Walking slowly brings health back until you are hungry; starving, it costs you health every few steps. Press **Enter** to make camp and eat. Floors leave rations about, traders sell them, and going down a floor takes the edge off.
@@ -114,7 +116,7 @@ A clan that likes the victim's takes your deed as its own, by half: sore at a ki
 
 The other way up, a clan that likes you does something for you (`data/clans.json` `favour`). FRIENDLY (standing 30, about three sparings): its own never hunt you on the floor. TRUSTED (60, about five): the first of its own you meet on a floor draws you the floor, which goes onto your map. DEVOTED (90, about seven): its own take mercy at least three times in four (never a champion), and the first strike that lands on one breaks the clan's faith, back to calm. Several clans can be devoted in one run, but each takes most of a run's kindness. Each level reached or lost is said on a banner like hostility, and the foe's card says when its clan is devoted.
 
-**What makes it harder** is on the screen: the header tags how much tougher this floor's monsters are (FOES +12% HP for each floor below B1F, a quarter more down the steep stair), the map's legend (the info key on the walk) gives every clan's mood and what its levels mean, and an elite's or an enraged clan's fight opens with a banner saying which.
+**What makes it harder** is on the screen: in a fight, press **I** on the foe for its **LEVEL B#F** and the exact floor effects — the floor's HP increase and attack pace (the base pace gains 0.06 per floor), plus an elite's extra HP, attack intensity and damage. The header also tags how much tougher this floor's monsters are (FOES +12% HP for each floor below B1F, a quarter more down the steep stair), the map's legend (the info key on the walk) gives every clan's mood and what its levels mean, and an elite's or an enraged clan's fight opens with a banner saying which. These are the existing floor and clan rules made legible, not a new monster-level stat: a furious clan's elites are 25% tougher in HP, have 20% more attack intensity and add 1 damage per hit (never the champion).
 
 How long winning a monster over takes, from `tools/sim_recruit.gd` over 1000 seeds, playing the best ACT every time:
 

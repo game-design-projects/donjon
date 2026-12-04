@@ -24,7 +24,7 @@ Every script at the top of `tools/` is named in this doc, one line each, and bot
 | --- | --- |
 | `social_test` | Contextual monster offers, personality outcomes, bounded direct memory, trust and resentment, apologies, disclosure, fear-driven combat choices, combat/resources, safe popup, custom text, saves/retry and the game without it |
 | `moods_test` | Seeded dynamic moods, pressure and old-save defaults |
-| `gameplay_test` | Flow, stages, tooltips, mouse and touch input, views after a new floor or a load |
+| `gameplay_test` | Flow, stages, tooltips, mouse and touch input, pad-teleport animation and input lock, views after a new floor or a load |
 | `menu_test` | Menu pages and their keys, the opening film is there and plays |
 | `saves_test` | Save slots, `nosave`, refusing a bad save |
 | `rules_test` | Strike, odds, dodge cells, word reading, hints |
@@ -32,8 +32,9 @@ Every script at the top of `tools/` is named in this doc, one line each, and bot
 | `network_test` | Timeouts, retries, Jev's answers |
 | `view_test` | Models, sight, camera, automap, palettes |
 | `audio_test` | Every sound name has a recipe, music, voices, mix (run it without `nosound`) |
-| `map_test` | The floor generators, biomes and chunks, what sight costs on a big floor, charting the rest of a floor and the full map |
+| `map_test` | The floor generators, biomes and chunks, what sight costs on a big floor (over 16 ms per query emits an advisory one-frame warning, not a pass/fail limit), charting the rest of a floor and the full map |
 | `experience_test` | What a finished fight teaches (a kill and a spare the same, a champion more, a flight nothing), the levels that makes, what a level gives (max HP, health back, and every second level a harder strike), the run's save and an older one without it, and the status row's level and fill (`data/experience.json`, #162) |
+| `foe_info_test` | In real encounters, the foe info explains the B#F floor level, existing HP/attack-pace scaling and the existing elite bonuses; no new monster progression rule (#318) |
 | `meta_test` | Achievements, Legacy, hunger, camp, butchering, a save without any of them, and every script's `.uid` beside it and in the commit |
 | `art_test` | The atlases, how a figure moves, warmth, moods, what hangs on the walls, Wick from her first hop to a saved game |
 | `features_test` | Each feature with its flag on and off (it switches them itself), and the champion holding the stairs over 1,000 seeds (the issue #26 measurement) |
@@ -48,11 +49,13 @@ Tests can't judge how it looks. These draw the real thing and print numbers, wit
 | `far_check` | Every species at every distance down the longest line of each floor, and across floors: is it seen, and is a name ever over nothing |
 | `hold_check` | Each arrow held in the real game scene: cells, turns, bumps, whether the camera turned back, the slowest frame |
 | `reveal_shots` | Deterministic step/turn panel frames at 0, 40, 70, 100, 200, 1000 ms through bloom/CRT, plus lifecycle assertions (`out=<dir>`) |
-| `screenshots`, `camera_shots`, `map_shots`, `nerve_shots`, `event_shots`, `trophy_shots`, `room_shots`, `clan_shots`, `story_shots`, `party_cards_shots` | Pictures to look at (`nofocus` keeps the window from taking the keyboard); `party_cards_shots` is the fight screen's party beside the box, full and empty |
+| `screenshots`, `camera_shots`, `map_shots`, `nerve_shots`, `event_shots`, `trophy_shots`, `room_shots`, `clan_shots`, `story_shots`, `party_cards_shots` | Pictures to look at (`nofocus` keeps the window from taking the keyboard); `clan_shots` also captures a pad transition at start, under the veil, and at the far end (`pad-only` stops after those frames); `party_cards_shots` is the fight screen's party beside the box, full and empty |
 | `sim_recruit` | How long winning each monster over takes against killing it |
 | `sim_chart` | How much of a floor is seen when the stairs first show, and the steps instinct saves on the way to them, per biome and depth (`seeds=N`); for tuning `chart` in `data/floors.json` |
 | `sim_strike` | What the fight bar's two commands are worth to the same hand, per species: the damage of each when both are stopped the same ms from the middle (so the faster line isn't read against its own narrower mark), and what a swing is worth to a steady, an ordinary and a shaky hand, misses counted (`boss=1`, `charms=rock|dragon`, `swings=N`); for tuning `combat.gd`'s `HEAVY_*` and the species' `heavy` numbers (#163) |
 | `sim_dodge` | How hard each attack is: a bot that reads the warnings plays it over many seeds and intensities (`only=<attack,...>`, `seeds=N`, `csv=1`, `boss=1` for a champion's attack: 6200 ms at a fifth more intensity, and its rows print the intensity the run got, `plan=timed` for a bot that plans over time and may wait rather than two steps ahead); it prints hits, how much of the box is lit, and moments with no way out |
+
+The pad-teleport frames from `clan_shots` are kept here for visual review: [before the pad](shots/pad-teleport-start.png), [under the run-coloured veil as the party lands](shots/pad-teleport-mid.png), and [after the veil clears](shots/pad-teleport-end.png).
 
 The Worker's tests run with `node --test worker.test.js` in `proxy/`. CI runs all of them, plays whole games, checks that CREDITS ships, and builds the four platforms. `tools/credits_test.py` reads the credits back without Godot: every file in `assets/audio` (and `audio/music`), `art`, `fonts` and `video`, and every voice bank, is named in `assets/CREDITS.txt`; each font ships its SIL Open Font License beside it with its own copyright line; the Creative Commons text is the version the credits name; the music names the CC0 orchestra it is played on and the hum theme names its author and soundfont; and every export preset in `tools/build.sh` carries the licence texts into the build, since Godot ships only resources and the fonts had been travelling without theirs.
 
@@ -74,7 +77,7 @@ During a run, J opens the journal. It retains found records and wall writings, c
 
 Flags change one run. From source they go after `--`; the list with descriptions is `KNOWN` in `src/utils/flags.gd`.
 
-`debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `social-demo` · `notips` · `nofx` · `pad` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus`
+`debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `social-demo` · `notips` · `nofx` · `pad` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus` · `pad-only`
 
 ### The test room
 
@@ -184,6 +187,8 @@ A pull request merges itself (squash) once CI passes on its newest commit; nobod
 ### Cutting a release
 
 A release is one commit. It bumps `config/version` in `project.godot`, moves the `## [Unreleased]` block under a new `## [X.Y.Z] - <date>`, and moves the link block at the bottom with it: a `[X.Y.Z]:` compare link of its own, and `[Unreleased]` comparing from that version. `release.yml` builds the notes out of that one section, so a line filed under a version already tagged is never read by anything. Then the tag `vX.Y.Z`, which must equal `config/version` and have that section, or `release.yml` stops before it builds anything. Commit style and the changelog's general form are in [AGENTS.md](../AGENTS.md) (Conventions); this is the only place a release's steps are written.
+
+`python3 tools/paths_page.py [--story DIR] [--clans DIR]` writes `exports/paths/index.html`: every playable path (the endings, each clan's path, the story's moments, what monsters say) with its pictures and every line the game says on it, read from `data/` and `texts.gd`, and its own hand-kept list of what each path still lacks. A line typed over on the page is listed by COPY MY CHANGES with its file and key; nothing is written to the game. `--story` and `--clans` are folders of `story_shots` and `clan_shots` pictures. Beside it it writes `game-text.txt`, the same lines as plain numbered text to rewrite in, and `game-text.map.json`, which says which file and key each number is.
 
 `python3 tools/changelog_test.py` runs in CI's check job, so a pull request fails before a tag is cut, and runs by hand the same way. It fails on any of those left out of a release commit, on a link whose section isn't there, on a version filed twice, and on a newest section that isn't `config/version`. Nothing else reads a markdown link: 0.9.5 shipped with no `[0.9.5]` link and an `[Unreleased]` still comparing from `v0.9.4`, so the notes of a version already shipped read as unreleased and its heading showed as bare text. Only 0.5.3 has no link, and the comment above the block says which version that is, because its tag was never cut.
 

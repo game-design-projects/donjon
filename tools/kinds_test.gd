@@ -93,7 +93,7 @@ func _floors_hold_their_kinds() -> void:
 					got[m.kind] = true
 			var champion = f.monsters[-1]
 			_check(got.keys().all(func(k): return want.has(k)) and want.keys().all(func(k): return got.has(k)), "B%dF (seed %d) holds its five kinds and no others (%s)" % [depth, run_seed, ", ".join(got.keys())])
-			_check(champion.boss and champion.kind == "" and champion.genres == Kinds.genres_at(depth), "B%dF's champion fights in its floor's five attacks (%s)" % [depth, ", ".join(champion.genres)])
+			_check(champion.boss and champion.kind == "" and champion.genres == Kinds.genres_at(depth) + Floors.plan(depth).champion.get("also", []), "B%dF's champion fights in its floor's five attacks, then its own (%s)" % [depth, ", ".join(champion.genres)])
 			_check(f.monsters.filter(func(m): return not m.boss and m.genre != Kinds.info(m.kind).genre).is_empty(), "every monster on B%dF fights in its kind's attack" % depth)
 	var warren_depth := 3
 	for species in CLANS:
