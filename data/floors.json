@@ -30,6 +30,8 @@
   {
    "name": "VEXALITH",
    "hp": 56,
+   "also": ["fire"],
+   "traitor": "%s, you traitor!!!",
    "says": "Greed is the bane of existence, I will be the bane of you.",
    "lore": "It built all this to catch the greedy, and waits at the Last Door for one who isn't alone."
   }

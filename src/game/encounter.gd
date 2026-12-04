@@ -94,14 +94,20 @@ func _hello(m):
 	return own if own != null else foe_line(m, "converse")
 
 
-## The line the champion `m` has of its own, or null: for any other monster, and for a champion with none written.
+## The line the champion `m` has of its own, or null: for any other monster, and for a champion with none written. A champion
+## with a `traitor` line (VEXALITH) says it first, with their names, when one of its own species is in your party.
 func _champion_says(m):
 	if not m.boss:
 		return null
 	for c in Content.table("floors").champions:
 		if str(c.name) == str(m.name) and str(c.get("says", "")) != "":
-			flow.event("shout", {"text": str(c.says), "species": m.species, "boss": true})
-			return State.speech(m.name, str(c.says))
+			flow.rng.int_range(0, 1) # the draw its kind's greeting would have made, so a run goes on as it did before champions spoke
+			var text := str(c.says)
+			var kin: Array = flow.state.allies.filter(func(a): return a.species == m.species).map(func(a): return str(a.name))
+			if not kin.is_empty() and str(c.get("traitor", "")) != "": # one of its own walks in beside you: it names them first
+				text = str(c.traitor) % " and ".join(kin) + " " + text
+			flow.event("shout", {"text": text, "species": m.species, "boss": true})
+			return State.speech(m.name, text)
 	return null
 
 
