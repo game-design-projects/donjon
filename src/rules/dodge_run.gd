@@ -32,7 +32,7 @@ const FIRST_SPAWN_MS := 300.0
 const SAFE_MS := 700.0 # no second hit within this long of one
 const SAFE_SNAKE_MS := 1100.0 # with the snake's charm
 ## What a hazard sounds like when it lands, by its kind; any other kind lands quietly (goo, venom, beams).
-const HIT_SOUNDS := {"stomp": "hit", "chess": "slash", "light": "holy", "wall": "tick", "bolt": "slash", "rock": "hit", "blast": "hit"}
+const HIT_SOUNDS := {"stomp": "hit", "chess": "slash", "light": "holy", "wall": "tick", "bolt": "slash", "rock": "hit", "blast": "hit", "fire": "hit"}
 const WARN_BANDIT_SCALE := 1.3 # the bandit's charm keeps warnings lit longer (not stomps: those follow the beat)
 const CATCHES := ["star", "pad", "heart"] # what is there to be caught, not dodged
 const AFRAID_DURATION := 0.75 # a frightened monster breaks off early
@@ -54,6 +54,7 @@ const MINI_GAMES := {
 	"brood": preload("res://src/rules/minigames/brood.gd"),
 	"crossfire": preload("res://src/rules/minigames/crossfire.gd"),
 	"crush": preload("res://src/rules/minigames/crush.gd"),
+	"fire": preload("res://src/rules/minigames/fire.gd"),
 	"gaze": preload("res://src/rules/minigames/gaze.gd"),
 	"golem": preload("res://src/rules/minigames/golem.gd"),
 	"hypno": preload("res://src/rules/minigames/hypno.gd"),

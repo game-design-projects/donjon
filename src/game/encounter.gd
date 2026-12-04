@@ -74,15 +74,41 @@ func greeting(m):
 		memory = eaten
 	var news: Dictionary = Clans.hear(m, flow.state)
 	if news.is_empty():
-		return memory if memory != null else foe_line(m, "converse")
+		return memory if memory != null else _hello(m)
 	flow.event("word_spread", {"clan": news.clan, "tone": news.tone})
 	flow.event("mood", {"tone": news.tone})
 	if not flow.banner_up():
 		flow.announce("WORD HAS SPREAD", Clans.news(news))
 	if memory != null:
 		return memory
+	var own = _champion_says(m)
+	if own != null: # a champion has its own thing to say, whatever it has heard
+		return own
 	var said = foe_line(m, news.kind, news.who)
 	return said if said != null else foe_line(m, "converse")
+
+
+## What `m` says as the fight opens when it has nothing to remember: a champion's own line (floors.json, `says`), or its kind's greeting.
+func _hello(m):
+	var own = _champion_says(m)
+	return own if own != null else foe_line(m, "converse")
+
+
+## The line the champion `m` has of its own, or null: for any other monster, and for a champion with none written. A champion
+## with a `traitor` line (VEXALITH) says it first, with their names, when one of its own species is in your party.
+func _champion_says(m):
+	if not m.boss:
+		return null
+	for c in Content.table("floors").champions:
+		if str(c.name) == str(m.name) and str(c.get("says", "")) != "":
+			flow.rng.int_range(0, 1) # the draw its kind's greeting would have made, so a run goes on as it did before champions spoke
+			var text := str(c.says)
+			var kin: Array = flow.state.allies.filter(func(a): return a.species == m.species).map(func(a): return str(a.name))
+			if not kin.is_empty() and str(c.get("traitor", "")) != "": # one of its own walks in beside you: it names them first
+				text = str(c.traitor) % " and ".join(kin) + " " + text
+			flow.event("shout", {"text": text, "species": m.species, "boss": true})
+			return State.speech(m.name, text)
+	return null
 
 
 ## A request sent you to `m` with a friend (rules/envoys.gd, an escort: the Burrow wants a slime taken to a dragon): it says
