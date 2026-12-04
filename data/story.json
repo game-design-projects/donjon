@@ -5,6 +5,7 @@
   "premise": {"tint": "#ffd27a"},
   "gate": {"tint": "#e8e2d0"},
   "door": {"tint": "#e8e2d0"},
+  "behind_door": {"tint": "#ffd27a"},
   "end_ghost": {"tint": "#8fe8d8"},
   "end_quiet": {"tint": "#ffd27a"},
   "end_blood": {"tint": "#8fa3b8"},

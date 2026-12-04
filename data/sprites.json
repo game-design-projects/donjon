@@ -2589,5 +2589,12 @@
    1024,
    683
   ]
+ },
+ "cg_behind_door": {
+  "file": "res://assets/art/cg_behind_door.png",
+  "size": [
+   1024,
+   683
+  ]
  }
 }

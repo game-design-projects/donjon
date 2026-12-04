@@ -46,6 +46,9 @@ func enter(flow, _args: Dictionary) -> void:
 		s.menu = [{"label": "TURN BACK", "sub": "Find someone who will come with you"}, {"label": "LEAVE ALONE", "sub": "Ends the run, not cleared"}, {"label": "MAIN MENU", "sub": ""}]
 		print("end: the Last Door stays shut, no allies")
 	elif s.run_over:
+		var behind: Dictionary = Floors.premise().get("behind", {})
+		if not behind.is_empty(): # the door is open: what is behind it, and then how the run went
+			flow.story("behind_door", str(behind.title), str(behind.text))
 		_finish(flow, Texts.ending(s.tally, s.allies))
 	elif s.practice:
 		s.vignette = "stairs"

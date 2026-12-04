@@ -704,7 +704,7 @@ func _the_menu_has_her() -> void:
 ## Every id the game can tell (flow.story) has a picture: a tint in data/story.json, a sheet cg_<id> in the atlas data, a texture
 ## with mipmaps (it is drawn smaller than it is), and no picture there that the game never asks for.
 func _every_moment_of_the_story_is_drawn() -> void:
-	var told := ["premise", "gate", "door", "vexalith", "vexalith_cries", "vexalith_bones", str(Texts.lonely_ending().id)]
+	var told := ["premise", "gate", "door", "behind_door", "vexalith", "vexalith_cries", "vexalith_bones", str(Texts.lonely_ending().id)]
 	for tally in [{"spared": 0, "slain": 0}, {"spared": 2, "slain": 0}, {"spared": 0, "slain": 2}, {"spared": 1, "slain": 1}]:
 		told.append(str(Texts.ending({"spared": tally.spared, "slain": tally.slain, "fled": 0, "recruited": 0, "left": 0}, []).id))
 	for clan in Envoys.table().clans:
@@ -713,7 +713,7 @@ func _every_moment_of_the_story_is_drawn() -> void:
 		for tone in ["warm", "wary", "cold"]:
 			told.append("lore_" + Lore.piece(depth, tone).id.replace("-", "_"))
 	var pictures: Dictionary = StoryCg.table().pictures
-	_check(told.size() == 30, "the game tells 30 moments (%d)" % told.size())
+	_check(told.size() == 31, "the game tells 31 moments (%d)" % told.size())
 	for id in told:
 		var sheet := Sprites.sheet("cg_" + id)
 		var imported := ConfigFile.new()

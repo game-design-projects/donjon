@@ -86,6 +86,8 @@ func _words(id: String) -> Array:
 		return [Floors.toll().title, Floors.toll().ask]
 	if id == "door":
 		return [Floors.premise().title, Texts.DOOR_SHUT]
+	if id == "behind_door":
+		return [Floors.premise().behind.title, Floors.premise().behind.text]
 	if id == "vexalith":
 		var last: Dictionary = load("res://src/rules/content.gd").table("floors").champions[-1]
 		return [last.name, last.lore]

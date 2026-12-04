@@ -1374,6 +1374,7 @@ func _recruiting() -> void:
 	s.allies = [Ally.make("dragon", str(Floors.last_champion().name), 70.0)]
 	await _reach_stairs(flow)
 	_check(s.run_over and str(s.lines[1].text).contains(str(after.second)), "with VEXALITH beside you the door opens, and the ending says he has his second (%s)" % s.lines[1].text)
+	_check(flow._told.has("behind_door") and flow._told.has(str(Texts.ending(s.tally, s.allies).id)), "an open door shows what is behind it, and then the ending")
 
 	flow = _flow(29, ["no-last-door"])
 	await flow.new_run()

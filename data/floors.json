@@ -48,7 +48,11 @@
   "title": "THE LAST DOOR",
   "banner": "Five floors down, and the only way out.",
   "door": "It only opens for someone who is not alone.",
-  "line": "You reached for the Hoard's gold. It was bait. The Last Door is five floors down."
+  "line": "You reached for the Hoard's gold. It was bait. The Last Door is five floors down.",
+  "behind": {
+   "title": "BEHIND THE LAST DOOR",
+   "text": "Behind the door is a cave of diamonds, and more gold than you've ever seen."
+  }
  },
  "test_room": {
   "header": "TEST ROOM",

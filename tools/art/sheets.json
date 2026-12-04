@@ -595,6 +595,11 @@
   "width": 1024,
   "refs": []
  },
+ "cg_behind_door": {
+  "plain": true,
+  "width": 1024,
+  "refs": []
+ },
  "cg_end_ghost": {
   "plain": true,
   "width": 1024,

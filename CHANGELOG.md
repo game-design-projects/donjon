@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- A picture of what is behind the Last Door, shown when it opens and before the ending (`premise.behind` in `data/floors.json`, `cg_behind_door`): the player's silhouette behind a mountain of gold in a cave of diamonds.
 - The Last Door and the endings know what became of VEXALITH (`after` in `data/floors.json`, `stages/end.gd`): alone with him killed the door says he was right about you and the lonely way out goes past his bones; alone with him spared he watches and doesn't open it; with him in your party the ending says he has his second.
 - A scene after VEXALITH's fight (`after` in `data/floors.json`, `_after_the_last` in `encounter.gd`): his face close up, crying, with "I need you to be better, I need hope in something good." under it; killed, the next picture is his skull. Two new story pictures, `cg_vexalith_cries` and `cg_vexalith_bones`.
 - VEXALITH has an attack of his own, FIRE, after his floor's five: he breathes a stream 3 lanes wide over where you stand, down the columns and then along the rows, and the middle lane keeps burning (`rules/minigames/fire.gd`; `also` in `data/floors.json`).
@@ -18,6 +19,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Pull requests merge themselves (squash) once CI passes on their newest commit, and a green one left behind `main` gets `main` merged in and CI run again (`.github/workflows/automerge.yml`); drafts, forks and the `hold` label wait for a person.
 
 ### Fixed
+- The BLOOD ending no longer talks about a next floor, and the QUIET ending says the monsters follow you out, not down.
 - The lonely ending's picture shows you climbing out of the dungeon: it is now seen from inside the drain, with your hands on its rim and the night sky ahead, where the old one looked in from outside at the corridor and read as climbing in.
 - `map_test` no longer fails the hard suite when a sampled sight query crosses the existing 16 ms one-frame indicator: it emits a performance warning instead. The 16 ms value is unchanged; only the load-sensitive timing assertion is advisory, while functional map checks and the mesh-plus-decor limit still fail normally.
 - The row's heading keeps out of the walk's banner: `_charms` drew PARTY and the party's worth at the picture's left margin on every stage, while on the walk the banner stands low and wide across those very lines, so the two crossed it. `card_heading_x` now starts a heading line right of the banner when the line would sit under it and leaves the rest in the margin, drawn from `_party_heading` (#337 read back).
