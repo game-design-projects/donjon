@@ -8,7 +8,7 @@
  },
  "lines": {
   "title": "LEGACY",
-  "carried": "Embers carried out of the dark: %d.",
+  "carried": "Embers you carried out: %d.",
   "bought": "%s, rank %d.",
   "poor": "%s needs %d embers.",
   "full": "%s can't go any higher."

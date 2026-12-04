@@ -173,6 +173,10 @@
    "name": "TIGHTROPE",
    "plain": "THE WIND PUSHES. LEAN AGAINST IT AND STAY ON",
    "keys": "LEFT / RIGHT LEAN"
+  },
+  "fire": {
+   "name": "FIRE",
+   "plain": "HE BREATHES FIRE DOWN 3 LANES, AND THE MIDDLE ONE KEEPS BURNING. GET OUT OF THE WAY"
   }
  },
  "roster": [

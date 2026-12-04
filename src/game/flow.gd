@@ -142,6 +142,8 @@ var _teach_walk := false # on the practice floor: Wick says how to walk once her
 var _keys_back_at := -1.0 # keys do nothing until the clock says this, once a fight is over
 var repeating := false # the key being handled is one repeating by itself, not one just pressed
 var _held_over := false # a key still held from the fight stays dropped until something is pressed afresh
+## The gameplay scene's short visual transition when the player steps onto a pad.
+var pad_transition: Callable
 
 
 func _init(game_rng, game_mind) -> void:

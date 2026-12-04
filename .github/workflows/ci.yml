@@ -153,6 +153,11 @@ jobs:
         run: |
           set -euo pipefail
           tools/check.sh res://tools/experience_test.gd -- nosave nosound
+      # The fight info card explains the existing floor difficulty and clan-elite effects to the player.
+      - name: Check foe info level explanation
+        run: |
+          set -euo pipefail
+          tools/check.sh res://tools/foe_info_test.gd -- nosave nosound
       # The mini-games (#320): which one a turn brings and what it asks, and every game played whole by someone who knows its
       # rule, by late hands and by nobody: fair at level 1, playable at level 5, never won by doing nothing.
       - name: Check the mini-games

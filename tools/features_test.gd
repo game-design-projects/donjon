@@ -161,7 +161,7 @@ func _test_room() -> void:
 	_check(elites.all(func(m): return m.max_hp > roundi(float(Kinds.info(m.kind).hp) * float(Floors.plan(int(Kinds.info(m.kind).depth)).hp_scale))), "tougher than their kind")
 	var champions: Array = room.monsters.filter(func(m): return m.boss)
 	var named: Array = Content.table("floors").champions
-	_check(champions.size() == Floors.run_floors() and range(champions.size()).all(func(i): return champions[i].name == str(named[i].name) and champions[i].max_hp == int(named[i].hp) and champions[i].genres == Kinds.genres_at(i + 1) and TestRoom.depth_of(champions[i]) == i + 1), "and every champion, with its floor's attacks")
+	_check(champions.size() == Floors.run_floors() and range(champions.size()).all(func(i): return champions[i].name == str(named[i].name) and champions[i].max_hp == int(named[i].hp) and champions[i].genres == Kinds.genres_at(i + 1) + named[i].get("also", []) and TestRoom.depth_of(champions[i]) == i + 1), "and every champion, with its floor's attacks")
 	_check(room.monsters.size() == TestRoom.count(), "that is everyone (%d)" % room.monsters.size())
 	# and a lord asking its favour, so the walk's other half can be tried without a run that has one
 	_check(not room.quester.is_empty() and str(room.quester.get("title", "")) != "", "a lord asks its favour in the test room (%s)" % str(room.quester.get("title", "")))
@@ -3527,7 +3527,7 @@ func _clan_requests() -> void:
 	hs.cell = minion.cell + Vector2i(1, 0) if hall.is_open(minion.cell + Vector2i(1, 0)) else minion.cell - Vector2i(1, 0)
 	hs.facing = FloorMap.DIRS.find(minion.cell - hs.cell)
 	await to_hall.press("up")
-	_check(hs.stage == "explore" and not minion.is_gone() and hs.lines.any(func(l): return str(l.text).contains("means you harm")), "walking into one of them is no fight (%s)" % hs.stage)
+	_check(hs.stage == "explore" and not minion.is_gone() and hs.lines.any(func(l): return str(l.text).contains("wants to hurt you")), "walking into one of them is no fight (%s)" % hs.stage)
 	hs.banner = null
 	for c in hall.size * hall.size: # the whole hall seen: a floor of the run would chart itself now
 		var at := Vector2i(c % hall.size, c / hall.size)
@@ -3539,7 +3539,7 @@ func _clan_requests() -> void:
 	var lord: Dictionary = hall.envoys[0]
 	var lord_gold: int = hs.gold
 	await to_hall.go("envoy", {"who": lord})
-	_check(hs.stage == "envoy" and hs.lines.size() == 2 and str(hs.lines[0].text).contains("LORD OF THE BURROW") and hs.menu[0].label == "HEAR IT OUT", "the lord says who it is, and begins (%s)" % str(hs.lines.map(func(l): return l.text)))
+	_check(hs.stage == "envoy" and hs.lines.size() == 2 and str(hs.lines[0].text).contains("LORD OF THE BURROW") and hs.menu[0].label == "LISTEN", "the lord says who it is, and begins (%s)" % str(hs.lines.map(func(l): return l.text)))
 	for i in Envoys.entry("burrow").lord_says.size() - 1:
 		await to_hall.press("1")
 	_check(hs.lords_met == ["burrow"] and hs.gold == lord_gold + int(t.hall.pays.gold) and hs.menu.size() == 1 and str(hs.lines[-1].text).contains("little witch"), "heard out, it pays and the run remembers (%s)" % str(hs.lines.map(func(l): return l.text)))
@@ -4515,6 +4515,14 @@ func _champion_moves() -> void:
 	for _i in 5:
 		Roaming.turn(hs, {"boss_chase": true})
 	_check(post == hs.floor_map.stairs and boss.cell == post, "with boss-at-exit, a champion holds the stairs, boss-chase or not")
+	var hello = await held.encounter.greeting(boss)
+	_check(hello != null and str(hello.text) == str(Content.table("floors").champions[0].says), "the first champion opens the fight with its own line (%s)" % str(hello))
+	var last: Dictionary = Content.table("floors").champions[-1]
+	var vex = Monster.make(Rng.new(1), {"species": "dragon", "genre": "fire", "genres": ["fire"], "hp": 56, "name": str(last.name), "boss": true}, Vector2i.ZERO)
+	var plain = await held.encounter.greeting(vex)
+	hs.allies.append(Ally.make("dragon", "EMBERLING", 60.0))
+	var named = await held.encounter.greeting(vex)
+	_check(str(plain.text) == str(last.says) and str(named.text) == "EMBERLING, you traitor!!! " + str(last.says), "VEXALITH names a dragon who walks in beside you, and calls it a traitor (%s)" % str(named.text))
 	var free = _flow(870)
 	await free.new_run()
 	var fs = free.state
