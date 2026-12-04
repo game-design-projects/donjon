@@ -84,7 +84,7 @@ func _on_event(name: String, data: Dictionary) -> void:
 			if data.to in ["camp", "trade"]: # the camp and the trader have tunes of their own while you are there
 				_music.set_scene(data.to)
 				_music.set_mode("explore")
-			elif data.to in ["explore", "end", "keepsake"]:
+			elif data.to in ["explore", "end", "keepsake", "last_say"]:
 				_place_music()
 				_music.set_mode("explore")
 		"state_replaced": # a new floor, a hall, the test room: its own tune, and its foes' made ready
