@@ -678,6 +678,51 @@ MISSING = [
 ]
 
 
+def plain_text(body):
+    """Every line of the page as plain numbered text: the file to rewrite in, and the map that says where each number lives."""
+    import re
+    out, table, seen, heads, last_when = [], {}, set(), {}, None
+    token = re.compile(
+        r'<(h[234])[^>]*>(.*?)</\1>'
+        r'|<div class="ln"><span class="when">([^<]*)</span><span class="body"><span class="tx"[^>]*?data-src="([^"]*)" data-orig="([^"]*)">'
+        r'.*?</span>(<span class="pill stand">)?', re.S)
+    for m in token.finditer(body):
+        if m.group(1):
+            level = int(m.group(1)[1])
+            heads = {k: v for k, v in heads.items() if k < level}
+            heads[level] = html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
+            continue
+        src, text = html.unescape(m.group(4)), html.unescape(m.group(5))
+        if src in seen:
+            continue
+        seen.add(src)
+        for level in sorted(heads):
+            mark = {2: "=" * 60, 3: "-" * 60}.get(level)
+            if out and out[-1] == "":
+                out.pop()
+            out += ["", mark, heads[level].upper(), mark, ""] if mark else ["", heads[level] + ":"]
+            last_when = None
+        heads = {}
+        when = html.unescape(m.group(3)).strip()
+        if m.group(6):
+            when = (when + " " if when else "") + "(stand-in I wrote, needs your writing)"
+        if when and when != last_when:
+            out.append("    " + when)
+        last_when = when or last_when
+        n = len(table) + 1
+        table[str(n)] = {"src": src, "text": text}
+        out.append("[%d] %s" % (n, text.replace("\n", " ")))
+    head = [
+        "DONJON: ALL THE GAME'S TEXT",
+        "",
+        "Rewrite any line right here and save the file. Keep the [number] at the start of the line.",
+        "Indented lines say who talks or when. They aren't in the game.",
+        "%s and %d get filled in by the game with a name or a number. Keep them in the line.",
+        "When you're done, tell Claude and the changed lines go into the game.",
+    ]
+    return "\n".join(head + out) + "\n", table
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=str(ROOT / "exports" / "paths"))
@@ -703,6 +748,9 @@ def main():
     import datetime
     stamp = args.date or datetime.date.today().strftime("%-d %b %Y")
     (out / "index.html").write_text(PAGE.replace("__DATE__", stamp).replace("__BODY__", body))
+    text, table = plain_text(body)
+    (out / "game-text.txt").write_text(text)
+    (out / "game-text.map.json").write_text(json.dumps(table, indent=1, ensure_ascii=False))
     print("paths_page: %s/index.html, %d lines of the game, %d pictures, %d notes on what is missing" % (out, body.count('class="tx"'), len(list((out / "img").glob("*.jpg"))), len(MISSING)))
 
 
