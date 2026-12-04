@@ -13,7 +13,9 @@ const Clans = preload("res://src/rules/clans.gd")
 const Combat = preload("res://src/rules/combat.gd")
 const Content = preload("res://src/rules/content.gd")
 const Feelings = preload("res://src/rules/feelings.gd")
+const Floors = preload("res://src/rules/floors.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 const Pace = preload("res://src/rules/pace.gd")
 const Skills = preload("res://src/rules/skills.gd")
 const DodgeRun = preload("res://src/rules/dodge_run.gd")
@@ -56,6 +58,12 @@ func enter(flow, args: Dictionary) -> void:
 		print("dodge: mini-game %s at level %d (%.2f before rounding; hands %.2f, prize +%d)%s" % [genre, stakes.level, stakes.raw, s.mini_skill, stakes.prize, ": " + ", ".join(stakes.why) if not stakes.why.is_empty() else ""])
 		flow.event("sound", {"name": "chime"})
 	s.dodge.guard = Combat.party_guard(s.allies.size()) + (Keepsakes.THICK_GUARD if Keepsakes.has(s, "thick_hide") else 0)
+	if flow.trinkets.has("old_stone") and int(m.turn) == 0: # the Old Stone's tile: its first attack lands softer
+		s.dodge.guard += Trinkets.TILE_GUARD
+	if Trinkets.all(flow.trinkets) and m.boss and str(m.name) == str(Floors.last_champion().name): # every trinket, at the one who built all this
+		s.dodge.burning = Trinkets.sorted(flow.trinkets).map(func(clan): return Trinkets.colour(clan))
+		if int(m.turn) == 0:
+			flow.announce(str(m.name), str(Trinkets.table().lines.all))
 	flow.encounter.think_ahead(m) # the mercy the menu after it needs, asked while you dodge (a heart caught changes it: then it asks again)
 	if Keepsakes.has(s, "quick_feet"):
 		s.dodge.nerve_window = Combat.NERVE_WINDOW_MS * Keepsakes.QUICK_WINDOW

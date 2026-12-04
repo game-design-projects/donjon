@@ -47,7 +47,8 @@ func read_words(text: String) -> Dictionary:
 
 
 func sounds_like(text: String, what: String) -> float:
-	return await _guard("sounds_like", func(): return await _inner.sounds_like(text, what), is_chance, func(): return await _spare.sounds_like(text, what), 0.0)
+	# a line nobody could judge stays unjudged (Mind.UNHEARD): the local rules are not asked in Jev's place
+	return await _guard("sounds_like", func(): return await _inner.sounds_like(text, what), func(v): return is_chance(v) or (v is float and v == UNHEARD), func(): return UNHEARD, UNHEARD)
 
 
 func feeling_when_hit(m) -> Dictionary:

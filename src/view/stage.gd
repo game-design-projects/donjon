@@ -60,6 +60,7 @@ const MARK_AHEAD := 0.75 # how far before a monster its arrow lies
 const MARK_Y := 0.03 # just over the floor
 const STIR_TURN := 1.6 # how fast something stirring goes round, in radians a second
 # the torches nearest the camera glow on the walls; each flickers on its own, in steps like the flames drawn on them
+const GOLD := Color("#ffcc38") # what the melted hoard left
 const MAX_TORCHES := 10 # as in shaders/wire.gdshader
 const TORCH_REACH2 := 100.0 # world units, squared
 const FLICKER_FPS := 12.0
@@ -286,7 +287,11 @@ func _load_floor(state) -> void:
 	_tag_key = []
 	_felt = {}
 	_dungeon = MeshInstance3D.new()
+	if state.viewing("gold-walls"): # the hoard was melted (the true ending): Wick's torches burn gold, and gold has run down the walls
+		palette = palette.duplicate()
+		palette.accent = GOLD
 	_wall_mat = Materials.wire(0, palette.wall, palette.accent)
+	_wall_mat.set_shader_parameter("gold", 1.0 if state.viewing("gold-walls") else 0.0)
 	_flat_mat = Materials.wire(1, palette.wall, palette.accent)
 	for mat in [_wall_mat, _flat_mat]:
 		mat.set_shader_parameter("reveal_times", _reveal_texture)

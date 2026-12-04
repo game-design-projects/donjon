@@ -16,6 +16,7 @@ const Clans = preload("res://src/rules/clans.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
 const MiniBot = preload("res://tools/mini_bot.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 const Fault = preload("res://src/utils/fault.gd")
 const FloorMap = preload("res://src/rules/floor_map.gd")
 const Flags = preload("res://src/utils/flags.gd")
@@ -34,7 +35,7 @@ const MINI_PRESS_GAP_MS := 90.0 # the fastest a person presses: what the pilot p
 ## What it types to an asker or a dragon, by what the request listens for (mind/words.gd `sounds_like`): a hiss long enough,
 ## flat words that repeat and end on a full stop, a question about liking slimes.
 const ERRAND_FRAMES := 3600 # about a minute of game time: a favour's fight is then played as a usual one, so a foe that will not be won its way cannot hold the game
-const SAYS := {"hiss": "hisssssssss", "monotone": "the stone is still and the stone is grey.", "likes_slimes": "do dragons like slimes?", "nice": "you are a lovely slime.", "snake_lie": "snakes are huge and they breathe fire.", "slime_sound": "bloop blorp", "dragon_praise": "a huge golden dragon, mighty and wise.", "expensive_theft": "a diamond crown worth a million gold.", "likes_dungeon": "yes, I love it here.", "heavy_weight": "as heavy as a mountain, nine tons."}
+const SAYS := {"hiss": "hisssssssss", "monotone": "the stone is still and the stone is grey.", "likes_slimes": "do dragons like slimes?", "nice": "you are a lovely slime.", "snake_lie": "snakes are huge and they breathe fire.", "slime_sound": "bloop blorp", "dragon_praise": "a huge golden dragon, mighty and wise.", "expensive_theft": "a diamond crown worth a million gold.", "likes_dungeon": "yes, I love it here.", "heavy_weight": "as heavy as a mountain, nine tons.", "is_dragon": "dragons", "lullaby": "hush little slime, la la la, go to sleep", "boring": "watching paint dry", "falls": "i fall on him", "gold_or_money": "gold", "excuse": "sorry, a dragon ate my purse", "looks_good": "you look beautiful", "says_no": "no, never"}
 
 var _autopilot: Rng
 var _mini_pressed_at := -1e9 # when it last pressed a key of a mini-game's own
@@ -141,11 +142,16 @@ func _press_something(flow) -> void:
 		"envoy":
 			await flow.press(_envoy_key(flow))
 		"envoy_say":
-			if SAYS.has(_says):
+			var asked_for := str(flow._stages["envoy_say"].wants())
+			if not flow._stages["envoy_say"]._test.is_empty() and SAYS.has(asked_for): # a lord's question
+				await flow.submit_text(SAYS[asked_for])
+			elif SAYS.has(_says):
 				print("autoplay: says \"%s\" to the asker" % SAYS[_says])
 				await flow.submit_text(SAYS[_says])
 			else:
 				await flow.press("cancel")
+		"last_say": # behind the Last Door with the champion the trinkets brought back: anything but taking the gold
+			await flow.submit_text("i want to go home with you")
 		"request":
 			# the first choice accepts the favour (or hands it over, or leaves when it has failed), so a whole game now asks,
 			# does and is paid: the request and the lords' favours were only ever asked and dropped before
@@ -404,7 +410,7 @@ func _envoy_key(flow) -> String:
 	var s = flow.state
 	var who: Dictionary = s.floor_map.envoy_at(s.cell + FloorMap.DIRS[s.facing])
 	if who.is_empty() or who.get("lord", false):
-		return "1"
+		return "cancel" if str(s.menu[0].label) == str(Trinkets.table().lines.celebrate) else "1"
 	_envoy_seen[_envoy_key_of(s, who)] = _envoy_stands(s, who)
 	var open := Envoys.asked_by(s, who) # the stage lists these, each request a row, in this order (stages/envoy.gd)
 	for i in open.size():

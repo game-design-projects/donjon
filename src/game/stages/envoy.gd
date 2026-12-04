@@ -5,11 +5,14 @@ extends "res://src/game/stages/list_stage.gd"
 
 const Clans = preload("res://src/rules/clans.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 const State = preload("res://src/game/state.gd")
 
 var _who := {} # the asker or the lord, as the floor holds it
 var _rows: Array = [] # what each line of the menu does: {do: "take" | "give" | "say" | "next" | "leave", request}
 var _page := 0 # how far into its piece a lord is
+var _answered := {} # what envoy_say brings back from a lord's question: {passed, lines}
+var _tests := {} # "run seed|clan" -> {heard, passed, fails}: how far a lord's test has got (not saved: a lord met again starts over)
 
 
 func enter(flow, args: Dictionary) -> void:
@@ -17,6 +20,7 @@ func enter(flow, args: Dictionary) -> void:
 	if args.has("who"):
 		_who = args.who
 		_page = int(args.get("page", 0))
+	_answered = args.get("answered", {})
 	s.hint = "ENTER CHOOSE · ESC LEAVE"
 	if _who.get("lord", false):
 		_lord(flow)
@@ -78,6 +82,10 @@ func pick(flow, index: int) -> void:
 			await _give(flow, r)
 		"next":
 			await flow.go("envoy", {"who": _who, "page": _page + 1})
+		"celebrate":
+			await flow.go("end", {"clan": str(_who.clan)})
+		"test":
+			await flow.go("envoy_say", {"who": _who, "test": r, "fails": int(_progress(s).fails)})
 		_:
 			await cancel(flow)
 
@@ -147,26 +155,83 @@ func _lord(flow) -> void:
 	var t := Envoys.table()
 	var clan := str(_who.clan)
 	var piece: Array = Envoys.entry(clan).lord_says
+	var test: Array = Envoys.lord_test(clan)
+	var at := _progress(s)
 	_rows = []
 	s.menu = []
 	if s.lords_met.has(clan) and _page == 0:
 		s.say([State.sys_line(str(t.hall.again) % str(_who.name))])
+		_celebrate(s, clan, test)
 		_add(s, str(t.lines.leave), str(t.lines.not_now_sub), "leave", {})
 		return
-	var said := []
-	if _page == 0:
-		said.append(State.sys_line("%s, %s." % [_who.name, _who.title]))
-	var words := str(piece[mini(_page, piece.size() - 1)])
-	said.append(State.speech(str(_who.name), words))
-	flow.event("shout", {"text": words, "species": str(_who.species), "boss": false})
-	if _page >= piece.size() - 1: # its piece is said: it pays, and the clan stands with you
-		var got := Envoys.meet_lord(s, clan)
-		if not got.is_empty():
-			flow.event("sound", {"name": "good"})
-			flow.announce(str(t.hall.met_title) % str(_who.name), str(t.hall.met_line) % [int(got.gold), int(got.healed), Clans.title(clan)])
+	var said: Array = _answered.get("lines", [])
+	var wrong := false
+	if _answered.has("passed"): # back from a question (stages/envoy_say.gd)
+		if _answered.passed:
+			at.passed += 1
+			at.fails = 0
+			if int(at.passed) < test.size():
+				said = said.slice(1) # the lord's answer and its next question are what the log has room for
+		else:
+			at.fails += 1
+			wrong = true
+	_answered = {}
+	if at.heard and _page < piece.size(): # met again with its test not passed: its piece is not said twice
+		_page = piece.size()
+	if _page < piece.size():
+		if _page == 0:
+			said.append(State.sys_line("%s, %s." % [_who.name, _who.title]))
+		var words := str(piece[_page])
+		said.append(State.speech(str(_who.name), words))
+		flow.event("shout", {"text": words, "species": str(_who.species), "boss": false})
+		if _page < piece.size() - 1 or not test.is_empty(): # more of its piece, or its test, is still to come
+			s.say(said)
+			_add(s, str(t.hall.hear), str(t.hall.hear_sub), "next", {})
+			_add(s, str(t.lines.not_now), str(t.lines.not_now_sub), "leave", {})
+			return
+	at.heard = true
+	if int(at.passed) < test.size(): # its piece is said: now it asks, and it pays once every answer is one it wanted
+		var q: Dictionary = test[int(at.passed)]
+		if not wrong: # a wrong answer leaves what you said and what it said to that: the question is the one just asked
+			said.append(State.speech(str(_who.name), str(q.ask)))
+			flow.event("shout", {"text": str(q.ask), "species": str(_who.species), "boss": false})
 		s.say(said)
-		_add(s, str(t.lines.leave), str(t.lines.not_now_sub), "leave", {})
+		_add(s, str(t.hall.answer), str(t.hall.answer_sub), "test", q)
+		_add(s, str(t.lines.not_now), str(t.lines.not_now_sub), "leave", {})
 		return
+	var got := Envoys.meet_lord(s, clan) # its piece is said and its test passed: it pays, and the clan stands with you
+	if not got.is_empty():
+		flow.event("sound", {"name": "good"})
+		flow.announce(str(t.hall.met_title) % str(_who.name), str(t.hall.met_line) % [int(got.gold), int(got.healed), Clans.title(clan)])
+		if not test.is_empty() and Trinkets.known(clan) and not s.testing: # its test passed: its clan's trinket, yours on every run from here
+			var lines: Dictionary = Trinkets.table().lines
+			if flow.trinkets.has(clan):
+				said.append(State.sys_line(str(lines.kept) % Trinkets.name_of(clan)))
+			elif flow.trinkets_grey.has(clan):
+				said = said.slice(-1) + [State.sys_line(str(lines.mended) % [_who.name, Trinkets.name_of(clan), Trinkets.text_of(clan)])]
+				flow.trinkets_grey.erase(clan)
+				flow.trinkets.append(clan)
+				flow.event("trinket", {"clan": clan})
+			else:
+				said = said.slice(-1) + [State.sys_line(str(lines.given) % [_who.name, Trinkets.name_of(clan), Trinkets.text_of(clan)])]
+				flow.trinkets.append(clan)
+				flow.event("trinket", {"clan": clan})
 	s.say(said)
-	_add(s, str(t.hall.hear), str(t.hall.hear_sub), "next", {})
-	_add(s, str(t.lines.not_now), str(t.lines.not_now_sub), "leave", {})
+	_celebrate(s, clan, test)
+	_add(s, str(t.lines.leave), str(t.lines.not_now_sub), "leave", {})
+
+
+## The row that ends the run with this clan (its ending, rules/trinkets.gd), for a lord whose test was passed.
+func _celebrate(s, clan: String, test: Array) -> void:
+	if test.is_empty() or not Trinkets.known(clan) or s.testing:
+		return
+	var lines: Dictionary = Trinkets.table().lines
+	_add(s, str(lines.celebrate), str(lines.celebrate_sub) % Clans.title(clan), "celebrate", {})
+
+
+## How far this lord's test has got this run.
+func _progress(s) -> Dictionary:
+	var key := "%d|%s" % [s.run_seed, str(_who.clan)]
+	if not _tests.has(key):
+		_tests[key] = {"heard": false, "passed": 0, "fails": 0}
+	return _tests[key]

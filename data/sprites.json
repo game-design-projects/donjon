@@ -2575,5 +2575,82 @@
    1024,
    683
   ]
+ },
+ "cg_vexalith_cries": {
+  "file": "res://assets/art/cg_vexalith_cries.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_vexalith_bones": {
+  "file": "res://assets/art/cg_vexalith_bones.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_behind_door": {
+  "file": "res://assets/art/cg_behind_door.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_end_coil": {
+  "file": "res://assets/art/cg_end_coil.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_end_old_stone": {
+  "file": "res://assets/art/cg_end_old_stone.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_end_crew": {
+  "file": "res://assets/art/cg_end_crew.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_end_burrow": {
+  "file": "res://assets/art/cg_end_burrow.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_vexalith_revived": {
+  "file": "res://assets/art/cg_vexalith_revived.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_wick_gold": {
+  "file": "res://assets/art/cg_wick_gold.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_end_true": {
+  "file": "res://assets/art/cg_end_true.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_premise_melted": {
+  "file": "res://assets/art/cg_premise_melted.png",
+  "size": [
+   1024,
+   683
+  ]
  }
 }
