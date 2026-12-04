@@ -670,6 +670,20 @@
    "dragon"
   ]
  },
+ "cg_vexalith_cries": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "dragon"
+  ]
+ },
+ "cg_vexalith_bones": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "dragon"
+  ]
+ },
  "cg_lore_1_warm": {
   "plain": true,
   "width": 1024,

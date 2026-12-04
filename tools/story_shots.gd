@@ -89,6 +89,9 @@ func _words(id: String) -> Array:
 	if id == "vexalith":
 		var last: Dictionary = load("res://src/rules/content.gd").table("floors").champions[-1]
 		return [last.name, last.lore]
+	if id in ["vexalith_cries", "vexalith_bones"]:
+		var boss: Dictionary = load("res://src/rules/content.gd").table("floors").champions[-1]
+		return [boss.name, boss.after[id.trim_prefix("vexalith_")]]
 	if id.begins_with("lord_"):
 		var clan: Dictionary = Envoys.table().clans.get(id.trim_prefix("lord_"), {})
 		if clan.has("hall"):

@@ -2575,5 +2575,19 @@
    1024,
    683
   ]
+ },
+ "cg_vexalith_cries": {
+  "file": "res://assets/art/cg_vexalith_cries.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_vexalith_bones": {
+  "file": "res://assets/art/cg_vexalith_bones.png",
+  "size": [
+   1024,
+   683
+  ]
  }
 }

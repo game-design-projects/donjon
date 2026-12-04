@@ -367,6 +367,7 @@ func defeat(m, how: String, allow_join := true, settlement := "", blessed := fal
 	var moved := Clans.record(s, m, how)
 	if m.boss:
 		_reward_for_champion(m)
+		_after_the_last(m, how)
 	var learned := _learn(m, how) # before the purse and the clan's news: a level is the bigger moment, and those go in the log
 	_open_purse(m)
 	var told := tell_hostility(moved)
@@ -383,6 +384,17 @@ func defeat(m, how: String, allow_join := true, settlement := "", blessed := fal
 	s.mind_rows = pending_rows
 	pending_rows = []
 	await leave_fight(lines)
+
+
+## The last champion's fight is over (its `after` in data/floors.json): its face, crying, with what it says; and one that was
+## killed is bones in the picture after that. Spared or coming along, it is still there, so only the first is shown.
+func _after_the_last(m, how: String) -> void:
+	var last: Dictionary = Content.table("floors").champions[-1]
+	if str(m.name) != str(last.name) or not last.has("after"):
+		return
+	flow.story("vexalith_cries", str(m.name), str(last.after.cries))
+	if how == "slain":
+		flow.story("vexalith_bones", str(m.name), str(last.after.bones))
 
 
 ## The requests a fight's end finishes (rules/envoys.gd): a count reached, or a fight won with heavy strikes only or ended

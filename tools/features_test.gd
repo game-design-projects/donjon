@@ -4524,6 +4524,18 @@ func _champion_moves() -> void:
 	hs.allies.append(Ally.make("dragon", "EMBERLING", 60.0))
 	var named = await held.encounter.greeting(vex)
 	_check(str(plain.text) == str(last.says) and str(named.text) == "EMBERLING, you traitor!!! " + str(last.says), "VEXALITH names a dragon who walks in beside you, and calls it a traitor (%s)" % str(named.text))
+	var told := []
+	held.happened.connect(func(name: String, d: Dictionary) -> void:
+		if name == "story":
+			told.append(str(d.id) + ": " + str(d.text)))
+	held.encounter._after_the_last(boss, "slain")
+	_check(told.is_empty(), "a champion on the way down has no last scene")
+	held.encounter._after_the_last(vex, "spared")
+	_check(told == ["vexalith_cries: I need you to be better, I need hope in something good."], "VEXALITH spared cries, and says what he needs (%s)" % str(told))
+	held._told.clear()
+	told.clear()
+	held.encounter._after_the_last(vex, "slain")
+	_check(told.size() == 2 and str(told[1]).begins_with("vexalith_bones: "), "VEXALITH killed cries, and then he is bones (%s)" % str(told))
 	var free = _flow(870)
 	await free.new_run()
 	var fs = free.state
