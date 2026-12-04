@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
-- VEXALITH'S RELIC (`rules/clans.gd` `_spread`, `stages/end.gd`, `menu/progress.gd`). After the true ending a screen of words alone says "VEXALITH's soul has crystallized into a relic." (a `text_only` moment in `data/story.json`, `view/story_cg.gd`). The relic is kept on every later run and quiets the clans' grudges: a deed done to one clan no longer lowers another clan's opinion of you, and the log no longer says a clan is sore. A monster's own clan still minds what you do to it, and clans that are glad of a deed are still glad.
+- VEXALITH'S RELIC (`stages/end.gd`, `stages/envoy_say.gd`, `stages/talk.gd`, `encounter.gd` `decide`, `menu/progress.gd`). After the true ending a screen of words alone says "VEXALITH's soul has crystallized into a relic." (a `text_only` moment in `data/story.json`, `view/story_cg.gd`). The relic is kept on every later run, and everyone believes what you type: a lord's question and a clan's typed request pass whatever you say (nobody is asked to judge it, and the log says the relic glowed), a monster you were sent to say something to hears it, and words typed in a fight never land badly.
 - The true ending (`after` of VEXALITH in `data/floors.json`, `_revive` in `encounter.gd`, `stages/end.gd`, the new stage `stages/last_say.gd`). Kill VEXALITH holding all 4 trinkets and they go into him and bring him back; the trinkets come back cracked and grey, with no buff. The Last Door then opens for the 2 of you, and in front of the hoard he asks "What do you want to do?" with an empty box to type in. Jev judges the answer (`takes_gold` and `any_answer` in `jev_mind.gd` SOUNDS, `words.gd`):
   - Taking the gold ends the run and starts the next one at the opening, where the gold was bait. The trinkets stay grey; a clan's lord gives its one its colour back when you pass its 2 questions again.
   - Any other answer is the true ending: the typed words go into him, he says his line, Wick holds out the gold she took from him, and he melts the hoard into the walls. The trinkets get their colour back.
@@ -30,6 +30,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Pull requests merge themselves (squash) once CI passes on their newest commit, and a green one left behind `main` gets `main` merged in and CI run again (`.github/workflows/automerge.yml`); drafts, forks and the `hold` label wait for a person.
 
 ### Fixed
+- The opening picture after the true ending (`cg_premise_melted`) redrawn cleaner: plain walls, and the floor covered in molten gold that dripped in through cracks.
 - The Burrow's ending picture (`cg_end_burrow`) no longer has a dragon sitting among the slimes; the only dragons left are in the slimes' crayon drawing, where 2 of them light a candle on a slime's head.
 - The BLOOD ending no longer talks about a next floor, and the QUIET ending says the monsters follow you out, not down.
 - The lonely ending's picture shows you climbing out of the dungeon: it is now seen from inside the drain, with your hands on its rim and the night sky ahead, where the old one looked in from outside at the corridor and read as climbing in.

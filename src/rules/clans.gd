@@ -4,9 +4,6 @@
 ## hears a little of everything. A monster hears of it when it meets you: it starts in a different mood, and says so. No rolls
 ## here: the same deeds always mean the same.
 ##
-## VEXALITH'S RELIC (state.relic, kept after the true ending): the grudges are quiet. A deed done to one clan never lowers
-## another clan's opinion of you; its own clan still takes it in full, and the clans glad of it are still glad.
-##
 ## The feelings (the owner's lore): the Old Stone dislikes the Burrow, which is too soft; the Burrow adores the Hoard, which once
 ## saved it from a fire and never noticed, and is friends with the Coil, who share the Wet Caves; the Crew hunts the Coil for
 ## sport, and the Coil wants that paid back; the Crew dislikes the Old Stone, whose rocks keep falling on it; the Hoard hates the
@@ -81,9 +78,8 @@ static func reach(from: String, to: String, deed: String) -> float:
 
 
 ## What the other clans make of a deed ("spared", "recruited", "slain") done to one of `species`, for the log: [{clan, glad,
-## text}], only the clans with a feeling about its clan that this deed moves, the sore ones first. With the relic (`_spread`)
-## no other clan is sore, so only the glad ones are told.
-static func felt(species: String, deed: String, relic := false) -> Array:
+## text}], only the clans with a feeling about its clan that this deed moves, the sore ones first.
+static func felt(species: String, deed: String) -> Array:
 	var from := of(species)
 	var out := []
 	if from == "":
@@ -96,8 +92,6 @@ static func felt(species: String, deed: String, relic := false) -> Array:
 		if part == 0.0:
 			continue
 		var glad := part > 0.0
-		if relic and not glad:
-			continue
 		out.append({"clan": clan, "glad": glad, "text": str(words.glad if glad else words.sore) % [title(clan), str(words.deeds[deed]), "a %s" % species, why(clan, from)]})
 	out.sort_custom(func(a, b): return not a.glad and b.glad)
 	return out
@@ -158,8 +152,6 @@ static func _spread(state, from: String, worth: float, deed: String, glad_deaths
 		var part: float = worth * reach(from, clan, deed)
 		if glad_deaths >= 0.0 and worth < 0.0 and part > 0.0:
 			part = minf(part, glad_deaths * float(_table().deeds[deed]) * reach(from, clan, deed))
-		if state.get("relic") == true and clan != from and part < 0.0: # VEXALITH'S RELIC: only a monster's own clan holds a deed against you
-			part = 0.0
 		if part != 0.0:
 			var was := hostility(float(state.reputation.get(clan, 0.0)))
 			var liked_was := favour_level(float(state.reputation.get(clan, 0.0)))

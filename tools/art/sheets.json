@@ -625,7 +625,9 @@
  "cg_premise_melted": {
   "plain": true,
   "width": 1024,
-  "refs": []
+  "refs": [
+   "chest"
+  ]
  },
  "cg_end_ghost": {
   "plain": true,

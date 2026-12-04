@@ -15,7 +15,7 @@ const LORE_KEY := "lore_read"
 const TRINKETS_KEY := "trinkets" # the clans whose lord gave its trinket (rules/trinkets.gd)
 const TRINKETS_GREY_KEY := "trinkets_grey" # the ones spent on the last champion: held, but no help until mended
 const GOLD_MELTED_KEY := "gold_melted" # the true ending was reached: the hoard is in the walls
-const RELIC_KEY := "relic" # VEXALITH'S RELIC is held: the clans' grudges are quiet (rules/clans.gd)
+const RELIC_KEY := "relic" # VEXALITH'S RELIC is held: everyone believes what you type (stages/envoy_say.gd)
 const PAID_KEY := "legacy_paid" # run seed -> what that run has paid so far: a run left, loaded and left again pays only what is new
 
 

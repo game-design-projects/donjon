@@ -5,6 +5,7 @@ extends "res://src/game/stages/stage.gd"
 const Envoy = preload("res://src/game/stages/envoy.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const State = preload("res://src/game/state.gd")
+const Trinkets = preload("res://src/rules/trinkets.gd")
 
 const MAX_CHARS := 140
 
@@ -48,9 +49,13 @@ func submit(flow, raw: String) -> void:
 		return
 	flow.event("said", {"text": text})
 	s.listening = true
-	var score: float = await flow.mind.sounds_like(text, wants())
+	var score := 1.0 # with VEXALITH'S RELIC whatever you say is believed: nobody is asked to judge it
+	if not s.relic:
+		score = await flow.mind.sounds_like(text, wants())
 	s.listening = false
 	var said := State.sys_line(str(Envoys.table().lines.said) % text)
+	if s.relic:
+		said = State.sys_line("%s %s" % [str(said.text), str(Trinkets.table().lines.relic_believed) % str(_who.name)])
 	print("envoy_say: \"%s\" sounds %.2f like %s" % [text, score, wants()])
 	if score < 0.0: # nobody could judge it (Mind.UNHEARD): neither right nor wrong, and it is said again
 		var lost := State.sys_line(str(Envoys.table().lines.unheard))

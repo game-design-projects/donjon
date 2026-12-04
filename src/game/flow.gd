@@ -125,7 +125,7 @@ var legacy_ranks := {}
 var trinkets: Array = [] # the clans whose trinket is held, on every run (rules/trinkets.gd); the scene keeps them
 var trinkets_grey: Array = [] # the ones spent on bringing the last champion back: cracked and grey, no help until their lord mends them
 var gold_melted := false # the true ending was reached: the hoard is in the walls on every run after (the scene keeps it)
-var relic := false # VEXALITH'S RELIC, kept after the true ending: the clans' grudges are quiet on every run after (the scene keeps it)
+var relic := false # VEXALITH'S RELIC, kept after the true ending: everyone believes what you type on every run after (the scene keeps it)
 ## The writing read on any run so far (piece id -> true, rules/lore.gd), which the scene hands in and hears of through the event "found".
 var lore_read := {}
 var easy_dodge := false

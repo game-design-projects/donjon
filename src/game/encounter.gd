@@ -213,6 +213,13 @@ func decide(m, act, act_label: String, words = null) -> Dictionary:
 		feelings = await flow.mind.feeling_when_hit(m)
 	else:
 		feelings = await flow.mind.feeling_when_told(m, act)
+		if words != null and flow.state.relic: # VEXALITH'S RELIC: what you type is believed, so it never lands badly
+			var kind := {}
+			for f in feelings:
+				if str(Feelings.get_feeling(str(f)).get("tone", "")) != "bad":
+					kind[f] = feelings[f]
+			if not kind.is_empty():
+				feelings = kind
 	var id := Odds.pick_by_odds(flow.dice, feelings)
 	var feeling := Feelings.apply(m, id)
 	if not act is String:
@@ -438,7 +445,7 @@ func felt_lines(m, deed: String) -> Array:
 	if s.testing or s.practice:
 		return []
 	var out := []
-	for felt in Clans.felt(m.species, deed, s.relic):
+	for felt in Clans.felt(m.species, deed):
 		out.append(State.sys_line(felt.text))
 		print("encounter: %s" % felt.text)
 	return out

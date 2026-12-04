@@ -4651,16 +4651,16 @@ func _champion_moves() -> void:
 	told.clear()
 	await held.press("1")
 	_check(held.state.relic and held.state.lines.any(func(l): return str(l.text) == str(Trinkets.table().lines.relic)), "the next run carries the relic, and says so")
-	var no_relic := State.new()
-	var with_relic := State.new()
-	with_relic.relic = true
-	for st in [no_relic, with_relic]:
-		Clans._spread(st, Clans.of("snake"), 10.0, "recruited") # a snake taken in, which the Crew, who hunt them, dislike
-		Clans.favour(st, "slime", -10.0) # a wrong to the Burrow, whose friends are the Coil
-	_check(float(no_relic.reputation.get("crew", 0.0)) < 0.0 and float(with_relic.reputation.get("crew", 0.0)) == 0.0, "with the relic taking in a snake no longer makes the Crew sore (%s, %s)" % [str(no_relic.reputation), str(with_relic.reputation)])
-	_check(float(with_relic.reputation.burrow) < 0.0 and float(with_relic.reputation.get("coil", 0.0)) >= float(no_relic.reputation.get("coil", 0.0)), "a clan still minds what is done to its own")
-	_check(Clans.felt("snake", "recruited", true).all(func(f): return f.glad) and Clans.felt("snake", "recruited").any(func(f): return not f.glad), "and nobody is told a clan is sore")
 	_check(held.state.viewing("gold-walls") and told.any(func(line): return str(line).begins_with("premise_melted: ")) and str(held.state.lines[0].text) == str(Floors.premise().melted.line), "the next run has no bait: the gold is in the walls (%s)" % str(held.state.lines[0].text))
+	var liar = held
+	var ls = liar.state
+	var asp := Envoys.asker("coil_hiss", ls.cell)
+	await liar.go("envoy", {"who": asp})
+	await liar.press("1")
+	liar.mind = SafeMind.new(Deaf.new()) # nobody is asked: the relic needs no judge
+	await liar.submit_text("hiss")
+	liar.mind = own_mind
+	_check(Envoys.is_done(ls, "coil_hiss") and ls.lines.any(func(l): return str(l.text).contains(str(Trinkets.table().lines.relic_believed) % "ASP")), "with the relic a short hiss, which would not do, is believed (%s)" % str(ls.lines.map(func(l): return l.text)))
 	var greedy = _flow(871)
 	await greedy.new_run()
 	greedy.trinkets = Trinkets.clans()

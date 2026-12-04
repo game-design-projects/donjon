@@ -152,7 +152,7 @@ func _pay_toll(flow, index: int) -> void:
 
 ## The true ending: your words go to him, Wick gives back what she took, and he melts the hoard into the walls. The trinkets
 ## are whole again, and every run after this one starts with no bait (flow.gold_melted). After the ending a screen of words
-## alone says his soul has crystallized into a relic: it is kept on every run, and quiets the clans' grudges (rules/clans.gd).
+## alone says his soul has crystallized into a relic: it is kept on every run, and everyone believes what you type from then on (stages/envoy_say.gd).
 func _true_ending(flow) -> void:
 	var last := Floors.last_champion()
 	var after: Dictionary = last.after
