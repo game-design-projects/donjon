@@ -3528,7 +3528,7 @@ func _clan_requests() -> void:
 	hs.cell = minion.cell + Vector2i(1, 0) if hall.is_open(minion.cell + Vector2i(1, 0)) else minion.cell - Vector2i(1, 0)
 	hs.facing = FloorMap.DIRS.find(minion.cell - hs.cell)
 	await to_hall.press("up")
-	_check(hs.stage == "explore" and not minion.is_gone() and hs.lines.any(func(l): return str(l.text).contains("means you harm")), "walking into one of them is no fight (%s)" % hs.stage)
+	_check(hs.stage == "explore" and not minion.is_gone() and hs.lines.any(func(l): return str(l.text).contains("wants to hurt you")), "walking into one of them is no fight (%s)" % hs.stage)
 	hs.banner = null
 	for c in hall.size * hall.size: # the whole hall seen: a floor of the run would chart itself now
 		var at := Vector2i(c % hall.size, c / hall.size)
@@ -3540,7 +3540,7 @@ func _clan_requests() -> void:
 	var lord: Dictionary = hall.envoys[0]
 	var lord_gold: int = hs.gold
 	await to_hall.go("envoy", {"who": lord})
-	_check(hs.stage == "envoy" and hs.lines.size() == 2 and str(hs.lines[0].text).contains("LORD OF THE BURROW") and hs.menu[0].label == "HEAR IT OUT", "the lord says who it is, and begins (%s)" % str(hs.lines.map(func(l): return l.text)))
+	_check(hs.stage == "envoy" and hs.lines.size() == 2 and str(hs.lines[0].text).contains("LORD OF THE BURROW") and hs.menu[0].label == "LISTEN", "the lord says who it is, and begins (%s)" % str(hs.lines.map(func(l): return l.text)))
 	for i in Envoys.entry("burrow").lord_says.size() - 1:
 		await to_hall.press("1")
 	_check(hs.lords_met == ["burrow"] and hs.gold == lord_gold + int(t.hall.pays.gold) and hs.menu.size() == 1 and str(hs.lines[-1].text).contains("little witch"), "heard out, it pays and the run remembers (%s)" % str(hs.lines.map(func(l): return l.text)))
