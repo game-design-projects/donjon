@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
-- The champions of B1F, B2F and B3F say a line of their own when their fight opens (`says` in `data/floors.json`): what EMBERLING, CINDERA and ASHKA think of Vexalith's trap.
+- All 5 champions say a line of their own when their fight opens (`says` in `data/floors.json`): what EMBERLING, CINDERA, ASHKA and SCORIA think of Vexalith's trap, and what VEXALITH thinks of greed.
 - The foe's info card names its level as the current B#F and explains the existing floor HP/attack-pace scaling and elite HP, attack-intensity and damage bonuses (#318); no new monster stat or combat rule.
 - The fight screen's party is cards beside the dodge box: a square in each member's charm colour with its own face standing on it, ringed when it lends a charm (Wick lends none), greyed once that charm is spent, and the party's worth to a strike under the PARTY heading (#321). The box moved up and a fight's banner is narrower, so cards, banner and box all fit above the status row.
 - Stepping on a floor pad closes the view in the run's accent colour, carries the party across while hidden, and opens onto the far end; input stays locked until the picture is clear (#319).

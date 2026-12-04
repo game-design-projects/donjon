@@ -24,11 +24,13 @@
   {
    "name": "SCORIA",
    "hp": 50,
+   "says": "You shouldn't be here, I'm mad...",
    "lore": "The Old Stone goes quiet this deep. Under the floor, the Last Door is breathing."
   },
   {
    "name": "VEXALITH",
    "hp": 56,
+   "says": "Greed is the bane of existence, I will be the bane of you.",
    "lore": "It built all this to catch the greedy, and waits at the Last Door for one who isn't alone."
   }
  ],
