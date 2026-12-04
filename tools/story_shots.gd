@@ -97,6 +97,20 @@ func _words(id: String) -> Array:
 	if id in ["vexalith_cries", "vexalith_bones"]:
 		var boss: Dictionary = load("res://src/rules/content.gd").table("floors").champions[-1]
 		return [boss.name, boss.after[id.trim_prefix("vexalith_")]]
+	var vex: Dictionary = load("res://src/rules/content.gd").table("floors").champions[-1]
+	match id:
+		"vexalith_revived":
+			return [vex.name, vex.after.revived]
+		"last_question":
+			return [vex.name, vex.after.ask]
+		"vexalith_hope":
+			return [vex.name, vex.after.hope]
+		"wick_gold":
+			return [vex.after.wick_title, vex.after.wick]
+		"end_true":
+			return [vex.after["true"].route, vex.after["true"].text]
+		"premise_melted":
+			return [Floors.premise().title, Floors.premise().melted.line]
 	if id.begins_with("lord_"):
 		var clan: Dictionary = Envoys.table().clans.get(id.trim_prefix("lord_"), {})
 		if clan.has("hall"):

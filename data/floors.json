@@ -38,7 +38,18 @@
     "door_slain": "The Last Door stays shut. He was right about you.",
     "door_spared": "The Last Door stays shut. VEXALITH watches you and doesn't open it. It only opens for someone who is not alone.",
     "lonely_slain": "You squeeze out through the drain, past his bones. Nobody sees you go, and the Last Door stays shut.",
-    "second": "The Door wanted 2. VEXALITH never had a second, and now he does. It's you."
+    "second": "The Door wanted 2. VEXALITH had a second once, and now he has one again. It's you.",
+    "revived": "The 4 trinkets go into him and he breathes again. They come back to you cracked and grey.",
+    "opens": "VEXALITH walks beside you, and the Last Door opens for the 2 of you.",
+    "through": "GO THROUGH",
+    "through_sub": "The gold is behind it",
+    "ask": "What do you want to do?",
+    "ask_hint": "TYPE YOUR ANSWER · ENTER SAY IT",
+    "not_answer": "That's not an answer.",
+    "hope": "I always had a sliver of hope, the other dragons said it's pointless. I'm glad you came in the dungeon.",
+    "wick_title": "WICK",
+    "wick": "Wick was his second. She holds out the gold she took from him.",
+    "true": {"route": "THE TRUE ENDING", "text": "VEXALITH breathes fire on his hoard. The gold melts and runs into the walls.", "tail": "The bait is gone. Your trinkets have their colour back."}
    },
    "says": "Greed is the bane of existence, I will be the bane of you.",
    "lore": "It built all this to catch the greedy, and waits at the Last Door for one who isn't alone."
@@ -49,6 +60,10 @@
   "banner": "Five floors down, and the only way out.",
   "door": "It only opens for someone who is not alone.",
   "line": "You reached for the Hoard's gold. It was bait. The Last Door is five floors down.",
+  "melted": {
+   "banner": "The gold is in the walls now.",
+   "line": "The Hoard's gold is gone. It runs through the walls now, all the way down to the Last Door."
+  },
   "behind": {
    "title": "BEHIND THE LAST DOOR",
    "text": "Behind the door is a cave of diamonds, and more gold than you've ever seen."

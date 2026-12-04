@@ -4,6 +4,8 @@
   "given": "%s gives you %s: %s. It stays with you on every run.",
   "kept": "You already carry %s.",
   "carry": "You carry %s.",
+  "grey": "You carry %s, cracked and grey. The lord who gave it can give its colour back.",
+  "mended": "%s gives %s its colour back: %s.",
   "all": "The 4 trinkets spin around you and set your soul on fire. Anything it touches burns away.",
   "celebrate": "CELEBRATE",
   "celebrate_sub": "The run ends here, with %s",

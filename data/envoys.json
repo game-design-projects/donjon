@@ -211,7 +211,7 @@
    "lord_says": [
     "The Crew huntsss usss for sssport. We keep the count.",
     "Vexalith built thisss place to catch the greedy. The Crew are only the onesss not yet caught.",
-    "The Door wantsss two. He never had a sssecond. Remember that when you meet him."
+    "The Door wantsss two. He had a sssecond, once. Remember that when you meet him."
    ],
    "test": [
     {"ask": "How do I look?", "sounds": "looks_good", "fail": "Wrong answer, I'll pretend I didn't hear that.", "pass": "Correct."},

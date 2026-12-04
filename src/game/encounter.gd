@@ -398,6 +398,22 @@ func _after_the_last(m, how: String) -> void:
 	flow.story("vexalith_cries", str(m.name), str(last.after.cries))
 	if how == "slain":
 		flow.story("vexalith_bones", str(m.name), str(last.after.bones))
+		_revive(m, last.after)
+
+
+## Killed with every clan's trinket held: the 4 go into him and he lives. They come back cracked and grey (no help until a lord
+## mends one, or the true ending mends them all), and the Last Door will open for the 2 of you (stages/end.gd).
+func _revive(m, after: Dictionary) -> void:
+	var s = flow.state
+	if not after.has("revived") or not Trinkets.all(flow.trinkets) or s.testing or s.practice:
+		return
+	s.revived = true
+	flow.trinkets_grey = Trinkets.clans()
+	flow.trinkets = []
+	flow.event("trinkets_spent")
+	flow.event("sound", {"name": "holy"})
+	flow.story("vexalith_revived", str(m.name), str(after.revived))
+	print("encounter: the trinkets brought %s back" % m.name)
 
 
 ## The requests a fight's end finishes (rules/envoys.gd): a count reached, or a fight won with heavy strikes only or ended

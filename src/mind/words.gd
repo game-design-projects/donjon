@@ -36,6 +36,7 @@ const SCARY := ["scary", "terrifying", "deadly", "huge", "giant", "enormous", "d
 const COOL := ["amazing", "awesome", "cool", "huge", "giant", "enormous", "mighty", "majestic", "beautiful", "fierce", "powerful", "strong", "golden", "shiny", "glorious", "magnificent", "epic", "great", "big", "fiery", "fire", "scary", "terrifying", "brave", "wise", "ancient", "fast", "deadly", "gorgeous", "incredible", "legendary", "massive", "radiant", "sparkly", "sparkling", "noble", "proud", "wonderful", "fantastic", "badass", "fearsome", "best", "tall", "glowing", "elegant", "stunning"]
 const VALUABLE := ["gold", "diamond", "crown", "jewel", "gem", "ruby", "emerald", "sapphire", "treasure", "bank", "vault", "car", "yacht", "ship", "castle", "palace", "house", "mansion", "painting", "mona lisa", "million", "billion", "thousand", "fortune", "necklace", "ring", "rolex", "watch", "throne", "hoard", "dragon", "kingdom", "museum", "jet", "plane", "bitcoin", "ferrari", "lamborghini", "pearl", "silver", "platinum", "artifact", "relic", "priceless", "expensive", "moon", "sun", "planet", "heart"]
 const VALUABLE_FROM := 1000.0 # a number this big is a price worth bragging about
+const TAKING := ["take", "grab", "keep", "steal", "mine", "pocket", "rich", "want"]
 const DRAGONS := ["dragon", "drake", "wyrm", "vexalith"]
 const SONG := ["la la", "lala", "la-la", "lullaby", "hush", "sleep", "rock-a-bye", "rockabye", "twinkle", "goodnight", "good night", "dream", "baby", "little", "sing", "song", "hum", "~", "♪", "ooh", "shh"]
 const DULL := ["paint", "dry", "grass", "wait", "queue", "line", "nothing", "tax", "homework", "lecture", "meeting", "wall", "dust", "sand", "count", "math", "school", "boring", "watch", "traffic", "paperwork", "rock", "stone", "grey", "gray", "still"]
@@ -196,6 +197,11 @@ static func sounds_like(text: String, what: String) -> float:
 			return 0.7 if low.split(" ", false).size() >= EXCUSE_WORDS else 0.1 # anything long enough is remotely an excuse
 		"looks_good":
 			return 0.9 if _has_any(low, NICE + COOL) and not _has_any(low, MEAN + ["bad", "awful", "terrible", "hideous", "not "]) else 0.0
+		"takes_gold":
+			var refuses := _has_any(low, ["don't", "dont", "do not", "won't", "wont", "never", "leave", "not "])
+			return 0.9 if _has_any(low, TAKING) and (_has_any(low, RICHES) or _has_any(low, [" it", "all", "mine"])) and not refuses else 0.0
+		"any_answer":
+			return 0.9 if Array(low.split(" ", false)).any(func(w): return w.length() >= 2 and _has_any(w, ["a", "e", "i", "o", "u", "y"])) else 0.0
 		"says_no":
 			var heard := {}
 			for m in _word.search_all(low):

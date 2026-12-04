@@ -143,6 +143,8 @@ func _ready() -> void:
 		_header.trophies = [flow.trophies.earned.size(), Achievements.ids().size()]
 	flow.legacy_ranks = Progress.ranks()
 	flow.trinkets = Progress.trinkets()
+	flow.trinkets_grey = Progress.trinkets_grey()
+	flow.gold_melted = Progress.gold_melted()
 	for id in Progress.lore_read():
 		flow.lore_read[id] = true
 	_fit_picture()
@@ -405,6 +407,7 @@ func _build_screen() -> void:
 	add_child(_trophy)
 	_story = StoryCg.new()
 	_story.closed.connect(_story_closed)
+	_story.answered.connect(func(text): flow.submit_text(text))
 	add_child(_story)
 	_journal = Journal.new()
 	_journal.closed.connect(func():
@@ -693,7 +696,7 @@ func _on_event(name: String, data: Dictionary) -> void:
 			if data.to == "explore" and (data.from != "" or _fresh_floor):
 				_fresh_floor = false
 				_autosave()
-			_dock.set_talking(data.to in Transitions.TYPING)
+			_dock.set_talking(data.to in Transitions.TYPING and not _story.visible) # a picture that asks has its own box
 		"journal":
 			if not s.run_over:
 				_autosave()
@@ -777,12 +780,16 @@ func _on_event(name: String, data: Dictionary) -> void:
 				_tips.visible = false
 				_social.suspended = true
 				_story.large_text = Settings.get_value("text_size") == "large"
-				_story.show_story(str(data.id), str(data.title), str(data.text))
+				_story.show_story(str(data.id), str(data.title), str(data.text), str(s.wish))
 		"found":
 			if data.what == "lore":
 				Progress.read_lore(data.id)
 		"trinket":
 			Progress.keep_trinket(str(data.clan))
+		"trinkets_spent":
+			Progress.spend_trinkets()
+		"hoard_melted":
+			Progress.melt_gold()
 		"run_closed":
 			Progress.pay(s.run_seed, data.embers)
 			flow.legacy_ranks = Progress.ranks()

@@ -2624,5 +2624,33 @@
    1024,
    683
   ]
+ },
+ "cg_vexalith_revived": {
+  "file": "res://assets/art/cg_vexalith_revived.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_wick_gold": {
+  "file": "res://assets/art/cg_wick_gold.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_end_true": {
+  "file": "res://assets/art/cg_end_true.png",
+  "size": [
+   1024,
+   683
+  ]
+ },
+ "cg_premise_melted": {
+  "file": "res://assets/art/cg_premise_melted.png",
+  "size": [
+   1024,
+   683
+  ]
  }
 }

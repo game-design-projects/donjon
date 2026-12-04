@@ -147,6 +147,8 @@ func _press_something(flow) -> void:
 				await flow.submit_text(SAYS[_says])
 			else:
 				await flow.press("cancel")
+		"last_say": # behind the Last Door with the champion the trinkets brought back: anything but taking the gold
+			await flow.submit_text("i want to go home with you")
 		"request":
 			# the first choice accepts the favour (or hands it over, or leaves when it has failed), so a whole game now asks,
 			# does and is paid: the request and the lords' favours were only ever asked and dropped before

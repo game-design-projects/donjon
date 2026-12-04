@@ -207,6 +207,11 @@ func _lord(flow) -> void:
 			var lines: Dictionary = Trinkets.table().lines
 			if flow.trinkets.has(clan):
 				said.append(State.sys_line(str(lines.kept) % Trinkets.name_of(clan)))
+			elif flow.trinkets_grey.has(clan):
+				said = said.slice(-1) + [State.sys_line(str(lines.mended) % [_who.name, Trinkets.name_of(clan), Trinkets.text_of(clan)])]
+				flow.trinkets_grey.erase(clan)
+				flow.trinkets.append(clan)
+				flow.event("trinket", {"clan": clan})
 			else:
 				said = said.slice(-1) + [State.sys_line(str(lines.given) % [_who.name, Trinkets.name_of(clan), Trinkets.text_of(clan)])]
 				flow.trinkets.append(clan)

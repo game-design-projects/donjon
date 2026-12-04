@@ -19,6 +19,7 @@ const TURN_BACK := 0
 const LEAVE_ALONE := 1
 
 var _at_door := false
+var _at_open := false # the Last Door, open for you and the champion the trinkets brought back: GO THROUGH, or MAIN MENU
 var _at_toll := false # the gate that wants someone left at its chain: HOLD IT YOURSELF, then one line per ally, then MAIN MENU
 var _ways: Array = [] # the ways down on offer (Floors.paths)
 
@@ -26,6 +27,14 @@ var _ways: Array = [] # the ways down on offer (Floors.paths)
 func enter(flow, args: Dictionary) -> void:
 	var s = flow.state
 	s.foe = null
+	_at_open = false
+	if args.has("wish"): # what you said at the hoard was not "take it" (stages/last_say.gd)
+		_at_door = false
+		_at_toll = false
+		_ways = []
+		_true_ending(flow)
+		s.hint = "ENTER PICK · ESC MAIN MENU"
+		return
 	if args.has("clan"): # a lord's celebration: the run ends in its hall, with its clan's ending
 		_at_door = false
 		_at_toll = false
@@ -44,6 +53,13 @@ func enter(flow, args: Dictionary) -> void:
 		s.say([State.sys_line(str(room.out))])
 		s.menu = [{"label": str(room.stay), "sub": str(room.stay_sub)}, {"label": "MAIN MENU", "sub": ""}]
 		print("end: at the test room's way out")
+	elif s.run_over and s.revived: # he is the friend the Door wanted
+		s.run_over = false
+		_at_open = true
+		s.vignette = "door"
+		s.say([State.sys_line(_after("opens", Texts.DOOR_HINT))])
+		s.menu = [{"label": _after("through", "GO THROUGH"), "sub": _after("through_sub", "")}, {"label": "MAIN MENU", "sub": ""}]
+		print("end: the Last Door opens for you and %s" % Floors.last_champion().name)
 	elif s.run_over and flow.feature("last-door") and s.allies.is_empty():
 		s.run_over = false
 		_at_door = true
@@ -134,14 +150,29 @@ func _pay_toll(flow, index: int) -> void:
 	_offer_ways(flow, lines)
 
 
+## The true ending: your words go to him, Wick gives back what she took, and he melts the hoard into the walls. The trinkets
+## are whole again, and every run after this one starts with no bait (flow.gold_melted).
+func _true_ending(flow) -> void:
+	var last := Floors.last_champion()
+	var after: Dictionary = last.after
+	flow.story("vexalith_hope", str(last.name), str(after.hope))
+	flow.story("wick_gold", str(after.wick_title), str(after.wick))
+	flow.trinkets = Trinkets.clans()
+	flow.trinkets_grey = []
+	flow.gold_melted = true
+	flow.event("hoard_melted")
+	var told: Dictionary = after["true"]
+	_finish(flow, {"id": "end_true", "route": str(told.route), "text": str(told.text), "tail": str(told.tail)}, "true")
+
+
 func _finish(flow, ending: Dictionary, how := "cleared") -> void:
 	var s = flow.state
 	s.run_over = true
 	s.vignette = "door" if how == "lonely" else "ending"
 	flow.event("run_ended", {"how": how})
-	var embers: int = flow.close_run(how == "cleared")
+	var embers: int = flow.close_run(how in ["cleared", "true"])
 	var tail: String = ending.tail
-	if how == "clan":
+	if how in ["clan", "true"]:
 		tail += (" " + Legacy.line("carried") % embers) if embers > 0 else ""
 	elif Survival.ending_note(s) != "":
 		tail = Survival.ending_note(s)
@@ -187,6 +218,12 @@ func _record_line(s) -> Array:
 
 
 func pick(flow, index: int) -> void:
+	if _at_open:
+		if index == 0:
+			await flow.go("last_say")
+		else:
+			flow.event("leave", {"to": "menu"})
+		return
 	if _at_door:
 		match index:
 			TURN_BACK:

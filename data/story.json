@@ -1,6 +1,7 @@
 {
  "_doc": "The story CGs (view/story_cg.gd): a drawing over the whole screen at a moment of the story, with that moment's words under it. Each key is the id the game sends with the event `story`, and the picture is the sheet cg_<id> (tools/art/sheets.json, drawn by tools/art/cg.sh). `tint` colours its lines. Lore pieces are lore_<floor>_<tone>.",
  "hint": "ANY KEY",
+ "ask_hint": "TYPE · ENTER",
  "pictures": {
   "premise": {"tint": "#ffd27a"},
   "gate": {"tint": "#e8e2d0"},
@@ -22,6 +23,12 @@
   "vexalith": {"tint": "#ffe03a"},
   "vexalith_cries": {"tint": "#ffe03a"},
   "vexalith_bones": {"tint": "#e8e2d0"},
+  "vexalith_revived": {"tint": "#ffe03a", "fx": "revive"},
+  "last_question": {"tint": "#ffd27a", "sheet": "behind_door", "ask": true},
+  "vexalith_hope": {"tint": "#ffe03a", "sheet": "vexalith_cries", "fx": "words"},
+  "wick_gold": {"tint": "#ffd27a"},
+  "end_true": {"tint": "#ffb347"},
+  "premise_melted": {"tint": "#ffd27a"},
   "lore_1_warm": {"tint": "#ffd27a"},
   "lore_1_wary": {"tint": "#e8e2d0"},
   "lore_1_cold": {"tint": "#8fa3b8"},

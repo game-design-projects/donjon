@@ -30,6 +30,8 @@ const SOUNDS := {
 	"gold_or_money": "Is `player_said` naming gold, money, riches or wealth as its answer?",
 	"excuse": "Is `player_said` even remotely an excuse? Anything that happened or got in the way counts, however silly, unlikely or short (a dead horse, traffic, a slime ate it), and when in doubt it counts. Only a refusal to give one, saying there is none, or just handing over the money does not.",
 	"looks_good": "Is `player_said` a positive answer about how someone looks (beautiful, great, stunning, good), rather than a negative or neutral one?",
+	"takes_gold": "The player stands in front of a dragon's hoard of gold and was asked what they want to do. Is `player_said` taking, grabbing, keeping, stealing or wanting the gold or treasure for themselves, in any wording?",
+	"any_answer": "The player was asked 'What do you want to do?'. Is `player_said` an answer of any kind (something to do, a wish, a refusal, 'nothing', 'I don't know', a feeling), rather than gibberish, random letters or empty noise?",
 	"says_no": "Is `player_said` saying no in any form (no, never, of course not, I hate them), rather than yes or something undecided?",
 	"heavy_weight": "Is `player_said` claiming a very heavy weight (well over what a large person weighs, or as heavy as a boulder, a mountain or the like)?",
 }

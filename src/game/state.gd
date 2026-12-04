@@ -36,6 +36,8 @@ var theories: Array = [] # {text, links}; interpretation, never world state
 var active_evidence := "" # selected for ACT presentation
 var _said: Array = [] # the lines last said, so one carried over isn't kept twice
 var listening := false # a monster is taking in what you typed
+var revived := false # the last champion was killed and the 4 trinkets brought it back (encounter.gd): the Last Door opens for the 2 of you
+var wish := "" # what you answered at the hoard (stages/last_say.gd), for the picture that takes the words; never saved
 var views := {} # the features the picture may show, as the flow worked them out
 var floors_of := 0 # how many floors the run has, for the header (0: it doesn't say)
 var banner = null # a moment on the picture, {title, text, t0, ms} (see flow.announce)
@@ -268,6 +270,8 @@ func to_dict() -> Dictionary:
 		out.charted = charted.keys().map(func(c): return [c.x, c.y])
 	if not lords_met.is_empty():
 		out.lordsMet = lords_met.duplicate()
+	if revived:
+		out.revived = true
 	if not errands.is_empty():
 		out.errands = errands.duplicate(true)
 	if not gates.is_empty():
@@ -307,6 +311,7 @@ static func from_dict(d: Dictionary):
 	for clan in d.get("lordsMet", []) if d.get("lordsMet") is Array else []:
 		if Clans.is_clan(str(clan)) and not s.lords_met.has(str(clan)):
 			s.lords_met.append(str(clan))
+	s.revived = d.get("revived") is bool and d.revived
 	s.errands = Envoys.from_saved(d.get("errands"))
 	for clan in d.get("gates", []) if d.get("gates") is Array else []:
 		if Envoys.is_clan(str(clan)) and not s.gates.has(str(clan)):

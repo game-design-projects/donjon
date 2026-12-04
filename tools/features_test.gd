@@ -4617,6 +4617,58 @@ func _champion_moves() -> void:
 	told.clear()
 	held.encounter._after_the_last(vex, "slain")
 	_check(told.size() == 2 and str(told[1]).begins_with("vexalith_bones: "), "VEXALITH killed cries, and then he is bones (%s)" % str(told))
+	# killed with all 4 trinkets held, they bring him back; the Door opens for the 2 of you, and one typed answer decides the rest
+	held._told.clear()
+	told.clear()
+	held.trinkets = Trinkets.clans()
+	held.encounter._after_the_last(vex, "slain")
+	_check(hs.revived and held.trinkets.is_empty() and Trinkets.all(held.trinkets_grey) and str(told[-1]).begins_with("vexalith_revived: "), "killed with all 4 trinkets, they go into him: he lives, and they are grey (%s)" % str(told))
+	_check(State.from_dict(hs.to_dict()).revived, "a save keeps that he was brought back")
+	hs.allies = []
+	hs.depth = int(Floors.run_floors())
+	await held._make_floor()
+	await _reach_stairs(held)
+	_check(hs.stage == "end" and not hs.run_over and str(hs.menu[0].label) == str(last.after.through), "alone but for him, the Last Door opens (%s)" % str(hs.menu.map(func(row): return row.label)))
+	await held.press("1")
+	_check(hs.stage == "last_say" and str(hs.lines[-1].text) == str(last.after.ask) and str(told[-1]) == "last_question: " + str(last.after.ask), "behind it he asks what you want to do (%s)" % str(hs.lines[-1].text))
+	await held.submit_text("zzz")
+	_check(hs.stage == "last_say" and hs.lines.any(func(l): return str(l.text) == str(last.after.not_answer)), "noise is not an answer, and he asks again")
+	var own_mind = held.mind
+	held.mind = Deaf.new()
+	await held.submit_text("i want to stay with you")
+	_check(hs.stage == "last_say" and not held.gold_melted and hs.lines.any(func(l): return str(l.text) == str(Envoys.table().lines.unheard)), "with nobody to judge it, nothing is decided")
+	held.mind = own_mind
+	var ends := []
+	held.happened.connect(func(name: String, d: Dictionary) -> void:
+		if name == "run_ended":
+			ends.append(str(d.how)))
+	told.clear()
+	await held.submit_text("i want to stay with you")
+	var ids: Array = told.map(func(line): return str(line).get_slice(":", 0))
+	_check(hs.stage == "end" and hs.run_over and ends == ["true"] and ids == ["vexalith_hope", "wick_gold", "end_true"] and hs.wish == "i want to stay with you", "anything but taking the gold is the true ending: his hope, Wick's gold, the hoard melted (%s)" % str(ids))
+	_check(held.gold_melted and Trinkets.all(held.trinkets) and held.trinkets_grey.is_empty(), "and the trinkets are whole again")
+	told.clear()
+	await held.press("1")
+	_check(held.state.viewing("gold-walls") and told.any(func(line): return str(line).begins_with("premise_melted: ")) and str(held.state.lines[0].text) == str(Floors.premise().melted.line), "the next run has no bait: the gold is in the walls (%s)" % str(held.state.lines[0].text))
+	var greedy = _flow(871)
+	await greedy.new_run()
+	greedy.trinkets = Trinkets.clans()
+	greedy.encounter._after_the_last(vex, "slain")
+	greedy.state.depth = int(Floors.run_floors())
+	await greedy._make_floor()
+	await _reach_stairs(greedy)
+	await greedy.press("1")
+	var greed := []
+	greedy.happened.connect(func(name: String, d: Dictionary) -> void:
+		if name == "run_ended" or name == "story":
+			greed.append(str(d.get("how", d.get("id", "")))))
+	await greedy.submit_text("I take the gold")
+	var gs = greedy.state
+	_check(gs.stage == "explore" and gs.depth == 1 and not gs.revived and greed == ["greed", "premise"] and str(gs.lines[0].text) == str(Floors.premise().line), "taking the gold throws you back to the top, where the gold was bait (%s)" % str(greed))
+	_check(not greedy.gold_melted and greedy.trinkets.is_empty() and Trinkets.all(greedy.trinkets_grey) and gs.lines.any(func(l): return str(l.text).contains("cracked and grey")), "and the trinkets stay grey")
+	var judge := LocalMind.new()
+	_check(await judge.sounds_like("grab all of it", "takes_gold") > 0.6 and await judge.sounds_like("I don't want the gold", "takes_gold") < 0.6 and await judge.sounds_like("go home", "takes_gold") < 0.6 and await judge.sounds_like("go home", "any_answer") > 0.6, "the local rules can tell taking the gold from any other answer")
+	_check(JevMind.SOUNDS.has("takes_gold") and JevMind.SOUNDS.has("any_answer"), "and Jev has both questions")
 	var free = _flow(870)
 	await free.new_run()
 	var fs = free.state

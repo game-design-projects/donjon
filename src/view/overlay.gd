@@ -16,6 +16,7 @@ const Fonts = preload("res://src/view/fonts.gd")
 const Palette = preload("res://src/view/palette.gd")
 const Sprites = preload("res://src/view/sprites.gd")
 const Transitions = preload("res://src/game/transitions.gd")
+const TrinketArt = preload("res://src/view/trinket_art.gd")
 const Vignette = preload("res://src/view/vignette.gd")
 
 const W := 448.0
@@ -1044,31 +1045,10 @@ func _burning_soul(run, at: Vector2, r: float) -> void:
 		for step in range(BURN_TRAIL, 0, -1): # its colour tracing the way it came
 			var a := angle - step * 0.13
 			draw_circle(at + Vector2.from_angle(a) * BURN_ORBIT, 2.2 * (1.0 - float(step) / (BURN_TRAIL + 1)), Color(colour, 0.55 * (1.0 - float(step) / (BURN_TRAIL + 1))))
-		_trinket(i, at + Vector2.from_angle(angle) * BURN_ORBIT, colour)
+		TrinketArt.draw(self, i, at + Vector2.from_angle(angle) * BURN_ORBIT, colour)
 	var burned := clampf(1.0 - (clock_ms - run.burn_flash) / 260.0, 0.0, 1.0)
 	if burned > 0.0:
 		draw_arc(at, r + 6.0 + 22.0 * (1.0 - burned), 0.0, TAU, 24, Color("#ffe03a", burned), 2.5)
-
-
-## One trinket as it circles: the orange (round, with a leaf), the tile (a square), the dagger (a blade and its guard), the egg.
-func _trinket(which: int, at: Vector2, colour: Color) -> void:
-	match which:
-		0:
-			draw_circle(at, 3.6, colour)
-			draw_line(at + Vector2(0, -3.6), at + Vector2(2.0, -5.6), Color("#6bd36b"), 1.5)
-		1:
-			draw_rect(Rect2(at - Vector2(3.4, 3.4), Vector2(6.8, 6.8)), colour)
-			draw_rect(Rect2(at - Vector2(3.4, 3.4), Vector2(6.8, 6.8)), Palette.INK, false, 1.0)
-		2:
-			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -5.5), at + Vector2(1.8, 1.0), at + Vector2(-1.8, 1.0)]), colour)
-			draw_line(at + Vector2(-3.2, 1.2), at + Vector2(3.2, 1.2), Palette.INK, 1.5)
-			draw_line(at + Vector2(0, 1.2), at + Vector2(0, 4.6), Palette.INK, 1.5)
-		_:
-			var egg := PackedVector2Array()
-			for k in 14:
-				var a := TAU * k / 14.0
-				egg.append(at + Vector2(cos(a) * 3.4, sin(a) * (4.6 if sin(a) < 0.0 else 3.8)))
-			draw_colored_polygon(egg, colour)
 
 
 # ---------------------------------------------------------------- nerve and hearts

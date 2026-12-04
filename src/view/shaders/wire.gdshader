@@ -14,6 +14,7 @@ uniform float fade_floor = 0.15;              // the dimmest a line gets far awa
 uniform vec4 torches[10];                     // xyz: a flame; w: how bright it flickers now (0 = no torch). stage.gd sets them
 uniform vec3 torch_color = vec3(1.0, 0.7, 0.28);
 uniform float drawn = 0.0;                    // 0 the plain wire, 1 hand-drawn brick and flagstone joints
+uniform float gold = 0.0;                     // 1 once the hoard was melted (the true ending): gold has run down the walls and set there
 uniform float warmth = 1.0;                   // how warm the halls are (rules/warmth.gd): the joints go as it falls, and at 0 only the wire is left
 
 uniform bool reveal_enabled = false;
@@ -72,6 +73,22 @@ float masonry(vec2 p, float px, float seed) {
 	return max(bed, upright);
 }
 
+// Melted gold that ran down a wall from the top and set: a thin wavering line for some of the wall's columns, each as far
+// down as it got, with a bead where it stopped. `across` runs along the wall, `up` is the height off the floor.
+float gold_runs(float across, float up, float top, float px) {
+	float u = across * 2.6;
+	float id = floor(u);
+	if (hash1(id + 11.0) < 0.5) {
+		return 0.0;
+	}
+	float reach = top - (0.25 + hash1(id + 5.0) * 0.95);
+	float x = fract(u) - 0.5 + sin(up * 6.0 + id * 1.7) * 0.05 + (hash1(id + 2.0) - 0.5) * 0.5;
+	float w = max(fwidth(u), 1e-5);
+	float run = (1.0 - smoothstep(px - 0.5, px + 0.5, abs(x) / w)) * step(reach, up);
+	float bead = 1.0 - smoothstep(0.045, 0.06, length(vec2(x / 2.6, up - reach)));
+	return max(run, bead) * (1.0 - smoothstep(0.12, 0.35, w));
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -94,6 +111,10 @@ void fragment() {
 		}
 		float e = max(max(edge_line(UV.y, px), edge_line(1.0 - UV.y, px)), seam);
 		col = mix(mix(glow, line_color * fade, stones * 0.5), line_color * fade, e);
+		if (gold > 0.5) {
+			float runs = gold_runs(world_pos.x + world_pos.z, world_pos.y, 1.7, px * 0.75);
+			col = mix(col, vec3(1.0, 0.8, 0.22) * max(fade, 0.35), runs);
+		}
 	} else if (drawn > 0.5) {
 		bool below = world_pos.y < 0.5;
 		float z = max(0.0, length(CAMERA_POSITION_WORLD - world_pos) / cell - 0.43);

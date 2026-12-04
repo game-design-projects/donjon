@@ -600,6 +600,33 @@
   "width": 1024,
   "refs": []
  },
+ "cg_vexalith_revived": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "dragon"
+  ]
+ },
+ "cg_wick_gold": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "dragon",
+   "wick"
+  ]
+ },
+ "cg_end_true": {
+  "plain": true,
+  "width": 1024,
+  "refs": [
+   "dragon"
+  ]
+ },
+ "cg_premise_melted": {
+  "plain": true,
+  "width": 1024,
+  "refs": []
+ },
  "cg_end_ghost": {
   "plain": true,
   "width": 1024,
