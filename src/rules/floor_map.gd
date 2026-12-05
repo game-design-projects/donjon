@@ -23,6 +23,7 @@ var envoys: Array = [] # [{cell, clan, name, species}]: the clans' askers standi
 var quester := {} # {cell, species, name, kind, target, want, taken}, and a lord's {title, lord} (rules/requests.gd), or empty when nobody here is asking
 var lore := {} # {cell: Vector2i, side: int, read: bool}: writing on the wall at `side` of that cell (rules/lore.gd), or empty
 var evidence: Array = [] # {cell, id}: authored records still lying on this floor
+var seam := {} # {cell, knocks, heard}: an optional fold between corridors already connected by the floor
 var steps := 0 # how many steps have been taken here, which the monsters' moves are worked out from (rules/roaming.gd)
 var changes := 0 # how many walls have been broken, for whoever built something from the grid
 
@@ -167,6 +168,8 @@ func to_dict() -> Dictionary:
 		"hpScale": hp_scale,
 		"lore": {} if lore.is_empty() else {"cell": [lore.cell.x, lore.cell.y], "side": lore.side, "read": lore.read},
 	}
+	if not seam.is_empty():
+		out.seam = {"cell": [seam.cell.x, seam.cell.y], "knocks": int(seam.knocks), "heard": bool(seam.heard)}
 	if not evidence.is_empty():
 		out.evidence = evidence.map(func(e): return {"cell": [e.cell.x, e.cell.y], "id": e.id})
 	if not envoys.is_empty(): # only then, so a floor with none reads as it always did
@@ -215,6 +218,9 @@ static func from_dict(d: Dictionary, monster_script):
 	f.teleports = d.get("teleports", []).map(func(t): return {"a": _cell(t.a), "b": _cell(t.b)})
 	f.pickups = d.get("pickups", []).map(func(p): return {"cell": _cell(p.cell), "item": str(p.item)})
 	f.evidence = d.get("evidence", []).map(func(e): return {"cell": _cell(e.cell), "id": str(e.id)})
+	var old_seam: Dictionary = d.get("seam", {})
+	if not old_seam.is_empty():
+		f.seam = {"cell": _cell(old_seam.cell), "knocks": int(old_seam.get("knocks", 0)), "heard": bool(old_seam.get("heard", false))}
 	var trader: Dictionary = d.get("merchant", {})
 	if not trader.is_empty():
 		f.merchant = {"cell": _cell(trader.cell), "stock": trader.stock.map(func(id): return str(id))}

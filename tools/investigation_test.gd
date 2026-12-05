@@ -4,6 +4,9 @@ const FloorGen = preload("res://src/rules/floor_gen.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Flow = preload("res://src/game/flow.gd")
+const Ally = preload("res://src/game/ally.gd")
+const Architecture = preload("res://src/rules/architecture.gd")
+const FloorMap = preload("res://src/rules/floor_map.gd")
 const Investigation = preload("res://src/rules/investigation.gd")
 const LocalMind = preload("res://src/mind/local_mind.gd")
 const Living = preload("res://src/rules/living.gd")
@@ -26,6 +29,8 @@ func _run() -> void:
 			valid = valid and ids.has(link)
 	_check(valid and ids.size() == 10, "authored sources, floors, and cross-references are consistent")
 	var first = null
+	var seam_floor = null
+	var seam_count := 0
 	for seed in [91, 7042, 10021]:
 		var asked = State.new() # a fresh run on this seed: which requests each floor's askers carry (rules/envoys.gd `due`)
 		asked.run_seed = seed
@@ -45,11 +50,30 @@ func _run() -> void:
 				_check(repeated.evidence == f.evidence, "the same seed places the same records")
 			if first == null:
 				first = f
+			if not f.seam.is_empty():
+				seam_count += 1
+				if seam_floor == null and depth == 2:
+					seam_floor = f
+				var joint: Vector2i = f.seam.cell
+				var sides := []
+				for direction in FloorMap.DIRS:
+					if f.is_open(joint + direction):
+						sides.append(joint + direction)
+				var safe := false
+				for axis in [0, 1]:
+					var a: Vector2i = joint + FloorMap.DIRS[axis]
+					var b: Vector2i = joint + FloorMap.DIRS[axis + 2]
+					if f.is_open(a) and f.is_open(b) and Architecture._distance(f, a, b) >= 8:
+						safe = true
+				_check(sides.size() >= 2 and safe, "seed %d B%d fold joins corridors already connected by a longer walk" % [seed, depth])
 			var main: Dictionary = Investigation.for_floor(depth, "stairs")
 			var side: Dictionary = Investigation.for_floor(depth, "quiet")
 			var reachable: Dictionary = Investigation.walking_reach(f)
 			_check(f.evidence.any(func(e): return e.id == main.id and e.cell == f.stairs and reachable.has(e.cell)), "seed %d B%d guaranteed record is on reachable stairs" % [seed, depth])
 			_check(f.evidence.any(func(e): return e.id == side.id and reachable.has(e.cell)), "seed %d B%d exploration record is reachable" % [seed, depth])
+	_check(seam_count >= 3 and seam_floor != null, "seeded floors offer optional fold seams")
+	if seam_floor != null:
+		await _fold_path(seam_floor)
 	var s = State.new()
 	s.floor_map = first
 	s.cell = first.start
@@ -120,6 +144,67 @@ func _run() -> void:
 	_check(Investigation.door_line(mandatory) == "", "ordinary route endings retain their original words without optional investigation")
 	await _act_path()
 	_finish()
+
+func _fold_path(original) -> void:
+	var flow = Flow.new(Rng.new(91), LocalMind.new())
+	await flow.new_run(false)
+	var s = flow.state
+	s.depth = 2
+	s.floor_map = FloorMap.from_dict(original.to_dict(), Monster)
+	s.floor_map.monsters.clear()
+	var wall: Vector2i = s.floor_map.seam.cell
+	for direction in 4:
+		if s.floor_map.is_open(wall - FloorMap.DIRS[direction]):
+			s.cell = wall - FloorMap.DIRS[direction]
+			s.facing = direction
+			break
+	s.look()
+	await flow.press("up")
+	_check(s.evidence.has("three_knocks") and not s.floor_map.is_open(wall), "touching the B2 fold records the three marks without opening the wall")
+	var witness := Monster.new()
+	witness.species = "rock"
+	witness.name = "SLATE"
+	witness.living = {"trust": 0.0, "resentment": 0.0, "emotions": {}}
+	var chance_before: float = Living.join(witness, 0.4)
+	var answer: Dictionary = Investigation.present(witness, s, "three_knocks")
+	_check(float(answer.effect) > 0.0 and Living.join(witness, 0.4) > chance_before, "the wall's evidence lets Old Stone explain it and raises recruitment odds")
+	await flow.press("up")
+	await flow.press("up")
+	_check(s.floor_map.is_open(wall), "three deliberate knocks open the optional passage")
+	await flow.press("up")
+	_check(s.cell == wall and s.stage == "explore", "the opened fold is an ordinary walkable corridor")
+	var saved = State.from_dict(s.to_dict())
+	_check(saved != null and saved.floor_map.is_open(wall) and saved.floor_map.seam.heard, "an opened fold and its observation survive a save")
+	var forged: Dictionary = s.to_dict()
+	forged.floor.seam.cell = [-1, -1]
+	_check(not State.is_playable(forged), "a save cannot move the fold outside its floor")
+	var companion = Flow.new(Rng.new(91), LocalMind.new())
+	await companion.new_run(false)
+	var cs = companion.state
+	cs.depth = 2
+	cs.floor_map = FloorMap.from_dict(original.to_dict(), Monster)
+	cs.floor_map.monsters.clear()
+	cs.cell = s.cell - FloorMap.DIRS[s.facing]
+	cs.facing = s.facing
+	cs.allies.append(Ally.make("rock", "SLATE", 65.0))
+	cs.look()
+	await companion.press("up")
+	_check(cs.floor_map.is_open(wall) and cs.allies.back().loyalty > 65.0, "a loyal Old Stone companion recognizes the seam and gains loyalty")
+	var survey = Flow.new(Rng.new(91), LocalMind.new())
+	await survey.new_run(false)
+	var ss = survey.state
+	ss.depth = 4
+	ss.floor_map = FloorMap.from_dict(original.to_dict(), Monster)
+	ss.floor_map.monsters.clear()
+	ss.cell = s.cell - FloorMap.DIRS[s.facing]
+	ss.facing = s.facing
+	ss.allies.append(Ally.make("bandit", "MAGPIE", 65.0))
+	Investigation.collect(ss, "fold_diagram")
+	ss.look()
+	await survey.press("up")
+	_check(not ss.floor_map.is_open(wall) and ss.allies.back().loyalty < 65.0, "the Crew remembers the fold and reacts with unease")
+	await survey.press("up")
+	_check(ss.floor_map.is_open(wall), "the B3 survey lets the player settle a later seam in two knocks")
 
 func _act_path() -> void:
 	var flow = Flow.new(Rng.new(7042), LocalMind.new())

@@ -50,7 +50,7 @@ Tests can't judge how it looks. These draw the real thing and print numbers, wit
 | `flicker_check` | Which pixels of a monster blink as it stands there, and how much its lit area jumps gliding (`only=<species>`) |
 | `far_check` | Every species at every distance down the longest line of each floor, and across floors: is it seen, and is a name ever over nothing |
 | `hold_check` | Each arrow held in the real game scene: cells, turns, bumps, whether the camera turned back, the slowest frame |
-| `reveal_shots` | Deterministic step/turn panel frames at 0, 40, 70, 100, 200, 1000 ms through bloom/CRT, plus lifecycle assertions (`out=<dir>`) |
+| `reveal_shots` | Deterministic step/turn panel frames through bloom/CRT, plus lifecycle assertions (`out=<dir>`); `fold-only` captures a folded wall closed, opening, open, and with reveal disabled |
 | `reveal_variants` | Matched corridor and room frames across three reveal styles, warm/cold/calm lighting, settled image equality and generated starting views (`out=<dir>`) |
 | `screenshots`, `camera_shots`, `map_shots`, `nerve_shots`, `event_shots`, `trophy_shots`, `room_shots`, `clan_shots`, `story_shots`, `party_cards_shots`, `mini_shots`, `trinket_shots` | Pictures to look at (`nofocus` keeps the window from taking the keyboard); `clan_shots` also captures a pad transition at start, under the veil, and at the far end (`pad-only` stops after those frames); `party_cards_shots` is the fight screen's party beside the box, full and empty; `trinket_shots` is the soul on fire with all 4 trinkets, or with `only=ending` the true ending step by step |
 | `sim_recruit` | How long winning each monster over takes against killing it |
@@ -80,7 +80,7 @@ During a run, J opens the journal. It retains found records and wall writings, c
 
 Flags change one run. From source they go after `--`; the list with descriptions is `KNOWN` in `src/utils/flags.gd`.
 
-`debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `mini=<id>` · `mini-level=N` · `social-demo` · `notips` · `nofx` · `pad` · `pad-only` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus`
+`debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `mini=<id>` · `mini-level=N` · `social-demo` · `notips` · `nofx` · `pad` · `pad-only` · `fold-only` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus`
 
 ### A mini-game
 

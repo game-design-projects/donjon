@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+- Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
+
 ### Added
 - Thirteen new mini-games of many kinds, sixteen in all (#320): DRUMS (four lanes, press each arrow as its note crosses the line), SHIELD (turn to meet each bolt), SNUFF (step on a bomb to put it out), THE LINE (pull when the float goes under), LEAP (jump the stones, stay under the beams), ECHO (play a sequence of lights back), RUNAWAY (steer what won't stop), SIGILS (a row of arrows before its fuse burns down), HOT AND COLD (stand still in the blue, keep stepping in the red), STATUES (cross while the eye is shut), VOLLEY (shoot them down), DIG (chip to the bottom under a falling roof) and TIGHTROPE (lean against the wind). A card names each one before it starts, with its rule and its keys. `mini=<id>` and `mini-level=N` try one.
 - A mini-game has a level, 1 to 5, and says why on its card: the floor, how your last mini-games went (clean ones raise it, hits lower it), how angry the monster's clan and the halls are with you, the monster's own mood, and EASY DODGE. A clan that likes you plays for more: each prize heals 2 or 3. A run's hands and the games it has played are in its save.
