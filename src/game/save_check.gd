@@ -114,6 +114,15 @@ static func _floor_problem(f) -> String:
 		return "the floor's toughness is not a number"
 	if f.has("lore") and not f.lore is Dictionary:
 		return "the floor's writing is not a record"
+	if f.has("seam"):
+		if not f.seam is Dictionary:
+			return "the floor's fold is not a record"
+		if not f.seam.is_empty():
+			if not is_cell(f.seam.get("cell")) or not is_num(f.seam.get("knocks")) or to_int(f.seam.knocks) < 0 or to_int(f.seam.knocks) > 3 or not f.seam.get("heard") is bool:
+				return "the floor's fold has invalid state"
+			var seam_cell: Vector2i = cell(f.seam.cell)
+			if not is_open(f, seam_cell) and (seam_cell.x < 1 or seam_cell.y < 1 or seam_cell.x >= to_int(f.size) - 1 or seam_cell.y >= to_int(f.size) - 1 or to_int(f.grid[seam_cell.y][seam_cell.x]) != 0):
+				return "the floor's fold is not in a wall or open corridor"
 	if f.has("lore") and not f.lore.is_empty():
 		if not is_cell(f.lore.get("cell")) or not is_open(f, cell(f.lore.cell)) or not is_num(f.lore.get("side")) or to_int(f.lore.side) < 0 or to_int(f.lore.side) > 3 or not f.lore.get("read", false) is bool:
 			return "the floor's writing is not on a side of an open cell"

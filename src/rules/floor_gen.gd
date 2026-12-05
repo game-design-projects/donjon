@@ -8,6 +8,7 @@ const FloorMap = preload("res://src/rules/floor_map.gd")
 const Grid = preload("res://src/rules/maps/grid.gd")
 const Items = preload("res://src/rules/items.gd")
 const Investigation = preload("res://src/rules/investigation.gd")
+const Architecture = preload("res://src/rules/architecture.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Lords = preload("res://src/rules/lords.gd")
 const Kinds = preload("res://src/rules/kinds.gd")
@@ -92,6 +93,7 @@ static func generate(rng: Rng, plan := {}):
 		_place_envoys(f, walk, hall, plan.envoys)
 	if plan.has("depth") and not plan.get("practice", false):
 		Investigation.place(f, int(plan.depth), walk, hall)
+		Architecture.place(f, int(plan.depth))
 	print("floor: seed %d, %s %dx%d, stairs at %s, %d monsters, %d chests, %d pads, %d items%s%s%s, in %d ms" % [rng.seed_value, f.biome if f.biome != "" else "classic", f.size, f.size, f.stairs, f.monsters.size(), f.treasure.size(), f.teleports.size() * 2, f.pickups.size(), ", a trader" if not f.merchant.is_empty() else "", ", someone asking" if not f.quester.is_empty() else "", ", writing at %s" % f.lore.cell if not f.lore.is_empty() else "", (Time.get_ticks_usec() - t0) / 1000])
 	return f
 

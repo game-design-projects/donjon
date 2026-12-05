@@ -26,6 +26,9 @@ static func placements(floor_map) -> Array:
 				if floor_map.is_cracked(c + FloorMap.DIRS[side]):
 					out.append({"cell": c, "side": side, "kind": "fissure", "roll": 0.0})
 					continue
+				if not floor_map.seam.is_empty() and floor_map.seam.cell == c + FloorMap.DIRS[side]:
+					out.append({"cell": c, "side": side, "kind": "fold_seam", "roll": 0.0})
+					continue
 				if floor_map.lore_at(c) and floor_map.lore.side == side:
 					out.append({"cell": c, "side": side, "kind": "lore", "roll": 0.5})
 					continue
