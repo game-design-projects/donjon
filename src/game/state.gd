@@ -53,6 +53,7 @@ var quarter_turns := 0 # every quarter turn made, right +1 and left -1, adding u
 var visited := {} # Vector2i -> true: cells you stood in
 var in_sight := {} # Vector2i -> true: the cells the camera sees right now; worked out again by `look`
 var seen := {} # Vector2i -> true: cells you saw from where you stood (rules/vision.gd), for the automap
+var reveal_fresh := false # runtime-only: this floor was just generated, rather than restored from a save
 var lords_met: Array = [] # the clans whose lord was paid a favour this run (rules/lords.gd), or heard out in its hall (rules/envoys.gd)
 var errands := {} # the clans' requests this run: id -> {taken, done, n} (rules/envoys.gd)
 var gates: Array = [] # the clans whose teleporter is open: two requests done, and its hall not visited yet

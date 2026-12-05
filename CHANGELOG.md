@@ -31,6 +31,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Pull requests merge themselves (squash) once CI passes on their newest commit, and a green one left behind `main` gets `main` merged in and CI run again (`.github/workflows/automerge.yml`); drafts, forks and the `hold` label wait for a person.
 
 ### Fixed
+- Dungeon reveal waits for camera exposure, carries unfinished panels across turns and combat, follows walkable routes, includes the stairwell, and lights faces exposed by broken walls without replaying settled corridors. Environmental lighting preserves stone detail, palette, torch glow and calm mode; comparison tools and lifecycle checks cover the new behavior.
 - The opening picture after the true ending (`cg_premise_melted`) redrawn cleaner: plain walls, and the floor covered in molten gold that dripped in through cracks.
 - The Burrow's ending picture (`cg_end_burrow`) no longer has a dragon sitting among the slimes; the only dragons left are in the slimes' crayon drawing, where 2 of them light a candle on a slime's head.
 - The BLOOD ending no longer talks about a next floor, and the QUIET ending says the monsters follow you out, not down.

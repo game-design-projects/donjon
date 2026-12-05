@@ -25,6 +25,8 @@ uniform float reveal_intensity = 3.0;
 uniform float reveal_wall_delay = 0.04;
 uniform float reveal_ceiling_delay = 0.03;
 uniform float reveal_panel_inset = 0.14;
+uniform int reveal_style = 2;                // 0 original panels, 1 lit stone, 2 lit stone with a local directional sweep
+uniform float reveal_grid_size = 21.0;
 varying vec3 world_pos;
 
 // 1 within `px` screen pixels of the edge where x (0..1) is 0
@@ -95,6 +97,8 @@ void vertex() {
 
 void fragment() {
 	vec3 col = vec3(0.0);
+	vec3 ambient_glow = vec3(0.0);
+	float detail = 0.0;
 	if (kind == 0) {
 		float z = max(0.0, length(CAMERA_POSITION_WORLD - world_pos) / cell - 0.43);
 		float fade = clamp(1.15 - z * 0.16, fade_floor, 1.0);
@@ -102,6 +106,7 @@ void fragment() {
 		// a side edge is shared with the next face, which draws the other half; top and bottom are drawn whole
 		float seam = max(edge_line(UV.x, px * 0.5), edge_line(1.0 - UV.x, px * 0.5));
 		vec3 glow = torch_glow(world_pos);
+		ambient_glow = glow;
 		float stones = 0.0;
 		if (drawn > 0.5) {
 			float drawn_in = smoothstep(0.02, 0.32, warmth);
@@ -110,6 +115,7 @@ void fragment() {
 			seam *= mix(1.0, 0.6, drawn_in); // among the stones a cell's edge needn't shout
 		}
 		float e = max(max(edge_line(UV.y, px), edge_line(1.0 - UV.y, px)), seam);
+		detail = max(e, stones * 0.65);
 		col = mix(mix(glow, line_color * fade, stones * 0.5), line_color * fade, e);
 		if (gold > 0.5) {
 			float runs = gold_runs(world_pos.x + world_pos.z, world_pos.y, 1.7, px * 0.75);
@@ -120,7 +126,9 @@ void fragment() {
 		float z = max(0.0, length(CAMERA_POSITION_WORLD - world_pos) / cell - 0.43);
 		float fade = clamp(1.15 - z * 0.16, fade_floor, 1.0);
 		float flags = masonry(world_pos.xz * vec2(0.92, 1.15) + (below ? vec2(0.0) : vec2(0.37, 0.61)), 0.9, below ? 7.0 : 13.0) * smoothstep(0.02, 0.32, warmth) * (1.0 - smoothstep(1.6, 5.0, z));
-		col = mix(torch_glow(world_pos) * 0.45, line_color * fade, flags * (below ? 0.36 : 0.22));
+		ambient_glow = torch_glow(world_pos);
+		detail = flags;
+		col = mix(ambient_glow * 0.45, line_color * fade, flags * (below ? 0.36 : 0.22));
 	}
 	if (reveal_enabled) {
 		float start = texture(reveal_times, UV2).r;
@@ -128,23 +136,54 @@ void fragment() {
 			(world_pos.y > 0.85 ? reveal_wall_delay + reveal_ceiling_delay : 0.0);
 		float age = reveal_now - start - delay;
 		if (start >= 0.0 && age < reveal_seconds) {
-			// Keep queued architecture dark. Restore the original wire appearance
-			// as the panel decays, without changing opaque depth or other objects.
-			float t = clamp(age / max(reveal_seconds, 0.001), 0.0, 1.0);
-			col *= smoothstep(0.0, 1.0, t);
-			if (age >= 0.0) {
-				// Filled interior, with a one-pixel antialiased rectangular boundary.
-				// These UVs belong to real faces: openings and the stair hole stay open.
-				vec2 d = min(UV, vec2(1.0) - UV);
-				vec2 aa = max(fwidth(UV), vec2(0.0001));
-				vec2 inside = smoothstep(vec2(reveal_panel_inset) - aa * 0.5,
-					vec2(reveal_panel_inset) + aa * 0.5, d);
-				float glow = 1.0 - smoothstep(0.04, 1.0, t);
-				// Biome hue retained even at peak; existing postfx supplies the bloom.
-				vec3 light = mix(torch_color, line_color, 0.25);
-				// Leave headroom for the existing 1.3x bloom addition on broad fills.
-				vec3 peak = (vec3(1.0) - exp(-light * reveal_intensity)) * 0.68;
-				col += peak * glow * inside.x * inside.y;
+			if (reveal_style == 0) {
+				// Original panel treatment, retained for matched-frame comparison.
+				float t = clamp(age / max(reveal_seconds, 0.001), 0.0, 1.0);
+				col *= smoothstep(0.0, 1.0, t);
+				if (age >= 0.0) {
+					vec2 d = min(UV, vec2(1.0) - UV);
+					vec2 aa = max(fwidth(UV), vec2(0.0001));
+					vec2 inside = smoothstep(vec2(reveal_panel_inset) - aa * 0.5,
+						vec2(reveal_panel_inset) + aa * 0.5, d);
+					float glow = 1.0 - smoothstep(0.04, 1.0, t);
+					vec3 light = mix(torch_color, line_color, 0.25);
+					vec3 peak = (vec3(1.0) - exp(-light * reveal_intensity)) * 0.68;
+					col += peak * glow * inside.x * inside.y;
+				}
+			} else if (age < 0.0) {
+				col *= 0.2;
+			} else {
+				// The same opaque faces stay in place. The stone's own joints and edge lines
+				// catch more of the light than its broad, still-solid interior.
+				float local_age = age;
+				if (reveal_style == 2) {
+					vec2 cell_center = (UV2 * reveal_grid_size - vec2(0.5)) * cell;
+					vec2 from_eye = cell_center - CAMERA_POSITION_WORLD.xz;
+					vec2 along = from_eye / max(length(from_eye), 0.001);
+					float across = dot(world_pos.xz - cell_center, along);
+					float floor_sweep = clamp(across / cell + 0.5, 0.0, 1.0);
+					float travel = kind == 0 ? clamp(world_pos.y / 1.7, 0.0, 1.0) * 0.075 :
+						(world_pos.y > 0.85 ? (1.0 - floor_sweep) * 0.065 : floor_sweep * 0.095);
+					local_age -= travel;
+				}
+				if (local_age < 0.0) {
+					col *= 0.2;
+				} else {
+					float t = clamp(local_age / max(reveal_seconds, 0.001), 0.0, 1.0);
+					float ignition = 0.72 + 0.28 * smoothstep(0.0, 0.14, t);
+					float afterglow = 1.0 - smoothstep(0.22, 1.0, t);
+					float strength = ignition * afterglow * mix(0.70, 1.0, smoothstep(0.0, 0.5, warmth));
+					// A soft face boundary lets neighbouring panels join without painting empty space.
+					vec2 edge_dist = min(UV, vec2(1.0) - UV);
+					float panel = smoothstep(0.012, 0.065, min(edge_dist.x, edge_dist.y));
+					float luma = dot(line_color, vec3(0.299, 0.587, 0.114));
+					vec3 cold_stone = luma * vec3(0.78, 0.89, 1.06);
+					vec3 stone = mix(cold_stone, line_color, smoothstep(0.0, 0.5, warmth));
+					vec3 light = mix(stone, torch_color, (0.18 + 0.20 * warmth)) + ambient_glow * 0.32;
+					float grain = 0.94 + 0.06 * sin(world_pos.x * 2.3 + world_pos.z * 1.7 + world_pos.y * 3.1);
+					vec3 peak = (vec3(1.0) - exp(-light * reveal_intensity * 0.74)) * 0.66;
+					col = col * (0.76 + 0.24 * t) + peak * strength * grain * (0.72 * panel + 0.20 * detail);
+				}
 			}
 		}
 	}

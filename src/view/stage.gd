@@ -77,9 +77,13 @@ var _torches: Array = [] # {"pos": Vector3, "seed": float}, the floor's
 @export_range(0.0, 0.5) var reveal_ceiling_delay := 0.03
 @export_range(0.0, 6.0) var reveal_intensity := 3.0
 @export_range(0.01, 0.4) var reveal_panel_inset := 0.14
+var reveal_style := 2 # comparison tools may select 0 (original) or 1 (non-directional); play uses 2
 var _reveal_image: Image
 var _reveal_texture: ImageTexture
 var _reveal_seen := {}
+var _reveal_pending := {} # discovered cells awaiting a view, including interrupted waves
+var _reveal_live := {} # cell -> start time; only a visible active panel counts as presented
+var _reveal_open := {} # floor geometry snapshot, for newly exposed faces after a wall breaks
 var _reveal_key := []
 var _flat_mat: ShaderMaterial
 var _wall_mat: ShaderMaterial
@@ -206,24 +210,73 @@ func _show_warmth() -> void:
 
 func _update_reveal(state, now: float) -> void:
 	var enabled: bool = state.viewing("dungeon-reveal")
-	var key := [state, state.cell, state.seen.size(), enabled, is_visible_in_tree()]
+	var visible := is_visible_in_tree()
+	var key := [state, state.cell, state.facing, state.seen.hash(), state.floor_map.changes, enabled, visible]
+	var changed := false
+	if not visible:
+		# A hidden stage has no rendered frame in which a queued panel can be presented.
+		for c in _reveal_live:
+			_reveal_image.set_pixel(c.x, c.y, Color(-1000.0, 0, 0))
+			changed = true
+		_reveal_live.clear()
+	if not enabled:
+		# Switching the effect off settles outstanding work. Turning it on later must not flash old halls.
+		for c in _reveal_pending:
+			_reveal_seen[c] = true
+		for c in _reveal_live:
+			_reveal_image.set_pixel(c.x, c.y, Color(-1000.0, 0, 0))
+			changed = true
+		_reveal_pending.clear()
+		_reveal_live.clear()
 	if key != _reveal_key:
 		_reveal_key = key
-		var fresh := []
-		# Only a cell seen for the first time lights up. A wall already shown stays settled as you walk past it: replaying the whole
-		# visible corridor on every step made every wall flash at once, and flicker when stepping one at a time.
 		for c in state.seen:
 			if not _reveal_seen.has(c):
-				fresh.append(c)
-		fresh.sort_custom(func(a, b): return a.distance_squared_to(state.cell) < b.distance_squared_to(state.cell))
-		var near := 0.0 if fresh.is_empty() else float(fresh.front().distance_to(state.cell))
-		for c in fresh:
-			_reveal_seen[c] = true
-			var delay: float = reveal_stagger * (c.distance_to(state.cell) - near)
-			var start: float = now + delay if enabled and is_visible_in_tree() else -1000.0
-			_reveal_image.set_pixel(c.x, c.y, Color(start, 0, 0))
-		if not fresh.is_empty():
-			_reveal_texture.update(_reveal_image)
+				if enabled:
+					_reveal_pending[c] = true
+				else:
+					_reveal_seen[c] = true
+		if enabled and visible:
+			var exposed := _reveal_exposed(state.floor_map, state.cell, state.facing)
+			# A wave that left the view before activation remains pending for the next encounter.
+			for c in _reveal_live.keys():
+				if not exposed.has(c) and now < float(_reveal_live[c]) + reveal_seconds + reveal_wall_delay + reveal_ceiling_delay:
+					_reveal_live.erase(c)
+					_reveal_image.set_pixel(c.x, c.y, Color(-1000.0, 0, 0))
+					changed = true
+			var distances := _reveal_distances(state.floor_map, state.cell)
+			var ready := []
+			for c in _reveal_pending:
+				if exposed.has(c) and not _reveal_live.has(c) and distances.has(c):
+					ready.append(c)
+			ready.sort_custom(func(a, b):
+				if distances[a] == distances[b]:
+					return a.y < b.y or (a.y == b.y and a.x < b.x)
+				return distances[a] < distances[b])
+			# Graph distance carries the wave through entrances; small groups keep large rooms from flashing at once.
+			var camera_delay := 0.12 if state.cell != _cell or state.facing != _facing else 0.0
+			for i in ready.size():
+				var c: Vector2i = ready[i]
+				var distance_delay: float = minf(0.5, reveal_stagger * float(distances[c] - distances[ready[0]]))
+				var start: float = now + camera_delay + distance_delay + 0.025 * float(i / 6)
+				_reveal_live[c] = start
+				_reveal_image.set_pixel(c.x, c.y, Color(start, 0, 0))
+				changed = true
+	# A cell only graduates after its active panel was offered to the visible stage.
+	if enabled and visible:
+		for c in _reveal_live.keys():
+			if now > float(_reveal_live[c]):
+				if now < float(_reveal_live[c]) + reveal_seconds:
+					_reveal_seen[c] = true
+					_reveal_pending.erase(c)
+				else:
+					# A skipped frame cannot count as a visual presentation.
+					_reveal_image.set_pixel(c.x, c.y, Color(-1000.0, 0, 0))
+					changed = true
+					_reveal_key = []
+				_reveal_live.erase(c)
+	if changed:
+		_reveal_texture.update(_reveal_image)
 	for mat in [_wall_mat, _flat_mat]:
 		mat.set_shader_parameter("reveal_enabled", enabled)
 		mat.set_shader_parameter("reveal_now", now)
@@ -231,7 +284,48 @@ func _update_reveal(state, now: float) -> void:
 		mat.set_shader_parameter("reveal_wall_delay", reveal_wall_delay)
 		mat.set_shader_parameter("reveal_ceiling_delay", reveal_ceiling_delay)
 		mat.set_shader_parameter("reveal_panel_inset", reveal_panel_inset)
+		mat.set_shader_parameter("reveal_style", reveal_style)
+		mat.set_shader_parameter("reveal_grid_size", float(state.floor_map.size))
 		mat.set_shader_parameter("reveal_intensity", reveal_intensity * (0.5 if calm else 1.0))
+	_stairs.material_override.set_shader_parameter("reveal_stair", enabled)
+	_stairs.material_override.set_shader_parameter("reveal_start", _reveal_image.get_pixel(state.floor_map.stairs.x, state.floor_map.stairs.y).r)
+	_stairs.material_override.set_shader_parameter("reveal_now", now)
+	_stairs.material_override.set_shader_parameter("reveal_seconds", reveal_seconds)
+	_stairs.material_override.set_shader_parameter("reveal_intensity", reveal_intensity * (0.5 if calm else 1.0))
+	_stairs.material_override.set_shader_parameter("reveal_warmth", _warmth_shown)
+
+
+## A cell's central architecture needs a clear view; a tiny corner sample alone can be hidden by the wall in the real picture.
+func _reveal_exposed(floor_map, from: Vector2i, facing: int) -> Dictionary:
+	var exposed := {from: true}
+	var forward := Vector2(FloorMap.DIRS[facing])
+	var side := forward.orthogonal()
+	var mid := Vector2(from) + Vector2(0.5, 0.5)
+	var eye := mid - forward * Vision.BACK
+	for c in Vision.sight(floor_map, from, facing):
+		if c == from:
+			continue
+		var target := Vector2(c) + Vector2(0.5, 0.5)
+		var ray: Vector2 = target - eye
+		if ray.dot(forward) > 0.0 and absf(ray.dot(side)) <= ray.dot(forward) * Vision.view_tan and Vision.clear_line(floor_map, mid, target):
+			exposed[c] = true
+	return exposed
+
+
+## Shortest walkable routes from the player. Open doors change this graph with the rebuilt mesh.
+func _reveal_distances(floor_map, from: Vector2i) -> Dictionary:
+	var distances := {from: 0}
+	var queue := [from]
+	var head := 0
+	while head < queue.size():
+		var c: Vector2i = queue[head]
+		head += 1
+		for dir in FloorMap.DIRS:
+			var next: Vector2i = c + dir
+			if floor_map.is_open(next) and not distances.has(next):
+				distances[next] = distances[c] + 1
+				queue.append(next)
+	return distances
 
 
 ## The torches nearest the camera glow on the walls this frame; worked out again only when one could have changed.
@@ -262,9 +356,34 @@ func _load_floor(state) -> void:
 	var t0 := Time.get_ticks_usec()
 	if _floor_map != state.floor_map:
 		_reveal_seen = state.seen.duplicate()
+		_reveal_pending = {}
+		_reveal_live = {}
+		_reveal_open = {}
+		# On the first step of a fresh floor, discovery and the first picture happen together.
+		if state.reveal_fresh and state.viewing("dungeon-reveal"):
+			_reveal_seen.clear()
 		_reveal_image = Image.create(state.floor_map.size, state.floor_map.size, false, Image.FORMAT_RF)
 		_reveal_image.fill(Color(-1000.0, 0, 0))
 		_reveal_texture = ImageTexture.create_from_image(_reveal_image)
+	else:
+		# Rebuilt architecture can show a fresh face in a cell whose old panels had settled.
+		for y in state.floor_map.size:
+			for x in state.floor_map.size:
+				var c := Vector2i(x, y)
+				if state.floor_map.is_open(c) and not _reveal_open.has(c):
+					for candidate in [c, c + FloorMap.DIRS[0], c + FloorMap.DIRS[1], c + FloorMap.DIRS[2], c + FloorMap.DIRS[3]]:
+						if state.floor_map.is_open(candidate) and state.seen.has(candidate):
+							_reveal_seen.erase(candidate)
+							_reveal_pending[candidate] = true
+							_reveal_image.set_pixel(candidate.x, candidate.y, Color(-1000.0, 0, 0))
+							_reveal_live.erase(candidate)
+		_reveal_texture.update(_reveal_image)
+	_reveal_open = {}
+	for y in state.floor_map.size:
+		for x in state.floor_map.size:
+			var c := Vector2i(x, y)
+			if state.floor_map.is_open(c):
+				_reveal_open[c] = true
 	_reveal_key = []
 	_floor_map = state.floor_map
 	_floor_changes = _floor_map.changes

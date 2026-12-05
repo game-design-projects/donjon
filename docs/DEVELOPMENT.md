@@ -38,6 +38,7 @@ Every script at the top of `tools/` is named in this doc, one line each, and bot
 | `meta_test` | Achievements, Legacy, hunger, camp, butchering, a save without any of them, and every script's `.uid` beside it and in the commit |
 | `art_test` | The atlases, how a figure moves, warmth, moods, what hangs on the walls, Wick from her first hop to a saved game |
 | `features_test` | Each feature with its flag on and off (it switches them itself), and the champion holding the stairs over 1,000 seeds (the issue #26 measurement) |
+| `reveal_lifecycle_test` | Fresh and loaded floor reveal state, visibility and combat deferral, broken walls, stairwell timing, setting changes and seeded routes |
 
 `tools/run_tests.sh` runs them all and plays whole games: as the game ships, without a strike and without a word from the fight menu, from the practice floor and with `skill-combat`. It also runs three shell scripts: `tools/roads_test.sh`, the peaceful road and the attack-only one over the pilot's five seeds — both have to reach the stairs, the attack-only games have to end with less health, and every game must have taken the fight menu on that road (#163) — and `tools/favours_test.sh`, four seeded games played by the pilot until a favour goes all the way — asked, taken, done and paid — with a rid or a spare paid on the walk back to the asker, a spare finished alive, and a lord's second favour paid for (the pact), then the same seeds with the clans' askers on, where the pilot takes their requests and has to get one paid, open a clan's teleporter, walk through it and hear its lord out (#259) — and `tools/lords_test.sh`, the default seeds played the way a player's first games are, where every game has to reach the stairs, meet at least one of its clans' lords and have one clan swear to it (#166: a lord asks on the run's first floor of a biome, and where the biome comes back its second favour is the pact and the warren). CI runs all three too; the roads script prints one line per road, and the favour and lords scripts one at the end, rather than one per check. The four scripts limit each run with `timeout(1)` where the system has it (`gtimeout` from coreutils on macOS), and leave a run to the game's own watchdog (a suite's 90 s, autoplay's frame cap) where it has neither, so the same commands work on macOS and in CI. A suite that makes faults on purpose says where: `network_test` prints `errors expected below` before the checks that provoke them and `errors expected above` after, and the runner only fails a suite for a `SCRIPT ERROR` outside such a block.
 
@@ -49,6 +50,7 @@ Tests can't judge how it looks. These draw the real thing and print numbers, wit
 | `far_check` | Every species at every distance down the longest line of each floor, and across floors: is it seen, and is a name ever over nothing |
 | `hold_check` | Each arrow held in the real game scene: cells, turns, bumps, whether the camera turned back, the slowest frame |
 | `reveal_shots` | Deterministic step/turn panel frames at 0, 40, 70, 100, 200, 1000 ms through bloom/CRT, plus lifecycle assertions (`out=<dir>`) |
+| `reveal_variants` | Matched corridor and room frames across three reveal styles, warm/cold/calm lighting, settled image equality and generated starting views (`out=<dir>`) |
 | `screenshots`, `camera_shots`, `map_shots`, `nerve_shots`, `event_shots`, `trophy_shots`, `room_shots`, `clan_shots`, `story_shots`, `party_cards_shots`, `trinket_shots` | Pictures to look at (`nofocus` keeps the window from taking the keyboard); `clan_shots` also captures a pad transition at start, under the veil, and at the far end (`pad-only` stops after those frames); `party_cards_shots` is the fight screen's party beside the box, full and empty; `trinket_shots` is the soul on fire with all 4 trinkets, or with `only=ending` the true ending step by step |
 | `sim_recruit` | How long winning each monster over takes against killing it |
 | `sim_chart` | How much of a floor is seen when the stairs first show, and the steps instinct saves on the way to them, per biome and depth (`seeds=N`); for tuning `chart` in `data/floors.json` |
@@ -209,39 +211,65 @@ Claude Code asks once whether to trust the project's MCP servers; approve `godot
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
-| `reveal_stagger` | 0.100 | Delay per cell of distance from the nearest new cell |
+| `reveal_stagger` | 0.100 | Delay per walkable graph step from the nearest exposed new cell, compressed after 0.5 s |
 | `reveal_wall_delay` | 0.040 | Floor to walls |
 | `reveal_ceiling_delay` | 0.030 | Walls to ceiling |
 | `reveal_seconds` | 0.450 | Each surface's afterglow decay |
 | `reveal_intensity` | 3.0 | Peak exposure, compressed before LDR clipping; halved in calm mode |
-| `reveal_panel_inset` | 0.14 | Black border as a fraction of each face |
+| `reveal_panel_inset` | 0.14 | Border of the original comparison style only |
 
-The opaque dungeon shader draws filled rectangular panels on existing faces only,
-using face UVs and cell addresses in UV2. Floor, walls and ceiling activate separately.
-The original wire appearance returns as the panels decay. Existing bloom/CRT stays
-in charge of the glow; monsters, hazards and props retain their own depth and materials.
-Stair holes remain holes. `no-dungeon-reveal` restores the original output.
+The opaque dungeon shader draws solid illumination on existing faces only, using
+face UVs and cell addresses in UV2. Floor, walls and ceiling activate separately.
+The chosen style (`reveal_style = 2`) lets light run across a floor, rise up walls,
+then reach the ceiling. It reuses the wall's masonry and floor's flagstone masks,
+edge lines, nearby torch light, palette and warmth. An ignition peak eases into a
+residual glow and the original hand-drawn surface. Cold halls have a restrained
+blue-grey fill; calm mode halves intensity. Existing bloom/CRT supplies the glow;
+monsters, lore markings, hazards and props keep their own depth and materials.
+The stairwell lights from rim to steps with its cell's timestamp. Stair holes remain
+holes. `no-dungeon-reveal` restores the original output.
 
-A small RF texture stores start times, uploaded only on steps or exploration changes;
-frames update uniforms, never geometry. The stage compares `state.seen` with its
-prior snapshot for steps and turns. Every successful step replays all currently
-visible corridor cells, including explored cells and backtracking. Stationary frames and wall bumps do not restart
-the wave; turns still reveal newly discovered cells. Initial/save views start
-settled, and wall breaks preserve reveal history on the same floor.
+A small RF texture stores start times, uploaded only when the reveal queue changes;
+frames update uniforms, never geometry. Discovery first enters a pending queue. A
+cell starts only when its center has a clear view in the camera's floor sight, with a short allowance
+for the moving camera; queued cells that leave the view or are hidden by combat
+remain pending. A fresh floor animates its first view; a loaded floor starts
+settled. Previously presented cells do not replay on steps, turns or backtracking.
+Opening a wall queues the new cell and adjacent exposed faces once. Disabling
+the setting settles pending work, so enabling it later does not replay old halls.
 
 ```bash
 godot --path . -s res://tools/reveal_shots.gd -- nosave nosound out=/tmp/dungeon-reveal
 godot --path . -s res://tools/panel_reveal_demo.gd -- nosave nosound out=/tmp/panel-reveal
+godot --path . -s res://tools/reveal_variants.gd -- nosave nosound out=/tmp/reveal-variants
+godot --headless --path . -s res://tools/reveal_lifecycle_test.gd -- nosave nosound
 ffmpeg -y -framerate 60 -i /tmp/panel-reveal/frames/%04d.png -c:v libx264 -pix_fmt yuv420p /tmp/panel-reveal/reveal.mp4
 ```
 
 The deterministic demo uses the actual Stage, camera (FOV 68, eye 0.85), dungeon
 mesh and postfx in a 13-cell straight corridor. It captures before, floor, walls,
-ceiling, cells 2/3, settled, a monster/hazard readability frame and 150 frames at
+ceiling, cells 2/3, settled, a close stairwell, a monster/hazard readability frame and 150 frames at
 60 fps, plus three rapid steps through explored cells and backtracking/bump checks.
 Pass `frames=off` to run the demo assertions and still captures without writing the 150 animation frames.
 The visibility batch is explicitly supplied by the fixture to show the
 full corridor; normal play continues using its existing visibility rules.
+
+`reveal_variants` captures matching 35, 115, 205, 320 and 520 ms frames of a
+corridor and open room in a warm Bone Crypt and a cold Frost Warrens, plus the
+chosen style in calm mode. It also captures the actual generated starting view
+for seeds 7, 101 and 7042. A is the original rectangle, B lights existing stone
+without a local sweep, and C adds the directional sweep. A has the strongest flat
+panels but hides joints behind broad bloom. B keeps the drawing visible but lights
+whole faces at once. C keeps the solid fill and visible joints while the floor,
+walls and ceiling connect in motion, so it is the game default. Its soft boundary
+does not draw beyond real geometry. The tool checks that every variant settles to
+the disabled picture byte for byte. In the central 600×430 crop at 205 ms, 0.65%
+of C's warm pixels were near-white (all RGB channels at least 250/255), versus
+none in its cold and calm captures. On an Apple M1, a fixed active-frame sample
+measured about 8.3 ms for all three styles at 608×288; the display's 120 Hz cap
+limits that measurement, so it is not a GPU cost estimate. The selected style adds
+no mesh, draw call, texture, or render pass. The sweep uses the current camera
+position; a rapid camera move may shift its direction within a panel.
 
 ## Social-combat playtest
 
