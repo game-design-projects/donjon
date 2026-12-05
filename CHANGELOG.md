@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+- Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
+
 ### Added
 - Music for the true ending: the choir loop of Abdulla's music set (`assets/audio/set-choir.ogg`, `Music.TRUE_END`) comes in once the 4 trinkets have brought VEXALITH back and plays without a rest over his question, Wick's gold, the hoard melting and the relic, until the next run starts.
 - VEXALITH'S RELIC (`stages/end.gd`, `stages/envoy_say.gd`, `stages/talk.gd`, `encounter.gd` `decide`, `menu/progress.gd`). After the true ending a screen of words alone says "VEXALITH's soul has crystallized into a relic." (a `text_only` moment in `data/story.json`, `view/story_cg.gd`). The relic is kept on every later run, and everyone believes what you type: a lord's question and a clan's typed request pass whatever you say (nobody is asked to judge it, and the log says the relic glowed), a monster you were sent to say something to hears it, and words typed in a fight never land badly.

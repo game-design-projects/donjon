@@ -8,6 +8,8 @@ const Rng = preload("res://src/utils/rng.gd")
 const LocalMind = preload("res://src/mind/local_mind.gd")
 const Vision = preload("res://src/rules/vision.gd")
 const FloorMap = preload("res://src/rules/floor_map.gd")
+const FloorGen = preload("res://src/rules/floor_gen.gd")
+const Floors = preload("res://src/rules/floors.gd")
 const Stage = preload("res://src/view/stage.gd")
 const PostFx = preload("res://src/view/postfx.gd")
 var _out: String
@@ -42,6 +44,10 @@ func _run() -> void:
 	var flow = Flow.new(Rng.new(7), LocalMind.new())
 	await flow.new_run()
 	var s = flow.state
+	if Flags.on("fold-only"):
+		await _fold_shots(s)
+		quit(1 if _failed else 0)
+		return
 	for mode in ["step", "turn"]:
 		var best := {}
 		var most := 0
@@ -131,3 +137,50 @@ func _run() -> void:
 	_fx.detach()
 	print("reveal_shots: " + _out)
 	quit(1 if _failed else 0)
+
+func _fold_shots(s) -> void:
+	var plan := Floors.plan(2)
+	plan.biome = Floors.biome(91, 2)
+	plan.boss_at_exit = true
+	plan.secrets = Floors.secrets(plan.biome)
+	plan.lore = true
+	var floor_map = FloorGen.generate(Rng.new(Floors.floor_seed(91, 2)), plan)
+	_check(not floor_map.seam.is_empty(), "seed 91 B2 has a fold to photograph")
+	if floor_map.seam.is_empty():
+		return
+	s.depth = 2
+	s.floor_map = floor_map
+	var wall: Vector2i = floor_map.seam.cell
+	for side in 4:
+		if floor_map.is_open(wall - FloorMap.DIRS[side]):
+			s.cell = wall - FloorMap.DIRS[side]
+			s.facing = side
+			break
+	s.seen = {}
+	s.look()
+	s.reveal_fresh = false
+	var stage := Stage.new()
+	_view.add_child(stage)
+	stage.update(s, 9.0, 0.0)
+	await process_frame
+	RenderingServer.force_draw()
+	root.get_texture().get_image().save_png("%s/fold_closed.png" % _out)
+	floor_map.break_wall(wall)
+	s.look()
+	stage.update(s, 10.0, 0.016)
+	await process_frame
+	RenderingServer.force_draw()
+	root.get_texture().get_image().save_png("%s/fold_opening.png" % _out)
+	stage.update(s, 10.7, 0.016)
+	await process_frame
+	RenderingServer.force_draw()
+	root.get_texture().get_image().save_png("%s/fold_open.png" % _out)
+	s.views.erase("dungeon-reveal")
+	stage.update(s, 11.0, 0.016)
+	await process_frame
+	RenderingServer.force_draw()
+	root.get_texture().get_image().save_png("%s/fold_reveal_off.png" % _out)
+	_check(not stage._wall_mat.get_shader_parameter("reveal_enabled"), "fold remains rendered with progressive reveal disabled")
+	stage.free()
+	_fx.detach()
+	print("reveal_shots: fold frames in " + _out)

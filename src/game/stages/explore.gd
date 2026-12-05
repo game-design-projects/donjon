@@ -10,6 +10,7 @@ const Roaming = preload("res://src/rules/roaming.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Items = preload("res://src/rules/items.gd")
 const Investigation = preload("res://src/rules/investigation.gd")
+const Architecture = preload("res://src/rules/architecture.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
 const Lore = preload("res://src/rules/lore.gd")
 const State = preload("res://src/game/state.gd")
@@ -58,6 +59,9 @@ func _step(flow, backwards: bool) -> void:
 	var next: Vector2i = s.cell + FloorMap.DIRS[heading]
 	if s.floor_map.is_cracked(next):
 		_break_wall(flow, next)
+		return
+	if not s.floor_map.seam.is_empty() and s.floor_map.seam.cell == next and not s.floor_map.is_open(next):
+		await _fold_seam(flow)
 		return
 	if not s.floor_map.is_open(next):
 		if not flow.repeating: # a key held against the wall lunges once, not at every repeat
@@ -173,6 +177,47 @@ func _break_wall(flow, wall: Vector2i) -> void:
 	flow.event("sound", {"name": "hit"})
 
 
+## An old joint in the masonry answers knocks. Opening it only joins corridors that were already connected.
+func _fold_seam(flow) -> void:
+	if flow.repeating:
+		return
+	var s = flow.state
+	var result: Dictionary = Architecture.touch(s)
+	if result.first:
+		var lines := [State.sys_line("Three shallow dents sit beneath an older joint. A sound answers from the other side, then stops.")]
+		if result.evidence:
+			lines.append(State.sys_line("The three marks are now in your journal. The sound could be another corridor, or someone listening."))
+			flow.event("found", {"what": "evidence", "id": "three_knocks"})
+		elif s.evidence.has("fold_diagram"):
+			lines.append(State.sys_line("The damaged survey draws this hall twice. Try its three marks."))
+		else:
+			lines.append(State.sys_line("The same three marks repeat along the joint."))
+		if result.crew != "":
+			lines.append(State.speech(result.crew, "The Crew counted out loud when these halls moved. I don't like that sound."))
+		s.say(lines)
+		flow.announce("THREE MARKS IN STONE", "The joint answers when touched.")
+		flow.event("sound", {"name": "odd"})
+	if result.rock != "":
+		var lines := [State.speech(result.rock, "...this seam was here before the halls. ...let it settle."), State.sys_line("The old joint settles into a passage. The three marks are in your journal." if result.evidence else "The old joint settles into a passage.")]
+		s.say(lines)
+		s.look()
+		flow.event("sound", {"name": "holy"})
+		return
+	if result.opened:
+		s.look()
+		s.say([State.sys_line("The marks answer in sequence. The joint opens onto a corridor you could have reached by walking around.")])
+		flow.event("sound", {"name": "holy"})
+		return
+	if not result.first:
+		s.say([State.sys_line("A knock returns from farther along the wall. The stones shift, but hold.")])
+	flow.event("bump")
+	s.steps += 1
+	if not s.testing:
+		_get_hungrier(flow)
+	if flow.feature("roaming") and not s.testing and s.visiting == "":
+		await _monsters_move(flow)
+
+
 ## What the cell you just stepped on was hiding, and what the log said of it: "" for nothing, "found" for something, and
 ## "keepsake" when the Hoard's vault took the stage, so the step stops there and the walk goes on from the choice (#161).
 func _find_secrets(flow) -> String:
@@ -265,6 +310,8 @@ func _notice(flow) -> void:
 		return
 	if s.floor_map.is_cracked(s.cell + FloorMap.DIRS[s.facing]):
 		flow.coach.say("crack")
+	if not s.floor_map.seam.is_empty() and s.floor_map.seam.cell == s.cell + FloorMap.DIRS[s.facing] and not s.floor_map.is_open(s.floor_map.seam.cell):
+		flow.coach.say("fold")
 	var at: Vector2i = s.cell
 	for _i in SIGHT_AHEAD:
 		at += FloorMap.DIRS[s.facing]
