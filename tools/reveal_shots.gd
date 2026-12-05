@@ -65,6 +65,7 @@ func _run() -> void:
 		s.facing = best.facing
 		s.seen = {}
 		s.look()
+		s.reveal_fresh = false # this fixture starts from an already presented part of the floor
 		print("reveal_shots: %s %s heading %d -> %s heading %d" % [mode, best.cell, best.facing, best.dest, best.heading])
 		var stage := Stage.new()
 		_view.add_child(stage)
@@ -76,20 +77,23 @@ func _run() -> void:
 		stage.update(s, 10.0, 0.0)
 		var fresh: Array = s.seen.keys().filter(func(c): return not old_seen.has(c))
 		_check(not fresh.is_empty(), mode + " schedules reveal")
-		var sorted := fresh.duplicate()
-		sorted.sort_custom(func(a, b): return a.distance_squared_to(s.cell) < b.distance_squared_to(s.cell))
-		var previous := 0.0
-		for c in sorted:
-			var stamp: float = stage._reveal_image.get_pixel(c.x, c.y).r
-			_check(stamp >= previous, "near-to-far order %s" % c)
-			previous = stamp
+		var distances: Dictionary = stage._reveal_distances(s.floor_map, s.cell)
+		var ordered := true
+		for a in fresh:
+			for b in fresh:
+				if distances.has(a) and distances.has(b) and int(distances[a]) < int(distances[b]):
+					var ta: float = stage._reveal_image.get_pixel(a.x, a.y).r
+					var tb: float = stage._reveal_image.get_pixel(b.x, b.y).r
+					if ta >= 0.0 and tb >= 0.0:
+						ordered = ordered and ta <= tb
+		_check(ordered, "walkable route orders the visible cells")
 		for c in old_seen:
 			_check(stage._reveal_image.get_pixel(c.x, c.y).r < 0.0, "a step leaves explored cells settled, even in sight %s" % c)
 		for c in fresh:
 			var stamp: float = stage._reveal_image.get_pixel(c.x, c.y).r
-			_check(stamp >= 10.0 and stamp <= 10.0 + stage.reveal_stagger * s.floor_map.size * 1.5, "new cell %s stagger in range" % c)
+			_check(stamp >= 10.0 or stage._reveal_pending.has(c), "new cell %s is active or pending" % c)
 		var scheduled := stage._reveal_image.duplicate()
-		for ms in [0, 40, 70, 100, 200, 1000]:
+		for ms in [0, 100, 200, 350, 500, 700, 1000]:
 			stage.update(s, 10.0 + ms / 1000.0, 0.016)
 			await process_frame
 			RenderingServer.force_draw()
@@ -102,7 +106,8 @@ func _run() -> void:
 		s.turn(-1)
 		stage.update(s, 12.0, 0.016)
 		for c in fresh:
-			_check(stage._reveal_image.get_pixel(c.x, c.y).r == scheduled.get_pixel(c.x, c.y).r, "stationary turn does not restart scheduled cells %s" % c)
+			if not stage._reveal_pending.has(c):
+				_check(stage._reveal_image.get_pixel(c.x, c.y).r == scheduled.get_pixel(c.x, c.y).r, "presented cells do not restart %s" % c)
 		stage.free()
 		stage = Stage.new()
 		_view.add_child(stage)
