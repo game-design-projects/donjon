@@ -91,10 +91,28 @@ func _until(stage: String, max_s: float) -> void:
 
 
 func _shot(name: String) -> void:
+	var story = _game.get("_story") if _game != null and is_instance_valid(_game) else null
+	var tries := 0
+	while story != null and story.visible and tries < 8: # a run's opening picture would cover every picture after it
+		story._age = 99.0 # past the guard that keeps the key that brought it on from sending it away
+		story._dismiss()
+		await _wait(0.45)
+		tries += 1
 	await process_frame
 	RenderingServer.force_draw()
 	root.get_texture().get_image().save_png("%s/%s.png" % [_out, name])
 	print("screenshots: %s" % name)
+	await _linger(name)
+
+
+## For a film of the tool's run (godot's `--write-movie`): it prints the frame each moment began on, so the film can
+## be cut by moment, and `linger=S` stays S seconds on each one (a strike or a dodge is on the clock, and staying ends it).
+func _linger(name: String) -> void:
+	if OS.has_feature("movie"):
+		print("mark %s %d" % [name, Engine.get_process_frames()])
+	var seconds := float(str(Flags.value("linger", "0")))
+	if seconds > 0.0:
+		await create_timer(seconds).timeout
 
 
 ## Stand `steps` cells from the monster, in a straight line with it, looking at it. False if no such line exists.
