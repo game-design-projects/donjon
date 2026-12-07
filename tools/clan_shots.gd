@@ -28,6 +28,8 @@ func _initialize() -> void:
 	root.add_child(_game)
 	await _wait(0.6)
 	await _game._begin()
+	if OS.has_feature("movie"): # a film of the run goes without the party's tab in the corner; the pictures keep it
+		_game._tips.modulate.a = 0.0
 	await _wait(0.4)
 	await _past_story()
 	var flow = _game.flow
