@@ -180,7 +180,7 @@ func _finish(flow, ending: Dictionary, how := "cleared") -> void:
 	var s = flow.state
 	s.run_over = true
 	s.vignette = "door" if how == "lonely" else "ending"
-	flow.event("run_ended", {"how": how})
+	flow.event("run_ended", {"how": how, "clan": str(ending.id).trim_prefix("end_")} if how == "clan" else {"how": how})
 	var embers: int = flow.close_run(how in ["cleared", "true"])
 	var tail: String = ending.tail
 	if how in ["clan", "true"]:

@@ -56,6 +56,7 @@ func submit(flow, raw: String) -> void:
 	var said := State.sys_line(str(Envoys.table().lines.said) % text)
 	if s.relic:
 		said = State.sys_line("%s %s" % [str(said.text), str(Trinkets.table().lines.relic_believed) % str(_who.name)])
+		flow.event("believed", {"who": str(_who.name)})
 	print("envoy_say: \"%s\" sounds %.2f like %s" % [text, score, wants()])
 	if score < 0.0: # nobody could judge it (Mind.UNHEARD): neither right nor wrong, and it is said again
 		var lost := State.sys_line(str(Envoys.table().lines.unheard))

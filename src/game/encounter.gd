@@ -218,6 +218,8 @@ func decide(m, act, act_label: String, words = null) -> Dictionary:
 			for f in feelings:
 				if str(Feelings.get_feeling(str(f)).get("tone", "")) != "bad":
 					kind[f] = feelings[f]
+			if not kind.is_empty() and kind.size() < feelings.size(): # it would have landed badly without the relic
+				flow.event("believed", {"who": str(m.name)})
 			if not kind.is_empty():
 				feelings = kind
 	var id := Odds.pick_by_odds(flow.dice, feelings)
@@ -418,6 +420,7 @@ func _revive(m, after: Dictionary) -> void:
 	flow.trinkets_grey = Trinkets.clans()
 	flow.trinkets = []
 	flow.event("trinkets_spent")
+	flow.event("revived")
 	flow.event("sound", {"name": "holy"})
 	flow.story("vexalith_revived", str(m.name), str(after.revived))
 	print("encounter: the trinkets brought %s back" % m.name)

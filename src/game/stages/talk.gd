@@ -57,6 +57,8 @@ static func say(flow, text: String, read = null) -> void:
 		var judged: float = 1.0 if s.relic else await flow.mind.sounds_like(text, str(errand.sounds)) # the relic: it is believed
 		var score: float = judged if judged < 0.0 else maxf(judged, Words.sounds_like(text, str(errand.sounds))) # unjudged (Mind.UNHEARD) is not heard: the words alone do not stand in for Jev
 		asked_it = Envoys.passes(score)
+		if s.relic:
+			flow.event("believed", {"who": str(m.name)})
 		print("talk: %s asked for %s: %.2f, %s" % [m.name, str(errand.id), score, "heard" if asked_it else "missed"])
 	var top := Odds.top(words)
 	if m.species in CASHES_IN and top == "gold" and Words.mentions_money(text):
