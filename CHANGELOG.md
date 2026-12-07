@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-- After the true ending the gold in the walls comes up from the last floor, where VEXALITH melted it (`Floors.gold_share`, `gold` in `shaders/wire.gdshader`, `tools/gold_shots.gd`): it used to run down every floor's walls from the top. Now it climbs from the foot of the wall: tall thick runs with beads on B5F, less on each floor up, and on B1F only gold along the foot of the walls. The run's opening line says so, and its picture (`cg_premise_melted`) is redrawn with thin gold lines coming up through cracks in the floor.
+- After the true ending the gold in the walls comes up from the last floor, where VEXALITH melted it (`Floors.gold_share`, `gold` in `shaders/wire.gdshader`, `tools/gold_shots.gd`): it used to run down every floor's walls from the top. Now it climbs from the foot of the wall: tall thick runs with beads on B5F, less on each floor up, and on B1F only gold along the foot of the walls. The run's opening line says so, and its picture (`cg_premise_melted`) is redrawn with gold welling up through cracks in the floor.
 - Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
 
 ### Added
