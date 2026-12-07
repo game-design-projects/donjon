@@ -8,8 +8,8 @@
   uv run --script cut3.py <films dir> --layer 5,300,900  a few frames of the drawn layer, as PNGs beside the films
 
 The films come from film3.sh beside this file (tools/fight_film.gd, tools/explore_film.gd and tools/clan_shots.gd under
-godot's --write-movie), each with a log whose
-`mark <name> <frame>` lines say where its moments are. Only the game's picture is used: the HUD around it is cropped off.
+godot's --write-movie), each with a log whose `mark <name> <frame>` lines say where its moments are. Only the game's
+picture is used: the HUD around it is cropped off. It opens on the game's own opening film (assets/video/intro.ogv).
 """
 import math
 import os
@@ -30,8 +30,6 @@ END = 144  # beats
 PIXEL = P + "/assets/fonts/PressStart2P-Regular.ttf"
 INK = (242, 234, 216)
 TEAL = (143, 232, 217)
-GOLD = (255, 210, 122)
-RED = (224, 82, 78)
 PALE = (232, 226, 208)
 
 
@@ -96,15 +94,6 @@ def story(name: str, tint, zoom: float, cx: float, cy: float, light: float) -> I
     return ImageOps.colorize(out, (0, 0, 0), tuple(round(c * light) for c in tint))
 
 
-def mix(a, b, t: float):
-    return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
-
-
-def ease(t: float) -> float:
-    t = min(1.0, max(0.0, t))
-    return t * t * (3 - 2 * t)
-
-
 _wick: dict = {}
 
 
@@ -141,17 +130,31 @@ def wick_now(t: float) -> tuple:
     return 0, 2 if breath > 0.72 else 1 if breath > 0.3 else 0
 
 
+INTRO_W = round(854 * PH / 480 / 2) * 2  # the opening film (854x480) as tall as the game's picture
+_sides: list = []
+
+
+def sides() -> Image.Image:
+    """Black coming in over the left and right edges of the opening film, which is narrower than the frame, so its edge isn't seen."""
+    if not _sides:
+        alpha = Image.new("L", (W, H), 0)
+        draw = ImageDraw.Draw(alpha)
+        x0 = (W - INTRO_W) // 2
+        for x in range(120):
+            a = round(255 * (1 - x / 120) ** 1.6)
+            draw.line((x0 + x, PY, x0 + x, PY + PH), fill=a)
+            draw.line((W - x0 - 1 - x, PY, W - x0 - 1 - x, PY + PH), fill=a)
+        black = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+        black.putalpha(alpha)
+        _sides.append(black)
+    return _sides[0]
+
+
 def layer(f: int) -> Image.Image:
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    beat = f / (BEAT * FPS)
-    if f < fr(15):  # the bait, getting closer; it reddens once it is a trap
-        t = f / fr(15)
-        zoom = math.exp(math.log(1.62) * (0.55 * t + 0.45 * t * t))
-        tint = mix(GOLD, RED, ease((beat - 8.4) / 5.5))
-        light = min(1.0, f / 14)
-        art = story("cg_premise", tint, zoom, 512 - 8 * t, 345 - 52 * t, light)
-        img.paste(art, (0, PY))
+    if f < fr(16):
+        img.alpha_composite(sides())
     for a, b, text in FLOORS:  # which floor the walk is on, above the picture
         if fr(a) <= f < fr(b):
             draw.text((40, PY - 52), text, font=font(24), fill=tuple(round(c * 0.62) for c in INK))
@@ -210,9 +213,12 @@ def at(film: str, mark: str, off: int = 0, nth: int = 0) -> int:
     return _marks[film][mark][nth] + off
 
 
-# (beats, film, first frame[, "flash"]) in order; a film of None is black, for what the layer draws
+# (beats, film, first frame[, "flash"]) in order; a film of None is black, for what the layer draws, and INTRO is the
+# game's own opening film (assets/video/intro.ogv): hands reach for the chest, it opens onto a corridor and takes you in
+INTRO = "intro"
+INTRO_LID = 64  # the frame of that film the lid starts to lift on
 T = [
-    (16, None, 0),
+    (16, INTRO, 0),
     (2, "e1", 148, "flash"), (1, "e2", 165), (2, "e3", 160), (2, "e4", 180), (1, "e5", 88),
     (8, "hello", 68),
     (2, "e4", 86), (6, "k3", at("k3", "crack", 3)),
@@ -243,46 +249,68 @@ assert sum(t[0] for t in T) == END, sum(t[0] for t in T)
 out = sys.argv[2]
 work = F + "/cut"
 os.makedirs(work, exist_ok=True)
-GAME = f"{CROP},scale={PW}:{PH}:flags=lanczos,scale=in_range=pc:out_range=tv,format=yuv420p"
+# Every clip is written as BT.709 in TV range and tagged so (a film is BT.601, which a player would show a little off at
+# this size), and so every clip has the same header: where the header changes the decoder starts over, and the join used
+# to lose the frames it was still holding there.
+SAME = "setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709:chroma_location=left"  # the tags, as a filter: the encoder takes them from the frames
+TO_709 = "in_color_matrix=bt601:out_color_matrix=bt709"
+GAME = f"{CROP},scale={PW}:{PH}:flags=lanczos:in_range=pc:out_range=tv:{TO_709},format=yuv420p"
+
+
+def probe(name: str, *args: str) -> str:
+    return subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", *args, "-of", "csv=p=0", name], capture_output=True, text=True, check=True).stdout.strip()
+
+
+TAIL_F = 18  # frames of black after the fade out, while the music finishes going
 beat = 0
 names = []
 for i, clip in enumerate(T):
     beats, film, first = clip[:3]
-    n = fr(beat + beats) - fr(beat)
+    n = fr(beat + beats) - fr(beat) + (TAIL_F if i == len(T) - 1 else 0)
     beat += beats
     name = f"{work}/{i:02d}.mp4"
     enc = ["-frames:v", str(n), "-an", "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", name]
     if film is None:
-        cmd = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=black:s={W}x{H}:r={FPS}"] + enc
+        cmd = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=black:s={W}x{H}:r={FPS},format=yuv420p,{SAME}"] + enc
+    elif film == INTRO:
+        # its first picture is held while it comes up out of black, for as long as puts the lid lifting on beat 8, under
+        # "It was a trap."; it is shown whole, as tall as the game's picture, and the cut comes as the chest has taken you in
+        hold = fr(beat - beats + 8) - INTRO_LID
+        vf = f"tpad=start={hold}:start_mode=clone,fade=t=in:st=0:d=0.6,scale=-2:{PH}:flags=lanczos:in_range=tv:out_range=tv:{TO_709},format=yuv420p,pad={W}:{H}:(ow-iw)/2:{PY}:black,setsar=1,{SAME}"
+        cmd = ["ffmpeg", "-v", "error", "-y", "-i", P + "/assets/video/intro.ogv", "-vf", vf] + enc
     else:
         # a film that ends before the clip does holds its last picture, so the clips after it stay on their beats
-        vf = GAME + (",fade=t=in:st=0:d=0.14:color=white" if "flash" in clip else "") + f",pad={W}:{H}:0:{PY}:black,setsar=1,tpad=stop_mode=clone:stop_duration=3"
+        vf = GAME + (",fade=t=in:st=0:d=0.14:color=white" if "flash" in clip else "") + f",pad={W}:{H}:0:{PY}:black,setsar=1,tpad=stop_mode=clone:stop_duration=3,{SAME}"
         cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{first / FPS:.4f}", "-i", f"{F}/{film}.avi", "-vf", vf] + enc
     subprocess.run(cmd, check=True)
-    got = int(subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", name], capture_output=True, text=True, check=True).stdout.strip())
+    got = int(probe(name, "-count_frames", "-show_entries", "stream=nb_read_frames"))
     assert got == n, f"clip {i} ({film}) is {got} frames, wanted {n}"
     names.append(name)
+headers = {probe(n, "-show_data_hash", "md5", "-show_entries", "stream=extradata_hash") for n in names}
+assert len(headers) == 1, f"the clips' headers differ: {headers}"
 with open(f"{work}/list.txt", "w") as listing:
     listing.write("".join(f"file '{n}'\n" for n in names))
 
 frames = fr(END)
 length = frames / FPS
-tail = 0.6
+tail = TAIL_F / FPS
 final = [
     "ffmpeg", "-v", "error", "-y",
     "-f", "concat", "-safe", "0", "-i", f"{work}/list.txt",
     "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
     "-stream_loop", "1", "-i", P + "/assets/audio/set-fight.ogg",
     "-filter_complex",
-    f"[0:v][1:v]overlay=0:0:format=auto,fade=t=out:st={length - 0.9:.3f}:d=0.9,tpad=stop_mode=clone:stop_duration={tail},format=yuv420p[v];"
+    f"[1:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva420p[drawn];[0:v][drawn]overlay=0:0:format=yuv420,fade=t=out:st={length - 0.9:.3f}:d=0.9,format=yuv420p,{SAME}[v];"
     f"[2:a]atrim=0:{length + tail:.3f},afade=t=out:st={length - 2.6:.3f}:d={2.6 + tail:.3f}[a]",
     "-map", "[v]", "-map", "[a]", "-t", f"{length + tail:.3f}",
-    "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out,
+    "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS), "-fps_mode", "cfr", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out,
 ]
 pipe = subprocess.Popen(final, stdin=subprocess.PIPE)
-for f in range(frames):
+for f in range(frames + TAIL_F):
     pipe.stdin.write(layer(f).tobytes())
 pipe.stdin.close()
 if pipe.wait() != 0:
     sys.exit("ffmpeg failed")
+made = int(probe(out, "-count_frames", "-show_entries", "stream=nb_read_frames"))
+assert made == frames + TAIL_F, f"the trailer is {made} frames, wanted {frames + TAIL_F}"
 print("ok", out, f"{length + tail:.2f}s")
