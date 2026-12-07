@@ -23,6 +23,7 @@ const Sprites = preload("res://src/view/sprites.gd")
 const WallArt = preload("res://src/view/wall_art.gd")
 const Warmth = preload("res://src/rules/warmth.gd")
 const Content = preload("res://src/rules/content.gd")
+const Floors = preload("res://src/rules/floors.gd")
 const Kinds = preload("res://src/rules/kinds.gd")
 const Fonts = preload("res://src/view/fonts.gd")
 const Palette = preload("res://src/view/palette.gd")
@@ -406,11 +407,11 @@ func _load_floor(state) -> void:
 	_tag_key = []
 	_felt = {}
 	_dungeon = MeshInstance3D.new()
-	if state.viewing("gold-walls"): # the hoard was melted (the true ending): Wick's torches burn gold, and gold has run down the walls
+	if state.viewing("gold-walls"): # the hoard was melted (the true ending): Wick's torches burn gold, and gold has crept up the walls from the last floor
 		palette = palette.duplicate()
 		palette.accent = GOLD
 	_wall_mat = Materials.wire(0, palette.wall, palette.accent)
-	_wall_mat.set_shader_parameter("gold", 1.0 if state.viewing("gold-walls") else 0.0)
+	_wall_mat.set_shader_parameter("gold", Floors.gold_share(state.depth) if state.viewing("gold-walls") else 0.0)
 	_flat_mat = Materials.wire(1, palette.wall, palette.accent)
 	for mat in [_wall_mat, _flat_mat]:
 		mat.set_shader_parameter("reveal_times", _reveal_texture)

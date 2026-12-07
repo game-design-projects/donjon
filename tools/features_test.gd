@@ -4652,6 +4652,7 @@ func _champion_moves() -> void:
 	await held.press("1")
 	_check(held.state.relic and held.state.lines.any(func(l): return str(l.text) == str(Trinkets.table().lines.relic)), "the next run carries the relic, and says so")
 	_check(held.state.viewing("gold-walls") and told.any(func(line): return str(line).begins_with("premise_melted: ")) and str(held.state.lines[0].text) == str(Floors.premise().melted.line), "the next run has no bait: the gold is in the walls (%s)" % str(held.state.lines[0].text))
+	_check(Floors.gold_share(Floors.run_floors()) == 1.0 and Floors.gold_share(1) > 0.0 and range(1, Floors.run_floors()).all(func(d): return Floors.gold_share(d) < Floors.gold_share(d + 1)), "he melted it on the last floor: each floor up has less gold in its walls, and the first still has a little")
 	var liar = held
 	var ls = liar.state
 	var asp := Envoys.asker("coil_hiss", ls.cell)
