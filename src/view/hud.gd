@@ -294,7 +294,7 @@ static func _box(bg: Color, border: Color, pad: float) -> StyleBoxFlat:
 # ---------------------------------------------------------------- the header
 
 func _header() -> void:
-	var where: String = "THE GENRE HALLS"
+	var where: String = "THE EARLY HALLS"
 	var elite := false
 	if state.foe != null and state.stage != "explore" and state.stage != "end":
 		var genre: String = state.genre_of(state.foe)
@@ -341,7 +341,7 @@ static func header_left(floor_name: String, tough: String, where: String, width:
 	var fits := func(): return width.call("".join(parts)) <= room
 	if not fits.call() and where.ends_with(" ENCOUNTER"):
 		parts[2] = where.trim_suffix(" ENCOUNTER")
-	if not fits.call() and where == "THE GENRE HALLS":
+	if not fits.call() and where == "THE EARLY HALLS":
 		parts[2] = ""
 	if not fits.call():
 		parts[1] = ""

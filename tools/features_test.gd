@@ -2149,7 +2149,7 @@ func _hostility() -> void:
 	var by_chars := func(t: String) -> float: return float(t.length())
 	_check(Hud.header_left("B2F OF 5 ", "FOES +12% HP ", "ELITE GOO RAIN ENCOUNTER", by_chars, 100.0) == ["B2F OF 5 ", "FOES +12% HP ", "ELITE GOO RAIN ENCOUNTER"], "with room, the header says it all")
 	_check(Hud.header_left("B2F OF 5 ", "FOES +12% HP ", "ELITE GOO RAIN ENCOUNTER", by_chars, 40.0) == ["B2F OF 5 ", "FOES +12% HP ", "ELITE GOO RAIN"], "narrow, ENCOUNTER goes first")
-	_check(Hud.header_left("B2F OF 5 ", "FOES +12% HP ", "THE GENRE HALLS", by_chars, 25.0) == ["B2F OF 5 ", "FOES +12% HP ", ""], "on the walk, then the title, before the toughness")
+	_check(Hud.header_left("B2F OF 5 ", "FOES +12% HP ", "THE EARLY HALLS", by_chars, 25.0) == ["B2F OF 5 ", "FOES +12% HP ", ""], "on the walk, then the title, before the toughness")
 	_check(Hud.header_left("B2F OF 5 ", "FOES +12% HP ", "ELITE GOO RAIN ENCOUNTER", by_chars, 10.0)[1] == "", "and the toughness last")
 	var back = State.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	_check(back != null and back.floor_map.monsters.filter(func(m): return m.elite).size() == slimes.size() and is_equal_approx(back.floor_map.hp_scale, s.floor_map.hp_scale), "a save keeps the elites and the floor's toughness")

@@ -7,6 +7,12 @@ All notable changes to this project are documented here. The format follows [Kee
 - After the true ending the gold in the walls comes up from the last floor, where VEXALITH melted it (`Floors.gold_share`, `gold` in `shaders/wire.gdshader`, `tools/gold_shots.gd`): it used to run down every floor's walls from the top. Now it climbs from the foot of the wall: tall thick runs with beads on B5F, less on each floor up, and on B1F only gold along the foot of the walls. The run's opening line says so, and its picture (`cg_premise_melted`) is redrawn with gold welling up through cracks in the floor.
 - Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
 
+### Changed
+- The halls are THE EARLY HALLS now, not THE GENRE HALLS (the header in `hud.gd`, the title card in `overlay.gd`).
+- The party is shown in one place (`view/tips.gd`, `view/overlay.gd`): the chips at the foot of the picture. The cards beside the box, which put a second PARTY on the picture, are no longer drawn.
+- A friend's help in a fight is said where it happens: the chips' heading reads `PARTY +2 STRIKE` during a fight (and `-1 HURT` with a guard), and the line after a strike says how much of the damage came from the party (`Texts.hit`).
+- The opening picture (`cg_premise`) no longer has a coin hanging on a fishing line in front of the chest.
+
 ### Added
 - Filming the game for a trailer (`tools/walk_film.gd`, `linger` in `tools/screenshots.gd` and `tools/clan_shots.gd`): run under godot's `--write-movie`, the two picture tools print the frame each moment begins on and can stay on it for `linger=S` seconds, and `walk_film` walks a floor's longest corridor. `screenshots.gd` and `trophy_shots.gd` also send the run's opening picture away, which was covering their pictures.
 - 8 achievements for the new endings (`data/achievements.json`, `rules/achievements.gd`, `view/badges.gd`; the new events `revived` and `believed`): one for each clan's ending (A GIFT FOR THE SLIMES, OLD STONE'S PASTIME, HEARTFELT CONVERSATION, ONE OF THE COIL), and four secret ones: VEXALITH LIVES (the trinkets bring him back), THE HOARD SHALL MELT (the right answer to his question), LOST HOPE (taking the gold) and MANIPULATION (someone believed you because of the relic).

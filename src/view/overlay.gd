@@ -348,8 +348,6 @@ func _draw() -> void:
 			draw_set_transform(shake_offset() * k, 0.0, Vector2(k, k))
 		_battle()
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
-	else:
-		_charms() # the party stands beside the box for the whole walk, not only while the box is up (#334)
 	var fade := leave_fade()
 	if fade > 0.0:
 		draw_rect(whole_picture(), Color(0, 0, 0, fade))
@@ -441,7 +439,7 @@ func _text(font: Font, s: String, at: Vector2, px: int, color: Color, align := H
 ## The picture of the halls and of her is behind this (battle_art.gd): the name sits over the top of it, where the corridor is empty.
 func _title_screen() -> void:
 	_text(_title, "DONJON", Vector2(0, H * 0.2), 28, Palette.INK, HORIZONTAL_ALIGNMENT_CENTER, W)
-	_text(_title, "GENRE HALLS", Vector2(0, H * 0.28), 8, Palette.YOU, HORIZONTAL_ALIGNMENT_CENTER, W)
+	_text(_title, "EARLY HALLS", Vector2(0, H * 0.28), 8, Palette.YOU, HORIZONTAL_ALIGNMENT_CENTER, W)
 	draw_rect(Rect2(0.0, H * 0.88, W, H * 0.12), Color(0.0, 0.0, 0.0, 0.75))
 	if title_prompt_on():
 		_text(_title, "PRESS ANY KEY", Vector2(0, H * 0.93), 9, Palette.INK, HORIZONTAL_ALIGNMENT_CENTER, W)
@@ -663,7 +661,6 @@ func _dodge_box(accent: Color) -> void:
 	var pulse: float = maxf(0.0, 1.0 - (clock_ms - run.pulse) / 180.0) if run.pulse > 0.0 else 0.0
 	draw_rect(box.grow(3), Palette.INK, false, 2.0 + pulse * 3.0)
 	_soul(run)
-	_charms()
 	_keepsakes()
 	var bar := time_bar()
 	var left := clampf((run.end_t - clock_ms) / maxf(1.0, run.end_t - run.t0), 0.0, 1.0)
@@ -864,6 +861,8 @@ func _lantern(start := Dodge.LANTERN_START_ANGLE) -> void:
 ## number (#321). The ring on a card is the charm that member lends; a charm spent in this fight is greyed, and a friend who
 ## isn't a monster lends no strength and is not ringed. Every card sits inside the space between the box and the log, whatever
 ## its name says: the box is tall enough for the two friends a fight leaves room for.
+## Not drawn any more: the chips at the picture's foot (view/tips.gd) are the one place the party is shown, and in a fight
+## their heading says what the party is worth. Two PARTY rows on the picture read as a mistake.
 func _charms() -> void:
 	var cards := charm_rows()
 	if cards.is_empty():

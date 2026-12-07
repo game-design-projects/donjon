@@ -179,7 +179,7 @@ func _finish(flow) -> void:
 	var decision: Dictionary = await flow.encounter.decide(m, "fight", "YOU HIT IT")
 	if begging:
 		flow.encounter.judge("slay_begging")
-	var line := "%s %s%s%s" % [Texts.hit(landed.result.damage, landed.result.crit), Texts.followed(_followed, _follow_damage), landed.found, Texts.foe_feels(m, decision.feeling)]
+	var line := "%s %s%s%s" % [Texts.hit(landed.result.damage, landed.result.crit, Combat.party_aid(flow.state.party_size())), Texts.followed(_followed, _follow_damage), landed.found, Texts.foe_feels(m, decision.feeling)]
 	if landed.nerve > 0:
 		line += " Nerve added %d damage." % landed.nerve
 	if landed.betrayal != "":
