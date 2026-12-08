@@ -1,4 +1,4 @@
-## Magnet (a mini-game, docs/MONSTER_GAMES.md): your soul is a magnet, and an iron ball lies in line with you in the box, a pad
+## Magnet (a mini-game, docs/GAMES.md): your soul is a magnet, and an iron ball lies in line with you in the box, a pad
 ## somewhere else. Each step you take that leaves the ball in line with you (same row or column, nothing between) moves the ball
 ## a square: a step toward it, or into its line, pulls it toward you; a step away pushes it away. Stand still too long in its line and
 ## it rolls toward you by itself. Get it onto the pad: something done right, and the next ball lies in your line. Let it reach

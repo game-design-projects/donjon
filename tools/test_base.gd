@@ -33,10 +33,15 @@ func _initialize() -> void:
 		quit(1)
 		return
 	# a script error inside the awaiting checks would end `_run` without ever reaching quit(), so the run would hang
-	create_timer(WATCHDOG_S).timeout.connect(func():
-		print("%s: FAIL did not finish in %d s (a script error stopped it?)" % [_name(), WATCHDOG_S])
+	create_timer(_watchdog_s()).timeout.connect(func():
+		print("%s: FAIL did not finish in %d s (a script error stopped it?)" % [_name(), _watchdog_s()])
 		quit(1))
 	_run.call_deferred()
+
+
+## How long this test may take before it is stopped as hung (a test that plays many games whole may ask for longer).
+func _watchdog_s() -> int:
+	return WATCHDOG_S
 
 
 func _run() -> void:

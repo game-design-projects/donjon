@@ -1,4 +1,4 @@
-## Brace (the quakestone's game, docs/MONSTER_GAMES.md): the floor trembles, one tremor after another, and you stand or crouch.
+## Brace (the quakestone's game, docs/GAMES.md): the floor trembles, one tremor after another, and you stand or crouch.
 ## Before each lands the floor shakes: a small shake means small pebbles skipping along the floor, so stay on your feet; a big
 ## shake means rocks coming down from above, so crouch (up stands, down crouches, and you stay as you are till you change).
 ## The right stance when it lands: something done right. The wrong one: a hit. The third wrong ends it. A higher level has

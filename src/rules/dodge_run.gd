@@ -97,7 +97,7 @@ const MINI_GAMES := {
 	"statues": preload("res://src/rules/minigames/statues.gd"),
 	"sway": preload("res://src/rules/minigames/sway.gd"),
 	"volley": preload("res://src/rules/minigames/volley.gd"),
-	# monster games (docs/MONSTER_GAMES.md)
+	# every kind's own games (docs/GAMES.md), floor by floor
 	"stuck": preload("res://src/rules/minigames/stuck.gd"),
 	"merge": preload("res://src/rules/minigames/merge.gd"),
 	"trail": preload("res://src/rules/minigames/trail.gd"),
@@ -113,7 +113,7 @@ const MINI_GAMES := {
 	"heave": preload("res://src/rules/minigames/heave.gd"),
 	"cairn": preload("res://src/rules/minigames/cairn.gd"),
 	"lever": preload("res://src/rules/minigames/lever.gd"),
-	# the mini-games that took the place of WALLS, DANCE, ECHO, SIGILS and HOT AND COLD (docs/MONSTER_GAMES.md)
+	# the mini-games that took the place of WALLS, DANCE, ECHO, SIGILS and HOT AND COLD (docs/GAMES.md)
 	"magnet": preload("res://src/rules/minigames/magnet.gd"),
 	"icerink": preload("res://src/rules/minigames/icerink.gd"),
 	"oddone": preload("res://src/rules/minigames/oddone.gd"),

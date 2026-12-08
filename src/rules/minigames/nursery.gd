@@ -1,4 +1,4 @@
-## Nursery (the brood mother's game, docs/MONSTER_GAMES.md): her babies hop after you in a line, each into the square the baby
+## Nursery (the brood mother's game, docs/GAMES.md): her babies hop after you in a line, each into the square the baby
 ## in front of it stood on, one hop a beat. Lead them over the box to the row of little beds: a baby that hops onto a bed with
 ## nobody in it tucks in, and the line goes on without it. All tucked in: something done right, and the next nursery is laid out.
 ## Walk faster than they hop and the line stretches; stretch it too far and a baby is lost (a hit, and you all start again). A

@@ -1,4 +1,4 @@
-## Pack (the crusher's game, docs/MONSTER_GAMES.md): a wall of rock fills the two bottom rows of the box but for a gap shaped like a
+## Pack (the crusher's game, docs/GAMES.md): a wall of rock fills the two bottom rows of the box but for a gap shaped like a
 ## block; the block (four squares joined) hangs above and falls a square at a time. Slide it (left, right) and turn it (up turns
 ## it a quarter) so that it drops into the gap and fills it exactly. It fills it: something done right, and the next block hangs.
 ## It lands on the wall or half in the gap: a hit (the press crushes it). The third miss ends it. A higher level has blocks of more

@@ -1,4 +1,4 @@
-## Getaway (the bandit's game, docs/MONSTER_GAMES.md): you start at the left of the box and the door is on the right, with crates
+## Getaway (the bandit's game, docs/GAMES.md): you start at the left of the box and the door is on the right, with crates
 ## about. Guards stand between: each time you take a step, every guard takes one toward you (by the shortest way round the
 ## crates) every other step of yours, so you are the quicker; and when you stand still too long they step anyway. A guard that reaches you throws you back to the start (a hit). At
 ## the door you are away (something done right) and the next getaway is laid out. A higher level has more guards and crates,

@@ -168,17 +168,12 @@ jobs:
         run: |
           set -euo pipefail
           tools/check.sh res://tools/foe_info_test.gd -- nosave nosound
-      # The mini-games (#320): which one a turn brings and what it asks, and every game played whole by someone who knows its
-      # rule, by late hands and by nobody: fair at level 1, playable at level 5, never won by doing nothing.
+      # Every game (#320, docs/GAMES.md), shared and every kind's own: which one a turn brings and what it asks, and every game
+      # played whole by someone who knows its rule, by late hands and by nobody, a floor's games a step.
       - name: Check the mini-games
         run: |
           set -euo pipefail
-          tools/check.sh res://tools/minigames_test.gd -- nosave nosound
-      # The monsters' own games (docs/MONSTER_GAMES.md): the turn rule, each game's card, and every game played whole, a floor a step.
-      - name: Check the monster games
-        run: |
-          set -euo pipefail
-          for f in 1 2 3 4 5; do tools/check.sh res://tools/monster_games_test.gd -- nosave nosound floor=$f; done
+          for f in 1 2 3 4 5; do tools/check.sh res://tools/minigames_test.gd -- nosave nosound floor=$f; done
       # Authored evidence is reachable on seeded floors, persists safely, and changes legal ACT and speech outcomes.
       - name: Check the investigation
         run: |

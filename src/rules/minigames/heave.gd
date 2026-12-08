@@ -1,4 +1,4 @@
-## Heave (the rock's game, docs/MONSTER_GAMES.md): stones lie about the box, and a mark for each on the ground. Walk into a stone
+## Heave (the rock's game, docs/GAMES.md): stones lie about the box, and a mark for each on the ground. Walk into a stone
 ## to push it a square, if nothing is behind it; you can't pull. All stones on marks: something done right, and the rock lays out
 ## another. A stone pushed into a corner off its mark is stuck for good: it cracks (a hit) and the stones go back to where they
 ## were. Time up with stones off their marks: a hit. One stone at level 1 and 2, two from level 3, laid further from their marks

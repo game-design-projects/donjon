@@ -1,5 +1,5 @@
 ## A monster's own attacks: each kind has four (data/kinds.json `attacks`): its signature dodge first, then three games of its own
-## (docs/MONSTER_GAMES.md), the last of them its trump. This says which one it fights with on a turn of its own.
+## (docs/GAMES.md), the last of them its trump. This says which one it fights with on a turn of its own.
 ##
 ##   the opening   its first three own turns show its first three attacks in order: the signature, then the second, the third
 ##   the trump     its fourth comes the first own turn it fights at half its health or less ("cornered"); a friendly monster

@@ -1,4 +1,4 @@
-## The shapes the monster games tell things apart by (never by colour): a disc, a square, a triangle, a diamond, a plus and a
+## The shapes the games tell things apart by (never by colour): a disc, a square, a triangle, a diamond, a plus and a
 ## star, each drawn in `col` inside radius `r` of `at`, filled or only in outline.
 extends RefCounted
 

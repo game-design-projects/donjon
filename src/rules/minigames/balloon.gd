@@ -1,4 +1,4 @@
-## Balloon (a mini-game, docs/MONSTER_GAMES.md): a balloon on a string, and a ring round it. Up pumps it a size bigger; down cashes
+## Balloon (a mini-game, docs/GAMES.md): a balloon on a string, and a ring round it. Up pumps it a size bigger; down cashes
 ## it in. Cashed in past the ring it pays, one done right and one more for each size beyond it (a bigger balloon, a bigger prize);
 ## cashed in short of the ring it pays nothing. It pops somewhere above the ring, and where you never know: a pop is a hit. Four
 ## balloons make a go. A higher level has the ring higher and the pop nearer above it.

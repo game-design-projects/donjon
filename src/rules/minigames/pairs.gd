@@ -1,4 +1,4 @@
-## Pairs (the pickpocket's game, docs/MONSTER_GAMES.md): the things it stole lie face down on the floor, a square apart (you walk
+## Pairs (the pickpocket's game, docs/GAMES.md): the things it stole lie face down on the floor, a square apart (you walk
 ## the lanes between). Step onto one and it turns over; step onto a second: the same shape, and both are yours (something done
 ## right); different, and they lie face up a moment and turn back (the next one you step onto turns them back at once). Turn
 ## over more pairs that don't match than there are pairs to find and the pickpocket snatches the lot and runs (a hit): another

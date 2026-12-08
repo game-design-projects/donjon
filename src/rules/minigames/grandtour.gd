@@ -1,4 +1,4 @@
-## Grand tour (the duelist's trump, docs/MONSTER_GAMES.md): you move as a queen: an arrow slides you as far as the box goes, and two
+## Grand tour (the duelist's trump, docs/GAMES.md): you move as a queen: an arrow slides you as far as the box goes, and two
 ## arrows pressed together (an up and a left, within a moment) slide you along the diagonal. Flags stand on the squares: touch every
 ## one (passing over it counts) in no more moves than the board allows, which is the fewest it can be done in and a spare one at the
 ## lower levels. All touched: something done right, and another board is laid. Out of moves, or out of time: a hit. 3 flags at level 1, 5

@@ -1,4 +1,4 @@
-## Assemble (the golem's trump, docs/MONSTER_GAMES.md): the golem lies in pieces. Its body is a skeleton of marks on the floor
+## Assemble (the golem's trump, docs/GAMES.md): the golem lies in pieces. Its body is a skeleton of marks on the floor
 ## (a head, a torso, two arms, legs), each mark the outline of the part that belongs there, and its parts lie scattered about
 ## the box, each a different shape. Step onto a part to pick it up and carry it (one at a time) to the mark of its shape: it
 ## fits and stays. Carried onto the wrong empty mark it is thrown back where it lay (a hit). All in place: something done right,

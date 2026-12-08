@@ -49,7 +49,7 @@ func enter(flow, args: Dictionary) -> void:
 	var trial: bool = _drill == "" and int(m.social.get("trial", 0)) > 0
 	if trial:
 		genre = "gates" # the dragon's telegraphed walls trial, even on a mini-game turn
-	_mini = _drill != "" or (not trial and ((s.rotate_mini_games and Stakes.turn(m) and Stakes.is_mini(genre)) or Stakes.is_monster_game(genre))) # a monster's own game is played like a mini-game
+	_mini = _drill != "" or (not trial and Stakes.is_mini(genre)) # a game, shared or a kind's own: a card, a level, stars
 	if not trial and not m.boss and int(m.cornered) < 0: # its trump, the first time it brings it out (rules/attacks.gd)
 		var own: Array = Attacks.list_of(m, DodgeRun.MINI_GAMES)
 		if own.size() > Attacks.TRUMP and genre == own[Attacks.TRUMP]:

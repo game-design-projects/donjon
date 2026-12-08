@@ -1,4 +1,4 @@
-## Watch (the lookout's trump, docs/MONSTER_GAMES.md): figures stand along the horizon, a few of them, each of a shape and a size.
+## Watch (the lookout's trump, docs/GAMES.md): figures stand along the horizon, a few of them, each of a shape and a size.
 ## They are shown a moment and the horizon blinks empty; when they are back, one of them is new (another shape, or another
 ## size). Point at it: left and right move the pointer along them, up picks. The new one: something done right; any other, or
 ## too long over it: a hit. The figures as they now stand are what the next blink changes one of, so the picture to remember is

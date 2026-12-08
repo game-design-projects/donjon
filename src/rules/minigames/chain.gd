@@ -1,4 +1,4 @@
-## Chain (the boulder's game, docs/MONSTER_GAMES.md): a boulder waits at the left end of a stone track across the box, with stones standing
+## Chain (the boulder's game, docs/GAMES.md): a boulder waits at the left end of a stone track across the box, with stones standing
 ## along it and gaps between them, and you carry exactly as many spare stones as there are gaps. Walk beside the track and push
 ## toward an empty square of it to set a stone there. When the last is set, or the fuse is out, the boulder rolls: it knocks the first stone,
 ## and a stone that falls knocks the one beside it. All of them down: something done right. Some left standing: a hit. A higher level has

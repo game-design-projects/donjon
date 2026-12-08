@@ -1,4 +1,4 @@
-## Battleship (the captain's game, docs/MONSTER_GAMES.md): a sea of four squares by four, with the captain's ships hidden in it,
+## Battleship (the captain's game, docs/GAMES.md): a sea of four squares by four, with the captain's ships hidden in it,
 ## each two squares long. Left, right and down take your sights to another square (round the edge and back); up fires at the
 ## square they are on. A miss leaves a splash, a hit a burst; both squares of a ship hit, and it sinks. All sunk: something done
 ## right, and a new sea. A limited number of shots to do it in: out of them, the captain sails away (a hit) and the sea is new. A

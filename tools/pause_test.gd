@@ -313,7 +313,7 @@ func _minis() -> void:
 	var game = _game
 	var flow = game.flow
 	var ids: Array = Stakes.ids()
-	_check(ids.size() == 16, "there are 16 mini-games (%d)" % ids.size())
+	_check(ids.size() >= 16, "there are many games, shared and every kind's own (%d)" % ids.size())
 	for id in ids:
 		await _fresh()
 		var s = flow.state

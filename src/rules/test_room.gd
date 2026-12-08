@@ -22,7 +22,7 @@ const Monster = preload("res://src/rules/monster.gd")
 const Rng = preload("res://src/utils/rng.gd")
 const Stakes = preload("res://src/rules/stakes.gd")
 
-const STAND_COLS := 4 # how many mini-game stands stand in a row; the level post stands beside the nearest row
+const STAND_COLS := 6 # how many mini-game stands stand in a row; the level post stands beside the nearest row
 const FORWARD := 1 # the way the hall runs from the start: east, the rows of stands and monsters side by side along it
 const BACK := 3 # and the way to the start, from a stall: the aisle you came by
 const SEED := 400 # its monsters are drawn from a seed of their own (rules/floors.gd has 100 and 200, the practice floor 300)
@@ -51,13 +51,20 @@ static func rows() -> Array:
 	return out
 
 
-## The mini-game stands, nearest the start first: rows of `STAND_COLS` game ids, in data/minigames.json's order.
+## The games' stands, nearest the start first: a stand for every game (shared ones and every kind's own, docs/GAMES.md), grouped
+## by the floor the game is from, B1F's first, each floor's in rows of `STAND_COLS` game ids in data/minigames.json's order.
 static func stand_rows() -> Array:
-	var ids := Stakes.ids()
 	var out := []
-	for i in range(0, ids.size(), STAND_COLS):
-		out.append(ids.slice(i, i + STAND_COLS))
+	for depth in range(1, Stakes.LEVELS + 1):
+		var ids: Array = Stakes.ids().filter(func(id): return int(Stakes.game(id).from) == depth)
+		for i in range(0, ids.size(), STAND_COLS):
+			out.append(ids.slice(i, i + STAND_COLS))
 	return out
+
+
+## The floor a row of stands is from (its games'), 1 to 5.
+static func stand_floor(row: Array) -> int:
+	return int(Stakes.game(str(row[0])).from) if not row.is_empty() else 1
 
 
 ## The foe a mini-game stand plays against: a B1F kind made on a seed of its own (the dodge box wants a foe, and what the game asks of
@@ -144,6 +151,10 @@ static func make(rng: Rng):
 			if row[c].get("elite", false):
 				m.become_elite(float(Clans.elite().hp_scale))
 			f.monsters.append(m)
+	for r in stands.size(): # a row of stands wears its floor's colour, as that floor's monsters do
+		var stand_x: int = at.call(1 + r * 2, 0).x
+		f.wall_tints[stand_x] = wall_color(stand_floor(stands[r]) - 1)
+		f.wall_tints[stand_x + 1] = wall_color(stand_floor(stands[r]) - 1)
 	for r in all.size(): # a row's zone, side by side along the hall: its stall's map column and the aisle beyond it wear that row's colour
 		var stall_x: int = at.call(1 + (r + stands.size()) * 2, 0).x
 		f.wall_tints[stall_x] = wall_color(r)

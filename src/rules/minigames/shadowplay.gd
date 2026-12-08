@@ -1,4 +1,4 @@
-## Shadow play (the gazer's game, docs/MONSTER_GAMES.md): you are the lamp. A sleeper lies in the box with pillars about it; a pillar between
+## Shadow play (the gazer's game, docs/GAMES.md): you are the lamp. A sleeper lies in the box with pillars about it; a pillar between
 ## the lamp and the sleeper throws its shadow over it. Light wakes it: the longer it is lit, the nearer it is to waking (its ring
 ## fills), and shade lets it settle. Keep it in shadow a moment and it is lulled (something done right); wake it and the gazer's eye
 ## opens on you (a hit; the third time ends it). Another board follows. More pillars, and quicker waking, at a higher level.

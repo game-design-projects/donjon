@@ -1,4 +1,4 @@
-## Defuse (the sapper's game, docs/MONSTER_GAMES.md): a bomb sits at the right end of a tangle of wires; the wires all start in a row
+## Defuse (the sapper's game, docs/GAMES.md): a bomb sits at the right end of a tangle of wires; the wires all start in a row
 ## down the left side, and cross one another on the way (two neighbours swap at a crossing). You stand at the left end of one wire
 ## with the cutters (up and down pick another, right cuts): cut the one that runs to the bomb. The right one: something done right,
 ## and a new bomb. Any other, or too long deciding: a hit (the bomb goes off). The third miss ends it. A higher level has more

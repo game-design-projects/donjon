@@ -1,5 +1,8 @@
-## The mini-games (#320): the rule that picks one and says what it asks (rules/stakes.gd), and every game played whole by
-## someone who knows its rule (src/rules/mini_bot.gd), by the same hands a little late, and by nobody at all.
+## The games (#320, docs/GAMES.md), shared ones and every kind's own: the rule that picks one and says what it asks
+## (rules/stakes.gd, rules/attacks.gd), which of its four a monster fights with on a turn, DRUMS and RHYTHM on the fight's music,
+## every game's card, and every game played whole by someone who knows its rule (src/rules/mini_bot.gd), by the same hands a
+## little late, and by nobody at all. `floor=N` takes only the games from floor N (the table's checks go with floor 1), so
+## the suite can be run a floor at a time.
 ##   every game   has a name, a rule in plain words, a file, a floor it comes from and a tone
 ##   it lasts     between LEAST_MS and MOST_MS, at any level and pace
 ##   the card     nothing comes and no key counts while the card that names it is up
@@ -8,9 +11,12 @@
 ##   it holds     the same seed plays the same game twice
 ##   it scales    late hands do no better at level 5 than at level 1, and no worse at an easy pace than a hard one
 ## It prints a line a game and level: hits a dodge for the sharp hands, the late ones and nobody, and how long it ran.
-##   godot --headless --path . -s res://tools/minigames_test.gd -- nosave nosound [only=beats,guard] [seeds=8]
+##   godot --headless --path . -s res://tools/minigames_test.gd -- nosave nosound [only=beats,guard] [floor=N] [seeds=8]
 extends "res://tools/test_base.gd"
 
+const Attacks = preload("res://src/rules/attacks.gd")
+const Dodge = preload("res://src/rules/dodge.gd")
+const Kinds = preload("res://src/rules/kinds.gd")
 const Clans = preload("res://src/rules/clans.gd")
 const Content = preload("res://src/rules/content.gd")
 const DodgeRun = preload("res://src/rules/dodge_run.gd")
@@ -48,10 +54,20 @@ class WrongShuffle:
 		asked += 1
 		return {"up": "down", "down": "up", "left": "right", "right": "left"}.get(MiniBot.key(run, t), "")
 var _only: Array = []
+var _floor := 0 # floor=N: only the games from floor N
 
 
 func _name() -> String:
 	return "minigames_test"
+
+
+func _watchdog_s() -> int:
+	return 170 # a floor's games, each played whole many times over
+
+
+## Whether game `id` is one this run plays: named by `only=`, and from the floor `floor=` asks for.
+func _in_shard(id: String) -> bool:
+	return (_only.is_empty() or _only.has(id)) and (_floor == 0 or int(Stakes.game(id).from) == _floor)
 
 
 func _run() -> void:
@@ -59,18 +75,128 @@ func _run() -> void:
 	Flags.set_args(asked + PackedStringArray(BASE))
 	_seeds = int(Flags.value("seeds")) if Flags.value("seeds") != "" else 8
 	_only = Array(Flags.value("only").split(",", false)) if Flags.value("only") != "" else []
-	if _only.is_empty():
+	_floor = int(Flags.value("floor")) if Flags.value("floor") != "" else 0
+	if _only.is_empty() and _floor <= 1:
 		_the_table()
+		_the_kinds()
+		_the_turns()
+		_on_the_music()
 		await _the_stakes()
 		_the_run()
+	if _only.is_empty():
 		_the_cards()
 	for id in Stakes.ids():
-		if _only.is_empty() or _only.has(id):
+		if _in_shard(id):
 			_a_game(id)
 	_finish()
 
 
 # ---------------------------------------------------------------- the table and the rule
+
+## A kind's own games (docs/GAMES.md): each kind's `attacks` are its signature and then games of the one table, the table's row
+## names that kind as their `monster` (and from its floor), a game is no other kind's, and every game, shared or a kind's own,
+## has a rule, a bot and a picture, and keys in the hint line. A shared turn never brings a kind's own.
+func _the_kinds() -> void:
+	var genres: Dictionary = Content.table("encounter").genres
+	var owners := {}
+	for kind in Kinds.all():
+		var list: Array = Kinds.info(kind).get("attacks", [])
+		if not list.is_empty():
+			_check(str(list[0]) == str(Kinds.info(kind).genre), "%s's first attack is its signature (%s)" % [kind, list[0]])
+		for g in list.slice(1):
+			_check(not owners.has(g), "%s is %s's alone" % [g, kind])
+			owners[g] = kind
+			_check(Stakes.owner(str(g)) == kind and int(Stakes.game(str(g)).from) == int(Kinds.info(kind).depth), "%s is in the table as the %s's own, from its floor" % [g, kind])
+	for id in Stakes.ids():
+		var ok: bool = genres.has(id) and str(genres[id].get("keys", "")) != "" or Stakes.owner(id) == ""
+		ok = ok and DodgeRun.MINI_GAMES.has(id) and MiniBot.has(id) or not DodgeRun.OWN_RULES.has(id)
+		_check(ok, "%s has a rule, keys and a bot" % id)
+		if Stakes.owner(id) != "":
+			_check(MiniView.VIEWS.has(id) and str(owners.get(id, "")) == Stakes.owner(id), "%s has a picture and is in the %s's attacks" % [id, Stakes.owner(id)])
+	_check(Stakes.shared().all(func(g): return Stakes.owner(str(g.id)) == ""), "a shared turn brings only shared games (%d of %d)" % [Stakes.shared().size(), Stakes.ids().size()])
+
+
+## Which of its four a monster fights with (rules/attacks.gd), turn by turn.
+func _the_turns() -> void:
+	var known: Dictionary = DodgeRun.MINI_GAMES
+	_check(_order(4, -1, 6) == [0, 1, 2, 0, 1, 2], "at full health: the first three in order, then round them")
+	_check(_order(4, 1, 8) == [0, 3, 1, 2, 0, 1, 2, 3], "its trump on the turn it is first cornered, then what it had not shown, then round all four")
+	_check(_order(4, 4, 7) == [0, 1, 2, 0, 3, 0, 1], "cornered late: round all four after")
+	_check(_order(1, -1, 3) == [0, 0, 0], "a kind with only its signature fights with it every turn")
+	var testing := []
+	for n in 8:
+		testing.append(Attacks.index_on(4, n, -1, true))
+	_check(testing == [0, 1, 2, 3, 0, 1, 2, 3], "in the test room: round all four")
+	_check(Attacks.own_turn(0, 2) == 0 and Attacks.own_turn(2, 2) == 1 and Attacks.own_turn(4, 2) == 2 and Attacks.own_turn(3, 0) == 3, "a mini-game's turn is not one of its own")
+	var m = Monster.make(Rng.new(3), Kinds.line("slime"), Vector2i.ZERO)
+	var list := Attacks.list_of(m, known)
+	_check(list[0] == "bullet" and list.size() >= 2, "a slime's list starts with its signature (%s)" % ", ".join(list))
+	m.hp = m.max_hp
+	m.turn = 0
+	_check(Dodge.genre_on_turn(m, ["chess"], {"known": known, "forced": "2"}) == list[1], "attack=2 is its second")
+	_check(Dodge.genre_on_turn(m, ["chess"], {"known": known, "forced": "stuck"}) == "stuck", "attack=<id> is that one")
+	if list.size() >= 4:
+		m.hp = m.max_hp / 2
+		_check(Attacks.pick(m, 0, {"known": known}) == list[3], "at half health it brings out its trump")
+		_check(Attacks.pick(m, 0, {"known": known, "mood": "friendly"}) == list[0], "unless it likes you")
+	var old: Dictionary = m.to_dict()
+	old.erase("cornered")
+	_check(Monster.from_dict(old).cornered == -1, "a save from before the four loads with its trump not yet out")
+	var champion = Monster.make(Rng.new(3), {"species": "dragon", "genre": "chess", "genres": ["chess", "bounce"], "hp": 40, "name": "X", "boss": true}, Vector2i.ZERO)
+	champion.turn = 1
+	_check(Dodge.genre_on_turn(champion, ["chess"], {"known": known}) == "bounce", "a champion still goes round its own list")
+
+
+## The indices a monster with `count` attacks fights with over `turns` own turns, its trump first out on own turn `cornered`.
+func _order(count: int, cornered: int, turns: int) -> Array:
+	var out := []
+	for n in turns:
+		out.append(Attacks.index_on(count, n, cornered if n >= cornered or cornered < 0 else -1))
+	return out
+
+
+## DRUMS and ROCK's RHYTHM play to the fight's music (data/charts/, checked against the audio by tools/charts_test.py): RHYTHM's
+## stomps land on the chart's notes, shown well ahead, and DRUMS judges a press by the music's clock, not the game's.
+func _on_the_music() -> void:
+	var chart: Dictionary = Content.table("charts/set-fight")
+	var accents := {}
+	for n in chart.levels["1"]:
+		accents[roundi(float(n[0]))] = true
+	var run = DodgeRun.start("rhythm", 1.0, false, 0, 0.0, {}, 0.72)
+	run.music = {"track": "set-fight", "now_ms": 0.0, "now_t": 0.0}
+	var rng := Rng.new(3)
+	var t := 0.0
+	var stomps := []
+	while not run.is_over(t):
+		run.music.now_ms = t # the music and the game's clock run together here
+		run.music.now_t = t
+		run.update(t, rng)
+		for h in run.hazards:
+			if not h.has("_seen"):
+				h._seen = true
+				stomps.append(h)
+		t += TICK_MS
+	var on := stomps.filter(func(h): return accents.has(roundi(float(h.music_ms))) and absf(float(h.hit) - float(h.music_ms)) <= 1.0)
+	_check(stomps.size() >= 3 and on.size() == stomps.size(), "RHYTHM to the fight theme: every stomp lands on one of its accents (%d of %d)" % [on.size(), stomps.size()])
+	_check(stomps.all(func(h): return float(h.hit) - float(h.warn) >= 300.0), "and shows at least 0.3 s before it does")
+	# DRUMS: the music runs 80 ms ahead of the game's clock; a press when the note sounds counts, one when the game's clock says so
+	var drums = DodgeRun.start("beats", 1.0, false, 0, 0.0, {}, 1.0, {}, "", {"level": 1, "lead": 0.0})
+	drums.music = {"track": "set-fight", "now_ms": 80.0, "now_t": 0.0}
+	drums.update(0.0, Rng.new(4))
+	var first: Dictionary = drums.mem.notes[0]
+	var lane: Vector2i = preload("res://src/rules/minigames/beats.gd").LANES[first.lane]
+	var sounds_at: float = float(first.ms) - 80.0 # game time at which the music reaches the note
+	drums.press(lane.x, lane.y, sounds_at)
+	_check(first.state == 1, "DRUMS: a press when the note sounds (the music's clock) strikes it")
+	var late = DodgeRun.start("beats", 1.0, false, 0, 0.0, {}, 1.0, {}, "", {"level": 1, "lead": 0.0})
+	late.music = {"track": "set-fight", "now_ms": 400.0, "now_t": 0.0}
+	late.update(0.0, Rng.new(4))
+	var n2: Dictionary = late.mem.notes[0]
+	var lane2: Vector2i = preload("res://src/rules/minigames/beats.gd").LANES[n2.lane]
+	late.press(lane2.x, lane2.y, float(n2.ms) - 400.0 + 300.0) # 300 ms after it sounded: outside any window
+	_check(n2.state == 0, "and one 0.3 s after it sounded does not")
+
+
 
 func _the_table() -> void:
 	var genres: Dictionary = Content.table("encounter").genres
@@ -87,9 +213,9 @@ func _the_table() -> void:
 	_check(kinds.size() >= 10, "of many kinds (%d)" % kinds.size())
 	_check(Stakes.table().games.filter(func(g): return int(g.from) == 1).size() >= 5, "the first floor has enough of them to tell apart")
 	for id in DodgeRun.OWN_RULES:
-		_check(ids.has(id) or Stakes.is_monster_game(id) or REPLACED.has(id), "%s, a game with a rule of its own, is in the table (a mini-game's or a monster's, docs/MONSTER_GAMES.md) or was replaced there" % id)
+		_check(ids.has(id) or REPLACED.has(id), "%s, a game with a rule of its own, is in the table or was replaced there (docs/GAMES.md)" % id)
 	for id in REPLACED:
-		_check(not ids.has(id) and DodgeRun.MINI_GAMES.has(id) and MiniBot.has(id) and MiniView.VIEWS.has(id), "%s was replaced in the table (docs/MONSTER_GAMES.md) and its script, bot and picture are kept" % id)
+		_check(not ids.has(id) and DodgeRun.MINI_GAMES.has(id) and MiniBot.has(id) and MiniView.VIEWS.has(id), "%s was replaced in the table (docs/GAMES.md) and its script, bot and picture are kept" % id)
 
 
 func _the_stakes() -> void:
@@ -114,13 +240,13 @@ func _the_stakes() -> void:
 	s.depth = 5
 	var seen := {}
 	var repeated := false
-	for i in Stakes.ids().size():
+	for i in Stakes.shared().size():
 		m.turn = 1 + 2 * i
 		var id := Stakes.pick(s, m)
 		repeated = repeated or (not s.mini_played.is_empty() and s.mini_played.back() == id)
 		seen[id] = true
 		Stakes.learn(s, id, 1, true)
-	_check(seen.size() == Stakes.ids().size(), "a run plays every game before any twice (%d of %d)" % [seen.size(), Stakes.ids().size()])
+	_check(seen.size() == Stakes.shared().size(), "a run plays every shared game before any twice (%d of %d)" % [seen.size(), Stakes.shared().size()])
 	_check(not repeated, "and never the same one twice running")
 
 	var picked: Dictionary = Stakes.chosen(4) # what a test room stand is played for: the level picked, and nothing else (#341)
@@ -192,6 +318,8 @@ func _the_stakes() -> void:
 func _the_cards() -> void:
 	var unscripted := []
 	for id in Stakes.ids():
+		if not _in_shard(id):
+			continue
 		var demo = MiniDemo.make(id)
 		var seen := []
 		var hit_right := false

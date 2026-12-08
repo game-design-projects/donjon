@@ -1,4 +1,4 @@
-## Focus (the gazer's trump, docs/MONSTER_GAMES.md): the gazer's eye hangs in the middle of the box, and a lens slides on a rail under it.
+## Focus (the gazer's trump, docs/GAMES.md): the gazer's eye hangs in the middle of the box, and a lens slides on a rail under it.
 ## Left and right slide the lens a notch. How blurred the eye looks is how far the lens is from where it is sharp, and that is all
 ## it tells you: not which way. Find the sharp notch and hold it a moment (something done right); not in time, and the eye fixes on you (a
 ## hit). Another notch is hidden each time. A longer rail, and a narrower sharp, at a higher level; the third miss ends it.

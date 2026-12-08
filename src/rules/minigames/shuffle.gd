@@ -1,4 +1,4 @@
-## Shuffle (a mini-game, docs/MONSTER_GAMES.md): a 3x3 picture with one gap, its tiles out of place, and beside it the picture whole.
+## Shuffle (a mini-game, docs/GAMES.md): a 3x3 picture with one gap, its tiles out of place, and beside it the picture whole.
 ## You are the gap: step to a neighbouring tile and it slides into the square you left. Every tile back where the picture
 ## has it: something done right, and the next picture is shuffled. A picture not put right in time is a hit (and a fresh one
 ## comes); the third ends it. A higher level shuffles further from the picture and gives a little more time for it.

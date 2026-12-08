@@ -1,4 +1,4 @@
-## Cairn (the rock's game, docs/MONSTER_GAMES.md): a cairn's first stone lies on the floor, and the next slides back and forth
+## Cairn (the rock's game, docs/GAMES.md): a cairn's first stone lies on the floor, and the next slides back and forth
 ## above it, a square at a time. Down drops it: what lies over the stone below stays, what hangs over the edge falls away, so the
 ## next stone is only as wide as what stayed. Half of it or more falling lands on your foot (a hit); a stone that misses
 ## altogether brings the cairn down (a hit) and it starts again.

@@ -1,4 +1,4 @@
-## Hot potato (the sapper's game, docs/MONSTER_GAMES.md): a bomb lands on you in the middle of the box, its fuse burning. Someone
+## Hot potato (the sapper's game, docs/GAMES.md): a bomb lands on you in the middle of the box, its fuse burning. Someone
 ## stands at the end of one or more of the four arms round you: throw it (the arrow) to a side where nobody stands, and it lands
 ## there and goes off harmlessly (something done right, and the next bomb lands). Thrown at someone, or held till it goes off in
 ## your hands: a hit. The third miss ends it. A higher level has more people standing about, some of whom walk in or out while the

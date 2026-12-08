@@ -1,4 +1,4 @@
-## High water (the tide's game, docs/MONSTER_GAMES.md): the tide rises and falls a few times and each high water is marked on the
+## High water (the tide's game, docs/GAMES.md): the tide rises and falls a few times and each high water is marked on the
 ## beach, a dot a wave along. The next wave is coming, and the beach beside it is empty: up and down slide a mark to the height
 ## you think it will reach, right sets it. The tide then shows its next high water: the mark on it is something done right, off
 ## it a hit; too slow to set it, a hit. Then another tide, if there is time. The highs follow a pattern, and a higher level hides

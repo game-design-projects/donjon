@@ -57,8 +57,8 @@ func _initialize() -> void:
 	s.hp = 999
 	await flow.go("intro", {"foe": m})
 	await _until("menu")
-	for id in Stakes.ids() + Stakes.monster_ids(): # a monster's games too (docs/MONSTER_GAMES.md), with `only=`
-		if (only.is_empty() and Stakes.is_monster_game(id)) or (not only.is_empty() and not only.has(id)):
+	for id in Stakes.ids(): # a kind's own games only when `only=` names them (there are many)
+		if (only.is_empty() and Stakes.owner(id) != "") or (not only.is_empty() and not only.has(id)):
 			continue
 		await _play(flow, id, reels.has(id), Flags.on("first"))
 	print("mini_shots: written to %s" % _out)

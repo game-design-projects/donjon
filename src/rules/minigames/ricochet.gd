@@ -1,4 +1,4 @@
-## Ricochet (the bandit's game, docs/MONSTER_GAMES.md): you walk the bottom row with a knife. Up throws it up and to the right,
+## Ricochet (the bandit's game, docs/GAMES.md): you walk the bottom row with a knife. Up throws it up and to the right,
 ## down throws it up and to the left; it flies a square at a time on the slant and bounces off the box's sides, and a crate
 ## stops it. Hit the coin purse up there (something done right) and another hangs somewhere else; from level 2 the crates
 ## stand where a straight throw would go, so the throw that lands is a bank off a side. A throw that misses brings a knife back

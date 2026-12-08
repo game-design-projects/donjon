@@ -1,4 +1,4 @@
-## Lever (the rock's trump, docs/MONSTER_GAMES.md): a bar lies across a stone, a boulder on its left end and you at its right.
+## Lever (the rock's trump, docs/GAMES.md): a bar lies across a stone, a boulder on its left end and you at its right.
 ## Left and right slide the stone under the bar; up stamps on your end and throws the boulder. How high it goes is the lever's:
 ## the further the stone from the boulder, the higher a light one flies, and a heavy one needs the stone nearer. Thrown onto the
 ## ledge: something done right, and another boulder rolls on. Too low, it drops back on the bar; too high, it comes down on you

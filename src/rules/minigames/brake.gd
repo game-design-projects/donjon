@@ -1,4 +1,4 @@
-## Brake (the boulder's game, docs/MONSTER_GAMES.md): a boulder rolls down a slope across the box, faster every moment, and a flag stands
+## Brake (the boulder's game, docs/GAMES.md): a boulder rolls down a slope across the box, faster every moment, and a flag stands
 ## on the slope. Any arrow is a tap on the brake, and each tap takes some speed off. Bring it to a stop with it on the flag's
 ## mat (something done right); it rolls on, quicker, if it stops short (it is downhill still), and out of the box's end, it flattens
 ## you (a hit): then another boulder starts. The third that gets away ends it. A steeper slope at a higher level.

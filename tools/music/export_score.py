@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The notes of a tune, without playing it: every onset build-themes.py writes for a tune (its melody, bass, ostinato,
 chords and drums), with its time, pitch, loudness and part, as the rendered .ogg has them. What the rhythm game's charts are
-written from (data/charts/, docs/MONSTER_GAMES.md), so a chart's notes are the music's notes, not a guessed beat.
+written from (data/charts/, docs/GAMES.md), so a chart's notes are the music's notes, not a guessed beat.
 
   uv run --no-project --with numpy --with scipy python -I tools/music/export_score.py --only fight-rock,fight-slime --out /tmp/score
 

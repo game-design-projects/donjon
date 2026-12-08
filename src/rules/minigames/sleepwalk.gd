@@ -1,4 +1,4 @@
-## Sleepwalk (the hypnocoil's game, docs/MONSTER_GAMES.md): you are walking in your sleep to your bed across a floor with holes in
+## Sleepwalk (the hypnocoil's game, docs/GAMES.md): you are walking in your sleep to your bed across a floor with holes in
 ## it, and every step you press happens a moment later: the footprints of the steps still to come show where you are going,
 ## and a ghost of you stands where they end. Nothing can be taken back. Stepping into a hole is a hit and you wake at the start
 ## (the third ends it). The bed: something done right, and the floor is laid out again. A higher level has more holes, a longer

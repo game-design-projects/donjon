@@ -1,4 +1,4 @@
-## Juggle (the gumdrop's game, docs/MONSTER_GAMES.md): you walk the floor, the bottom row, and gumdrops bounce in arcs above it.
+## Juggle (the gumdrop's game, docs/GAMES.md): you walk the floor, the bottom row, and gumdrops bounce in arcs above it.
 ## Each comes down on a square of the floor, its shadow growing there as it falls: be on that square and it bounces off your
 ## head (something done right) toward another square; be elsewhere and it lands on you anyway in a splash (a hit) and rolls off,
 ## to come back in a while; the third on the floor ends it. Two come from level 3 and three at level 5, never landing too close together for you to get from

@@ -1,4 +1,4 @@
-## Squeeze (the crusher's game, docs/MONSTER_GAMES.md): you are soft, and a wall comes at you with a window cut in it: tall and
+## Squeeze (the crusher's game, docs/GAMES.md): you are soft, and a wall comes at you with a window cut in it: tall and
 ## thin, or low and wide, or somewhere between. Squash or stretch yourself (left makes you taller and thinner, right lower and wider)
 ## to match the window by the time the wall reaches you. Through:
 ## something done right. Too fat or too thin: crushed, a hit. A wall comes after another. The third crush ends it. A higher

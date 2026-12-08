@@ -1,4 +1,4 @@
-## Frog (the adder's game, docs/MONSTER_GAMES.md): a frog sits somewhere in the box, and you chase it on foot. It hops away from
+## Frog (the adder's game, docs/GAMES.md): a frog sits somewhere in the box, and you chase it on foot. It hops away from
 ## you: when you come within two squares of it, it crouches, and if you have not reached it by the time it has made up its mind it
 ## hops to the square (up to a few away) furthest from you. Step onto it before it hops: caught, something done right, and
 ## another frog sits somewhere further off. A frog not caught in time is gone (a hit); the third gone ends it. A higher level has a

@@ -1,4 +1,4 @@
-## Burrows (the adder's game, docs/MONSTER_GAMES.md): nine snake holes in three rows of three, a square apart (you walk the lanes
+## Burrows (the adder's game, docs/GAMES.md): nine snake holes in three rows of three, a square apart (you walk the lanes
 ## between), some open and some shut. Step onto a burrow to stamp it: it and the ones beside it (above, below, left and right)
 ## flip, open to shut and shut to open. Shut them all: something done right, and another set is dug. A set not shut in time and
 ## the snakes strike (a hit); the third time ends it. Each set can be shut by stamping just the right burrows, each once. A

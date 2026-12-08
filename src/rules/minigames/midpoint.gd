@@ -1,4 +1,4 @@
-## Midpoint (the twinhead's trump, docs/MONSTER_GAMES.md): its two heads move about the box, and nothing marks the spot half way
+## Midpoint (the twinhead's trump, docs/GAMES.md): its two heads move about the box, and nothing marks the spot half way
 ## between them: that is where you must stand (within a square or so). Stay on it and a lantern between them fills; full, they
 ## are charmed to sleep a moment (something done right) and wake to go on. Off it, the lantern runs dry, and dry, they bite (a
 ## hit, and it starts again nearly full); the third bite ends it. A higher level has them roam quicker, closer together or further

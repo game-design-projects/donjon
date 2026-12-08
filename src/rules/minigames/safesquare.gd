@@ -1,4 +1,4 @@
-## Safe square (the duelist's game, docs/MONSTER_GAMES.md): queens stand on the board. Their lines aren't drawn: work out which squares
+## Safe square (the duelist's game, docs/GAMES.md): queens stand on the board. Their lines aren't drawn: work out which squares
 ## they reach (a queen goes along rows, columns and diagonals, as far as the next piece), and stand on one that none does. Stand
 ## still there for a moment, or be there when the time is up, and you are safe (something done right); on a square a queen reaches
 ## when the time is up, and she takes you (a hit). Then the lines show, and another board is laid. More queens and less time at a higher

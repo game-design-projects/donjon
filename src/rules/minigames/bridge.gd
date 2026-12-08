@@ -1,4 +1,4 @@
-## Bridge (the quakestone's trump, docs/MONSTER_GAMES.md): the floor has cracked in a band across the box, and the cracks will open
+## Bridge (the quakestone's trump, docs/GAMES.md): the floor has cracked in a band across the box, and the cracks will open
 ## into pits when the time is up. You start on the left bank with a few planks, enough for the crossing if you choose the way well.
 ## Walking onto a crack lays a plank over it (it is a bridge from then on); with no plank left, a crack drops you (a hit, and you
 ## start again with all your planks). Over to the right bank: something done right, and a new floor. Still on the way when the

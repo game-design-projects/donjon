@@ -1,4 +1,4 @@
-## Scales (the pebbles' game, docs/MONSTER_GAMES.md): a balance with a heap of pebbles of different sizes (the bigger, the heavier)
+## Scales (the pebbles' game, docs/GAMES.md): a balance with a heap of pebbles of different sizes (the bigger, the heavier)
 ## on its left pan, and your pan on the right, empty. Put pebbles on yours until the beam hangs level: left puts a small one on,
 ## right a big one (as heavy as three small ones), up or down takes the last one off. The beam tilts toward the heavier pan, as far as
 ## it is heavier. Level: something done right, and a new heap is laid on. Over by as much as a big pebble the pan tips out (a

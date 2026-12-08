@@ -1,4 +1,4 @@
-## Merge (the slime's game, docs/MONSTER_GAMES.md): blobs of slime sit on a board four squares by four. An arrow tilts the
+## Merge (the slime's game, docs/GAMES.md): blobs of slime sit on a board four squares by four. An arrow tilts the
 ## board: every blob slides that way as far as it goes, and two blobs of one size that meet become one blob a size bigger (each
 ## blob joins once a tilt). Every tilt that moves something lets a new little blob drip in, and drips keep coming by themselves
 ## too; a board with no room left for a drip spills over you (a hit) and its little blobs drain away. A blob grown to full size

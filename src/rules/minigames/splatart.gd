@@ -1,4 +1,4 @@
-## Splat art (the spitter's game, docs/MONSTER_GAMES.md): a small picture is shown above a canvas of squares, and you are the
+## Splat art (the spitter's game, docs/GAMES.md): a small picture is shown above a canvas of squares, and you are the
 ## spit: left and right move you along the canvas, down to the next row (and from the last row to the first), up spits a glob on
 ## the square you are over. Spit the squares of the picture, none besides: a glob on a square the picture leaves empty is a hit
 ## (it is wiped off). The picture done is something done right, and another is shown; one not done in time dries up (a hit),

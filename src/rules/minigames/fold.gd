@@ -1,4 +1,4 @@
-## Fold (the crusher's trump, docs/MONSTER_GAMES.md): the press has a sheet in it, five squares by five, with marks (filled dots) on
+## Fold (the crusher's trump, docs/GAMES.md): the press has a sheet in it, five squares by five, with marks (filled dots) on
 ## some squares and holes (rings) on others. It will fold the sheet along a line and press it flat, and the marks land on the
 ## squares they mirror to. Lines are drawn across the sheet: left and right pick between them, up lets the press fold along the one
 ## you picked. The right fold puts every mark on a hole: something done right. Any other: a hit. Not choosing in time folds it on the

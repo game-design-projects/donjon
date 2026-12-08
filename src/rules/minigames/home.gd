@@ -1,4 +1,4 @@
-## Home (the snake's game, docs/MONSTER_GAMES.md): you are a snake, several squares long, and your body follows your head square
+## Home (the snake's game, docs/GAMES.md): you are a snake, several squares long, and your body follows your head square
 ## for square. Your burrow is a straight tunnel in the rock, one square wide and just as long as you: get all of you into it,
 ## head first to its end (something done right), before the hawk's shadow, crossing the box, reaches you (a hit, and you start
 ## again). You can't turn back over your own neck or crawl into rock. A higher level makes you longer, the rock more twisted

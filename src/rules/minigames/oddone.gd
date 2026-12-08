@@ -1,4 +1,4 @@
-## Odd one (a mini-game, docs/MONSTER_GAMES.md): shapes stand about the box, all alike but one, which is smaller, or turned, or has
+## Odd one (a mini-game, docs/GAMES.md): shapes stand about the box, all alike but one, which is smaller, or turned, or has
 ## a notch bitten out of it. Walk onto the odd one: something done right, and the next set stands. Walk onto any other: it
 ## pops, and that is a hit. Not found in time: a hit too, and a fresh set. The third hit ends it. A higher level has more shapes
 ## and the odd one differs less.

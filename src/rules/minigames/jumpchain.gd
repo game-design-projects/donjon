@@ -1,4 +1,4 @@
-## Jump chain (the captain's game, docs/MONSTER_GAMES.md): the captain's pawns stand about the box. Press toward a pawn next to you
+## Jump chain (the captain's game, docs/GAMES.md): the captain's pawns stand about the box. Press toward a pawn next to you
 ## and you jump over it into the empty square beyond, and it is taken. Jump them all, one after another: something done right,
 ## and he lines up more. Each jump has to come soon after the last: stop too long and the chain is broken (a hit); jump yourself
 ## into a corner none can be jumped from, with pawns left, and it is broken too. A broken chain is begun again from the start;

@@ -1,4 +1,4 @@
-## Which is me (the hypnocoil's trump, docs/MONSTER_GAMES.md): several of you stand about the box, all the same, all drifting a
+## Which is me (the hypnocoil's trump, docs/GAMES.md): several of you stand about the box, all the same, all drifting a
 ## square this way or that now and then; only one of them moves with your keys. Press and see which one goes: that is you. Lead
 ## yourself to the door (something done right) and the hypnocoil sets you all down again somewhere else. Nobody else can stand
 ## where another is, or in the door; and if the door is not reached in time, the hypnocoil takes you for someone else (a hit);

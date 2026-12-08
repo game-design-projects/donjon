@@ -1,4 +1,4 @@
-## Align (the golem's game, docs/MONSTER_GAMES.md): the stone mechanism on its chest is a set of rings one inside another, each
+## Align (the golem's game, docs/GAMES.md): the stone mechanism on its chest is a set of rings one inside another, each
 ## with a gem set somewhere round it. Up and down pick a ring (out and in); left and right turn it a notch, anticlockwise or
 ## clockwise. When every gem stands at the top, in line, the mechanism clicks (something done right) and the golem scrambles it
 ## again. From level 3 the rings are geared: turning one turns the one inside it the other way, and at level 5 the one outside

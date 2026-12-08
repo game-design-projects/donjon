@@ -1,4 +1,4 @@
-## Sponge (the ooze's game, docs/MONSTER_GAMES.md): puddles seep up about the box, one after another. Walk onto one to soak it up; the
+## Sponge (the ooze's game, docs/GAMES.md): puddles seep up about the box, one after another. Walk onto one to soak it up; the
 ## sponge holds three, and the more it holds the slower each step (a full one is slow, and soaks no more). Walk onto the drain to
 ## wring it out (something done right). Too many puddles on the floor at once: it floods (a hit), and the floor is wiped; the
 ## third flood ends it. A higher level seeps quicker, floods sooner and slows the sponge more.

@@ -1,4 +1,4 @@
-## Gumballs (the gumdrop's game, docs/MONSTER_GAMES.md): gumballs roll down a chute in the middle of the box, round ones and
+## Gumballs (the gumdrop's game, docs/GAMES.md): gumballs roll down a chute in the middle of the box, round ones and
 ## square ones (and from level 3 three-cornered ones), and at its foot a flap sends each into a jar: the left jar is for round,
 ## the right for square, the middle one (from level 3) for three-cornered. The arrows throw the flap that way. A gumball in its own
 ## jar is something done right; in the wrong jar it bursts on you (a hit), and the third wrong one jams the machine and ends it.

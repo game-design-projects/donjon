@@ -1,4 +1,4 @@
-## Range (the lookout's game, docs/MONSTER_GAMES.md): the lookout's tower stands at the left of the box, a figure stands somewhere
+## Range (the lookout's game, docs/GAMES.md): the lookout's tower stands at the left of the box, a figure stands somewhere
 ## along the ground, and a ruler runs along the foot with a marker on it: the range the bolt will be fired at (a dotted arc from
 ## the tower shows where it would come down). Left and right set the marker, half a square at a time; up fires. The bolt flies to
 ## the marker whether you press or not when the time is up. It comes down on the figure (within the margin): something done

@@ -1,4 +1,4 @@
-## Smallest first (the ooze's trump, docs/MONSTER_GAMES.md): bubbles of different sizes float over the box, each on a square. Walk
+## Smallest first (the ooze's trump, docs/GAMES.md): bubbles of different sizes float over the box, each on a square. Walk
 ## onto one to pop it: the smallest left pops cleanly; any other splashes (a hit), and you go on with the rest. All popped with
 ## no splash: something done right, and another handful floats up. Too slow: a hit, and the bubbles burst. More bubbles and less time
 ## at a higher level.

@@ -38,7 +38,7 @@ run_mode() {
 		if [ "$t" = audio_test ]; then
 			sound="" # it builds the audio buses
 		fi
-		# `name@N` runs the suite on floor N only (monster_games_test: one floor's games fit the suite's watchdog)
+		# `name@N` runs the suite on floor N only (minigames_test: one floor's games at a time)
 		local name="${t%%@*}"
 		local floor_arg=()
 		if [ "$name" != "$t" ]; then floor_arg=("floor=${t##*@}"); fi

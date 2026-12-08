@@ -68,4 +68,4 @@ it should read about -17 dB RMS.
 
 `export_score.py` writes a tune's notes (every onset build-themes.py writes for it) without rendering, and `check_score.py`
 measures whether those notes line up with a shipped `.ogg`; the shipped per-place tunes did not line up with today's script.
-`chart_from_midi.py` writes DRUMS' charts from the fight themes' MIDI in `music-set/` (docs/MONSTER_GAMES.md).
+`chart_from_midi.py` writes DRUMS' charts from the fight themes' MIDI in `music-set/` (docs/GAMES.md).

@@ -1,4 +1,4 @@
-## Stepping stones (the pebbles' game, docs/MONSTER_GAMES.md): a river of stones, five rows of seven, between a near bank (the foot
+## Stepping stones (the pebbles' game, docs/GAMES.md): a river of stones, five rows of seven, between a near bank (the foot
 ## of the box) and a far bank (the top). Some of the stones hold, a way across; the rest sink. The ones that hold are shown
 ## for a moment, then all the stones look alike. Cross on them: step off a stone that holds onto one that sinks and you fall in
 ## (a hit) and are back on the near bank, that stone marked sunk for this crossing. The far bank: something done right, and

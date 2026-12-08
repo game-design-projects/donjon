@@ -1,4 +1,4 @@
-## Footwork (the duelist's game, docs/MONSTER_GAMES.md): she fences you along a row, her blade three squares long. She steps in and out;
+## Footwork (the duelist's game, docs/GAMES.md): she fences you along a row, her blade three squares long. She steps in and out;
 ## left and right step you, and the blade's length is the right distance: while the tip just touches you the touch builds up, and
 ## when it is full that is something done right. Further off and it drains (slower); closer and, once she has had a moment, she pricks you (a
 ## hit) and steps back to blade's length; the third prick ends it. A higher level has her step quicker and be quicker to prick.

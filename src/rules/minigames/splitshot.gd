@@ -1,4 +1,4 @@
-## Split shot (the splitter's game, docs/MONSTER_GAMES.md): a big blob hangs over the box and lands on the square you stand on
+## Split shot (the splitter's game, docs/GAMES.md): a big blob hangs over the box and lands on the square you stand on
 ## when its time is up, then splits four ways: one piece flies up, one right, one down and one left, each its own number of squares
 ## (the lines at your feet show where each will land). Four targets lie on the floor: put the blob where all four pieces hit one.
 ## Four hit: something done right, and another blob comes. Fewer: a hit (the pieces scatter). The third miss ends it. A higher

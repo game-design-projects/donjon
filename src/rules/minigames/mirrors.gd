@@ -1,4 +1,4 @@
-## Mirrors (the gazer's game, docs/MONSTER_GAMES.md): the gazer's eye is on the left wall and its gaze runs along its row; mirrors stand
+## Mirrors (the gazer's game, docs/GAMES.md): the gazer's eye is on the left wall and its gaze runs along its row; mirrors stand
 ## about the box, each a slash one way or the other, and the gaze turns at each. Step onto a mirror to turn it over. When the gaze lands
 ## on the crystal it shines (something done right) and another board is laid; the time up, and the gaze goes into you (a hit). More
 ## mirrors to turn, and some that lead it astray, at a higher level.

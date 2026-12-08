@@ -1,4 +1,4 @@
-## Minesweep (the sapper's trump, docs/MONSTER_GAMES.md): a strip of 15 squares (three wide, five long) lies across the box between
+## Minesweep (the sapper's trump, docs/GAMES.md): a strip of 15 squares (three wide, five long) lies across the box between
 ## where you start (the bottom) and the far edge; some of its squares hold a mine, hidden. Some squares are turned over already and
 ## show dots: one dot for each mine touching that square (corners too). Cross the strip without stepping on one: every square you
 ## can be sure of is safe by the dots, and one you step on safely turns over and shows its dots too. A mine: a hit (it goes off, you

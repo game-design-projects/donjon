@@ -1,4 +1,4 @@
-## Charm (the snake's game, docs/MONSTER_GAMES.md): the snake rises from a basket and sways, its head drifting from side to side
+## Charm (the snake's game, docs/GAMES.md): the snake rises from a basket and sways, its head drifting from side to side
 ## over the box. You walk the floor with a flute: keep under its head and the charm fills; it sleeps when the charm is full
 ## (something done right), and wakes again for another go. Away from it the charm drains, and empty, it strikes (a hit, and the
 ## charm starts again, nearly full); the third strike ends it. A higher level sways quicker and turns more often, and drains the charm faster.

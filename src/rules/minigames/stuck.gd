@@ -1,4 +1,4 @@
-## Stuck (the slime's game, docs/MONSTER_GAMES.md): you are stuck in a pool of goo and a drop of it is falling on you. Wriggle:
+## Stuck (the slime's game, docs/GAMES.md): you are stuck in a pool of goo and a drop of it is falling on you. Wriggle:
 ## left, right, left, right, each change of side pulls you a little further out; once out you hop clear and the drop splats on
 ## nothing. Still stuck when it lands, it lands on you (a hit). Pressing the same side twice running does nothing, and from
 ## level 3 it lets you sink back a little. Then the goo takes you again and the next drop falls, until the time is up. A higher

@@ -1,4 +1,4 @@
-## Mosaic (the pebbles' trump, docs/MONSTER_GAMES.md): a pattern of pebbles of a few shapes laid in a grid, repeating by a rule
+## Mosaic (the pebbles' trump, docs/GAMES.md): a pattern of pebbles of a few shapes laid in a grid, repeating by a rule
 ## (stripes, diagonals), with a few of its places left empty. The empty places are filled one at a time, in reading order, the
 ## one to fill marked. A tray of the shapes stands above your row and you walk along under it (left and right); up sends the
 ## shape over you up into the marked place. The right shape: something done right, and the next place is marked; every place

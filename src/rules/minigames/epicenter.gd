@@ -1,4 +1,4 @@
-## Epicenter (the quakestone's game, docs/MONSTER_GAMES.md): it stomps somewhere in the box and rings run out over the floor from
+## Epicenter (the quakestone's game, docs/GAMES.md): it stomps somewhere in the box and rings run out over the floor from
 ## that square, unseen. Four stones stand about the box's edge and each shakes when the ring reaches it: the nearer the stomp, the
 ## sooner. When the last has shaken you have a moment to stand where it began (a square, or the ones beside it): there, something
 ## done right; anywhere else, a hit, and the square is shown. The third miss ends it. A higher level has stones that are not in the

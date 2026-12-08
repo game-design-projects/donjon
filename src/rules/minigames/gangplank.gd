@@ -1,4 +1,4 @@
-## Gangplank (the captain's trump, docs/MONSTER_GAMES.md): you stand on a plank across the middle of the box and his crew board
+## Gangplank (the captain's trump, docs/GAMES.md): you stand on a plank across the middle of the box and his crew board
 ## it from the ends, one at a time. A crewman walks up to you and, next to you, winds up for a moment and shoves you a square
 ## along the plank. Press toward one next to you first and you shove him: a square back, and he is stunned a while. Press toward
 ## empty plank and you step. A crewman shoved off the end of the plank: something done right. You off the end (shoved or

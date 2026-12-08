@@ -1,4 +1,4 @@
-## Keyring (the pickpocket's game, docs/MONSTER_GAMES.md): a lock with a keyhole of a certain shape, its teeth long and short, and
+## Keyring (the pickpocket's game, docs/GAMES.md): a lock with a keyhole of a certain shape, its teeth long and short, and
 ## a ring of keys hanging below it. Point at a key (left and right) and try it (up): the key whose teeth are the keyhole's turns
 ## the lock (something done right) and another lock is put up; any other jams (a hit). Too long over it and the lock sounds the
 ## alarm: a hit too. The third lock lost ends it. A higher level has more keys, more teeth, and keys that differ from the right

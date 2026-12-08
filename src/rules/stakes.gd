@@ -1,6 +1,8 @@
-## The mini-games (#320): which one a fight's turn brings, and how much it asks. Every `every`th attack of a fight is a
-## mini-game instead of the monster's own attack (data/minigames.json); the games themselves are in rules/minigames/, played
-## in the dodge box by rules/dodge_run.gd.
+## The games (#320, docs/GAMES.md): which one a fight's turn brings, and how much it asks. Every game is a row of one table,
+## data/minigames.json `games`, and played in the dodge box by rules/dodge_run.gd (rules in rules/minigames/). A row with a
+## `monster` is that kind's own: it comes on the kind's own turns (rules/attacks.gd, data/kinds.json `attacks`). The rest are
+## shared: every `every`th turn of a fight brings one of them instead (`turn`, `pick`). Every game is played the same way: a
+## card, a level, stars, a stand in the test room.
 ##
 ## A mini-game has a level, 1 to 5, and the level is the sum of where you are and what you have done:
 ##   the floor      half a level a floor down
@@ -38,26 +40,20 @@ static func is_mini(genre: String) -> bool:
 
 ## A game's line in the table: {id, from, tone, kind} (a monster's game has `monster` instead of `from`), or {}.
 static func game(id: String) -> Dictionary:
-	for g in table().games + table().get("monster_games", []):
+	for g in table().games:
 		if g.id == id:
 			return g
 	return {}
 
 
-## The monsters' own games (docs/MONSTER_GAMES.md): three for each kind, the second to fourth of its four attacks (data/kinds.json
-## `attacks`). They are played like the mini-games (a level, a card, a first-time lesson, `learn`), but only by their monster,
-## never picked for a mini-game's turn.
-static func monster_ids() -> Array:
-	return table().get("monster_games", []).map(func(g): return str(g.id))
+## The games a shared turn may bring: those no kind owns.
+static func shared() -> Array:
+	return table().games.filter(func(g): return str(g.get("monster", "")) == "")
 
 
-static func is_monster_game(genre: String) -> bool:
-	return monster_ids().has(genre)
-
-
-## A mini-game or a monster's game: anything played for a level.
-static func is_game(genre: String) -> bool:
-	return is_mini(genre) or is_monster_game(genre)
+## The kind whose own game `genre` is (it comes on that kind's own turns), or "" for a shared one.
+static func owner(genre: String) -> String:
+	return str(game(genre).get("monster", ""))
 
 
 ## Whether `m`'s next attack is a mini-game: the second of every `every`.
@@ -72,7 +68,7 @@ static func turn(m) -> bool:
 static func pick(state, m) -> String:
 	var depth: int = maxi(1, state.depth)
 	var last: String = state.mini_played.back() if not state.mini_played.is_empty() else ""
-	var pool: Array = table().games.filter(func(g): return int(g.from) <= depth and g.id != last)
+	var pool: Array = shared().filter(func(g): return int(g.from) <= depth and g.id != last)
 	if pool.is_empty():
 		return str(table().games[0].id)
 	var wanted := tone(state, m)

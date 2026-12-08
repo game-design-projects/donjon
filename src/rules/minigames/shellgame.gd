@@ -1,4 +1,4 @@
-## Shell game (the bandit's trump, docs/MONSTER_GAMES.md): cups stand in a row across the middle of the box. One is lifted to show
+## Shell game (the bandit's trump, docs/GAMES.md): cups stand in a row across the middle of the box. One is lifted to show
 ## the coin under it, and set down; then the bandit swaps them round, two at a time, a swap after another. When they stop, a hand
 ## points at the middle cup: left and right move it, up or down lifts the cup it points at. The coin: something done right.
 ## An empty cup: a hit. Waiting too long to choose: a hit too. Then another round. A higher level has more cups (three, four,

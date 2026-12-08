@@ -1,4 +1,4 @@
-## Pile-up (the brood mother's game, docs/MONSTER_GAMES.md): her babies are piled on the first of three beds, the biggest at the
+## Pile-up (the brood mother's game, docs/GAMES.md): her babies are piled on the first of three beds, the biggest at the
 ## bottom, and have to be moved to the last, one at a time, never a big one on a small one. Left and right take your hands from
 ## bed to bed (with a baby in them, it goes too); down picks up the top baby of the bed you are at, or puts the one you hold
 ## down on it. A big one put on a small one topples the pile (a hit), and it is piled up again. All on the last bed: something

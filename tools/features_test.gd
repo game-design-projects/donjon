@@ -461,7 +461,7 @@ func _nerve() -> void:
 	var heard := []
 	flow.happened.connect(func(name, data): if name in ["nerve", "strike"]: heard.append([name, data]))
 	s.rotate_mini_games = false # the rock's own stomps every turn: a mini-game opens on its card, when no key counts yet
-	s.attack_pick = "1" # and its signature every turn: its own games (docs/MONSTER_GAMES.md) open on a card too
+	s.attack_pick = "1" # and its signature every turn: its own games (docs/GAMES.md) open on a card too
 	m.max_hp = 200
 	m.hp = 200
 	_check(s.nerve == 0 and s.viewing("nerve"), "a fight starts with none")
@@ -2323,8 +2323,12 @@ func _test_room_stands() -> void:
 	var room = TestRoom.make(Rng.new(5))
 	var games: Array = room.stands.filter(func(st): return st.kind == "game")
 	var posts: Array = room.stands.filter(func(st): return st.kind == "level")
-	_check(games.map(func(st): return st.game) == Stakes.ids() and games.size() == 16, "a stand for each of the sixteen mini-games, in the table's order (%d)" % games.size())
-	_check(posts.size() == 1 and room.stands.size() == 17, "and one level post")
+	var by_floor: Array = []
+	for row in TestRoom.stand_rows():
+		by_floor.append_array(row)
+	_check(games.map(func(st): return st.game) == by_floor and games.size() == Stakes.ids().size(), "a stand for every game, shared or a kind's own, grouped by floor (%d)" % games.size())
+	_check(by_floor.map(func(id): return int(Stakes.game(id).from)) == by_floor.map(func(id): return int(Stakes.game(id).from)).duplicate().map(func(x): return x) and _sorted(by_floor.map(func(id): return int(Stakes.game(id).from))), "B1F's games first, then each floor's after")
+	_check(posts.size() == 1 and room.stands.size() == Stakes.ids().size() + 1, "and one level post")
 	var cells := {}
 	for st in room.stands:
 		cells[st.cell] = true
@@ -2346,7 +2350,11 @@ func _test_room_stands() -> void:
 	var xs := {}
 	for m in room.monsters:
 		xs[m.cell.x] = true
-	_check(room.wall_tints.size() == 2 * xs.size() and room.monsters.all(func(m): return room.wall_tints.has(m.cell.x) and room.wall_tints.has(m.cell.x + 1)), "each row of monsters is a zone side by side, with its own colour")
+	var stand_xs := {}
+	for st in room.stands:
+		stand_xs[st.cell.x] = true
+	_check(room.wall_tints.size() == 2 * (xs.size() + stand_xs.size()) and room.monsters.all(func(m): return room.wall_tints.has(m.cell.x) and room.wall_tints.has(m.cell.x + 1)), "each row of monsters is a zone side by side, with its own colour")
+	_check(room.stands.all(func(st): return st.kind == "level" or room.wall_tints.get(st.cell.x) == TestRoom.wall_color(int(Stakes.game(str(st.game)).from) - 1)), "and each row of stands wears its games' floor's colour")
 	var tagged := func(id: String, level: int, seen: bool) -> String: return TestRoom.tag_of({"kind": "game", "game": id}, level, {id: true} if seen else {})
 	_check(Stakes.ids().all(func(id): return tagged.call(id, 5, true).begins_with(TestRoom.game_name(id)) and tagged.call(id, 5, true).ends_with("L5")), "a stand's tag is its game's name and its level")
 	_check(Stakes.ids().all(func(id): return tagged.call(id, 2, false).ends_with("TUTORIAL") and tagged.call(id, 6, true).ends_with("TUTORIAL") and not tagged.call(id, 2, true).ends_with("TUTORIAL")), "which says TUTORIAL for a game the room has not shown yet, and while the post is on the tutorial")
@@ -2362,7 +2370,7 @@ func _test_room_stands() -> void:
 	await flow.test_room()
 	var s = flow.state
 	var f = s.floor_map
-	_check(f.stands.size() == 17 and s.room_level == 1, "the flow opens the room with them, set to level 1")
+	_check(f.stands.size() == Stakes.ids().size() + 1 and s.room_level == 1, "the flow opens the room with them, set to level 1")
 	var post: Dictionary = f.stands.filter(func(st): return st.kind == "level")[0]
 	var placed := func(st: Dictionary) -> void:
 		s.cell = st.cell + FloorMap.DIRS[TestRoom.BACK]
@@ -2372,7 +2380,8 @@ func _test_room_stands() -> void:
 	s.cell = Vector2i(f.stands[1].cell.x, f.start.y) # the aisle beside the nearest row, facing across the hall
 	s.facing = TestRoom.FORWARD
 	await flow.press("left")
-	_check(s.lines.size() == 1 and s.lines[0].text == TestRoom.describe_stand(f.stands[1], 1, s.room_seen), "facing a stand, the log says its game and level: %s" % (s.lines[0].text if not s.lines.is_empty() else ""))
+	var faced: Dictionary = f.stand_at(s.cell + FloorMap.DIRS[s.facing])
+	_check(not faced.is_empty() and s.lines.size() == 1 and s.lines[0].text == TestRoom.describe_stand(faced, 1, s.room_seen), "facing a stand, the log says its game and level: %s" % (s.lines[0].text if not s.lines.is_empty() else ""))
 	# the level post: one up each time, and round to 1; it does not move you
 	placed.call(post)
 	var levels := []
@@ -5199,3 +5208,11 @@ func _cold_halls() -> void:
 	await flow.go("wait", {"pressure": 1.0})
 	await flow.go("dodge", {"pressure": 1.0})
 	_check(s.dodge != null and s.dodge.elite_damage == int(last.damage), "and a fight in them hits harder (%s, %s)" % [str(s.dodge.elite_damage) if s.dodge != null else "no dodge", s.stage])
+
+
+## Whether `xs` never goes down.
+func _sorted(xs: Array) -> bool:
+	for i in range(1, xs.size()):
+		if xs[i] < xs[i - 1]:
+			return false
+	return true

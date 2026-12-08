@@ -1,7 +1,12 @@
-# Monster games
+# Games, and the monsters that bring them
+
+Every game is a row of one table, `data/minigames.json` `games`, and is played one way: its rule in `src/rules/minigames/`, its
+picture in `src/view/minis/`, its bot in `src/rules/mini_bots/`, a WATCH / PLAY card, a level from 1 to 5 (`rules/stakes.gd`),
+stars for doing it right, and a stand in the test room. Some are shared, and a fight's shared turns bring them; the rest each
+belong to one kind of monster (`monster` in the row), which brings them on its own turns.
 
 Every kind of monster (`data/kinds.json`, five to a floor) fights with four things: its **signature attack**, the dodge it always
-had and keeps as it is, and **three games of its own**. A game is not a pattern of lit squares: like the mini-games it has its own
+had and keeps as it is, and **three games of its own**. A game is not a pattern of lit squares: it has its own
 rule, its own picture (`src/view/minis/<id>.gd`), its own keys where it needs them (`static func key`), its own bot
 (`src/rules/mini_bots/<id>.gd`) and a scripted demo for its WATCH / PLAY card (one or two right moves, then one mistake and what
 it costs). It is played with the arrows only, lasts about as long as a mini-game (5 to 9 s), costs a few hits at most when played
@@ -13,23 +18,14 @@ nature or its `note`. The check table at the end lists every verb once.
 Banned for every new game: rhythm (anything judged against a beat) and arrow prompts (press the arrow shown, in time, in order, or
 repeat a sequence).
 
-## Which one a monster uses
+## Which game comes
 
-`attacks` in a kind's line lists its four: the signature first, its trump (the fourth) last.
+**Which game comes.** Every game is a row of one table (`data/minigames.json` `games`); a row with a `monster` is that kind's own, the others are shared. A fight's turns take turns: every second turn is a shared game, chosen among those this floor has reached, the run's least played first and never the one just played (leaning to a game to play with a monster that likes you, a test from one that is angry). Every other turn is the monster's own, from its four (`data/kinds.json` `attacks`): its signature attack, then its first game, then its second, then round those three; its third game, its trump, comes the first own turn it fights at half its health or less, and is in the round from then on (a friendly monster holds its trump back, and a clan's elite brings it out on its fourth own turn whatever its health). A champion's own turns go round its floor's signatures, then its own attack, then its floor's trumps. In the test room a monster goes round all four, and every game has a stand; `attack=N` makes every turn a monster's Nth, and `mini=<id>` makes every shared turn that game.
 
-| When | What it fights with |
-| --- | --- |
-| Its own turns (the turns that are not a mini-game's, `Stakes.turn`), first three | The signature, then the second, then the third: each is met once, in a fixed order |
-| The first own turn it is at half health or less | Its trump (a friendly one holds it back; a clan's elite brings it out as its fourth turn anyway) |
-| After that | Round the ones it has shown, never the same twice running |
-| A champion | Its floor's signatures, then its own (`also`), then its floor's trumps, one a turn |
-| Test room | Round all four in order; `meet=<kind> attack=<n>` (or `attack=<id>`) plays that one every turn |
+The monster's `cornered` turn is saved; an old save's monster has its kind's four. The rule is in `rules/attacks.gd` and
+`rules/stakes.gd`.
 
-A monster game is played like a mini-game: `Stakes.level` sets its level, the first time a player meets it it is taught (the card's
-WATCH, then PLAY), and its result moves `mini_skill`. The monster's `cornered` turn is saved; an old save's monster has its kind's
-four.
-
-## The 16 mini-games, audited by what you do
+## The 16 shared games, audited by what you do
 
 | Mini-game | What you actually do | Verb | Verdict |
 | --- | --- | --- | --- |
@@ -90,7 +86,7 @@ So DRUMS stays, the only rhythm game, and plays to that music:
 
 So five mini-games are replaced, not six.
 
-## The 75 monster games
+## Every kind's own games (75)
 
 ### No numbers, no colours to tell apart, short enough for a turn
 

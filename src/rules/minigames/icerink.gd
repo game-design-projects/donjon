@@ -1,4 +1,4 @@
-## Ice rink (a mini-game, docs/MONSTER_GAMES.md): the box is ice. Every step slides you on until a rock or the edge stops you, and a
+## Ice rink (a mini-game, docs/GAMES.md): the box is ice. Every step slides you on until a rock or the edge stops you, and a
 ## star lies somewhere on the ice: slide over it and you take it (something done right), and the next star glints. It melts if
 ## left too long: a hit, and a new one. From level 3 there is thin ice: stop on it and it cracks under you (a hit, and you climb
 ## out where the slide began); sliding over it is safe. The third hit ends it. A higher level has more rocks and thin ice, a star

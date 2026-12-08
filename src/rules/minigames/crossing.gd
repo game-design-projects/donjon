@@ -1,4 +1,4 @@
-## Crossing (the lookout's game, docs/MONSTER_GAMES.md): the yard has bolts flying along its rows, some one way and some the other,
+## Crossing (the lookout's game, docs/GAMES.md): the yard has bolts flying along its rows, some one way and some the other,
 ## each row at its own pace; you start at the foot and the far bank is at the top. Cross it: a bolt that meets you throws you back
 ## to the start (a hit); the far bank is something done right, and you are back at the start for another go. The rows with no bolts
 ## are somewhere to wait. The third time hit ends it. A higher level has more rows with bolts, more bolts in a row, and quicker ones.

@@ -1,4 +1,4 @@
-## Slime trail (the slime's trump, docs/MONSTER_GAMES.md): you are slime now, and every square you walk on is wet with you. A wet
+## Slime trail (the slime's trump, docs/GAMES.md): you are slime now, and every square you walk on is wet with you. A wet
 ## square dries after a while, and stepping back onto one still wet slips you (a hit). Have every square of the patch wet at once: the patch shines (something done right) and dries
 ## for the next go. A patch never covered by the time it is over costs a hit. So walk it in an order that never leaves you
 ## going back over dry ground: up one line and down the next. A higher level has a bigger patch, drying quicker, and from level

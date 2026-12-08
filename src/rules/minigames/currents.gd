@@ -1,4 +1,4 @@
-## Currents (the tide's trump, docs/MONSTER_GAMES.md): you swim from the bottom of the box to the shore along its top. Rivers run
+## Currents (the tide's trump, docs/GAMES.md): you swim from the bottom of the box to the shore along its top. Rivers run
 ## along some rows and columns of the water, and a step that ends in one is carried one square further the way it flows (only
 ## the one, a river does not carry you on into the next). A whirlpool takes you if you step into it or are carried into it (a
 ## hit, and you are back at the start). The shore, in the top row: something done right, and the tide lays the rivers out

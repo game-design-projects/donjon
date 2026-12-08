@@ -1,4 +1,4 @@
-## Barricade (the spitter's trump, docs/MONSTER_GAMES.md): crates stand in a row across the box (row 5), and the spitter hangs a
+## Barricade (the spitter's trump, docs/GAMES.md): crates stand in a row across the box (row 5), and the spitter hangs a
 ## glob over a lane at the top: it will come down that lane, and a lane with a crate in it stops it (the crate is eaten: something
 ## done right, and another crate is put down somewhere else). A lane without one lets it through to the floor: a hit. You walk the
 ## box and push a crate along its row by walking into it from the side (it moves a square; it can't be pushed into another crate

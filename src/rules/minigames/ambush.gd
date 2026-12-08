@@ -1,4 +1,4 @@
-## Ambush (the adder's trump, docs/MONSTER_GAMES.md): you are the adder, lying coiled in the middle of a row of long grass, and mice
+## Ambush (the adder's trump, docs/GAMES.md): you are the adder, lying coiled in the middle of a row of long grass, and mice
 ## run along the row toward you from one side or the other, in the open at first and then behind the grass where they can't
 ## be seen (the grass only rustles, a moment after). Strike (left or right, the side it comes from) as it reaches you: a mouse
 ## within the margin of you when you strike is caught (something done right). A strike at nothing leaves you winded a moment (no

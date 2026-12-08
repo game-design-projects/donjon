@@ -1,4 +1,4 @@
-## Rune (the golem's game, docs/MONSTER_GAMES.md): a glyph is cut in the stone and you are to walk it, from the square you stand
+## Rune (the golem's game, docs/GAMES.md): a glyph is cut in the stone and you are to walk it, from the square you stand
 ## on to its end, line by line. Only the line you are on shows, glowing, and the squares you have walked; the next line lights as
 ## you reach the corner. Step along it (and back along it, if you like); step anywhere else and the rune bites (a hit) and you are
 ## back where the line began. A line that has glowed too long without you reaching its end goes dark (a hit, the same). The end of

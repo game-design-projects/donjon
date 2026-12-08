@@ -1,4 +1,4 @@
-## Mongoose (the cobra's trump, docs/MONSTER_GAMES.md): you are the mongoose, in the box under the cobra, which hangs from the top row. It
+## Mongoose (the cobra's trump, docs/GAMES.md): you are the mongoose, in the box under the cobra, which hangs from the top row. It
 ## follows you along above, rears, and strikes straight down its column at the first thing there: a rock (it hits its head: stunned
 ## a while) or you (a hit). Stand behind a rock when it strikes, then, while it reels, bite its head (walk onto it): something done
 ## right. Then the rocks are rolled elsewhere. Fewer rocks, a shorter rear and a shorter stun at a higher level.

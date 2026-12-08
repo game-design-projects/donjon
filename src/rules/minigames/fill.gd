@@ -1,4 +1,4 @@
-## Fill (the spitter's game, docs/MONSTER_GAMES.md): the spitter's spout spits a steady stream down one lane, and you hold a jar
+## Fill (the spitter's game, docs/GAMES.md): the spitter's spout spits a steady stream down one lane, and you hold a jar
 ## under it along the foot of the box (left and right move you). The jar fills while it is under the stream and has a line on
 ## its side: step out from under it at the line, not before it (the jar is emptied, nothing gained) and not over it (it spills:
 ## a hit). Pulled away at the line: something done right; the spout then moves to another lane and you follow it. A higher level

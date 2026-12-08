@@ -380,7 +380,7 @@ static func from_dict(d: Dictionary):
 	var skill_range: Dictionary = Stakes.table().level.skill
 	s.mini_skill = clampf(float(d.miniSkill), float(skill_range.least), float(skill_range.most)) if SaveCheck.is_num(d.get("miniSkill")) else 0.0
 	for id in (d.get("miniPlayed", []) if d.get("miniPlayed") is Array else []).slice(-Stakes.PLAYED_MAX):
-		if id is String and Stakes.is_game(id):
+		if id is String and Stakes.is_mini(id):
 			s.mini_played.append(id)
 	for id in d.get("skills", []) if d.get("skills") is Array else []:
 		Skills.learn(s.skills, str(id))

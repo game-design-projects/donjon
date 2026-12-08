@@ -1,4 +1,4 @@
-## Antidote (the cobra's game, docs/MONSTER_GAMES.md): herbs of four shapes grow about the box, and the recipe is in the top row: the herbs
+## Antidote (the cobra's game, docs/GAMES.md): herbs of four shapes grow about the box, and the recipe is in the top row: the herbs
 ## it wants, in order. Walk onto the one it wants next and you gather it; onto any other and it stings (a hit; it stays where it grows).
 ## The whole recipe in order: something done right, and another recipe is laid. Out of time: a hit. Longer recipes, and more herbs
 ## that are not wanted, at a higher level.

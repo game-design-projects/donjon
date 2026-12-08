@@ -1,4 +1,4 @@
-## Switchyard (the boulder's trump, docs/MONSTER_GAMES.md): boulders wait at the top of the box, each over a track that runs down. A track runs
+## Switchyard (the boulder's trump, docs/GAMES.md): boulders wait at the top of the box, each over a track that runs down. A track runs
 ## straight down until it meets a switch, which sends it a square to the left or the right (a small mark shows which) and on down.
 ## Holes wait at the foot, each as big as one boulder. Walk onto a switch to throw it. When every boulder is on a track to a hole its own
 ## size (no two to one) and you stand still a moment, or when the fuse is out, they roll: all in their holes is something done

@@ -1,4 +1,4 @@
-## The 7x7 box as the monster games' rules and bots walk it: which squares are free, and the first key of a shortest walk round
+## The 7x7 box as the games' rules and bots walk it: which squares are free, and the first key of a shortest walk round
 ## whatever is in the way. Cells are Vector2i; a set of cells is a Dictionary with the cells as keys.
 extends RefCounted
 

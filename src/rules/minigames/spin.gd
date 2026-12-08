@@ -1,4 +1,4 @@
-## Spin (the hypnocoil's game, docs/MONSTER_GAMES.md): reach the goal across a floor with holes in it, but the keys turn: every
+## Spin (the hypnocoil's game, docs/GAMES.md): reach the goal across a floor with holes in it, but the keys turn: every
 ## few steps they swing a quarter turn round, so that the key that took you up now takes you right, then down, then left. The
 ## dial in the corner of the box shows where the up key goes right now, and a pip for each step left before it turns again.
 ## Into a hole is a hit and back to the start; so is running out of time, and the third ends it. The goal: something done right,

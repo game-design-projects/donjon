@@ -1,4 +1,4 @@
-## Roundup (the splitter's game, docs/MONSTER_GAMES.md): little blobs stand about the box and a pen (a fence round three squares of
+## Roundup (the splitter's game, docs/GAMES.md): little blobs stand about the box and a pen (a fence round three squares of
 ## the top row) waits at the top. A little one runs from you: each time you step, every one within two squares of you hops a
 ## square away (along the longer way between you, round whatever is in the road). A little one that hops into the pen stays
 ## there. All of them in: something done right, and another lot is let out. Out of time with some still loose: a hit, and they are

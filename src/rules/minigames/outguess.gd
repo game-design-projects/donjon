@@ -1,4 +1,4 @@
-## Outguess (the twinhead's game, docs/MONSTER_GAMES.md): its two heads bite at you by habit, one or the other in a pattern that
+## Outguess (the twinhead's game, docs/GAMES.md): its two heads bite at you by habit, one or the other in a pattern that
 ## goes round: left, left, right, left, left, right... First they bite the air, harmless, for a round and a half, so you can see
 ## the habit; then the same pattern goes on for real. You hold a guard to the left or the right (the arrows put it there, and it
 ## stays). A real bite on the side you guard: something done right. On the other: a hit. The third miss ends it. A higher level

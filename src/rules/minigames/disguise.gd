@@ -1,4 +1,4 @@
-## Disguise (the pickpocket's trump, docs/MONSTER_GAMES.md): you stand in a crowd (a row of figures) as one of them, and a guard's
+## Disguise (the pickpocket's trump, docs/GAMES.md): you stand in a crowd (a row of figures) as one of them, and a guard's
 ## eye sweeps across it from the far side. The crowd wears hats of a few shapes; when the eye reaches you, your hat must be
 ## the shape of those either side of you. Up and down change your hat; left and right move you along the crowd. Matching when it
 ## reaches you: something done right; not: caught (a hit). Where the two beside you wear different hats (the edge between two

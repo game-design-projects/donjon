@@ -1,4 +1,4 @@
-## More or less (the splitter's trump, docs/MONSTER_GAMES.md): two heaps of blobs flash on the two sides of the box and go. You
+## More or less (the splitter's trump, docs/GAMES.md): two heaps of blobs flash on the two sides of the box and go. You
 ## stand between them at the foot: step to the side of the bigger heap. Right: something done right. The smaller one, or too
 ## slow to choose: a hit. Then two more heaps. A higher level has heaps closer in size, a shorter flash and less time to choose.
 ## Nothing is counted aloud: a heap is a pile you see the height of.

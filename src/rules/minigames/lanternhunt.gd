@@ -1,4 +1,4 @@
-## Lantern hunt (the snake's trump, docs/MONSTER_GAMES.md): the box is dark but for the little light of your lantern, which
+## Lantern hunt (the snake's trump, docs/GAMES.md): the box is dark but for the little light of your lantern, which
 ## shows the squares near you. Eggs lie somewhere in the dark; walk onto one to take it (something done right). Squares your
 ## light has passed over stay faintly marked, so you can tell where you have looked. The oil lasts only so long from one egg to
 ## the next: run dry and the lantern gutters, and something in the dark bites (a hit). Time up with fewer found than asked: a hit.

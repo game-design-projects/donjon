@@ -600,7 +600,9 @@ func _finish_attack(flow) -> void:
 			flow.clock = run.watch_from + run.watch_guard + 1
 			await flow.tick(flow.clock)
 			await flow.press("confirm")
-		await flow.tick(flow.state.dodge.end_t + 1)
+			await flow.tick(maxf(flow.clock, flow.state.dodge.t0) + 16) # the game begins, and says how long it lasts
+		if flow.state.dodge != null:
+			await flow.tick(flow.state.dodge.end_t + 1)
 
 func _demo() -> void:
 	for enabled in [true, false]:

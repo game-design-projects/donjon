@@ -1,4 +1,4 @@
-## Dam (the ooze's game, docs/MONSTER_GAMES.md): the ooze sits in a pocket of the box's corner and spreads a square at a time, to
+## Dam (the ooze's game, docs/GAMES.md): the ooze sits in a pocket of the box's corner and spreads a square at a time, to
 ## every square beside it. Where you walk you leave a wall (and the square you stand on is one too): wall it in before it gets
 ## out. When it can spread no more it dries (something done right), and another ooze oozes in a new pocket. It out of its pocket:
 ## a hit, and another ooze; the third leak ends it. A higher level has a bigger pocket to wall and an ooze that spreads quicker.

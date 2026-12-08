@@ -1,4 +1,4 @@
-## Swap three (the gumdrop's game, docs/MONSTER_GAMES.md): a tray of sweets, five by five, each of a shape (round, square,
+## Swap three (the gumdrop's game, docs/GAMES.md): a tray of sweets, five by five, each of a shape (round, square,
 ## three-cornered; a fourth, a diamond, from level 3). You stand on one. An arrow pushes your sweet into the next one's place
 ## and theirs into yours, if that lines up three or more of a shape; they pop (something done right), the sweets above drop
 ## into the gap and new ones fall in from the top. A push that lines nothing up only walks you onto that sweet. Too long without

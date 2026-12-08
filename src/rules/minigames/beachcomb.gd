@@ -1,4 +1,4 @@
-## Beachcomb (the tide's game, docs/MONSTER_GAMES.md): the sea comes in from the right and goes out again, over and over, and
+## Beachcomb (the tide's game, docs/GAMES.md): the sea comes in from the right and goes out again, over and over, and
 ## shells lie on the sand it leaves. You start on the dry strip at the left. Step onto a shell to pick it up; take what you
 ## carry back onto the strip and it is kept (something done right, a shell at a time). The sea takes what you carry and throws
 ## you back on the strip if it reaches your square (a hit), and you may not wade into it. A higher level has the sea out for

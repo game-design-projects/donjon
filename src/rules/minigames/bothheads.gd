@@ -1,4 +1,4 @@
-## Both heads (the twinhead's game, docs/MONSTER_GAMES.md): you are its two heads, on one neck. One key moves both, mirrored: the
+## Both heads (the twinhead's game, docs/GAMES.md): you are its two heads, on one neck. One key moves both, mirrored: the
 ## left head goes the way you press, the right head the other way across (up and down are the same for both). A head that runs
 ## into a wall or the edge stays where it is while the other goes on, which is how you bring them to rest. Two lanterns burn on
 ## the floor: put one head on each (either way round) and the fire is carried: something done right, and a new floor is laid.

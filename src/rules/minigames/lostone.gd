@@ -1,4 +1,4 @@
-## Lost one (the brood mother's trump, docs/MONSTER_GAMES.md): a baby is lost in a maze of rock and you go in from the door at its
+## Lost one (the brood mother's trump, docs/GAMES.md): a baby is lost in a maze of rock and you go in from the door at its
 ## corner to find it. Step onto it and it follows you, a square behind; bring it out of the door (something done right) and she
 ## lays out another maze. You unwind a thread as you go, a square a step, there and back: run it out and it snaps (a hit), you
 ## are back at the door and the thread is whole again; the third snap ends it. A higher level has a bigger maze, a baby further in

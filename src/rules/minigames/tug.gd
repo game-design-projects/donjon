@@ -1,4 +1,4 @@
-## Tug (the cobra's game, docs/MONSTER_GAMES.md): you and the cobra hold the two ends of a rope. It goes slack and taut by turns, and
+## Tug (the cobra's game, docs/GAMES.md): you and the cobra hold the two ends of a rope. It goes slack and taut by turns, and
 ## you see it in the rope: it straightens a moment before it tightens. Any arrow is a pull. A pull while the rope is slack takes some
 ## in; enough of them hauls the cobra in (something done right). A pull while it is taut drags you across the floor (a hit, and
 ## some of what you hauled is lost); the third drag ends it. Not hauled in by the end: a hit. A higher level slackens for less
