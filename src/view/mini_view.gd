@@ -50,6 +50,7 @@ const VIEWS := {
 	"swapthree": preload("res://src/view/minis/swapthree.gd"),
 	"gumballs": preload("res://src/view/minis/gumballs.gd"),
 	"ricochet": preload("res://src/view/minis/ricochet.gd"),
+	"getaway": preload("res://src/view/minis/getaway.gd"),
 }
 
 
