@@ -735,10 +735,18 @@ func _show_opening(state, now: float) -> void:
 
 ## A fight tried again has a fresh monster in the list (Encounter.retry_fight): the one it replaced must not go on standing there.
 func _drop_the_replaced(f) -> void:
-	if _models.keys().all(func(m): return f.monsters.has(m)):
+	var present := {} # one pass over the floor's monsters, not a search of them for each model, every frame
+	for m in f.monsters:
+		present[m] = true
+	var stale := false
+	for m in _models:
+		if not present.has(m):
+			stale = true
+			break
+	if not stale:
 		return
 	for m in _models.keys():
-		if not f.monsters.has(m):
+		if not present.has(m):
 			_models[m].queue_free()
 			_tags[m].queue_free()
 			_models.erase(m)
