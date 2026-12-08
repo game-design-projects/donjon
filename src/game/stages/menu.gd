@@ -56,7 +56,7 @@ func enter(flow, _args: Dictionary) -> void:
 	if nerve > 0: # as the strike bar does: nothing to say, and nothing to spend, while you hold none
 		# No SPARE odds for a clan that takes no mercy: SPARE is greyed out, and the nerve goes on the hit alone.
 		var spare_said := "" if enraged else "; SPARE %s" % Combat.chance_label(spare_odds)
-		s.menu[FIGHT].sub += " · NERVE %d/%d: +%d ON HIT%s" % [nerve, Combat.NERVE_MAX, Combat.nerve_damage(nerve), spare_said]
+		s.menu[FIGHT].sub += " · STARS %d/%d: +%d ON HIT%s" % [nerve, Combat.NERVE_MAX, Combat.nerve_damage(nerve), spare_said]
 	s.hint = "ARROWS / WASD CHOOSE · ENTER PICK · 1-%d · I INFO" % s.menu.size()
 
 
@@ -125,12 +125,12 @@ func _spare(flow) -> void:
 	var guaranteed: bool = Social.promised(m)
 	var spent := 0
 	if not guaranteed and odds < 1.0:
-		spent = flow.encounter.spend_nerve()
+		spent = flow.encounter.spend_nerve("spare")
 		odds = minf(1.0, odds + Combat.nerve_mercy(spent)) # it saw you stand your ground
 	if guaranteed:
 		odds = 1.0
 	if spent > 0:
-		s.add_chat("YOU", "Spent %d Nerve: SPARE chance %s → %s." % [spent, Combat.chance_label(before), Combat.chance_label(odds)])
+		s.add_chat("YOU", "Spent %d star%s: SPARE chance %s → %s." % [spent, "" if spent == 1 else "s", Combat.chance_label(before), Combat.chance_label(odds)])
 	var accepted := Odds.succeeds(flow.dice, odds)
 	s.mind_rows = [{"id": "mercy", "label": "WILL IT ACCEPT MERCY?", "answer": odds, "picked": accepted}]
 	if accepted:

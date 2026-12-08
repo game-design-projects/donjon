@@ -45,9 +45,11 @@ const GUARD_FROM_ALLIES := 2 # this many allies take a point off every hit
 const DODGE_DAMAGE := 3
 const DODGE_DAMAGE_BOSS := 4
 
-# Nerve: what holding your ground in the dodge box is worth to your next move. A point for a dodge with no hit in it, and one
-# for every close call: stepping off a square in its last moments before it lands. A strike that lands or a SPARE spends it all.
+# Nerve, shown as stars in the star slot (view/overlay.gd): the one reward of the dodge box. A star caught in a mini-game is one,
+# a dodge with no hit in it is one, and so is every close call (stepping off a square in its last moments before it lands). A
+# hit shakes one out. A strike that lands or a SPARE spends them all. A star is only that: it heals nothing.
 const NERVE_MAX := 5
+const STAR_FLIGHT_MS := 280.0 # how long a star takes to fly into the slot, or out of it into a strike: the strike's picture and sound wait this long
 const NERVE_WINDOW_MS := 300.0 # stepping off a square this close to its landing is a close call
 const NERVE_DAMAGE := 2 # what each point adds to a strike that lands
 const NERVE_MERCY := 0.08 # and to the odds of a SPARE

@@ -96,7 +96,7 @@ var foe # Monster, or null when not in a fight
 var dodge # DodgeRun while the stage is "dodge"
 var bar = null # {t0, dur} while the strike bar sweeps
 var skill_fight = null # this fight's energy, cooldowns, block and bruises (Skills.new_fight), with the feature skill-combat; null without it
-var nerve := 0 # what holding your ground in the dodge box has earned this fight, 0..Combat.NERVE_MAX: the next strike that lands or SPARE spends it (the feature nerve)
+var nerve := 0 # the stars in the slot, earned in the dodge box this fight, 0..Combat.NERVE_MAX: the next strike that lands or SPARE spends them all (the feature nerve)
 var second_wind_used := false # the keepsake second wind has kept you standing once this fight
 var keepsake_due := "" # the name of a champion just put out of the way, until the fight's end offers its keepsakes
 var struggle := 0.0 # how much the player has been hit lately: the dodge eases off (rules/pace.gd)

@@ -205,9 +205,9 @@ func _slimes() -> void:
 	var nerve_spent := {"value": false}
 	flow.happened.connect(func(name, data): if name == "nerve" and data.get("how", "") == "spent": nerve_spent.value = true)
 	await flow.go("menu")
-	_check(s.menu[2].sub.contains("No Nerve needed"), "guaranteed SPARE announces that Nerve will not be spent")
+	_check(s.menu[2].sub.contains("No stars needed"), "guaranteed SPARE announces that no stars will be spent")
 	await flow.press("3")
-	_check(s.foe.gone == "spared" and s.stage == "ask" and not nerve_spent.value, "kept promise enables recruitment without spending Nerve")
+	_check(s.foe.gone == "spared" and s.stage == "ask" and not nerve_spent.value, "kept promise enables recruitment without spending stars")
 	flow = await _fresh("slime", ["shy"])
 	s = flow.state
 	await _popup(flow)

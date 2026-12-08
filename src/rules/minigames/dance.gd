@@ -1,5 +1,5 @@
-## Dance: a pad of light moves a step on every beat, with the next one shown a beat ahead. On it when the beat lands, you heal a
-## little (dodge_run.gd sees to it); every fourth beat something stomps as well, so you can't only watch your feet. A higher
+## Dance: a pad of light moves a step on every beat, with the next one shown a beat ahead. On it when the beat lands, you earn a star
+## (dodge_run.gd sees to it); every fourth beat something stomps as well, so you can't only watch your feet. A higher
 ## level quickens the beat and stomps more often: every third beat, then every second. Then the light never steps into a stomp
 ## that lands with it, so the dance can always be kept.
 extends RefCounted

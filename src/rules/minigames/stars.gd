@@ -1,4 +1,4 @@
-## Stars: they fall to be caught, each healing a little (dodge_run.gd sees to the catch); a red splash now and then keeps you moving.
+## Stars: they fall to be caught, each one a star in the slot (dodge_run.gd sees to the catch); a red splash now and then keeps you moving.
 ## A higher level brings them faster and splashes more often, and at the top a second splash with the first, so the way to a
 ## star is not always the straight one.
 extends RefCounted

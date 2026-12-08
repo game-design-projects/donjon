@@ -4,6 +4,7 @@
 ## the effects (and the monsters' voices) or the music alone.
 extends Node
 
+const Combat = preload("res://src/rules/combat.gd")
 const Flags = preload("res://src/utils/flags.gd")
 const Mix = preload("res://src/audio/mix.gd")
 const Music = preload("res://src/audio/music.gd")
@@ -100,6 +101,8 @@ func _on_event(name: String, data: Dictionary) -> void:
 				_music.fight_with(Music.fight_of(_flow.state.foe if _flow != null and _flow.state != null else null)) # its kind's tune, or the champion's
 			_music.set_mode("battle")
 		"strike":
+			if int(data.get("nerve", 0)) > 0 and is_inside_tree(): # the slot's stars fly into it first (view/overlay.gd): the blow sounds when they land
+				await get_tree().create_timer(Combat.STAR_FLIGHT_MS / 1000.0).timeout
 			_sfx.play("crit" if data.crit else "strike")
 		"spared": # the fanfare is for a mercy: a kill has its own sound and no triumph over it (#168)
 			_sfx.play(name)

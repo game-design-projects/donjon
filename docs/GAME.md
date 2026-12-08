@@ -32,8 +32,8 @@ The camera glides from cell to cell, and the automap in the corner learns what t
 | SHARP TOOTH | Every strike of yours that lands does 2 more |
 | STEADY HAND | The perfect mark on the strike bar is twice as wide |
 | THICK HIDE | Every hit in the box costs 1 less (never less than 1) |
-| QUICK FEET | A close call counts from 0.45 seconds out instead of 0.3, so nerve comes easier |
-| DEEP BREATH | Every fight starts with 2 nerve |
+| QUICK FEET | A close call counts from 0.45 seconds out instead of 0.3, so stars come easier |
+| DEEP BREATH | Every fight starts with 2 stars |
 | OPEN HAND | Every monster is 15% likelier to take mercy |
 | LUCKY COIN | Half again as much gold from every purse and chest |
 | SECOND WIND | Once a fight, the hit that would fell you leaves you on 1 HP |
@@ -176,7 +176,7 @@ Every other attack is a mini-game instead of the monster's own attack, and most 
 | Game | Kind | From | What you do |
 | --- | --- | --- | --- |
 | WALLS | Dodge | B1F | Walls fly in; be at the gap when one reaches you |
-| STARS | Catch | B1F | Catch the stars, each a prize; keep off the red |
+| STARS | Catch | B1F | Catch the stars, each one a star for the slot; keep off the red |
 | DANCE | Rhythm | B1F | Be on the light when the beat lands |
 | DRUMS | Rhythm | B1F | Four lanes, one an arrow: press each as its note crosses the line |
 | SHIELD | Block | B1F | You stand still and turn a shield to meet each bolt; a hollow bolt swaps sides on its way in |
@@ -207,13 +207,13 @@ Every other attack is a mini-game instead of the monster's own attack, and most 
 
 A mini-game also runs at the dodge's own pace, so a friendly monster, friends at your side and hits taken lately slow it as they slow any attack.
 
-**What it pays.** Something done right (a star caught, a bolt met, a note struck) counts toward a prize, and a prize heals 1. A clan that likes you plays for more: each prize heals 2 from a FRIENDLY or TRUSTED clan and 3 from a DEVOTED one. So kindness is paid in health and cruelty in harder games. A mini-game left unplayed is not a clean dodge: it earns no nerve and teaches your hands nothing.
+**What it pays: stars, and only stars.** Something done right (a star caught, a bolt met, a note struck; every few of them in the games that count) is a star in the star slot, down the picture's right edge: five sockets, filled from the bottom. A star that is earned flies from where you earned it into the slot, and its socket lights when it lands. A star heals nothing. A clan that likes you plays for more: each star counts 2 from a FRIENDLY or TRUSTED clan and 3 from a DEVOTED one. So kindness is paid in stars and cruelty in harder games. A mini-game left unplayed is not a clean dodge: it earns no star and teaches your hands nothing.
 
 You start with 20 HP. A hit costs 3, or 4 from the champion. If you die you can try the fight again at full health.
 
-**Nerve** is what holding your ground earns. A dodge with no hit in it gives a point, and so does every close call: stepping off a square in its last moments before it lands (its outline turns white for the last 0.3 seconds, and a ring flies off you when you make it). You hold up to five, shown as pips beside the dodge box, or under the kind of fight when the box is away, once you hold any; a close call or a clean dodge also says the total it left you with (`CLOSE CALL · NERVE 3/5`). The next FIGHT or HEAVY that lands spends them all for 2 more damage a point, or SPARE spends them for 8% better odds a point; a miss keeps them, and a hit shakes one out of you. A wall's columns count as one thing, so there is one close call in a wall.
+**The star slot** is the one reward of the dodge box, and it holds five. A star comes from a star caught or won in a mini-game, from a dodge with no hit in it, and from every close call: stepping off a square in its last moments before it lands (its outline turns white for the last 0.3 seconds, and a ring flies off you when you make it). A sixth finds the slot full and bounces off it, and the full slot glows. A hit costs health and shakes one star out: it falls out of its socket. What the stars are for shows when they are spent, and there is no text on the picture: choose FIGHT and the strike bar's hit lands and, if it lands, every star in the slot flies into the monster first, for 2 more damage a star, in a bigger burst, a bigger number and a harder shake for each one; a miss keeps them. Choose SPARE and they fly to the monster's mercy gauge, which flashes and rises 8% a star. A SPARE a kept promise already guarantees spends none. The menu's lines say the same in words as a backup (`STARS 3/5: +6 ON HIT`); the first star of a fight also gets a tip. A wall's columns count as one thing, so there is one close call in a wall. Without the feature (`no-nerve`) a star heals 1 instead and there is no slot.
 
-**How it feels shows in its attack.** The word by a monster's name (WARY, ANGRY, AFRAID, FRIENDLY) is read off its meters. A friendly one's attack drops a heart now and then on a square nothing is coming for: catch it and it heals you 1 and pleases the monster, which moves its mercy with no deed of yours. A frightened one falters: one hazard in three never comes, and it breaks off a quarter early. An angry one presses harder, as before.
+**How it feels shows in its attack.** The word by a monster's name (WARY, ANGRY, AFRAID, FRIENDLY) is read off its meters. A friendly one's attack drops a heart now and then on a square nothing is coming for: catch it and it flies to your health bar (a heart is health, a star is for the slot), heals you 1 and pleases the monster, which moves its mercy with no deed of yours. A frightened one falters: one hazard in three never comes, and it breaks off a quarter early. An angry one presses harder, as before.
 
 ## The mind
 
