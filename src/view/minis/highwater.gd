@@ -35,7 +35,7 @@ static func _y(o, height: float) -> float:
 
 static func draw(o, run, accent: Color) -> void:
 	var mem: Dictionary = run.mem
-	if mem.get("peaks", []).is_empty() and mem.phase == "next":
+	if mem.is_empty() or (mem.peaks.is_empty() and mem.phase == "next"):
 		return
 	var now: float = o.clock_ms
 	var cell: float = MiniView.cell_size(o)
