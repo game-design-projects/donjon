@@ -11,6 +11,7 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const DodgeRun = preload("res://src/rules/dodge_run.gd")
 const Flags = preload("res://src/utils/flags.gd")
 const MiniBot = preload("res://src/rules/mini_bot.gd")
+const Stakes = preload("res://src/rules/stakes.gd")
 
 const PRESS_GAP_MS := 90.0
 
@@ -83,12 +84,17 @@ func _mini(flow, id: String, level: int, hit_at: float, heart := false) -> void:
 	await flow.go("wait", {"pressure": 1.0})
 	await _until("dodge")
 	var rule: Dictionary = Content.table("encounter").genres[id]
-	s.dodge = DodgeRun.start(id, 1.0, false, 0, flow.clock, {}, 0.85, {}, "", {"level": level, "why": [], "prize": 0, "lead": 300.0, "tutorial": false})
+	s.dodge = DodgeRun.start(id, 1.0, false, 0, flow.clock, {}, 0.85, {}, "", Stakes.chosen(level))
 	s.hint = "%s · %s" % [rule.get("keys", "ARROWS MOVE"), rule.plain]
 	var run = s.dodge
 	var hit := false
 	var gave := false
 	while s.dodge == run and not run.is_over(flow.clock):
+		if run.watching: # the card waits for a key
+			if run.can_go(flow.clock):
+				await flow.press("confirm")
+			await _hold(0.0)
+			continue
 		if heart and not gave and flow.clock >= run.t0 + 900.0:
 			gave = true
 			var here := Dodge.index(run.soul.x, run.soul.y)
