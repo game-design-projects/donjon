@@ -57,6 +57,8 @@
   {"id": "heave", "monster": "rock", "tone": "test", "kind": "push"},
   {"id": "cairn", "monster": "rock", "tone": "play", "kind": "drop to align"},
   {"id": "lever", "monster": "rock", "tone": "test", "kind": "lever"},
-  {"id": "splitshot", "monster": "splitter", "tone": "play", "kind": "place for a spread"}
+  {"id": "splitshot", "monster": "splitter", "tone": "play", "kind": "place for a spread"},
+  {"id": "roundup", "monster": "splitter", "tone": "play", "kind": "herd"},
+  {"id": "moreless", "monster": "splitter", "tone": "test", "kind": "compare quantities"}
  ]
 }

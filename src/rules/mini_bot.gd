@@ -40,6 +40,8 @@ const BOTS := {
 	"cairn": preload("res://src/rules/mini_bots/cairn.gd"),
 	"lever": preload("res://src/rules/mini_bots/lever.gd"),
 	"splitshot": preload("res://src/rules/mini_bots/splitshot.gd"),
+	"roundup": preload("res://src/rules/mini_bots/roundup.gd"),
+	"moreless": preload("res://src/rules/mini_bots/moreless.gd"),
 }
 
 

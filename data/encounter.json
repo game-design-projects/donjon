@@ -164,6 +164,16 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "moreless": {
+   "name": "MORE OR LESS",
+   "plain": "THE HEAPS FLASH. STEP TO THE BIGGER ONE",
+   "keys": "LEFT / RIGHT STEP"
+  },
+  "roundup": {
+   "name": "ROUNDUP",
+   "plain": "THE LITTLE ONES RUN FROM YOU. DRIVE THEM INTO THE PEN",
+   "keys": "ARROWS MOVE"
+  },
   "splitshot": {
    "name": "SPLIT SHOT",
    "plain": "PLACE THE BLOB SO ITS FOUR PIECES HIT THE TARGETS",
