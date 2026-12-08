@@ -62,6 +62,8 @@
   {"id": "smallest", "monster": "ooze", "tone": "test", "kind": "rank by size"},
   {"id": "safesquare", "monster": "duelist", "tone": "test", "kind": "spatial reasoning"},
   {"id": "footwork", "monster": "duelist", "tone": "test", "kind": "keep spacing"},
-  {"id": "grandtour", "monster": "duelist", "tone": "play", "kind": "plan a route"}
+  {"id": "grandtour", "monster": "duelist", "tone": "play", "kind": "plan a route"},
+  {"id": "mirrors", "monster": "gazer", "tone": "play", "kind": "route a beam"},
+  {"id": "shadowplay", "monster": "gazer", "tone": "play", "kind": "cast a shadow"}
  ]
 }

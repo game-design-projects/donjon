@@ -64,6 +64,8 @@ const VIEWS := {
 	"safesquare": preload("res://src/view/minis/safesquare.gd"),
 	"footwork": preload("res://src/view/minis/footwork.gd"),
 	"grandtour": preload("res://src/view/minis/grandtour.gd"),
+	"mirrors": preload("res://src/view/minis/mirrors.gd"),
+	"shadowplay": preload("res://src/view/minis/shadowplay.gd"),
 }
 
 

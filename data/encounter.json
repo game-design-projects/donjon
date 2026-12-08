@@ -164,6 +164,16 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "shadowplay": {
+   "name": "SHADOW PLAY",
+   "plain": "MOVE THE LAMP SO THE SLEEPER IS IN THE SHADOW",
+   "keys": "ARROWS MOVE THE LAMP"
+  },
+  "mirrors": {
+   "name": "MIRRORS",
+   "plain": "TURN THE MIRRORS SO ITS GAZE HITS THE CRYSTAL",
+   "keys": "ARROWS MOVE; STEP TO TURN"
+  },
   "grandtour": {
    "name": "GRAND TOUR",
    "plain": "SLIDE LIKE A QUEEN: TOUCH EVERY FLAG IN FEW MOVES",
