@@ -164,6 +164,21 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "fold": {
+   "name": "FOLD",
+   "plain": "PICK THE FOLD THAT PUTS THE MARKS ON THE HOLES",
+   "keys": "LEFT / RIGHT PICK, UP FOLDS"
+  },
+  "squeeze": {
+   "name": "SQUEEZE",
+   "plain": "SQUASH OR STRETCH TO FIT THE GAP IN THE WALL",
+   "keys": "LEFT / RIGHT CHANGE SHAPE"
+  },
+  "pack": {
+   "name": "PACK",
+   "plain": "TURN AND SLIDE THE BLOCK TO FILL THE GAP",
+   "keys": "LEFT / RIGHT SLIDE, UP TURNS"
+  },
   "bridge": {
    "name": "BRIDGE",
    "plain": "LAY PLANKS OVER THE CRACKS AND CROSS BEFORE THEY OPEN",

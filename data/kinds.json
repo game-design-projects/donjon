@@ -23,7 +23,7 @@
   "sapper":     {"species": "bandit", "depth": 4, "title": "SAPPER",       "genre": "bombs", "attacks": ["bombs", "defuse", "hotpotato", "minesweep"],     "hp": 26, "color": "#ffa94d", "note": "Leaves bombs that tick down.", "roam": {"kind": "still"}},
   "twinhead":   {"species": "snake",  "depth": 4, "title": "TWINHEAD",     "genre": "twin", "attacks": ["twin", "bothheads", "outguess", "midpoint"],      "hp": 26, "color": "#8be0e8", "note": "Two heads, two lanterns."},
   "quake":      {"species": "rock",   "depth": 4, "title": "QUAKESTONE",   "genre": "quake", "attacks": ["quake", "epicenter", "brace", "bridge"],     "hp": 32, "color": "#d08a5a", "note": "Stomps, and the floor rings out from where it lands."},
-  "crusher":    {"species": "rock",   "depth": 4, "title": "CRUSHER",      "genre": "crush",     "hp": 34, "color": "#9fb7d9", "note": "Closes the walls in on you.", "roam": {"kind": "still"}},
+  "crusher":    {"species": "rock",   "depth": 4, "title": "CRUSHER",      "genre": "crush", "attacks": ["crush", "pack", "squeeze", "fold"],     "hp": 34, "color": "#9fb7d9", "note": "Closes the walls in on you.", "roam": {"kind": "still"}},
 
   "brood":      {"species": "slime",  "depth": 5, "title": "BROOD MOTHER", "genre": "brood",     "hp": 26, "color": "#f7a8ff", "note": "Her babies hop after you.", "roam": {"kind": "still"}},
   "tide":       {"species": "slime",  "depth": 5, "title": "TIDE",         "genre": "tide",      "hp": 24, "color": "#5fc8ff", "note": "Floods the box but for one island.", "roam": {"kind": "drift", "every": 1}},

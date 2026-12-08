@@ -47,7 +47,7 @@ const MOVING_GRACE_MS := 300.0 # a hazard with the rule "moving" spares someone 
 const LEVEL_SPEED := [1.0, 1.0, 1.08, 1.16, 1.24, 1.32]
 ## Mini-games that are not "lit squares hurt, and you can walk off one": the box's own checks of fairness (tools/kinds_test.gd)
 ## don't read them, and each is checked by its own rule (tools/minigames_test.gd).
-const OWN_RULES := ["beats", "bite", "dash", "dig", "echo", "freeze", "guard", "leap", "sigils", "statues", "sway", "volley", "stuck", "merge", "trail", "juggle", "swapthree", "gumballs", "ricochet", "getaway", "shellgame", "home", "charm", "lanternhunt", "heave", "cairn", "lever", "splitshot", "roundup", "moreless", "defuse", "hotpotato", "minesweep", "bothheads", "outguess", "midpoint", "epicenter", "brace", "bridge"]
+const OWN_RULES := ["beats", "bite", "dash", "dig", "echo", "freeze", "guard", "leap", "sigils", "statues", "sway", "volley", "stuck", "merge", "trail", "juggle", "swapthree", "gumballs", "ricochet", "getaway", "shellgame", "home", "charm", "lanternhunt", "heave", "cairn", "lever", "splitshot", "roundup", "moreless", "defuse", "hotpotato", "minesweep", "bothheads", "outguess", "midpoint", "epicenter", "brace", "bridge", "pack", "squeeze", "fold"]
 const AFRAID_DURATION := 0.75 # a frightened monster breaks off early
 const AFRAID_FALTERS := 3 # and one hazard in this many never comes
 const GIFT_FIRST_MS := 900.0 # a friendly monster's first heart
@@ -125,6 +125,9 @@ const MINI_GAMES := {
 	"epicenter": preload("res://src/rules/minigames/epicenter.gd"),
 	"brace": preload("res://src/rules/minigames/brace.gd"),
 	"bridge": preload("res://src/rules/minigames/bridge.gd"),
+	"pack": preload("res://src/rules/minigames/pack.gd"),
+	"squeeze": preload("res://src/rules/minigames/squeeze.gd"),
+	"fold": preload("res://src/rules/minigames/fold.gd"),
 }
 
 var genre := ""

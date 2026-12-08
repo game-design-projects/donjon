@@ -70,6 +70,9 @@ const VIEWS := {
 	"epicenter": preload("res://src/view/minis/epicenter.gd"),
 	"brace": preload("res://src/view/minis/brace.gd"),
 	"bridge": preload("res://src/view/minis/bridge.gd"),
+	"pack": preload("res://src/view/minis/pack.gd"),
+	"squeeze": preload("res://src/view/minis/squeeze.gd"),
+	"fold": preload("res://src/view/minis/fold.gd"),
 }
 
 

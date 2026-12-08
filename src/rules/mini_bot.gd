@@ -51,6 +51,9 @@ const BOTS := {
 	"epicenter": preload("res://src/rules/mini_bots/epicenter.gd"),
 	"brace": preload("res://src/rules/mini_bots/brace.gd"),
 	"bridge": preload("res://src/rules/mini_bots/bridge.gd"),
+	"pack": preload("res://src/rules/mini_bots/pack.gd"),
+	"squeeze": preload("res://src/rules/mini_bots/squeeze.gd"),
+	"fold": preload("res://src/rules/mini_bots/fold.gd"),
 }
 
 

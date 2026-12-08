@@ -68,6 +68,9 @@
   {"id": "midpoint", "monster": "twinhead", "tone": "play", "kind": "bisect"},
   {"id": "epicenter", "monster": "quake", "tone": "test", "kind": "locate a source"},
   {"id": "brace", "monster": "quake", "tone": "play", "kind": "classify"},
-  {"id": "bridge", "monster": "quake", "tone": "play", "kind": "build a path"}
+  {"id": "bridge", "monster": "quake", "tone": "play", "kind": "build a path"},
+  {"id": "pack", "monster": "crusher", "tone": "play", "kind": "pack shapes"},
+  {"id": "squeeze", "monster": "crusher", "tone": "play", "kind": "change shape"},
+  {"id": "fold", "monster": "crusher", "tone": "test", "kind": "fold in your head"}
  ]
 }
