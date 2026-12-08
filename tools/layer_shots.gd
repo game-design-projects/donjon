@@ -27,6 +27,8 @@ func _initialize() -> void:
 	print("monsters: ", f.monsters.map(func(m): return [m.kind, m.cell, m.boss]))
 	await _wait(0.3)
 	var stage = _game._stage
+	for tg in stage._tags.values().slice(0, 2):
+		print("tag priority ", tg.render_priority, " no_depth ", tg.no_depth_test, " alpha_cut ", tg.alpha_cut)
 	for v in [["a_row_from_start", Vector2i(f.start.x, 14), 0], ["b_champions", Vector2i(12, 3), 0], ["c_champions_near", Vector2i(13, 3), 0], ["d_hypno_over_golem", Vector2i(14, 7), 0], ["e_quake_in_the_row", Vector2i(15, 7), 2], ["f_crusher_and_golem", Vector2i(15, 5), 2]]:
 		s.cell = v[1]
 		s.facing = v[2]
