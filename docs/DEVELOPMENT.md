@@ -26,6 +26,7 @@ Every script at the top of `tools/` is named in this doc, one line each, and bot
 | `moods_test` | Seeded dynamic moods, pressure and old-save defaults |
 | `gameplay_test` | Flow, stages, tooltips, mouse and touch input, pad-teleport animation and input lock, views after a new floor or a load |
 | `menu_test` | Menu pages and their keys, the opening film is there and plays |
+| `window_test` | The player's window (fake window, no screen): `Settings.apply()` and the other settings never touch a maximized or full-screen window, only a process's start and the WINDOW setting do; what the player did is kept after they stop and comes back, a kept place off every screen is brought onto one |
 | `saves_test` | Save slots, `nosave`, refusing a bad save |
 | `rules_test` | Strike, odds, dodge cells, word reading, hints |
 | `kinds_test` | Five kinds to a floor and none on two, each clan on every floor, a floor's monsters and champion, warrens, old saves, and every attack: it makes hazards, warns your square 0.3 s ahead, never lights the whole box or walls you in, and is the same attack twice on one seed |

@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
 
+### Fixed
+- The window is the player's: starting a game, the test room, a new scene or a load no longer shrinks a maximized or full-screen window back to 1180x820 (`Settings.apply()` put the window mode back every time); the window's mode, size and place are kept a moment after the player changes them and come back at the next start, on a screen that is there, and only the WINDOW setting moves it.
+
 ### Added
 - The test room lies on its side: you start at its left end facing right, and the mini-game stands, B1F to B5F, the elites and the champions follow one after another along the hall, each zone in its own colour (#341).
 - The test room's walls, floor and ceiling change colour with the floor of the monsters around them (B1F green, B2F cyan, B3F violet, B4F gold, B5F pink, the elites white, the champions red), so you stand "in violet" among B3F's and the colour says which floor a row is from at a glance; the stands and the start keep the usual look (#341).
