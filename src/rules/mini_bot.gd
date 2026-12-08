@@ -30,6 +30,7 @@ const BOTS := {
 	"juggle": preload("res://src/rules/mini_bots/juggle.gd"),
 	"swapthree": preload("res://src/rules/mini_bots/swapthree.gd"),
 	"gumballs": preload("res://src/rules/mini_bots/gumballs.gd"),
+	"ricochet": preload("res://src/rules/mini_bots/ricochet.gd"),
 }
 
 
