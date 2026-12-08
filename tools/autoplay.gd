@@ -222,6 +222,10 @@ func _press_something(flow) -> void:
 			if progress > 0.46 and progress < 0.54:
 				await flow.press("confirm")
 		"dodge":
+			if s.dodge != null and s.dodge.watching: # a mini-game's card waits for a key (#341)
+				if s.dodge.can_go(flow.clock):
+					await flow.press("confirm")
+				return
 			# a mini-game with keys of its own (#320) is played by the one who knows its rule, at a person's fastest
 			var own: bool = s.dodge != null and MiniBot.has(s.dodge.genre)
 			if own and flow.clock - _mini_pressed_at < MINI_PRESS_GAP_MS:

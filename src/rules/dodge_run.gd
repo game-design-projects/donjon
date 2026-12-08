@@ -139,11 +139,13 @@ var begun := false
 var level := 1 # what a mini-game asks, 1..5 (rules/stakes.gd); an attack of a monster's own is 1
 var why: Array = [] # why the level is what it is, in the card's words (Stakes.level)
 var prize := 0 # what each thing caught heals over its usual 1: a clan that likes you plays for more
-var tutorial := false # a first-time player's: slowed (stages/dodge.gd) and nothing in it hurts, while the arrows to press are shown (view/mini_view.gd)
-var cue_key := "" # the arrow shown to a first-time player now, and when it was last asked for (view/mini_view.gd `prompt`)
-var cue_at := -1e9
-var taught := 0 # how many of the arrows shown it has been pressed as asked
-var lead := 0.0 # how long the card that names a mini-game stands before the first thing comes; `t0` is when it goes
+var tutorial := false # a first-time player's: slowed (stages/dodge.gd) and nothing in it hurts; it looks the same as any other go
+var lead := 0.0 # how long the card's screen takes to grow into the box once a key sends it (the card's last moment); `t0` is when it has
+var watching := false # the card is up and waits for a key (#341): nothing comes and nothing is pressed until `go`
+var watch_from := 0.0 # when the card came up
+var watch_guard := 0.0 # keys in the card's first this many ms say nothing (one held or just pressed from before)
+var first_look := false # the first time this game is met: the card takes no key until its demo has played one whole round
+var demo = null # the card's demo (rules/mini_demo.gd), stepped by the dodge stage while the card waits
 var taps := false # a game of presses: a held key says nothing more
 var free := false # the game draws you itself (a shield, a float, a rope): no soul on a square
 var hearts := true # whether a friendly foe's hearts can be dropped here (not where you can't walk to one)
@@ -164,7 +166,11 @@ static func start(genre_id: String, pressure: float, boss_fight: bool, foe_turn_
 	run.prize = int(stakes.get("prize", 0))
 	run.lead = float(stakes.get("lead", 0.0))
 	run.tutorial = bool(stakes.get("tutorial", false))
-	t += run.lead # the card stands first: the game's own clock starts when it goes
+	run.watching = bool(stakes.get("watch", false))
+	run.watch_from = t
+	run.watch_guard = float(stakes.get("guard", 0.0))
+	run.first_look = run.watching and run.tutorial
+	t += run.lead # the card stands first: the game's own clock starts when it goes (and while it waits, `hold` keeps moving that on)
 	run.pace = dodge_pace
 	run.genre = genre_id
 	run.mood = foe_mood
@@ -201,7 +207,7 @@ func tempo() -> float:
 ## A key at `now`, an arrow as (dc, dr). A mini-game with keys of its own takes it (`static func key`); otherwise it is a step.
 ## `nerve` is whether a step is looked at as a close call; `held` is a key kept down saying itself again.
 func press(dc: int, dr: int, now: float, nerve := true, held := false) -> void:
-	if now < t0 or (taps and held):
+	if watching or now < t0 or (taps and held):
 		return # the card is still up, or the game counts presses
 	pressed_at = now
 	_now = now
@@ -288,12 +294,42 @@ func is_over(t: float) -> bool:
 	return t >= end_t
 
 
+## Whether a key now sends the card (`go`): it is up, its first moments are past, and the first time a game is met, its demo
+## has played one whole round.
+func can_go(now: float) -> bool:
+	if not watching or now - watch_from < watch_guard:
+		return false
+	return not first_look or (demo != null and demo.loops >= 1)
+
+
+## A key sent the card at `now`: its screen grows into the box for `lead` ms, then the game starts.
+func go(now: float) -> void:
+	_hold(now)
+	watching = false
+
+
+## While the card waits the game has not started: its start, its end and its first things are kept `lead` ahead of `now`. An
+## end already called before the start (`end_t` at or before `t0`) stays where it was put.
+func _hold(now: float) -> void:
+	var shift: float = now + lead - t0
+	if shift <= 0.0:
+		return
+	t0 += shift
+	if end_t > t0 - shift:
+		end_t += shift
+	next_t += shift
+	_next_gift += shift
+
+
 ## Advances to time `t`. Returns events: {"type": "sound", "name"}, {"type": "beat"}, {"type": "hurt", "damage"},
 ## {"type": "shield"}, {"type": "nerve"} (a close call), {"type": "star"} and {"type": "heart"} (caught). The caller applies
 ## damage and decides what each is worth.
 func update(t: float, rng: Rng) -> Array:
 	var events: Array = _pending
 	_pending = []
+	if watching:
+		_hold(t)
+		return events # the card waits for a key: nothing comes
 	if t < t0:
 		return events # the card that names the mini-game is up: nothing comes yet
 	_spawn(t, rng, events)

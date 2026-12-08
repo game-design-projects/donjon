@@ -123,7 +123,8 @@ func _draw() -> void:
 	if _anim == null or _foe == null or not overlay.in_fight():
 		return
 	draw_rect(overlay.whole_picture(), Color(0.0, 0.0, 0.0, lerpf(DIM, DIM_DODGE, _small)))
-	_figure()
+	if not overlay.card_up(): # a mini-game's card stands alone (view/mini_view.gd)
+		_figure()
 
 
 func _figure() -> void:

@@ -18,8 +18,7 @@ const Flags = preload("res://src/utils/flags.gd")
 const Flow = preload("res://src/game/flow.gd")
 const LocalMind = preload("res://src/mind/local_mind.gd")
 const MiniBot = preload("res://src/rules/mini_bot.gd")
-const MiniDemo = preload("res://src/view/mini_demo.gd")
-const MiniView = preload("res://src/view/mini_view.gd")
+const MiniDemo = preload("res://src/rules/mini_demo.gd")
 const Monster = preload("res://src/rules/monster.gd")
 const Rng = preload("res://src/utils/rng.gd")
 const Stakes = preload("res://src/rules/stakes.gd")
@@ -112,11 +111,10 @@ func _the_stakes() -> void:
 	_check(not repeated, "and never the same one twice running")
 
 	var picked: Dictionary = Stakes.chosen(4) # what a test room stand is played for: the level picked, and nothing else (#341)
-	_check(picked.level == 4 and picked.prize == 0 and picked.lead > 0.0 and not picked.tutorial and picked.why.is_empty(), "a game picked in the test room is the level picked and nothing else")
+	_check(picked.level == 4 and picked.prize == 0 and picked.watch and not picked.tutorial and picked.why.is_empty(), "a game picked in the test room is the level picked and nothing else, with its card")
 	_check(Stakes.chosen(0).level == 1 and Stakes.chosen(9).level == Stakes.LEVELS, "whatever the level asked for, it is one of the five")
 	var taught: Dictionary = Stakes.chosen(4, true)
-	_check(taught.tutorial and taught.level == 1 and taught.lead == float(Stakes.table().lead_ms.first), "its tutorial is level 1 with the long card")
-	_check(Stakes.chosen(2, false, true).lead == float(Stakes.table().lead_ms.again) and Stakes.chosen(2, false, false).lead == float(Stakes.table().lead_ms.first), "and a game already shown has the short card")
+	_check(taught.tutorial and taught.level == 1 and taught.watch, "its tutorial is level 1, with its card")
 	s.mini_played = []
 	s.mini_skill = 0.0
 	s.depth = 1
@@ -163,7 +161,8 @@ func _the_stakes() -> void:
 	for i in 20:
 		Stakes.learn(s, "gates", 0, true)
 	_check(s.mini_skill == float(Stakes.table().level.skill.most), "it tops out (%.1f)" % s.mini_skill)
-	_check(Stakes.level(s, m, false, "gates").lead < Stakes.level(s, m, false, "stars").lead, "a game the run has met has a shorter card")
+	var card: Dictionary = Stakes.level(s, m, false, "gates")
+	_check(card.watch and card.guard == float(Stakes.table().card.guard_ms) and card.lead == float(Stakes.table().card.zoom_ms), "every mini-game has a card that waits for a key, deaf for its first %d ms" % int(card.guard))
 	s.depth = 2
 	var saved: Dictionary = s.to_dict()
 	var back = State.from_dict(JSON.parse_string(JSON.stringify(saved)))
@@ -174,24 +173,34 @@ func _the_stakes() -> void:
 	_check(mended != null and mended.mini_skill == float(Stakes.table().level.skill.most) and mended.mini_played == ["gates"], "and a save's nonsense is mended")
 
 
-## The card of every game is a demo of it being played right (view/mini_demo.gd), and a first-time player's go at it costs nothing and is
-## shown the arrows to press (#341).
+## The card of every game (#341): a demo on a script, played right and then got wrong until the game's own hit lands, round and
+## round; the card waits for a key however long that takes, takes none in its first moments, and the first time a game is met
+## none before its demo has played one whole round. A first-time player's go costs nothing and shows nothing over the game.
 func _the_cards() -> void:
-	var demoless := []
-	var silent := []
+	var unscripted := []
 	for id in Stakes.ids():
 		var demo = MiniDemo.make(id)
-		if demo.run.genre != id or demo.run.level != 1 or demo.t < MiniDemo.PREROLL_MS - MiniDemo.TICK_MS:
-			demoless.append(id)
-			continue
-		var pressed := false
-		var moving := false
-		for i in 400: # 6.4 s of the card's clock, 16 ms a frame
-			demo.play(16.0)
-			pressed = pressed or demo.key != ""
-			moving = moving or not demo.run.hazards.is_empty() or not demo.run.mem.is_empty()
-		if not moving:
-			silent.append(id)
+		var seen := []
+		var hit_right := false
+		var rights_at_slip := -1
+		while demo.loops == 0 and demo.t < MiniDemo.MOST_MS * 3.0:
+			var was: String = demo.phase
+			var hits_before: int = demo.run.hits
+			demo.play(TICK_MS / MiniDemo.SPEED)
+			if demo.loops > 0:
+				break
+			if demo.phase != was:
+				seen.append(demo.phase)
+				if demo.phase == "slip":
+					rights_at_slip = demo.rights if not demo.split else demo.right_goal
+			if was == "right" and demo.run.hits > hits_before:
+				hit_right = true
+		var ok: bool = demo.run.level == 1 and seen.has("slip") and seen.has("after") and seen.find("slip") < seen.find("after") and not hit_right and rights_at_slip >= 1 and demo.loops == 1
+		if not ok:
+			unscripted.append(id)
+		var round_s: float = demo.round_ms() / 1000.0
+		print("minigames_test: card %s: %d done right, then a slip (%s, seed %d%s), a round of %.1f s" % [id, rights_at_slip, demo.slip, demo.seed_value, ", two goes" if demo.split else "", round_s])
+		_check(round_s >= 3.0 and round_s <= 20.0, "%s: its demo's round takes %.1f s, long enough to read and short enough to wait for" % [id, round_s])
 		var run = DodgeRun.start(id, 1.0, false, 0, 0.0, {}, 0.6, {}, "", {"level": 1, "lead": 0.0, "tutorial": true})
 		var rng := Rng.new(5)
 		var idle := 0
@@ -201,30 +210,49 @@ func _the_cards() -> void:
 				idle += 1 if e.type == "hurt" else 0
 			t += TICK_MS
 		_check(idle == 0 and run.hits == 0 and not run.hurt(t + 1.0e6) and run.hits == 0, "%s: in its tutorial nothing hurts, even doing nothing" % id)
-	_check(demoless.is_empty(), "every card has a demo of its game at level 1 (%s)" % str(demoless))
-	_check(silent.is_empty(), "and each demo has something happening in it (%s)" % str(silent))
-	# the arrows a first-time player is shown, from the bot that knows the rule
-	var cued := []
-	for id in Stakes.ids():
-		var run = DodgeRun.start(id, 1.0, false, 0, 0.0, {}, 0.6, {}, "", {"level": 1, "lead": 0.0, "tutorial": true})
-		var rng := Rng.new(9)
-		var t := 0.0
-		var shown := ""
-		var last_press := -1e9
-		while not run.is_over(t) and t < 12000.0 and shown == "":
-			run.update(t, rng)
-			shown = MiniView.prompt(run, t)
-			if shown == "" and t - last_press >= PRESS_GAP_MS:
-				var key := MiniBot.key(run, t)
-				if key != "":
-					var d: Vector2i = MiniBot.KEYS[key]
-					run.press(d.x, d.y, t)
-					last_press = t
-			t += TICK_MS
-		if shown != "":
-			cued.append(id)
-	_check(cued.size() >= 12, "most games show a first-time player an arrow to press (%d of %d: %s)" % [cued.size(), Stakes.ids().size(), str(cued)])
-	_check(MiniView.prompt(DodgeRun.start("beats", 1.0, false, 0, 0.0, {}, 1.0, {}, "", {"level": 1, "lead": 0.0}), 1000.0) == "", "and the real game shows none")
+	_check(unscripted.is_empty(), "every card's demo does it right, then slips and is hit, then starts again (%s)" % str(unscripted))
+
+	# the card waits: an hour of nothing is still the card, with nothing come and no key counted
+	var stakes: Dictionary = Stakes.chosen(2)
+	var run = DodgeRun.start("beats", 1.0, false, 0, 1000.0, {}, 1.0, {}, "", stakes)
+	var span: float = run.end_t - run.t0
+	var rng := Rng.new(3)
+	var t := 1000.0
+	var came := 0
+	while t < 1000.0 + 3600.0 * 1000.0:
+		came += run.update(t, rng).size()
+		t += 5000.0
+	came += run.update(t, rng).size()
+	run.press(1, 0, t)
+	_check(run.watching and came == 0 and run.hazards.is_empty() and run.pressed_at < 0.0 and not run.is_over(t) and run.t0 > t, "the card never goes by itself: after an hour it still waits, nothing has come and no key counted")
+	_check(absf(run.end_t - run.t0 - span) < 0.01, "and the game it waits for is still whole (%.0f ms of %.0f)" % [run.end_t - run.t0, span])
+	# its first moments are deaf
+	var fresh = DodgeRun.start("guard", 1.0, false, 0, 500.0, {}, 1.0, {}, "", Stakes.chosen(1))
+	var deaf: float = float(Stakes.table().card.guard_ms)
+	_check(not fresh.can_go(500.0) and not fresh.can_go(500.0 + deaf - 1.0) and fresh.can_go(500.0 + deaf), "a key in the card's first %d ms is not taken; one after is" % int(deaf))
+	fresh.go(500.0 + deaf + 100.0)
+	_check(not fresh.watching and fresh.t0 == 500.0 + deaf + 100.0 + fresh.lead and not fresh.can_go(fresh.t0), "a key sends it: the game starts once the screen has grown into the box (%.0f ms)" % fresh.lead)
+	var after := 0
+	t = fresh.t0
+	while t < fresh.t0 + 3000.0:
+		fresh.update(t, rng)
+		after += fresh.hazards.size() + (1 if fresh.begun else 0)
+		t += TICK_MS
+	_check(after > 0, "and then the game comes")
+	# the first look waits for one whole round of the demo
+	var first = DodgeRun.start("sigils", 1.0, false, 0, 0.0, {}, 0.6, {}, "", Stakes.teach(Stakes.chosen(1)))
+	first.demo = MiniDemo.make("sigils")
+	t = 0.0
+	var early := false
+	while first.demo.loops == 0:
+		early = early or first.can_go(t)
+		first.update(t, rng)
+		first.demo.play(TICK_MS)
+		t += TICK_MS
+	_check(first.first_look and not early and first.can_go(t), "the first time a game is met its card takes no key until its demo has played one whole round (%.1f s), then it does" % (t / 1000.0))
+	var again = DodgeRun.start("sigils", 1.0, false, 0, 0.0, {}, 1.0, {}, "", Stakes.chosen(1))
+	again.demo = MiniDemo.make("sigils")
+	_check(not again.first_look and again.can_go(deaf), "after that, a key is taken as soon as the card's first moments are past")
 
 
 func _the_run() -> void:
