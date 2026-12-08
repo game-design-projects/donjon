@@ -10,7 +10,8 @@
 # These are the stray asker's and the floor lord's favours, so the games are played with `no-clan-requests`: with the clans'
 # askers on (the default) those two stand on no floor.
 # Then the same four seeds as the game ships, with the clans' askers on (#259): the pilot takes their requests and does them, so
-# at least four have to be taken, two paid, one clan's teleporter opened and walked through, and its lord heard out in its hall.
+# at least four have to be taken, two paid, and in at least two of the four games a clan's teleporter opened and walked through
+# (the pilot goes looking for the kinds its requests name), and a lord heard out in its hall.
 #   tools/favours_test.sh
 # GODOT points at the Godot binary (default: godot on PATH); OUT is where the log goes (default: the run_tests.sh one).
 set -euo pipefail
@@ -91,8 +92,18 @@ fi
 asks="$OUT/on-requests.log"
 : >"$asks"
 asks_code=0
+flows=0 # games in which a clan's requests were done, its teleporter opened before the last floor and walked through
 for seed in 7 11 23 47; do
-	limit 170 "$GODOT" --headless --path . -s res://tools/autoplay.gd -- nosave nosound mock "seed=$seed" >>"$asks" 2>&1 || asks_code=1
+	one="$OUT/on-requests-$seed.log"
+	limit 170 "$GODOT" --headless --path . -s res://tools/autoplay.gd -- nosave nosound mock "seed=$seed" >"$one" 2>&1 || asks_code=1
+	cat "$one" >>"$asks"
+	through_one=$(grep -cE "^end: through .*'S TELEPORTER" "$one" || true)
+	if [ "$through_one" -ge 1 ]; then
+		flows=$((flows + 1))
+	else
+		# why not: how far its requests got, and whether the pilot found no monster of the kinds they want
+		echo "on clan requests, seed $seed: no teleporter walked through ($(grep -cE '^envoys: [a-z_]+ done' "$one" || true) requests done, $(grep -cE "teleporter is open" "$one" || true) teleporters opened); $(grep -E '^autoplay: (no monster on|gives up)' "$one" | tail -1 || true)"
+	fi
 done
 r_reached=$(grep -cE '^autoplay: 1 of 1' "$asks" || true)
 r_taken=$(grep -cE '^envoys: [a-z_]+ taken' "$asks" || true)
@@ -100,10 +111,12 @@ r_done=$(grep -cE '^envoys: [a-z_]+ done' "$asks" || true)
 r_opened=$(grep -cE "^envoys: .*'s teleporter is open" "$asks" || true)
 r_through=$(grep -cE "^end: through .*'S TELEPORTER" "$asks" || true)
 r_lords=$(grep -cE '^envoys: the lord of .* was heard out' "$asks" || true)
-if [ "$r_reached" != 4 ] || [ "$r_taken" -lt 4 ] || [ "$r_done" -lt 2 ] || [ "$r_opened" -lt 1 ] || [ "$r_through" -lt 1 ] || [ "$r_lords" -lt 1 ]; then
+# the whole flow, end to end, in at least two of the four games: one game's bad luck (no monster of the kind asked for) can't
+# hide a broken feature, and can't fail a working one
+if [ "$r_reached" != 4 ] || [ "$r_taken" -lt 4 ] || [ "$r_done" -lt 2 ] || [ "$flows" -lt 2 ] || [ "$r_lords" -lt 1 ]; then
 	asks_code=1
 fi
-echo "on clan requests: exit $asks_code, $r_reached of 4 games reached the stairs, $r_taken requests taken, $r_done done, $r_opened teleporters opened, $r_through walked through, $r_lords lords heard out"
+echo "on clan requests: exit $asks_code, $r_reached of 4 games reached the stairs, $r_taken requests taken, $r_done done, $r_opened teleporters opened, $r_through walked through ($flows of 4 games all the way), $r_lords lords heard out"
 if [ "$asks_code" != 0 ]; then
 	grep -E 'SCRIPT ERROR|DID NOT FINISH' "$asks" | cut -c1-220 | head -10 || true
 	code=1

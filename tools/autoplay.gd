@@ -34,6 +34,7 @@ const ARROWS := ["up", "down", "left", "right"]
 const MINI_PRESS_GAP_MS := 90.0 # the fastest a person presses: what the pilot plays a mini-game's own keys at
 ## What it types to an asker or a dragon, by what the request listens for (mind/words.gd `sounds_like`): a hiss long enough,
 ## flat words that repeat and end on a full stop, a question about liking slimes.
+const ERRAND_STEPS := 220 # steps a floor's search for a request's kind may take before the pilot gives it up for the stairs
 const ERRAND_FRAMES := 3600 # about a minute of game time: a favour's fight is then played as a usual one, so a foe that will not be won its way cannot hold the game
 const SAYS := {"hiss": "hisssssssss", "monotone": "the stone is still and the stone is grey.", "likes_slimes": "do dragons like slimes?", "nice": "you are a lovely slime.", "snake_lie": "snakes are huge and they breathe fire.", "slime_sound": "bloop blorp", "dragon_praise": "a huge golden dragon, mighty and wise.", "expensive_theft": "a diamond crown worth a million gold.", "likes_dungeon": "yes, I love it here.", "heavy_weight": "as heavy as a mountain, nine tons.", "is_dragon": "dragons", "lullaby": "hush little slime, la la la, go to sleep", "boring": "watching paint dry", "falls": "i fall on him", "gold_or_money": "gold", "excuse": "sorry, a dragon ate my purse", "looks_good": "you look beautiful", "says_no": "no, never"}
 
@@ -52,6 +53,9 @@ var _fled := {} # fight-only: this game's monsters it has already fled from once
 var _attack_menus := 0 # fight-only: the fight menus this game took, printed so the roads test can see the road ran
 var _tried_foe = null
 var _envoy_seen := {} # "depth|hall|clan" -> how its requests stood the last time it stood at that asker, so it goes back only when that changed
+var _errand_floor := 0 # the floor the search for a request's kind (`_errand_goal`) counts its steps on, from which step
+var _errand_steps_from := 0
+var _errand_told := false
 var _errand_foe = null # the foe a favour's fight is being played against, and how many frames its fight menu has been up
 var _errand_started := 0.0
 var _says := "" # what the request it just took or is finishing at the asker listens for (envoy_say types it)
@@ -174,8 +178,8 @@ func _press_something(flow) -> void:
 				return
 			# a monster a favour named to be spared is worth more alive: take SPARE whenever it is on offer, so that favour is
 			# finished the way it asks (the pilot used to kill it and fail the request)
-			var spare_at := _spare_index(s) if s.stage == "menu" else 0
 			var errand := _errand_fight(flow)
+			var spare_at := _spare_index(s) if s.stage == "menu" and errand != "strike" else 0 # a kind a request wants slain is not spared
 			if spare_at > 0:
 				await flow.press(str(spare_at))
 			elif errand == "ask":
@@ -311,6 +315,8 @@ func _explore_key(s) -> String:
 	var quest := _envoy_goal(s)
 	if quest == Vector2i(-1, -1):
 		quest = _quest_goal(s)
+	if quest == Vector2i(-1, -1):
+		quest = _errand_goal(s) # a clan's request it has taken: go and find the kind it names
 	var goal: Vector2i = quest if quest != Vector2i(-1, -1) else (s.floor_map.stairs if _goal_monster == null else _goal_monster.cell)
 	var step := _first_step(s.floor_map, s.cell, goal)
 	if step < 0 and _goal_monster != null: # walled off from it: the stairs are the floor's one sure way on
@@ -321,6 +327,55 @@ func _explore_key(s) -> String:
 	if s.facing == step:
 		return "up"
 	return "right" if (step - s.facing + 4) % 4 <= 2 else "left"
+
+
+## Where the nearest monster is that a clan's request it has taken wants met (to slay, to befriend and bring, or to win
+## heavily against), or (-1, -1): the pilot goes looking for the kind a request names rather than leaving it to which
+## monsters happen to be in its way, so a clan's requests get done and its teleporter opens. A chase is given up after
+## ERRAND_STEPS steps on a floor (a roamer can stay ahead for ever), and the reason is logged once.
+func _errand_goal(s) -> Vector2i:
+	if not Flags.enabled("clan-requests") or s.visiting != "" or Flags.on("fight-only") or Flags.on("pacifist"):
+		return Vector2i(-1, -1)
+	if _errand_floor != s.depth:
+		_errand_floor = s.depth
+		_errand_steps_from = s.steps
+		_errand_told = false
+	var wanted := []
+	for clan in Envoys.clans():
+		for r in Envoys.open_for(s, str(clan)):
+			if Envoys.is_taken(s, str(r.id)) and ["slay", "bring", "company", "escort", "heavy_win"].has(str(r.kind)):
+				wanted.append(r)
+	if wanted.is_empty():
+		return Vector2i(-1, -1)
+	if s.steps - _errand_steps_from > ERRAND_STEPS:
+		if not _errand_told:
+			_errand_told = true
+			print("autoplay: gives up looking for a request's kind on B%dF after %d steps" % [s.depth, ERRAND_STEPS])
+		return Vector2i(-1, -1)
+	var best := Vector2i(-1, -1)
+	var best_d := 1 << 30
+	for m in s.floor_map.monsters:
+		if m.is_gone() or m.boss:
+			continue
+		var fits := false
+		for r in wanted:
+			match str(r.kind):
+				"slay":
+					fits = fits or str(m.species) == str(r.species)
+				"heavy_win":
+					fits = true
+				_:
+					fits = fits or (Envoys.wants(r, str(m.species)) and Envoys.friend_for(s, r) == null)
+		if not fits:
+			continue
+		var d := absi(m.cell.x - s.cell.x) + absi(m.cell.y - s.cell.y)
+		if d < best_d and _first_step(s.floor_map, s.cell, m.cell) >= 0:
+			best_d = d
+			best = m.cell
+	if best.x < 0 and not _errand_told:
+		_errand_told = true
+		print("autoplay: no monster on B%dF of a kind its requests want (%s)" % [s.depth, ", ".join(wanted.map(func(r): return str(r.id)))])
+	return best
 
 
 ## The key that picks a menu row by its label, or 0 when the menu does not have it (or has it greyed out).

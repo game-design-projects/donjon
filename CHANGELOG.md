@@ -16,6 +16,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `attack=N` (or `attack=<id>`) makes every monster fight its Nth attack every turn: `test-room meet=slime attack=2`; in the test room a monster goes round all four.
 - DRUMS plays to the fight's own music: its charts are written from Abdulla's fight themes' MIDI by the music's layers (kettle and bass, the theme's main rhythm, the whole theme, the counter-line, two layers at once), every note within 20 ms of an onset in the shipped audio (`data/charts/`, `tools/music/chart_from_midi.py`, `tools/charts_test.py`), and a press is judged by the music player's clock.
 - ROCK's RHYTHM stomps on the fight music's accents when the music is charted.
+- The pilot (`tools/autoplay.gd`) goes looking for the monsters its clan requests name and fights a kind it was asked to slay rather than sparing it; `tools/favours_test.sh` asks for the whole request flow, done to teleporter walked through, in at least two of its four games, and says why a game didn't make it.
 - One table and one test for every game: the kinds' own games are rows of `data/minigames.json` `games` (a `monster` names whose), every game has a stand in the test room (grouped by floor, in its floor's colour), and `tools/minigames_test.gd` plays them all and checks the turn rule (`floor=N` for one floor's games).
 
 ### Changed
