@@ -27,6 +27,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = 2
 	run.lasts(LASTS_MS)
+	print_verbose("whichisme: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "figs": [], "me": 0, "door": Vector2i.ZERO, "next": [], "from": [], "moved": [], "misses": 0,
 		"miss_at": -1e9, "done_at": -1e9, "round_from": run.t0, "pending": false}
 	_lay(run, run.t0)

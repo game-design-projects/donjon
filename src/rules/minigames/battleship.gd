@@ -20,6 +20,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = 1
 	run.lasts(LASTS_MS)
+	print_verbose("battleship: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "board": [], "ships": [], "sunk": [], "left": 0, "cx": 1, "cy": 1, "pending": false,
 		"done_at": -1e9, "shot_at": -1e9, "shot": -1, "out_at": -1e9, "owed": false, "charged": false}
 	_lay(run)

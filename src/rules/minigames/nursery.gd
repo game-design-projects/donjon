@@ -24,6 +24,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = 1
 	run.lasts(LASTS_MS)
+	print_verbose("nursery: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "trail": [], "p": [], "tucked": [], "cots": [], "taken": {}, "tail": Vector2i.ZERO,
 		"route": [], "start": Vector2i.ZERO, "next_hop": run.t0, "hop_at": run.t0, "done_at": -1e9, "lost_at": -1e9, "pending": false,
 		"owed": false, "charged": false, "tuck_at": -1e9}
@@ -176,6 +177,7 @@ static func key(run, d: Vector2i, t: float) -> bool:
 	for i in mem.p.size():
 		if not mem.tucked[i] and lag(run, i) > may(i):
 			mem.lost_at = t
+			print_verbose("nursery: baby %d lost, %d squares behind" % [i, lag(run, i)])
 			mem.owed = true # the hit lands with the next update
 			_reset(run, t)
 			break

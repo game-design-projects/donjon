@@ -26,6 +26,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = 2
 	run.lasts(LASTS_MS)
+	print_verbose("align: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "gems": [], "prev": [], "moved": [], "sel": 0, "dist": {}, "from": run.t0, "jams": 0,
 		"jam_at": -1e9, "done_at": -1e9, "pending": false, "turn_at": -1e9}
 	_scramble(run, run.t0)
@@ -82,6 +83,7 @@ static func _scramble(run, t: float) -> void:
 			gems = turn(gems, mem.rng.int_range(0, rings - 1), 1 if mem.rng.chance(0.5) else -1, geared)
 		var d: int = mem.dist[str(gems)]
 		if d >= span[0] and d <= span[1]:
+			print_verbose("align: gems %s, %d turns to set" % [str(gems), d])
 			mem.gems = gems
 			mem.prev = gems.duplicate()
 			mem.moved = []

@@ -28,6 +28,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = NEEDS[run.level - 1]
 	run.lasts(LASTS_MS)
+	print_verbose("gangplank: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.soul = Vector2i(MIDDLE, ROW)
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "crew": [], "board_at": run.t0 + 700.0, "falls": 0, "fall_at": -1e9, "fell_at": -1e9,
 		"fell": Vector2i(-1, -1), "shoved_at": -1e9, "owed": false, "charged": false, "last_side": 1}
@@ -92,6 +93,7 @@ static func _board(run, t: float) -> void:
 		mem.board_at = t + 300.0
 		return
 	mem.last_side = side
+	print_verbose("gangplank: a crewman boards at %d" % x)
 	mem.crew.append({"x": x, "side": side, "next_step": t + step_ms(run), "wind_end": -1.0, "stun_end": 0.0, "rest_end": 0.0})
 	mem.board_at = t + BOARD_MS
 

@@ -25,6 +25,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = 1
 	run.lasts(LASTS_MS)
+	print_verbose("jumpchain: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "pawns": [], "all": [], "start": Vector2i.ZERO, "from": run.t0, "jumps": 0, "breaks": 0,
 		"jump": [Vector2i.ZERO, Vector2i.ZERO], "jump_at": -1e9, "dead_at": -1e9, "done_at": -1e9, "pending": false, "owed": false, "charged": false}
 	_lay(run, run.t0)
@@ -108,6 +109,7 @@ static func _lay(run, t: float) -> void:
 			continue
 		mem.start = start
 		mem.all = pawns
+		print_verbose("jumpchain: %d pawns from %s" % [pawns.size(), start])
 		_again(run, t)
 		mem.pending = false
 		return

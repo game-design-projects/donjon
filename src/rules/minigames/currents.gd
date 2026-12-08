@@ -24,6 +24,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = 2
 	run.lasts(LASTS_MS)
+	print_verbose("currents: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "flow": {}, "whirl": {}, "start": Vector2i.ZERO, "sign": 1, "layout": 0, "flip_at": INF,
 		"flipped_at": -1e9, "caught_at": -1e9, "caught": Vector2i(-1, -1), "done_at": -1e9, "pending": false, "owed": false, "charged": false}
 	_lay(run, run.t0)

@@ -21,6 +21,7 @@ static func begin(run, _rng: Rng) -> void:
 	run.hearts = false
 	run.needs = 1
 	run.lasts(LASTS_MS)
+	print_verbose("pileup: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.mem = {"stacks": [], "cur": 0, "hand": 0, "origin": 0, "from": run.t0, "done_at": -1e9, "topple_at": -1e9, "pending": false,
 		"owed": false, "charged": false, "put_at": -1e9}
 	_pile(run, run.t0)

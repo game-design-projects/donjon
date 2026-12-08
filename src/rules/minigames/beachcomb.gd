@@ -23,6 +23,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = NEEDS[run.level - 1]
 	run.lasts(LASTS_MS)
+	print_verbose("beachcomb: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.soul = Vector2i(0, 3)
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "shells": [], "carry": 0, "cycle": 0, "swept_at": -1e9, "swept": Vector2i(-1, -1),
 		"kept_at": -1e9, "owed": false, "charged": false, "picked": []}

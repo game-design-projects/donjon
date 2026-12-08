@@ -24,6 +24,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = 2
 	run.lasts(LASTS_MS)
+	print_verbose("sleepwalk: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "queue": [], "goal": Vector2i.ZERO, "start": Vector2i.ZERO, "holes": {}, "falls": 0,
 		"fall_at": -1e9, "fell": Vector2i(-1, -1), "done_at": -1e9, "step_at": -1e9, "pending": false, "charged": false, "layout": 0}
 	_lay(run)

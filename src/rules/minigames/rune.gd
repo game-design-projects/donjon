@@ -23,6 +23,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = 2
 	run.lasts(LASTS_MS)
+	print_verbose("rune: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "glyph": [], "ends": [], "i": 0, "lit_at": run.t0, "bites": 0, "bite_at": -1e9,
 		"bit": Vector2i(-1, -1), "done_at": -1e9, "pending": false, "owed": false}
 	_cut(run, run.t0)
@@ -57,6 +58,7 @@ static func _cut(run, t: float) -> void:
 				ok = false
 			horizontal = not horizontal
 		if ok and path.size() == n:
+			print_verbose("rune: a glyph of %d squares from %s" % [path.size(), path[0]])
 			mem.glyph = path
 			mem.ends = _ends(path)
 			mem.i = 0

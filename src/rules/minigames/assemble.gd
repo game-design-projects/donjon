@@ -23,6 +23,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = 1
 	run.lasts(LASTS_MS)
+	print_verbose("assemble: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "slots": [], "parts": [], "home": [], "placed": [], "carry": -1, "thrown": 0, "throw_at": -1e9,
 		"placed_at": -1e9, "put": Vector2i(-1, -1), "done_at": -1e9, "pending": false, "owed": false, "charged": false}
 	_lay(run)

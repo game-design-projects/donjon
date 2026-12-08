@@ -23,6 +23,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = 1
 	run.lasts(LASTS_MS)
+	print_verbose("lostone: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "start": Vector2i.ZERO, "baby": Vector2i.ZERO, "found": false, "last": Vector2i.ZERO,
 		"steps": 0, "budget": 0, "snaps": 0, "dist_exit": [], "dist_baby": [], "done_at": -1e9, "snap_at": -1e9, "found_at": -1e9,
 		"pending": false, "owed": false, "charged": false}
@@ -73,6 +74,7 @@ static func _lay(run) -> void:
 	rooms.sort_custom(func(a, b): return mem.dist_exit[Dodge.index(a.x, a.y)] < mem.dist_exit[Dodge.index(b.x, b.y)])
 	mem.baby = rooms[int(floor(DEPTH[run.level - 1] * (rooms.size() - 1)))]
 	mem.dist_baby = _dists(run, mem.baby)
+	print_verbose("lostone: baby at %s, thread %d" % [mem.baby, 2 * int(mem.dist_exit[Dodge.index(mem.baby.x, mem.baby.y)]) + SPARE[run.level - 1]])
 	mem.budget = 2 * int(mem.dist_exit[Dodge.index(mem.baby.x, mem.baby.y)]) + SPARE[run.level - 1]
 	_restart(run)
 	mem.pending = false

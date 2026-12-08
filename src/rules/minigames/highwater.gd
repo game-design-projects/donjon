@@ -25,6 +25,7 @@ static func begin(run, rng: Rng) -> void:
 	run.hearts = false
 	run.needs = 1
 	run.lasts(LASTS_MS)
+	print_verbose("highwater: level %d, speed %.2f, tempo %.2f" % [run.level, run.speed(), run.tempo()])
 	run.mem = {"rng": Rng.new(rng.int_range(1, 1 << 30)), "phase": "next", "next": run.t0 + 150.0, "peaks": [], "answer": 3, "marker": 3, "chosen": 0,
 		"good": false, "watch_from": 0.0, "choose_from": 0.0, "choose_by": 0.0, "reveal_at": -1e9, "owed": false, "charged": false}
 
@@ -92,6 +93,7 @@ static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 				return
 			var seq := pattern(run.level, mem.rng)
 			mem.answer = seq.pop_back()
+			print_verbose("highwater: highs %s, then %d" % [str(seq), mem.answer])
 			mem.peaks = seq
 			mem.watch_from = t
 			mem.choose_from = t + n * wave_ms(run)
