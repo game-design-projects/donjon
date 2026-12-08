@@ -11,7 +11,7 @@ run/main_scene="res://src/menu/main_menu.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="donjon"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0, 0, 0, 1)
 

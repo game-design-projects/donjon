@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
 
 ### Changed
+- The game's icon is Wick, standing, in her teal on black (`icon.png`, from the first drawing of her sheet with the lines thickened so she reads small). It was a house outline with a gold dot.
 - The halls are THE EARLY HALLS now, not THE GENRE HALLS (the header in `hud.gd`, the title card in `overlay.gd`).
 - The party is shown in one place (`view/tips.gd`, `view/overlay.gd`): the chips at the foot of the picture. The cards beside the box, which put a second PARTY on the picture, are no longer drawn.
 - A friend's help in a fight is said where it happens: the chips' heading reads `PARTY +2 STRIKE` during a fight (and `-1 HURT` with a guard), and the line after a strike says how much of the damage came from the party (`Texts.hit`).
