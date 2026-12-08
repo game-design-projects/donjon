@@ -164,6 +164,16 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "hotpotato": {
+   "name": "HOT POTATO",
+   "plain": "THROW THE BOMB TO A SIDE WHERE NOBODY STANDS",
+   "keys": "ARROWS THROW"
+  },
+  "defuse": {
+   "name": "DEFUSE",
+   "plain": "FOLLOW THE WIRES. CUT THE ONE THAT RUNS TO THE BOMB",
+   "keys": "UP / DOWN PICK, RIGHT CUTS"
+  },
   "moreless": {
    "name": "MORE OR LESS",
    "plain": "THE HEAPS FLASH. STEP TO THE BIGGER ONE",

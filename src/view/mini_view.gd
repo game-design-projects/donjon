@@ -61,6 +61,8 @@ const VIEWS := {
 	"splitshot": preload("res://src/view/minis/splitshot.gd"),
 	"roundup": preload("res://src/view/minis/roundup.gd"),
 	"moreless": preload("res://src/view/minis/moreless.gd"),
+	"defuse": preload("res://src/view/minis/defuse.gd"),
+	"hotpotato": preload("res://src/view/minis/hotpotato.gd"),
 }
 
 

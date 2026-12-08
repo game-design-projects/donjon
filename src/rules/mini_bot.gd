@@ -42,6 +42,8 @@ const BOTS := {
 	"splitshot": preload("res://src/rules/mini_bots/splitshot.gd"),
 	"roundup": preload("res://src/rules/mini_bots/roundup.gd"),
 	"moreless": preload("res://src/rules/mini_bots/moreless.gd"),
+	"defuse": preload("res://src/rules/mini_bots/defuse.gd"),
+	"hotpotato": preload("res://src/rules/mini_bots/hotpotato.gd"),
 }
 
 

@@ -59,6 +59,8 @@
   {"id": "lever", "monster": "rock", "tone": "test", "kind": "lever"},
   {"id": "splitshot", "monster": "splitter", "tone": "play", "kind": "place for a spread"},
   {"id": "roundup", "monster": "splitter", "tone": "play", "kind": "herd"},
-  {"id": "moreless", "monster": "splitter", "tone": "test", "kind": "compare quantities"}
+  {"id": "moreless", "monster": "splitter", "tone": "test", "kind": "compare quantities"},
+  {"id": "defuse", "monster": "sapper", "tone": "test", "kind": "trace by eye"},
+  {"id": "hotpotato", "monster": "sapper", "tone": "play", "kind": "redirect"}
  ]
 }
