@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
 OUT="${TMPDIR:-/tmp}/donjon-tests"
 mkdir -p "$OUT"
-SUITES=(social_test moods_test rules_test kinds_test gameplay_test menu_test saves_test network_test view_test audio_test map_test meta_test art_test features_test experience_test foe_info_test investigation_test minigames_test monster_games_test pause_test)
+SUITES=(social_test moods_test rules_test kinds_test gameplay_test menu_test saves_test network_test view_test audio_test map_test meta_test art_test features_test experience_test foe_info_test investigation_test minigames_test monster_games_test@1 monster_games_test@2 monster_games_test@3 monster_games_test@4 monster_games_test@5 pause_test)
 failed=0
 
 # timeout(1) is GNU coreutils: macOS has it only as gtimeout, and with neither a run is left to its own watchdog (the
@@ -38,7 +38,11 @@ run_mode() {
 		if [ "$t" = audio_test ]; then
 			sound="" # it builds the audio buses
 		fi
-		limit 170 "$GODOT" --headless --path . -s "res://tools/$t.gd" -- nosave $sound ${extra[@]+"${extra[@]}"} >"$log" 2>&1 || code=$?
+		# `name@N` runs the suite on floor N only (monster_games_test: one floor's games fit the suite's watchdog)
+		local name="${t%%@*}"
+		local floor_arg=()
+		if [ "$name" != "$t" ]; then floor_arg=("floor=${t##*@}"); fi
+		limit 170 "$GODOT" --headless --path . -s "res://tools/$name.gd" -- nosave $sound ${floor_arg[@]+"${floor_arg[@]}"} ${extra[@]+"${extra[@]}"} >"$log" 2>&1 || code=$?
 		local fails
 		fails=$(grep -c ' FAIL ' "$log" || true)
 		if ! grep -q 'all checks passed' "$log"; then
