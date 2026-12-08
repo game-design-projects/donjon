@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "brake": {
+   "name": "BRAKE",
+   "plain": "TAP TO BRAKE: STOP THE BOULDER ON THE FLAG",
+   "keys": "ANY ARROW BRAKES"
+  },
   "chain": {
    "name": "CHAIN",
    "plain": "SET THE STONES SO ONE ROLL KNOCKS THEM ALL DOWN",
