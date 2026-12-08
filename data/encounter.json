@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "pileup": {
+   "name": "PILE-UP",
+   "plain": "MOVE THE STACK OVER. NEVER A BIG ONE ON A SMALL ONE",
+   "keys": "LEFT / RIGHT MOVE, DOWN GRABS"
+  },
   "nursery": {
    "name": "NURSERY",
    "plain": "LEAD THE BABIES TO THEIR BEDS. NO FASTER THAN THEY HOP",
