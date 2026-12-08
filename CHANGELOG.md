@@ -45,6 +45,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Every other attack is a mini-game, where every third was, and a run brings the ones it has played least first, never the same twice running. WALLS, STARS and DANCE ask more from level 2 up. The practice floor has no mini-games.
 
 ### Fixed
+- A nearer figure always hides what is behind it: a figure's picture blends and wrote no depth, so a farther figure, or a wall window, banner or torch drawn after it, painted over its lines and its black body, and which came first depended on where the camera stood; the figure's silhouette now goes into the depth buffer first (`figure_depth.gdshader`), wall drawings and flames draw before the figures and the names over everything.
 - A mini-game's card now says how many levels the floor adds, instead of showing a higher level without explaining why (#320).
 - Dungeon reveal waits for camera exposure, carries unfinished panels across turns and combat, follows walkable routes, includes the stairwell, and lights faces exposed by broken walls without replaying settled corridors. Environmental lighting preserves stone detail, palette, torch glow and calm mode; comparison tools and lifecycle checks cover the new behavior.
 - The opening picture after the true ending (`cg_premise_melted`) redrawn cleaner: plain walls, and the floor covered in molten gold that dripped in through cracks.
