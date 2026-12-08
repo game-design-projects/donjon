@@ -45,6 +45,7 @@ const BOTS := {
 	"highwater": preload("res://src/rules/mini_bots/highwater.gd"),
 	"beachcomb": preload("res://src/rules/mini_bots/beachcomb.gd"),
 	"currents": preload("res://src/rules/mini_bots/currents.gd"),
+	"battleship": preload("res://src/rules/mini_bots/battleship.gd"),
 }
 
 

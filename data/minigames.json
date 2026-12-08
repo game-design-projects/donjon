@@ -62,6 +62,7 @@
   {"id": "lostone", "monster": "brood", "tone": "play", "kind": "find a way"},
   {"id": "highwater", "monster": "tide", "tone": "test", "kind": "predict a cycle"},
   {"id": "beachcomb", "monster": "tide", "tone": "play", "kind": "greed and retreat"},
-  {"id": "currents", "monster": "tide", "tone": "play", "kind": "navigate forces"}
+  {"id": "currents", "monster": "tide", "tone": "play", "kind": "navigate forces"},
+  {"id": "battleship", "monster": "captain", "tone": "test", "kind": "probe a hidden layout"}
  ]
 }
