@@ -164,6 +164,21 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "smallest": {
+   "name": "SMALLEST FIRST",
+   "plain": "POP THE BUBBLES FROM SMALLEST TO BIGGEST",
+   "keys": "ARROWS MOVE"
+  },
+  "sponge": {
+   "name": "SPONGE",
+   "plain": "SOAK UP PUDDLES, WRING OUT AT THE DRAIN. FULL IS SLOW",
+   "keys": "ARROWS MOVE"
+  },
+  "dam": {
+   "name": "DAM",
+   "plain": "WALL IN THE OOZE BEFORE IT SPREADS OUT",
+   "keys": "ARROWS WALK, LEAVING WALLS"
+  },
   "lever": {
    "name": "LEVER",
    "plain": "SET THE STONE SO THE BAR TIPS THE BOULDER ONTO THE LEDGE",
