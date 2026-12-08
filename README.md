@@ -23,8 +23,8 @@ No key is needed: without Jev, the monsters think with local rules. Prebuilt bui
 
 | Where | Keys |
 | --- | --- |
-| Walking | ↑/W forward · ↓/S back · ←/A and →/D turn · **Enter** make camp · **M** the whole floor's map · **J** journal · **I** details · **Esc** pause menu |
-| Fight menu | ↑/↓ choose · **Enter**, Space or Z pick · **1–4** pick directly · **J** journal · **I** details · **Esc** pause menu |
+| Walking | ↑/W forward · ↓/S back · ←/A and →/D turn · **Enter** make camp · **M** the whole floor's map · **J** journal · **I** details · **Esc** / pad Start pause menu, in every state of a run |
+| Fight menu | ↑/↓ choose · **Enter**, Space or Z pick · **1–4** pick directly · **J** journal · **I** details · **Esc** / pad Start pause menu · **X** back out of a menu or a shop |
 | Strike bar | **Enter** (or click the picture) when the line crosses the middle |
 | Dodge | arrows or WASD |
 | Menu pages | ↑/↓ choose · ←/→ change a setting · **Enter** pick · **1–9** pick directly · **Esc** back |

@@ -24,7 +24,7 @@ func _fill(flow) -> void:
 			s.menu.append({"label": "SELL %s %dG" % [Items.label(id), Survival.sell_price(id)], "sub": "It won't ask where you got it."})
 	s.menu.append({"label": "LEAVE", "sub": "Back to the walk"})
 	s.selected = mini(s.selected, s.menu.size() - 1)
-	s.hint = "ENTER BUY · ESC LEAVE · I INFO"
+	s.hint = "ENTER BUY · X LEAVE · I INFO"
 
 
 func pick(flow, index: int) -> void:

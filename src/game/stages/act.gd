@@ -34,7 +34,7 @@ func enter(flow, _args: Dictionary) -> void:
 	if not s.theories.is_empty():
 		items.append({"label": "DISCUSS THEORY", "sub": str(s.theories.back().text).left(60)})
 	s.menu = items
-	s.hint = "ENTER PICK · ESC BACK · I INFO"
+	s.hint = "ENTER PICK · X BACK · I INFO"
 
 
 func pick(flow, index: int) -> void:

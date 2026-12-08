@@ -30,6 +30,8 @@ const CLOSE_KEYS := [KEY_ESCAPE, KEY_X, KEY_K, KEY_ENTER, KEY_KP_ENTER, KEY_SPAC
 
 ## 0..1: how much of what is behind the panel it hides.
 var backdrop := 0.88
+## What the foot of the panel says puts it away: Esc is the pause menu in a run, so over the game it is K (gameplay.gd).
+var back_hint := "ESC BACK"
 
 var _board: Array = []
 var _earned := 0
@@ -199,7 +201,7 @@ func _draw() -> void:
 		draw_rect(track, Color("#232326"))
 		var bar_h := maxf(24.0, track.size.y * list.size.y / lay.sheet_h)
 		draw_rect(Rect2(track.position.x, track.position.y + (track.size.y - bar_h) * _scroll / more, 4.0, bar_h), Palette.DIM)
-	var keys := "UP / DOWN SCROLL   ESC BACK" if more > 0.5 else "ESC BACK"
+	var keys := "UP / DOWN SCROLL   %s" % back_hint if more > 0.5 else back_hint
 	draw_string(_body, Vector2(x, frame.end.y - PAD * 0.5 - 6.0), keys, HORIZONTAL_ALIGNMENT_LEFT, inner_w, 18, Palette.DIM)
 
 

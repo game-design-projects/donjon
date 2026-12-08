@@ -21,7 +21,7 @@ func enter(flow, args: Dictionary) -> void:
 		_who = args.who
 		_page = int(args.get("page", 0))
 	_answered = args.get("answered", {})
-	s.hint = "ENTER CHOOSE · ESC LEAVE"
+	s.hint = "ENTER CHOOSE · X LEAVE"
 	if _who.get("lord", false):
 		_lord(flow)
 		return
