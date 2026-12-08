@@ -888,32 +888,29 @@ func _show_tags(state, dt: float) -> void:
 
 func _pick_tags(state) -> void:
 	var from := Vector2(_pos.x / CELL + 0.5, _pos.z / CELL + 0.5) # the camera on the floor plan
-	var order := _tags.keys()
-	order.sort_custom(func(a, b): return _tags[a].position.distance_squared_to(_pos) < _tags[b].position.distance_squared_to(_pos))
+	# Every name, a monster's or a test room stand's, in one list nearest first, so a name far down the row never takes the room of
+	# the one nearer you (the stands' used to be asked last, and a monster behind a token left its token with no name at all).
+	var order := []
+	for m in _tags:
+		_tags[m].set_meta("wanted", false)
+		order.append({"tag": _tags[m], "at": _tags[m].position, "owner": m, "cell": m.cell, "gone": m.is_gone(), "room": 5.0})
+	for st in _stands:
+		st.tag.set_meta("wanted", false)
+		order.append({"tag": st.tag, "at": st.node.position + st.tag.position, "owner": null, "cell": st.stand.cell, "gone": false, "room": 9.0}) # a stand's name is the one asked for: it keeps a little more clear around it
+	order.sort_custom(func(a, b): return a.at.distance_squared_to(_pos) < b.at.distance_squared_to(_pos))
 	var placed := []
-	for m in order:
-		var tag: Label3D = _tags[m]
-		tag.set_meta("wanted", false)
-		if m.is_gone() or m.cell == state.cell or _camera.is_position_behind(tag.position) or not Vision.sees_body(state.floor_map, from, m.cell):
+	for one in order:
+		var tag: Label3D = one.tag
+		var at_pos: Vector3 = one.at
+		if one.gone or one.cell == state.cell or _camera.is_position_behind(at_pos) or not Vision.sees_body(state.floor_map, from, one.cell):
 			continue
-		var at := project(tag.position, Vector2(get_viewport().size))
-		var rect := Rect2(at.x - tag.text.length() * 4.0, at.y - 8.0, tag.text.length() * 8.0, 8.0).grow(5.0)
+		var at := project(at_pos, Vector2(get_viewport().size))
+		var rect := Rect2(at.x - tag.text.length() * 4.0, at.y - 8.0, tag.text.length() * 8.0, 8.0).grow(float(one.room))
 		if not placed.any(func(r): return r.intersects(rect)):
 			placed.append(rect)
 			tag.set_meta("wanted", true)
-			_first_sight(m)
-	var stands := _stands.duplicate() # then the test room's stands, nearest first, on what room the monsters' names left
-	stands.sort_custom(func(a, b): return a.node.position.distance_squared_to(_pos) < b.node.position.distance_squared_to(_pos))
-	for st in stands:
-		st.tag.set_meta("wanted", false)
-		var top: Vector3 = st.tag.global_position
-		if st.stand.cell == state.cell or _camera.is_position_behind(top) or not Vision.sees_body(state.floor_map, from, st.stand.cell):
-			continue
-		var at := project(top, Vector2(get_viewport().size))
-		var rect := Rect2(at.x - st.tag.text.length() * 4.0, at.y - 8.0, st.tag.text.length() * 8.0, 8.0).grow(5.0)
-		if not placed.any(func(r): return r.intersects(rect)):
-			placed.append(rect)
-			st.tag.set_meta("wanted", true)
+			if one.owner != null:
+				_first_sight(one.owner)
 
 
 ## The first time a line reaches it, a drawn monster looks up.

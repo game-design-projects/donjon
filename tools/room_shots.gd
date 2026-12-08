@@ -64,6 +64,19 @@ func _initialize() -> void:
 	await flow.press("up")
 	await _wait(0.6)
 	await _shot("4b_level_3")
+	# between two near stands, as a player standing in an aisle sees them: each one's tag must show, above its own token
+	for at in [["sigils", "freeze", "5a_between_sigils_and_freeze"], ["gates", "stars", "5b_between_gates_and_stars"], ["echo", "dash", "5c_between_echo_and_dash"]]:
+		var left_one: Dictionary = f.stands.filter(func(st): return st.game == at[0])[0]
+		s.cell = left_one.cell + FloorMap.DIRS[1] + FloorMap.DIRS[2] # the aisle below the pair, looking up at both
+		s.facing = 0
+		s.look()
+		await _wait(0.8)
+		await _shot(str(at[2]))
+	s.cell = Vector2i(f.start.x, f.start.y)
+	s.facing = 0
+	s.look()
+	await _wait(0.8)
+	await _shot("5d_at_the_start")
 	var stand: Dictionary = f.stands.filter(func(st): return st.game == "beats")[0]
 	s.cell = stand.cell + FloorMap.DIRS[2]
 	s.facing = 0
