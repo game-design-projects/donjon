@@ -6,9 +6,11 @@
 ##   godot --headless --path . -s res://tools/gameplay_test.gd
 extends "res://tools/test_base.gd"
 
+const Combat = preload("res://src/rules/combat.gd")
 const Flags = preload("res://src/utils/flags.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Flow = preload("res://src/game/flow.gd")
+const Overlay = preload("res://src/view/overlay.gd")
 const Vision = preload("res://src/rules/vision.gd")
 
 const BAR_W_MIN := 240.0 # the health bar is what the row is for, so the row's words must leave it this much of it
@@ -495,7 +497,7 @@ func _hover_and_tips(game) -> void:
 	var tips = game._tips
 	dock._gui_input(_move(rects[2].get_center()))
 	_check(tips.shown() == "command2", "resting on SPARE shows its help (%s)" % tips.shown())
-	_check(tips.blocks().any(func(b): return str(b.get("text", "")).contains("chance") and str(b.get("text", "")).contains("Nerve")), "which is the command's own probability and Nerve text")
+	_check(tips.blocks().any(func(b): return str(b.get("text", "")).contains("chance") and str(b.get("text", "")).contains("star")), "which is the command's own probability and star text")
 	dock.mouse_exited.emit()
 	_check(tips.shown() == "", "and goes when the mouse leaves")
 	# the foe
@@ -776,20 +778,51 @@ func _set_hunger(s, stage: String) -> bool:
 	return false
 
 
-# ---------------------------------------------------------------- the nerve you hold
+# ---------------------------------------------------------------- the stars you hold
 
-## A close call says how much nerve it left you with, where the pips alone would not (`CLOSE CALL · NERVE 2/5`,
-## `CLEAN DODGE · NERVE 3/5`): the playtest earned nerve and never noticed (#175); #196 put a second count in the status row and
-## #198 took it back out, leaving the pips and these popups to say it.
+## The slot says what happens to stars by moving them, in no words (#175 playtesters earned nerve and never noticed; a later round
+## asked what a star is for): one flies in from where it was earned and its socket lights when it lands, one falls out when you are
+## hit, the rest fly into the strike or the mercy they are spent on, and a heart flies to the health bar, not the slot.
 func _nerve_is_shown(game) -> void:
 	await _fight(game)
-	game.flow.state.nerve = 2
-	game.flow.event("nerve", {"total": 2, "how": "close"})
-	var close_text: String = str(game._overlay._popups.back().text)
-	_check(close_text.contains("CLOSE CALL") and close_text.contains("NERVE 2/5"), "a close call says the nerve it leaves you with (%s)" % close_text)
-	game.flow.event("nerve", {"total": 3, "how": "clean"})
-	var clean_text: String = str(game._overlay._popups.back().text)
-	_check(clean_text.contains("CLEAN DODGE") and clean_text.contains("NERVE 3/5"), "and a clean dodge counts it too (%s)" % clean_text)
+	var view = game._overlay
+	var s = game.flow.state
+	s.nerve = 2
+	game.flow.event("nerve", {"total": 2, "how": "close", "gained": 1})
+	_check(view._popups.is_empty() or not str(view._popups.back().text).contains("NERVE"), "a close call says no word: a star flies")
+	_check(view._flyers.size() == 1 and view._flyers[0].kind == "star" and view._flyers[0].to == view.slot_pip(1), "a star flies from the soul to the socket it will fill")
+	_check(view.slot_lit(0) and not view.slot_lit(1), "the socket is dark while it is on its way")
+	view.clock_ms += Combat.STAR_FLIGHT_MS + 1.0
+	_check(view.slot_lit(1), "and lit once it has landed")
+	s.nerve = 4
+	view._flyers.clear()
+	game.flow.event("nerve", {"total": 4, "how": "star", "gained": 2})
+	_check(view._flyers.size() == 2 and view._flyers[0].to == view.slot_pip(2) and view._flyers[1].to == view.slot_pip(3), "two stars won at once are two stars, each to a socket of its own")
+	s.nerve = 5
+	view.clock_ms += 1000.0
+	view._flyers.clear()
+	game.flow.event("nerve", {"total": 5, "how": "star", "gained": 0})
+	_check(view._flyers.size() == 1 and view._flyers[0].get("bounce", false), "a star with no socket left bounces off the full slot")
+	view._flyers.clear()
+	s.nerve = 4
+	game.flow.event("nerve", {"total": 4, "how": "lost"})
+	_check(view._flyers.size() == 1 and view._flyers[0].kind == "drop" and not view.slot_lit(4), "a hit shakes a star out: it falls, and its socket is empty")
+	view._flyers.clear()
+	s.nerve = 0
+	game._star_charge_ms = 0.0
+	game.flow.event("nerve", {"total": 0, "how": "spent", "spent": 3, "for": "strike"})
+	_check(view._flyers.size() == 3 and view._flyers.all(func(f): return f.to == view.foe_body()) and game._star_charge_ms > 0.0, "stars spent on a strike fly into the monster, and the strike waits for them")
+	game.flow.event("strike", {"damage": 12, "crit": false, "nerve": 3 * Combat.NERVE_DAMAGE})
+	_check(game._star_charge_ms == 0.0 and view._popups.is_empty() and view._laters.size() >= 1, "its flash and number come when they land, not before")
+	view.clock_ms += 1000.0
+	view._process(0.016)
+	_check(view._popups.size() == 1 and int(view._popups[0].px) > 22, "and the number is bigger for the stars behind it (%s px)" % str(view._popups[0].px if not view._popups.is_empty() else "none"))
+	view._flyers.clear()
+	game.flow.event("nerve", {"total": 0, "how": "spent", "spent": 2, "for": "spare"})
+	_check(view._flyers.size() == 2 and view._flyers.all(func(f): return f.to == view.mercy_at()) and game._star_charge_ms == 0.0, "stars spent on a SPARE fly to its mercy, and nothing waits for them")
+	view._flyers.clear()
+	game.flow.event("heart", {})
+	_check(view._flyers.size() == 1 and view._flyers[0].kind == "heart" and view._flyers[0].to.y > Overlay.H, "a heart flies to the health bar, below the picture, not into the slot")
 
 
 # ---------------------------------------------------------------- the help line under the keys

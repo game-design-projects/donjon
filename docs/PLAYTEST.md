@@ -59,7 +59,7 @@ These are the open questions, not the fixed ones. A note is most useful when it 
 - **Names over heads.** A monster's name, an ally's, a trader's, the one asking a favour. Is anything ever named that is not
   on the screen?
 - **The row under the picture.** LVL, HP with the thin level fill under it, GOLD, PARTY, FED (or HUNGRY/STARVING) at 11 px,
-  and nerve beside the box while a fight is on. Can a tester find gold and the party without being pointed at them (#164)?
+  and the star slot beside the box while a fight is on. Can a tester find gold and the party without being pointed at them (#164)?
 - **A level.** #162: every fight teaches experience, however it ended, and enough makes a level (2 more max HP and the health
   with it, and every second level a harder strike). Does a tester notice the banner and the row's fill, and can they say what
   the level gave them?

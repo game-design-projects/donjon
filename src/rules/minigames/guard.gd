@@ -21,7 +21,7 @@ const FIRST_MS := 1000.0 # the first landing, at the soonest, after the card goe
 const BORN_AFTER_MS := 120.0 # nothing flies in before this, after the card goes
 const TAIL_MS := 150.0 # no landing this close to the end
 const WARD_MS := 1300.0 # after a hit, bolts landing within this long break on the ward
-const PRIZE_EVERY := 4 # every fourth block heals
+const PRIZE_EVERY := 4 # every fourth block is a star
 
 
 static func begin(run, rng: Rng) -> void:

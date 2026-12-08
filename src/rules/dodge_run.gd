@@ -138,7 +138,7 @@ var lanterns: Array = [] # each lantern's starting angle on its orbit (Dodge.lan
 var begun := false
 var level := 1 # what a mini-game asks, 1..5 (rules/stakes.gd); an attack of a monster's own is 1
 var why: Array = [] # why the level is what it is, in the card's words (Stakes.level)
-var prize := 0 # what each thing caught heals over its usual 1: a clan that likes you plays for more
+var prize := 0 # what each star is worth over its usual 1: a clan that likes you plays for more
 var tutorial := false # a first-time player's: slowed (stages/dodge.gd) and nothing in it hurts; it looks the same as any other go
 var lead := 0.0 # how long the card's screen takes to grow into the box once a key sends it (the card's last moment); `t0` is when it has
 var watching := false # the card is up and waits for a key (#341): nothing comes and nothing is pressed until `go`
@@ -238,7 +238,7 @@ func hurt(t: float, events = null) -> bool:
 	return true
 
 
-## Something done right in a mini-game. Every `every` of them is a prize: a star, which heals (stages/dodge.gd).
+## Something done right in a mini-game. Every `every` of them is a prize: a star, which goes into the star slot (stages/dodge.gd).
 func win(events = null, every := 1, sound := "tick") -> void:
 	var out: Array = _pending if events == null else events
 	wins += 1

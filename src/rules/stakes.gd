@@ -9,7 +9,7 @@
 ##   your deeds     a clan you have angered asks more of you, by how angry it is; so do halls gone cold; so does a monster
 ##                  you have made angry, and a frightened one asks less
 ##   the setting    EASY DODGE takes a level off (and slows the pace, as it does every dodge: rules/pace.gd)
-## Kindness is paid another way: a clan that likes you plays for more, and each prize heals over its usual 1 (`prize`).
+## Kindness is paid another way: a clan that likes you plays for more, and each star is worth more than its usual 1 (`prize`).
 ## Why a level is what it is goes on the card that names the game, in words (`why`).
 extends RefCounted
 
