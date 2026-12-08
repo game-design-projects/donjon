@@ -44,6 +44,7 @@ const BOTS := {
 	"smallest": preload("res://src/rules/mini_bots/smallest.gd"),
 	"safesquare": preload("res://src/rules/mini_bots/safesquare.gd"),
 	"footwork": preload("res://src/rules/mini_bots/footwork.gd"),
+	"grandtour": preload("res://src/rules/mini_bots/grandtour.gd"),
 }
 
 

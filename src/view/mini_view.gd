@@ -63,6 +63,7 @@ const VIEWS := {
 	"smallest": preload("res://src/view/minis/smallest.gd"),
 	"safesquare": preload("res://src/view/minis/safesquare.gd"),
 	"footwork": preload("res://src/view/minis/footwork.gd"),
+	"grandtour": preload("res://src/view/minis/grandtour.gd"),
 }
 
 

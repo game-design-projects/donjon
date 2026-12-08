@@ -61,6 +61,7 @@
   {"id": "sponge", "monster": "ooze", "tone": "play", "kind": "manage a load"},
   {"id": "smallest", "monster": "ooze", "tone": "test", "kind": "rank by size"},
   {"id": "safesquare", "monster": "duelist", "tone": "test", "kind": "spatial reasoning"},
-  {"id": "footwork", "monster": "duelist", "tone": "test", "kind": "keep spacing"}
+  {"id": "footwork", "monster": "duelist", "tone": "test", "kind": "keep spacing"},
+  {"id": "grandtour", "monster": "duelist", "tone": "play", "kind": "plan a route"}
  ]
 }

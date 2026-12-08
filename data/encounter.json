@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "grandtour": {
+   "name": "GRAND TOUR",
+   "plain": "SLIDE LIKE A QUEEN: TOUCH EVERY FLAG IN FEW MOVES",
+   "keys": "ARROWS SLIDE; TWO = DIAGONAL"
+  },
   "footwork": {
    "name": "FOOTWORK",
    "plain": "STAY AT BLADE'S LENGTH AS SHE STEPS IN AND OUT",
