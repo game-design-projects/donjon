@@ -207,7 +207,7 @@
   "range": {
    "name": "RANGE",
    "plain": "SET THE MARKER TO THE TARGET BEFORE THE BOLT FLIES",
-   "keys": "UP/DOWN SET, LEFT/RIGHT FIRE"
+   "keys": "LEFT / RIGHT SET, UP FIRES"
   },
   "disguise": {
    "name": "DISGUISE",
