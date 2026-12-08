@@ -108,6 +108,21 @@ const VIEWS := {
 	"rune": preload("res://src/view/minis/rune.gd"),
 	"align": preload("res://src/view/minis/align.gd"),
 	"assemble": preload("res://src/view/minis/assemble.gd"),
+	"dam": preload("res://src/view/minis/dam.gd"),
+	"sponge": preload("res://src/view/minis/sponge.gd"),
+	"smallest": preload("res://src/view/minis/smallest.gd"),
+	"safesquare": preload("res://src/view/minis/safesquare.gd"),
+	"footwork": preload("res://src/view/minis/footwork.gd"),
+	"grandtour": preload("res://src/view/minis/grandtour.gd"),
+	"mirrors": preload("res://src/view/minis/mirrors.gd"),
+	"shadowplay": preload("res://src/view/minis/shadowplay.gd"),
+	"focus": preload("res://src/view/minis/focus.gd"),
+	"antidote": preload("res://src/view/minis/antidote.gd"),
+	"tug": preload("res://src/view/minis/tug.gd"),
+	"mongoose": preload("res://src/view/minis/mongoose.gd"),
+	"chain": preload("res://src/view/minis/chain.gd"),
+	"brake": preload("res://src/view/minis/brake.gd"),
+	"switchyard": preload("res://src/view/minis/switchyard.gd"),
 }
 
 

@@ -101,6 +101,21 @@
   {"id": "whichisme", "monster": "hypno", "tone": "test", "kind": "find which one you control"},
   {"id": "rune", "monster": "golem", "tone": "play", "kind": "trace a shape"},
   {"id": "align", "monster": "golem", "tone": "test", "kind": "rotate to align"},
-  {"id": "assemble", "monster": "golem", "tone": "play", "kind": "assemble"}
+  {"id": "assemble", "monster": "golem", "tone": "play", "kind": "assemble"},
+  {"id": "dam", "monster": "ooze", "tone": "play", "kind": "contain"},
+  {"id": "sponge", "monster": "ooze", "tone": "play", "kind": "manage a load"},
+  {"id": "smallest", "monster": "ooze", "tone": "test", "kind": "rank by size"},
+  {"id": "safesquare", "monster": "duelist", "tone": "test", "kind": "spatial reasoning"},
+  {"id": "footwork", "monster": "duelist", "tone": "test", "kind": "keep spacing"},
+  {"id": "grandtour", "monster": "duelist", "tone": "play", "kind": "plan a route"},
+  {"id": "mirrors", "monster": "gazer", "tone": "play", "kind": "route a beam"},
+  {"id": "shadowplay", "monster": "gazer", "tone": "play", "kind": "cast a shadow"},
+  {"id": "focus", "monster": "gazer", "tone": "test", "kind": "tune by feedback"},
+  {"id": "antidote", "monster": "cobra", "tone": "play", "kind": "gather in order"},
+  {"id": "tug", "monster": "cobra", "tone": "test", "kind": "pull on slack"},
+  {"id": "mongoose", "monster": "cobra", "tone": "test", "kind": "bait"},
+  {"id": "chain", "monster": "boulder", "tone": "play", "kind": "set a chain reaction"},
+  {"id": "brake", "monster": "boulder", "tone": "test", "kind": "control momentum"},
+  {"id": "switchyard", "monster": "boulder", "tone": "test", "kind": "route"}
  ]
 }

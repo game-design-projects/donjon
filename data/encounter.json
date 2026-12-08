@@ -502,6 +502,81 @@
    "name": "NURSERY",
    "plain": "LEAD THE BABIES TO THEIR BEDS. NO FASTER THAN THEY HOP",
    "keys": "ARROWS MOVE"
+  },
+  "switchyard": {
+   "name": "SWITCHYARD",
+   "plain": "THROW THE SWITCHES: EACH BOULDER INTO ITS OWN HOLE",
+   "keys": "ARROWS MOVE; STEP TO THROW"
+  },
+  "brake": {
+   "name": "BRAKE",
+   "plain": "TAP TO BRAKE: STOP THE BOULDER ON THE FLAG",
+   "keys": "ANY ARROW BRAKES"
+  },
+  "chain": {
+   "name": "CHAIN",
+   "plain": "SET THE STONES SO ONE ROLL KNOCKS THEM ALL DOWN",
+   "keys": "ARROWS MOVE; PUSH TO SET"
+  },
+  "mongoose": {
+   "name": "MONGOOSE",
+   "plain": "BAIT IT TO STRIKE A ROCK, THEN BITE WHILE STUNNED",
+   "keys": "ARROWS MOVE"
+  },
+  "tug": {
+   "name": "TUG",
+   "plain": "PULL ONLY WHEN THE ROPE GOES SLACK",
+   "keys": "ANY ARROW PULLS"
+  },
+  "antidote": {
+   "name": "ANTIDOTE",
+   "plain": "GATHER THE HERBS IN THE ORDER THE RECIPE SHOWS",
+   "keys": "ARROWS MOVE"
+  },
+  "focus": {
+   "name": "FOCUS",
+   "plain": "TURN THE LENS UNTIL THE EYE IS SHARP",
+   "keys": "LEFT / RIGHT TURN THE LENS"
+  },
+  "shadowplay": {
+   "name": "SHADOW PLAY",
+   "plain": "MOVE THE LAMP SO THE SLEEPER IS IN THE SHADOW",
+   "keys": "ARROWS MOVE THE LAMP"
+  },
+  "mirrors": {
+   "name": "MIRRORS",
+   "plain": "TURN THE MIRRORS SO ITS GAZE HITS THE CRYSTAL",
+   "keys": "ARROWS MOVE; STEP TO TURN"
+  },
+  "grandtour": {
+   "name": "GRAND TOUR",
+   "plain": "SLIDE LIKE A QUEEN: TOUCH EVERY FLAG IN FEW MOVES",
+   "keys": "ARROWS SLIDE; TWO = DIAGONAL"
+  },
+  "footwork": {
+   "name": "FOOTWORK",
+   "plain": "STAY AT BLADE'S LENGTH AS SHE STEPS IN AND OUT",
+   "keys": "LEFT / RIGHT STEP"
+  },
+  "safesquare": {
+   "name": "SAFE SQUARE",
+   "plain": "STAND WHERE NO QUEEN REACHES",
+   "keys": "ARROWS MOVE"
+  },
+  "smallest": {
+   "name": "SMALLEST FIRST",
+   "plain": "POP THE BUBBLES FROM SMALLEST TO BIGGEST",
+   "keys": "ARROWS MOVE"
+  },
+  "sponge": {
+   "name": "SPONGE",
+   "plain": "SOAK UP PUDDLES, WRING OUT AT THE DRAIN. FULL IS SLOW",
+   "keys": "ARROWS MOVE"
+  },
+  "dam": {
+   "name": "DAM",
+   "plain": "WALL IN THE OOZE BEFORE IT SPREADS OUT",
+   "keys": "ARROWS WALK, LEAVING WALLS"
   }
  },
  "roster": [

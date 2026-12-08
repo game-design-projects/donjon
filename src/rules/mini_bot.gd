@@ -89,6 +89,21 @@ const BOTS := {
 	"rune": preload("res://src/rules/mini_bots/rune.gd"),
 	"align": preload("res://src/rules/mini_bots/align.gd"),
 	"assemble": preload("res://src/rules/mini_bots/assemble.gd"),
+	"dam": preload("res://src/rules/mini_bots/dam.gd"),
+	"sponge": preload("res://src/rules/mini_bots/sponge.gd"),
+	"smallest": preload("res://src/rules/mini_bots/smallest.gd"),
+	"safesquare": preload("res://src/rules/mini_bots/safesquare.gd"),
+	"footwork": preload("res://src/rules/mini_bots/footwork.gd"),
+	"grandtour": preload("res://src/rules/mini_bots/grandtour.gd"),
+	"mirrors": preload("res://src/rules/mini_bots/mirrors.gd"),
+	"shadowplay": preload("res://src/rules/mini_bots/shadowplay.gd"),
+	"focus": preload("res://src/rules/mini_bots/focus.gd"),
+	"antidote": preload("res://src/rules/mini_bots/antidote.gd"),
+	"tug": preload("res://src/rules/mini_bots/tug.gd"),
+	"mongoose": preload("res://src/rules/mini_bots/mongoose.gd"),
+	"chain": preload("res://src/rules/mini_bots/chain.gd"),
+	"brake": preload("res://src/rules/mini_bots/brake.gd"),
+	"switchyard": preload("res://src/rules/mini_bots/switchyard.gd"),
 }
 
 
