@@ -189,6 +189,81 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "fold": {
+   "name": "FOLD",
+   "plain": "PICK THE FOLD THAT PUTS THE MARKS ON THE HOLES",
+   "keys": "LEFT / RIGHT PICK, UP FOLDS"
+  },
+  "squeeze": {
+   "name": "SQUEEZE",
+   "plain": "SQUASH OR STRETCH TO FIT THE GAP IN THE WALL",
+   "keys": "LEFT / RIGHT CHANGE SHAPE"
+  },
+  "pack": {
+   "name": "PACK",
+   "plain": "TURN AND SLIDE THE BLOCK TO FILL THE GAP",
+   "keys": "LEFT / RIGHT SLIDE, UP TURNS"
+  },
+  "bridge": {
+   "name": "BRIDGE",
+   "plain": "LAY PLANKS OVER THE CRACKS AND CROSS BEFORE THEY OPEN",
+   "keys": "ARROWS MOVE"
+  },
+  "brace": {
+   "name": "BRACE",
+   "plain": "STAND FOR A SMALL TREMOR, CROUCH FOR A BIG ONE",
+   "keys": "UP STANDS, DOWN CROUCHES"
+  },
+  "epicenter": {
+   "name": "EPICENTER",
+   "plain": "THE STONES SHAKE IN TURN. STAND WHERE IT BEGAN",
+   "keys": "ARROWS MOVE"
+  },
+  "midpoint": {
+   "name": "MIDPOINT",
+   "plain": "STAND HALF WAY BETWEEN ITS TWO HEADS",
+   "keys": "ARROWS MOVE"
+  },
+  "outguess": {
+   "name": "OUTGUESS",
+   "plain": "IT BITES BY HABIT. GUARD THE SIDE IT BITES NEXT",
+   "keys": "LEFT / RIGHT GUARD"
+  },
+  "bothheads": {
+   "name": "BOTH HEADS",
+   "plain": "ONE KEY MOVES BOTH HEADS, MIRRORED. BRING THEM HOME",
+   "keys": "ARROWS MOVE BOTH"
+  },
+  "minesweep": {
+   "name": "MINESWEEP",
+   "plain": "THE DOTS COUNT THE MINES AROUND. CROSS WITHOUT ONE",
+   "keys": "ARROWS MOVE"
+  },
+  "hotpotato": {
+   "name": "HOT POTATO",
+   "plain": "THROW THE BOMB TO A SIDE WHERE NOBODY STANDS",
+   "keys": "ARROWS THROW"
+  },
+  "defuse": {
+   "name": "DEFUSE",
+   "plain": "FOLLOW THE WIRES. CUT THE ONE THAT RUNS TO THE BOMB",
+   "keys": "UP / DOWN PICK, RIGHT CUTS"
+  },
+  "moreless": {
+   "name": "MORE OR LESS",
+   "plain": "THE HEAPS FLASH. STEP TO THE BIGGER ONE",
+   "keys": "LEFT / RIGHT STEP"
+  },
+  "roundup": {
+   "name": "ROUNDUP",
+   "plain": "THE LITTLE ONES RUN FROM YOU. DRIVE THEM INTO THE PEN",
+   "keys": "ARROWS MOVE"
+  },
+  "splitshot": {
+   "name": "SPLIT SHOT",
+   "plain": "PLACE THE BLOB SO ITS FOUR PIECES HIT THE TARGETS",
+   "keys": "ARROWS MOVE THE AIM"
+  },
   "lever": {
    "name": "LEVER",
    "plain": "SET THE STONE SO THE BAR TIPS THE BOULDER ONTO THE LEDGE",

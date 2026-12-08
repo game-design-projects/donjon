@@ -44,6 +44,21 @@ const BOTS := {
 	"oddone": preload("res://src/rules/mini_bots/oddone.gd"),
 	"shuffle": preload("res://src/rules/mini_bots/shuffle.gd"),
 	"balloon": preload("res://src/rules/mini_bots/balloon.gd"),
+	"splitshot": preload("res://src/rules/mini_bots/splitshot.gd"),
+	"roundup": preload("res://src/rules/mini_bots/roundup.gd"),
+	"moreless": preload("res://src/rules/mini_bots/moreless.gd"),
+	"defuse": preload("res://src/rules/mini_bots/defuse.gd"),
+	"hotpotato": preload("res://src/rules/mini_bots/hotpotato.gd"),
+	"minesweep": preload("res://src/rules/mini_bots/minesweep.gd"),
+	"bothheads": preload("res://src/rules/mini_bots/bothheads.gd"),
+	"outguess": preload("res://src/rules/mini_bots/outguess.gd"),
+	"midpoint": preload("res://src/rules/mini_bots/midpoint.gd"),
+	"epicenter": preload("res://src/rules/mini_bots/epicenter.gd"),
+	"brace": preload("res://src/rules/mini_bots/brace.gd"),
+	"bridge": preload("res://src/rules/mini_bots/bridge.gd"),
+	"pack": preload("res://src/rules/mini_bots/pack.gd"),
+	"squeeze": preload("res://src/rules/mini_bots/squeeze.gd"),
+	"fold": preload("res://src/rules/mini_bots/fold.gd"),
 }
 
 

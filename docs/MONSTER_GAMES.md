@@ -194,17 +194,17 @@ added numbers); GUMBALLS, SWAP THREE and DISGUISE tell things apart by shape, no
 |  | HOT POTATO `hotpotato` | A bomb lands on you: throw it to a side where nobody stands | redirect | Bombs that tick |
 |  | MINESWEEP `minesweep` | Numbers say how many mines touch a square: cross without one | deduce | Hidden charges |
 | | ★ trump: **MINESWEEP** | | | |
-| TWINHEAD (Two heads, two lanterns.) | BOTH HEADS `bothheads` | One key moves two heads, mirrored: bring both home | two at once | Two heads |
-|  | OUTGUESS `outguess` | It bites with one head or the other in a pattern: guess which and block | read a pattern | Two heads, one habit |
+| TWINHEAD (Two heads, two lanterns.) | BOTH HEADS `bothheads` | One key moves two heads, mirrored: bring one head to each lantern, past walls and pits | two at once | Two heads |
+|  | OUTGUESS `outguess` | It bites with one head or the other in a pattern (bitten once in the air first, so you see the habit): hold the guard to the side it bites next | read a pattern | Two heads, one habit |
 |  | MIDPOINT `midpoint` | Keep standing half way between its two heads as they move | bisect | Caught between two heads |
 | | ★ trump: **MIDPOINT** | | | |
-| QUAKESTONE (Stomps, and the floor rings out from where it lands.) | EPICENTER `epicenter` | Rings reach the stones at different times: mark where it began | locate a source | Rings from where it lands |
-|  | BRACE `brace` | Stand for a small tremor, crouch for a big one | classify | The floor rings out |
-|  | BRIDGE `bridge` | Lay planks across the cracks to make a way before they open | build a path | The floor cracks |
+| QUAKESTONE (Stomps, and the floor rings out from where it lands.) | EPICENTER `epicenter` | Rings reach the stones at different times: stand where it began | locate a source | Rings from where it lands |
+|  | BRACE `brace` | Stand (up) for a small tremor, crouch (down) for a big one | classify | The floor rings out |
+|  | BRIDGE `bridge` | Walking onto a crack lays one of your few planks over it: cross before the cracks open | build a path | The floor cracks |
 | | ★ trump: **BRIDGE** | | | |
-| CRUSHER (Closes the walls in on you.) | PACK `pack` | Turn and slide the block to fill the gap | pack shapes | Walls closing in |
-|  | SQUEEZE `squeeze` | Change your shape to fit the gap in the coming wall | change shape | Squeezed |
-|  | FOLD `fold` | The press folds the sheet along a line: pick the fold that puts the marks on the holes | fold in your head | It presses things flat |
+| CRUSHER (Closes the walls in on you.) | PACK `pack` | Turn and slide the block as it falls so it fills the gap in the wall | pack shapes | Walls closing in |
+|  | SQUEEZE `squeeze` | Squash or stretch to the shape of the window in the coming wall | change shape | Squeezed |
+|  | FOLD `fold` | The press folds the sheet along a line: pick, from the lines drawn, the fold that puts the marks on the holes | fold in your head | It presses things flat |
 | | ★ trump: **FOLD** | | | |
 
 ### B5F

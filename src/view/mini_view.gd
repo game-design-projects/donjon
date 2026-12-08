@@ -63,6 +63,21 @@ const VIEWS := {
 	"oddone": preload("res://src/view/minis/oddone.gd"),
 	"shuffle": preload("res://src/view/minis/shuffle.gd"),
 	"balloon": preload("res://src/view/minis/balloon.gd"),
+	"splitshot": preload("res://src/view/minis/splitshot.gd"),
+	"roundup": preload("res://src/view/minis/roundup.gd"),
+	"moreless": preload("res://src/view/minis/moreless.gd"),
+	"defuse": preload("res://src/view/minis/defuse.gd"),
+	"hotpotato": preload("res://src/view/minis/hotpotato.gd"),
+	"minesweep": preload("res://src/view/minis/minesweep.gd"),
+	"bothheads": preload("res://src/view/minis/bothheads.gd"),
+	"outguess": preload("res://src/view/minis/outguess.gd"),
+	"midpoint": preload("res://src/view/minis/midpoint.gd"),
+	"epicenter": preload("res://src/view/minis/epicenter.gd"),
+	"brace": preload("res://src/view/minis/brace.gd"),
+	"bridge": preload("res://src/view/minis/bridge.gd"),
+	"pack": preload("res://src/view/minis/pack.gd"),
+	"squeeze": preload("res://src/view/minis/squeeze.gd"),
+	"fold": preload("res://src/view/minis/fold.gd"),
 }
 
 

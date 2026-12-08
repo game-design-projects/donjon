@@ -56,6 +56,21 @@
   {"id": "lanternhunt", "monster": "snake", "tone": "play", "kind": "search"},
   {"id": "heave", "monster": "rock", "tone": "test", "kind": "push"},
   {"id": "cairn", "monster": "rock", "tone": "play", "kind": "drop to align"},
-  {"id": "lever", "monster": "rock", "tone": "test", "kind": "lever"}
+  {"id": "lever", "monster": "rock", "tone": "test", "kind": "lever"},
+  {"id": "splitshot", "monster": "splitter", "tone": "play", "kind": "place for a spread"},
+  {"id": "roundup", "monster": "splitter", "tone": "play", "kind": "herd"},
+  {"id": "moreless", "monster": "splitter", "tone": "test", "kind": "compare quantities"},
+  {"id": "defuse", "monster": "sapper", "tone": "test", "kind": "trace by eye"},
+  {"id": "hotpotato", "monster": "sapper", "tone": "play", "kind": "redirect"},
+  {"id": "minesweep", "monster": "sapper", "tone": "test", "kind": "deduce"},
+  {"id": "bothheads", "monster": "twinhead", "tone": "play", "kind": "two at once"},
+  {"id": "outguess", "monster": "twinhead", "tone": "test", "kind": "read a pattern"},
+  {"id": "midpoint", "monster": "twinhead", "tone": "play", "kind": "bisect"},
+  {"id": "epicenter", "monster": "quake", "tone": "test", "kind": "locate a source"},
+  {"id": "brace", "monster": "quake", "tone": "play", "kind": "classify"},
+  {"id": "bridge", "monster": "quake", "tone": "play", "kind": "build a path"},
+  {"id": "pack", "monster": "crusher", "tone": "play", "kind": "pack shapes"},
+  {"id": "squeeze", "monster": "crusher", "tone": "play", "kind": "change shape"},
+  {"id": "fold", "monster": "crusher", "tone": "test", "kind": "fold in your head"}
  ]
 }
