@@ -56,6 +56,7 @@
   {"id": "lanternhunt", "monster": "snake", "tone": "play", "kind": "search"},
   {"id": "heave", "monster": "rock", "tone": "test", "kind": "push"},
   {"id": "cairn", "monster": "rock", "tone": "play", "kind": "drop to align"},
-  {"id": "lever", "monster": "rock", "tone": "test", "kind": "lever"}
+  {"id": "lever", "monster": "rock", "tone": "test", "kind": "lever"},
+  {"id": "nursery", "monster": "brood", "tone": "play", "kind": "escort"}
  ]
 }

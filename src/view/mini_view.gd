@@ -58,6 +58,7 @@ const VIEWS := {
 	"heave": preload("res://src/view/minis/heave.gd"),
 	"cairn": preload("res://src/view/minis/cairn.gd"),
 	"lever": preload("res://src/view/minis/lever.gd"),
+	"nursery": preload("res://src/view/minis/nursery.gd"),
 }
 
 

@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "nursery": {
+   "name": "NURSERY",
+   "plain": "LEAD THE BABIES TO THEIR BEDS. NO FASTER THAN THEY HOP",
+   "keys": "ARROWS MOVE"
+  },
   "lever": {
    "name": "LEVER",
    "plain": "SET THE STONE SO THE BAR TIPS THE BOULDER ONTO THE LEDGE",
