@@ -46,6 +46,7 @@
   {"id": "merge", "monster": "slime", "tone": "play", "kind": "merge"},
   {"id": "trail", "monster": "slime", "tone": "play", "kind": "cover"},
   {"id": "juggle", "monster": "gumdrop", "tone": "play", "kind": "keep aloft"},
-  {"id": "swapthree", "monster": "gumdrop", "tone": "play", "kind": "match three"}
+  {"id": "swapthree", "monster": "gumdrop", "tone": "play", "kind": "match three"},
+  {"id": "gumballs", "monster": "gumdrop", "tone": "test", "kind": "sort"}
  ]
 }

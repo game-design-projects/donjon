@@ -2,7 +2,7 @@
  "_doc": "Every kind of monster, five to a floor and none on two floors. A kind belongs to a species (its clan, its acts, its tastes, its words, the charm it gives as a friend) and brings its own look, colour, health and attack. hp is at B1F's toughness; the floor scales it. roam overrides the species' way of getting about (data/roaming.json). rules/kinds.gd reads this.",
  "kinds": {
   "slime":      {"species": "slime",  "depth": 1, "title": "SLIME",        "genre": "bullet", "attacks": ["bullet", "stuck", "merge", "trail"],    "hp": 18, "color": "#ff8a1f", "note": "Drifts about and rains goo."},
-  "gumdrop":    {"species": "slime",  "depth": 1, "title": "GUMDROP",      "genre": "bounce", "attacks": ["bounce", "juggle", "swapthree"],    "hp": 14, "color": "#ff9ec7", "note": "Never stops bouncing.", "roam": {"kind": "drift", "every": 1}},
+  "gumdrop":    {"species": "slime",  "depth": 1, "title": "GUMDROP",      "genre": "bounce", "attacks": ["bounce", "juggle", "swapthree", "gumballs"],    "hp": 14, "color": "#ff9ec7", "note": "Never stops bouncing.", "roam": {"kind": "drift", "every": 1}},
   "bandit":     {"species": "bandit", "depth": 1, "title": "BANDIT",       "genre": "chess",     "hp": 24, "color": "#e0524e", "note": "Walks a beat and fights like a chess piece."},
   "snake":      {"species": "snake",  "depth": 1, "title": "SNAKE",        "genre": "shadow",    "hp": 22, "color": "#6bd36b", "note": "Follows you a while, then fights with a lantern."},
   "rock":       {"species": "rock",   "depth": 1, "title": "ROCK",         "genre": "rhythm",    "hp": 30, "color": "#a7a39b", "note": "Stays put and stomps on the beat."},

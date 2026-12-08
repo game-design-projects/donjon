@@ -29,6 +29,7 @@ const BOTS := {
 	"trail": preload("res://src/rules/mini_bots/trail.gd"),
 	"juggle": preload("res://src/rules/mini_bots/juggle.gd"),
 	"swapthree": preload("res://src/rules/mini_bots/swapthree.gd"),
+	"gumballs": preload("res://src/rules/mini_bots/gumballs.gd"),
 }
 
 
