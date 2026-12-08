@@ -27,7 +27,7 @@ const Minds = preload("res://src/mind/minds.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const FRAME_MS := 16.0
-const MAX_FRAMES := 200000 # ~53 minutes of game time
+const MAX_FRAMES := 320000 # ~85 minutes of game time: a fight is mostly games now (a card, then up to 9 s), so a run takes longer
 const DEFAULT_SEEDS := [1, 2, 3, 4, 5]
 const PHRASES := ["hello friend", "where are the stairs?", "I will pay 6 gold", "what does the champion do?", "asdf jkl", "you are strong and wise", "haha funny joke", "please stop, I mean no harm"]
 const ARROWS := ["up", "down", "left", "right"]
