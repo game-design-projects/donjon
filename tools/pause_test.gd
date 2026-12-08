@@ -324,7 +324,9 @@ func _minis() -> void:
 			continue
 		await _round_trip("%s, on its card" % id)
 		var run = s.dodge
-		game._clock_ms += float(Stakes.table().lead_ms.first) + 300.0
+		_check(run != null and run.watching, "%s: its card still waits for a key after the pause" % id)
+		run.go(flow.clock) # the card's key (#341); what a key does there is minigames_test's and features_test's
+		game._clock_ms += float(Stakes.table().card.zoom_ms) + 300.0
 		await _frames(2)
 		if s.stage == "dodge" and run == s.dodge:
 			var elapsed: float = flow.clock - float(run.t0 if "t0" in run else 0.0)
