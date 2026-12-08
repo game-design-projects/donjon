@@ -11,7 +11,7 @@ const LASTS_MS := 9000.0
 const ROW := 6
 const FILL_MS := [2300.0, 2100.0, 1900.0, 1700.0, 1500.0] # a whole jar, by level, divided by tempo()
 const LINE := [[0.5, 0.8], [0.5, 0.82], [0.45, 0.85], [0.45, 0.85], [0.4, 0.85]] # where the line may stand, by level
-const MARGIN := [0.22, 0.19, 0.16, 0.14, 0.12] # how far over the line the jar may go before it spills, by level (of a jar)
+const MARGIN := [0.28, 0.25, 0.22, 0.2, 0.18] # how far over the line the jar may go before it spills, by level (of a jar)
 const MOVE_MS := 900.0 # the spout going to its next lane: no stream
 const SPILL_MS := 450.0
 
