@@ -67,6 +67,7 @@ const VIEWS := {
 	"battleship": preload("res://src/view/minis/battleship.gd"),
 	"jumpchain": preload("res://src/view/minis/jumpchain.gd"),
 	"gangplank": preload("res://src/view/minis/gangplank.gd"),
+	"spin": preload("res://src/view/minis/spin.gd"),
 }
 
 

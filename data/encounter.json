@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "spin": {
+   "name": "SPIN",
+   "plain": "THE KEYS TURN A QUARTER EVERY SO OFTEN. REACH THE GOAL",
+   "keys": "ARROWS STEP (THEY TURN)"
+  },
   "gangplank": {
    "name": "GANGPLANK",
    "plain": "SHOVE THE CREW OFF THE PLANK BEFORE THEY SHOVE YOU",
