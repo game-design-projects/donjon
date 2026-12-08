@@ -21,7 +21,7 @@
   "afraid": "IT IS AFRAID",
   "easy": "EASY DODGE",
   "chosen": "TEST ROOM: LEVEL PICKED BY YOU",
-  "prize": "%s LIKES YOU: PRIZES HEAL %d"
+  "prize": "%s LIKES YOU: EACH STAR COUNTS %d"
  },
  "games": [
   {"id": "gates", "from": 1, "tone": "test", "kind": "dodge"},

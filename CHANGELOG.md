@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- A mini-game pays one thing, stars, and you can see what they do without reading (#320): a star caught, won or earned by a clean dodge or a close call flies into a five-socket star slot down the picture's right edge, and no longer heals.
+- A hit shakes a star out of the slot (it falls, and health goes); FIGHT sends every star flying into the strike, which lands bigger (number, burst, shake) for each; SPARE sends them to its mercy gauge; a full slot glows, and a sixth star bounces off it.
+- The "NERVE ●●●●● +10 STRIKE +40% MERCY" text and the "CLOSE CALL · NERVE 3/5" popups are gone, nerve is called stars in the few lines that remain, and a clan that likes you pays more stars a catch instead of more health.
+- A friendly monster's heart is still health and pleases it, but is drawn as a heart and flies to the health bar, not the slot.
+- `tools/reward_reel.gd` films the whole loop; `no-nerve` brings back the heal.
+
 - Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
 
 ### Added
@@ -17,7 +24,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - The mini-game bots moved from `tools/` to `src/rules/` (`mini_bot.gd`, `mini_bots/`), since the card's demo plays on them in a build.
 - The test room has a stand for each of the sixteen mini-games and a level post (#341): walk into a stand to play that game at once, at the level the post is set to (1 to 5, then the tutorial, and round; tagged `DRUMS L3`); afterwards you are back where you stood, with nothing learned; `mini=` and `mini-level=` still work, and the run's own rotation is untouched.
 - Thirteen new mini-games of many kinds, sixteen in all (#320): DRUMS (four lanes, press each arrow as its note crosses the line), SHIELD (turn to meet each bolt), SNUFF (step on a bomb to put it out), THE LINE (pull when the float goes under), LEAP (jump the stones, stay under the beams), ECHO (play a sequence of lights back), RUNAWAY (steer what won't stop), SIGILS (a row of arrows before its fuse burns down), HOT AND COLD (stand still in the blue, keep stepping in the red), STATUES (cross while the eye is shut), VOLLEY (shoot them down), DIG (chip to the bottom under a falling roof) and TIGHTROPE (lean against the wind). A card names each one before it starts, with its rule and its keys. `mini=<id>` and `mini-level=N` try one.
-- A mini-game has a level, 1 to 5, and the level moves with: the floor, how your last mini-games went (clean ones raise it, hits lower it), how angry the monster's clan and the halls are with you, the monster's own mood, and EASY DODGE. A clan that likes you plays for more: each prize heals 2 or 3. A run's hands and the games it has played are in its save.
+- A mini-game has a level, 1 to 5, and the level moves with: the floor, how your last mini-games went (clean ones raise it, hits lower it), how angry the monster's clan and the halls are with you, the monster's own mood, and EASY DODGE. A clan that likes you plays for more: each star counts 2 or 3. A run's hands and the games it has played are in its save.
 - `tools/minigames_test.gd` plays every mini-game whole with hands that know its rule, with the same hands late and with nobody, and `tools/mini_shots.gd` photographs each one's card and play.
 - Music for the true ending: the choir loop of Abdulla's music set (`assets/audio/set-choir.ogg`, `Music.TRUE_END`) comes in once the 4 trinkets have brought VEXALITH back and plays without a rest over his question, Wick's gold, the hoard melting and the relic, until the next run starts.
 - VEXALITH'S RELIC (`stages/end.gd`, `stages/envoy_say.gd`, `stages/talk.gd`, `encounter.gd` `decide`, `menu/progress.gd`). After the true ending a screen of words alone says "VEXALITH's soul has crystallized into a relic." (a `text_only` moment in `data/story.json`, `view/story_cg.gd`). The relic is kept on every later run, and everyone believes what you type: a lord's question and a clan's typed request pass whatever you say (nobody is asked to judge it, and the log says the relic glowed), a monster you were sent to say something to hears it, and words typed in a fight never land badly.

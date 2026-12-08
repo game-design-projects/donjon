@@ -79,15 +79,26 @@ const BANNER_LEFT := (W - BANNER_W) / 2.0
 const BANNER_PX := 13
 const MERCY_AT := 0.5 # how likely mercy must be before the monster's name says so
 const MOOD_WORDS := {"angry": ["ANGRY", Palette.WARN], "afraid": ["AFRAID", Palette.YOU], "friendly": ["FRIENDLY", Palette.MERCY], "wary": ["WARY", Palette.DIM]}
-const NERVE_PIP := 11.0 # from one nerve pip to the next, in picture pixels
-const NERVE_BESIDE_BOX := Vector2(BOX_X + Dodge.COLS * BOX_CELL + 14.0, BOX_Y + 8.0) # the nerve's label, right of the dodge box and above the keepsakes' rows
-const KEEPSAKES_BESIDE_BOX := Vector2(BOX_X + Dodge.COLS * BOX_CELL + 14.0, BOX_Y + 74.0) # the keepsakes' label, under the box's time bar and left of the nerve's pips
+## The star slot (nerve, in the rules): a tube of five sockets down the picture's right edge, in the same place whatever the fight
+## is doing (the dodge box, the menu, the strike bar), so a star that flew in is still there when it is spent. The lowest socket
+## fills first, like a gauge.
+const SLOT_X := W - 26.0 # its middle
+const SLOT_STEP := 22.0 # from one socket to the next
+const SLOT_TOP := BOX_Y # the tube's top edge
+const SLOT_W := 30.0
+const STAR_R := 8.0 # a star in its socket, outer radius
+const STAR_FLY_MS := Combat.STAR_FLIGHT_MS # a star on its way into the slot, the strike or the mercy
+const STAR_STAGGER_MS := 55.0 # between one star of a gain and the next
+const STAR_DROP_MS := 700.0 # a star shaken out of the slot, falling
+const HEART_FLY_MS := 480.0 # a heart on its way to your health bar
+const BURST_MS := 420.0 # the starburst where the slot's stars land
+const KEEPSAKES_BESIDE_BOX := Vector2(BOX_X + Dodge.COLS * BOX_CELL + 14.0, BOX_Y + 74.0) # the keepsakes' label, under the box's time bar and left of the star slot
 const BURN_TONGUES := 5 # the flames inside a burning soul
 const BURN_ORBIT := 19.0 # how far out the trinkets circle it
 const BURN_SPIN := 3.2 # radians a second
 const BURN_TRAIL := 7 # the dots of colour behind each trinket
 const NERVE_SPARK_MS := 320.0 # how long a close call rings round your soul
-const NERVE_PULSE_MS := 420.0 # how long a pip just earned stays swollen
+const NERVE_PULSE_MS := 420.0 # how long a star just earned stays swollen
 # the receding corridor behind the title: how big each frame is against the picture
 const TITLE_BLINK_MS := 600.0
 
@@ -97,6 +108,8 @@ var clock_ms := 0.0
 var hurt_until := 0.0
 ## Until when the battle screen shakes, in clock ms.
 var shake_until := 0.0
+## How hard it shakes: 1 for a plain hit, more for one the slot's stars were spent on.
+var shake_scale := 1.0
 ## True while the title card is up (before a run has started).
 var title_card := false
 ## Whether the banner is held back: the full map (automap.gd) is up over the picture, and its own line sits where the banner goes.
@@ -125,8 +138,12 @@ var _lantern_glow: GradientTexture2D
 var _soul_shown = null # where your soul is drawn now, null to start at its square
 var _was_fighting := false
 var _left_fight_at := -1e9
-var _nerve_seen := 0 # the nerve as last drawn, to see it move
-var _nerve_moved_at := -1e9
+var _slot_lit: Array = [-1e9, -1e9, -1e9, -1e9, -1e9] # when each socket's star landed in it (a star still flying in is not lit yet)
+var _flyers: Array = [] # [{kind: "star" | "drop" | "heart", from, to, born, dur}]: stars and hearts on their way somewhere
+var _bursts: Array = [] # [{at, born, n}]: where the slot's stars landed on the monster
+var _laters: Array = [] # [{at, call}]: what waits for the clock (so the pause holds it too)
+var _slot_full_at := -1e9 # when a star came in with no socket left to take it
+var _mercy_lit_at := -1e9 # when stars were spent on the mercy
 
 
 func _ready() -> void:
@@ -196,11 +213,6 @@ func _follow_soul(dt: float) -> void:
 		_soul_shown = _soul_shown.lerp(square, 1.0 - exp(-SOUL_GLIDE * dt))
 
 
-## Where a mini-game's prize says what it healed: over the box's top right corner, clear of whatever the game draws in it.
-func prize_at() -> Vector2:
-	return Vector2(BOX_X + Dodge.COLS * BOX_CELL - 24.0, BOX_Y + 2.0)
-
-
 ## The bar of the dodge's time left, whole (it is inside the picture, under the box).
 func time_bar() -> Rect2:
 	return Rect2(BOX_X - 3.0, BOX_Y + Dodge.ROWS * BOX_CELL + 5.0, Dodge.COLS * BOX_CELL + 6.0, 3.0)
@@ -260,7 +272,7 @@ func banner_strength() -> float:
 func shake_offset() -> Vector2:
 	if clock_ms >= shake_until:
 		return Vector2.ZERO
-	return Vector2(randf() - 0.5, randf() - 0.5) * 6.0
+	return Vector2(randf() - 0.5, randf() - 0.5) * 6.0 * shake_scale
 
 
 ## What you typed flies up from the talk box to the monster.
@@ -309,8 +321,8 @@ func bubble() -> Dictionary:
 
 
 ## A number or word that floats up from `at` (picture pixels) and fades.
-func popup(text: String, color: Color, at: Vector2) -> void:
-	_popups.append({"text": text, "color": color, "at": at, "born": clock_ms})
+func popup(text: String, color: Color, at: Vector2, px := 22) -> void:
+	_popups.append({"text": text, "color": color, "at": at, "born": clock_ms, "px": px})
 
 
 ## What hit you flies down to your health bar.
@@ -327,10 +339,12 @@ func _process(dt: float) -> void:
 			_ghost = state.foe.hp_fraction()
 		_ghost = ghost_after(_ghost, state.foe.hp_fraction(), dt)
 	_follow_soul(dt)
-	if state != null and state.nerve != _nerve_seen:
-		if state.nerve > _nerve_seen:
-			_nerve_moved_at = clock_ms
-		_nerve_seen = state.nerve
+	_flyers = _flyers.filter(func(f): return clock_ms - f.born < f.dur)
+	_bursts = _bursts.filter(func(b): return clock_ms - b.born < BURST_MS)
+	var due: Array = _laters.filter(func(l): return clock_ms >= l.at)
+	_laters = _laters.filter(func(l): return clock_ms < l.at)
+	for l in due:
+		l.call.call()
 	if _was_fighting and not in_fight():
 		_left_fight_at = clock_ms
 	_was_fighting = in_fight()
@@ -363,7 +377,8 @@ func _draw() -> void:
 		var age: float = (clock_ms - p.born) / 900.0
 		var col: Color = p.color
 		col.a = 1.0 - age
-		_text(_body, p.text, p.at + Vector2(0.0, -26.0 * age), 22, col, HORIZONTAL_ALIGNMENT_CENTER)
+		_text(_body, p.text, p.at + Vector2(0.0, -26.0 * age), int(p.get("px", 22)), col, HORIZONTAL_ALIGNMENT_CENTER)
+	_draw_flyers()
 	for c in _comets:
 		var at: Vector2 = c.from.lerp(Vector2(W * 0.5, H), (clock_ms - c.born) / COMET_MS)
 		draw_circle(at, 3.0, Palette.WARN)
@@ -390,6 +405,11 @@ func _draw_event_art() -> void:
 		_event_layer.draw_rect(box.grow(3.0), Color(0, 0, 0, 0.8))
 		_event_layer.draw_rect(box.grow(3.0), Color(event_art.wall, 0.5), false, 1.0)
 	Vignette.draw(_event_layer, id, box, clock_ms / 1000.0, event_art.wall, event_art.accent, int(event_art.get("picked", -1)))
+
+
+## The middle of the dodge box, in picture pixels (a game that ended there: its reward flies from it).
+func box_center() -> Vector2:
+	return Vector2(BOX_X + Dodge.COLS * BOX_CELL / 2.0, BOX_Y + Dodge.ROWS * BOX_CELL / 2.0)
 
 
 ## Where the soul is in the box, in picture pixels (the box's middle when there is no dodge).
@@ -477,7 +497,7 @@ func _battle() -> void:
 			Art.draw(self, m.species, clock_ms, color, W / 2.0, 270.0, 0.85, hurt)
 	if not card:
 		_name_and_health(m)
-		_nerve()
+		_slot()
 		_bubble(Vector2(W / 2.0 + 36.0, 28.0) if small else Vector2(W / 2.0 + 74.0, 72.0))
 	_speech_box()
 	_flying_words()
@@ -578,6 +598,10 @@ func _name_and_health(m) -> void:
 		draw_rect(gauge, Palette.FAINT)
 		draw_rect(Rect2(gauge.position, Vector2(gauge.size.x * mercy, gauge.size.y)), Palette.MERCY)
 		draw_line(gauge.position + Vector2(gauge.size.x * MERCY_AT, -1.0), gauge.position + Vector2(gauge.size.x * MERCY_AT, gauge.size.y + 1.0), Palette.INK)
+		var spent := clampf(1.0 - (clock_ms - _mercy_lit_at) / BURST_MS, 0.0, 1.0) # stars were just spent on it
+		if spent > 0.0:
+			draw_rect(gauge.grow(2.0 + 3.0 * (1.0 - spent)), Color(Palette.MERCY, spent), false, 2.0)
+			draw_rect(gauge.grow(1.0), Color(1.0, 0.97, 0.85, 0.5 * spent))
 	_card_text(card.label, Palette.DIM)
 
 
@@ -867,7 +891,8 @@ func _rays(h: Dictionary, col: Color) -> void:
 			draw_line(from, _cell_rect(k).get_center(), line, 1.0)
 
 
-## A star falling to where it can be caught; it shines while it is there, and goes once caught.
+## A star falling to where it can be caught, the same star that goes into the slot; it shines while it is there, and goes once
+## caught.
 func _star(h: Dictionary) -> void:
 	if h.get("taken", false):
 		return
@@ -876,11 +901,9 @@ func _star(h: Dictionary) -> void:
 	var at := to if live else to - Vector2(0.0, (1.0 - clampf((clock_ms - h.warn) / (h.hit - h.warn), 0.0, 1.0)) * GOO_DROP)
 	if live:
 		draw_rect(_cell_rect(h.at).grow(-1), Color(Palette.MERCY, 0.45))
-	var pts := PackedVector2Array()
-	for i in 10:
-		var a := TAU * i / 10.0 - PI / 2.0
-		pts.append(at + Vector2(cos(a), sin(a)) * (8.0 if i % 2 == 0 else 3.5))
-	draw_colored_polygon(pts, Palette.MERCY)
+	var beat := 1.0 + 0.1 * sin(clock_ms / 120.0)
+	draw_circle(at, 12.0 * beat, Color(Palette.MERCY, 0.2))
+	draw_colored_polygon(star_shape(at, 9.5 * beat, 4.2 * beat), Palette.MERCY)
 
 
 ## The dance's light: an outline closing in on its square, so you can see the beat coming, and full on the beat.
@@ -1120,41 +1143,173 @@ func nerve_spark() -> float:
 	return clampf(1.0 - (clock_ms - state.dodge.nerve_flash) / NERVE_SPARK_MS, 0.0, 1.0)
 
 
-## Where the nerve's pips go, the first one's middle: right of the box in a dodge, otherwise up on the right, under the kind of
-## fight and clear of the mercy odds beside the health bar.
-func nerve_at() -> Vector2:
-	if state.dodge != null:
-		return NERVE_BESIDE_BOX + Vector2(4.0, 12.0)
-	return Vector2(W - 12.0 - NERVE_PIP * (Combat.NERVE_MAX - 1) - 4.0, 42.0)
+## The middle of socket `i` of the star slot (0 is the lowest, the first to fill).
+func slot_pip(i: int) -> Vector2:
+	return Vector2(SLOT_X, SLOT_TOP + 8.0 + SLOT_STEP * (Combat.NERVE_MAX - 0.5 - i))
 
 
-## Your nerve: a pip for each point held, hollow for the rest. In a dodge it always shows (it is earned there), with what it is
-## worth to a strike and to a SPARE; elsewhere only once you hold some, and the commands say what it adds.
-func _nerve() -> void:
+## The tube the stars go into.
+func slot_rect() -> Rect2:
+	return Rect2(SLOT_X - SLOT_W / 2.0, SLOT_TOP, SLOT_W, SLOT_STEP * Combat.NERVE_MAX + 16.0)
+
+
+## A star's polygon: `points` tips, `outer` from its middle to a tip, `inner` to the notch between two.
+static func star_shape(at: Vector2, outer: float, inner: float, turn := 0.0, points := 5) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in points * 2:
+		var a := TAU * i / (points * 2.0) - PI / 2.0 + turn
+		var r := outer if i % 2 == 0 else inner
+		pts.append(at + Vector2(cos(a), sin(a)) * r)
+	return pts
+
+
+## Whether socket `i` shows a star: you hold it, and the star that earned it has landed.
+func slot_lit(i: int) -> bool:
+	return state != null and state.nerve > i and clock_ms >= _slot_lit[i]
+
+
+## Your stars, in the slot: a socket for each of the five, a gold star in each you hold, the slot glowing when it is full. It is
+## up through the whole fight, empty or not. Nothing in it is a word: what the stars do is the stars flying where they are spent.
+func _slot() -> void:
 	if not state.viewing("nerve") or state.foe == null or state.foe.is_gone():
 		return
-	var held: int = state.nerve
-	if held <= 0 and state.dodge == null:
-		return
-	var first := nerve_at()
-	var pulse := clampf(1.0 - (clock_ms - _nerve_moved_at) / NERVE_PULSE_MS, 0.0, 1.0)
-	if state.dodge != null:
-		_text(_title, "NERVE", NERVE_BESIDE_BOX, 7, Palette.YOU if held > 0 else Palette.DIM)
-	else: # over its pips, so neither runs into the mercy odds
-		_text(_title, "NERVE", Vector2(0.0, first.y - 7.0), 7, Palette.YOU, HORIZONTAL_ALIGNMENT_RIGHT, W - 12.0)
+	var tube := slot_rect()
+	var full: bool = state.nerve >= Combat.NERVE_MAX and clock_ms >= _slot_lit[Combat.NERVE_MAX - 1]
+	var bumped := clampf(1.0 - (clock_ms - _slot_full_at) / NERVE_PULSE_MS, 0.0, 1.0)
+	var glow: float = (0.55 + 0.35 * sin(clock_ms / 160.0)) if full else bumped
+	draw_rect(tube, Color(0.0, 0.0, 0.0, 0.6))
+	draw_rect(tube, Color(Palette.MERCY, 0.35 + 0.65 * glow) if state.nerve > 0 else Palette.FAINT, false, 1.0 + 1.5 * glow)
+	if glow > 0.0:
+		draw_rect(tube.grow(2.0 + 3.0 * glow), Color(Palette.MERCY, 0.25 * glow), false, 2.0)
 	for i in Combat.NERVE_MAX:
-		var at := first + Vector2(i * NERVE_PIP, 0.0)
-		var r := 3.5 + (2.5 * pulse if i == held - 1 else 0.0)
-		var pip := PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)])
-		if i < held:
-			draw_colored_polygon(pip, Palette.YOU)
+		var at := slot_pip(i)
+		if slot_lit(i):
+			var pulse := clampf(1.0 - (clock_ms - _slot_lit[i]) / NERVE_PULSE_MS, 0.0, 1.0)
+			var r := STAR_R + 5.0 * pulse
+			draw_circle(at, r + 3.0, Color(Palette.MERCY, 0.18 + 0.3 * pulse))
+			draw_colored_polygon(star_shape(at, r, r * 0.45), Palette.MERCY)
+			var edge := star_shape(at, r, r * 0.45)
+			edge.append(edge[0])
+			draw_polyline(edge, Color(1.0, 0.97, 0.85, 0.9), 1.0)
 		else:
-			pip.append(pip[0])
-			draw_polyline(pip, Palette.FAINT, 1.0)
-	if held > 0 and state.dodge != null:
-		var worth := first + Vector2(-4.0, 16.0)
-		_text(_title, "+%d STRIKE" % Combat.nerve_damage(held), worth, 6, Palette.DIM)
-		_text(_title, "+%d%% MERCY" % roundi(Combat.nerve_mercy(held) * 100.0), worth + Vector2(0.0, 10.0), 6, Palette.DIM)
+			var hollow := star_shape(at, STAR_R, STAR_R * 0.45)
+			hollow.append(hollow[0])
+			draw_polyline(hollow, Palette.FAINT, 1.0)
+
+
+## `new_total` stars are in the slot now, `gained` of them just earned, flying in from `from`: each lands in its socket when it
+## gets there, and the socket lights then. `gained` 0 is a star with no socket left: it flies in, bounces off the full slot.
+func star_gain(from: Vector2, new_total: int, gained: int) -> void:
+	if gained <= 0:
+		_flyers.append({"kind": "star", "from": from, "to": slot_pip(Combat.NERVE_MAX - 1), "born": clock_ms, "dur": STAR_FLY_MS, "bounce": true})
+		_laters.append({"at": clock_ms + STAR_FLY_MS, "call": func(): _slot_full_at = clock_ms})
+		return
+	for k in gained:
+		var i := new_total - gained + k
+		if i < 0 or i >= Combat.NERVE_MAX:
+			continue
+		var born := clock_ms + k * STAR_STAGGER_MS
+		_slot_lit[i] = born + STAR_FLY_MS
+		_flyers.append({"kind": "star", "from": from, "to": slot_pip(i), "born": born, "dur": STAR_FLY_MS, "into": true})
+
+
+## A hit shook a star out: `new_total` are left, and the one that was in socket `new_total` falls.
+func star_lost(new_total: int) -> void:
+	if new_total < 0 or new_total >= Combat.NERVE_MAX:
+		return
+	_slot_lit[new_total] = -1e9
+	var at := slot_pip(new_total)
+	_flyers.append({"kind": "drop", "from": at, "to": at + Vector2(-14.0, 120.0), "born": clock_ms, "dur": STAR_DROP_MS})
+
+
+## `count` stars leave the slot for `to` (the monster, for a strike; its mercy, for a SPARE). Returns how long before the first of
+## them has landed, which is when whatever they were spent on shows (a strike's flash and number wait that long).
+func star_spend(count: int, to: Vector2, for_what: String) -> float:
+	for i in Combat.NERVE_MAX:
+		_slot_lit[i] = -1e9
+	for k in count:
+		var i := count - 1 - k # the top one goes first
+		_flyers.append({"kind": "star", "from": slot_pip(i), "to": to, "born": clock_ms + k * 15.0, "dur": STAR_FLY_MS, "size": 1.0 + 0.1 * count})
+	var lands := clock_ms + STAR_FLY_MS + maxi(0, count - 1) * 15.0
+	_laters.append({"at": lands, "call": func(): star_burst(to, count, for_what)})
+	return lands - clock_ms
+
+
+## The starburst where stars landed: a ring and a ray for each, so more stars is a bigger one. On a monster's mercy it is a
+## flash of its gauge instead.
+func star_burst(at: Vector2, n: int, for_what := "strike") -> void:
+	if for_what == "spare":
+		_mercy_lit_at = clock_ms
+		return
+	_bursts.append({"at": at, "born": clock_ms, "n": n})
+
+
+## Runs `call` once the clock has reached `ms` from now (the pause holds the clock, so it holds this too).
+func later(ms: float, call: Callable) -> void:
+	_laters.append({"at": clock_ms + ms, "call": call})
+
+
+## A heart from a friendly monster flies from where you caught it to your health bar, below the picture.
+func heart_fly(from: Vector2) -> void:
+	_flyers.append({"kind": "heart", "from": from, "to": Vector2(W * 0.5, H + 6.0), "born": clock_ms, "dur": HEART_FLY_MS})
+
+
+## Where a monster's body is on the battle screen, for what flies at it.
+func foe_body() -> Vector2:
+	return Vector2(W / 2.0, 150.0)
+
+
+## Where the foe's mercy gauge is, for the stars spent on a SPARE.
+func mercy_at() -> Vector2:
+	if state == null or state.foe == null:
+		return Vector2(W / 2.0, 30.0)
+	var card := foe_card(state.foe)
+	return card.gauge.get_center() if card.has("gauge") else card.bar.get_center()
+
+
+func _draw_flyers() -> void:
+	for f in _flyers:
+		var p := clampf((clock_ms - f.born) / f.dur, 0.0, 1.0)
+		if clock_ms < f.born:
+			continue
+		match f.kind:
+			"star":
+				var q := p * p * (3.0 - 2.0 * p) # eases in and out
+				var lift := -sin(p * PI) * 18.0 # an arc, not a straight line
+				var at: Vector2 = f.from.lerp(f.to, q) + Vector2(0.0, lift)
+				if f.get("bounce", false):
+					at = f.from.lerp(f.to, sin(p * PI)) + Vector2(0.0, -sin(p * PI) * 6.0)
+				var size: float = float(f.get("size", 1.0))
+				for t in 4: # a short trail
+					var back := maxf(0.0, p - 0.05 * (t + 1))
+					var tq := back * back * (3.0 - 2.0 * back)
+					var tail: Vector2 = f.from.lerp(f.to, tq) + Vector2(0.0, -sin(back * PI) * 18.0)
+					draw_circle(tail, (3.5 - t * 0.7) * size, Color(Palette.MERCY, 0.35 - t * 0.07))
+				draw_colored_polygon(star_shape(at, 7.5 * size, 3.4 * size, p * TAU), Palette.MERCY)
+				draw_arc(at, 11.0 * size, 0.0, TAU, 16, Color(1.0, 0.97, 0.85, 0.5 * (1.0 - p)), 1.0)
+			"drop":
+				var at: Vector2 = f.from + Vector2((f.to.x - f.from.x) * p, 0.0) + Vector2(0.0, (f.to.y - f.from.y) * p * p)
+				var col := Palette.MERCY.lerp(Palette.WARN, minf(1.0, p * 2.0))
+				col.a = 1.0 - p * p
+				draw_colored_polygon(star_shape(at, STAR_R, STAR_R * 0.45, p * 5.0), col)
+			"heart":
+				var q := p * p * (3.0 - 2.0 * p)
+				var at: Vector2 = f.from.lerp(f.to, q) + Vector2(sin(p * PI) * 26.0, 0.0)
+				for shape in heart_shape(11.0 * (1.0 - 0.3 * p)):
+					var pts := PackedVector2Array()
+					for v in shape:
+						pts.append(at + v)
+					draw_colored_polygon(pts, Color(Palette.MERCY, 1.0 - 0.4 * p))
+	for b in _bursts:
+		var p := clampf((clock_ms - b.born) / BURST_MS, 0.0, 1.0)
+		var n: int = b.n
+		var reach := (28.0 + 12.0 * n) * (0.35 + 0.65 * p)
+		draw_circle(b.at, reach * 0.8, Color(Palette.MERCY, 0.35 * (1.0 - p)))
+		draw_arc(b.at, reach, 0.0, TAU, 32, Color(Palette.MERCY, 1.0 - p), 2.0 + n * 0.8)
+		for i in 2 + 2 * n:
+			var way := Vector2.from_angle(TAU * i / (2.0 + 2.0 * n) + 0.4)
+			draw_line(b.at + way * reach * 0.5, b.at + way * reach * (1.15 + 0.1 * n), Color(1.0, 0.97, 0.85, 1.0 - p), 2.0)
+		draw_colored_polygon(star_shape(b.at, (18.0 + 7.0 * n) * (1.0 - p * 0.5), (8.0 + 3.0 * n) * (1.0 - p * 0.5), p), Color(Palette.MERCY, 1.0 - p))
 
 
 ## A heart a friendly monster dropped: it falls to its square and waits there a moment to be caught.

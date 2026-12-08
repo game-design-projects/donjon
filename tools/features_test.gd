@@ -115,6 +115,7 @@ func _run() -> void:
 	await _charting()
 	await _heavy_strike()
 	await _nerve()
+	await _stars_pay()
 	await _mood_attacks()
 	await _follow_through()
 	await _keepsakes()
@@ -355,6 +356,67 @@ func _test_room() -> void:
 	_use()
 
 
+## The one reward of the dodge box is a star in the slot (#320): a star caught in a mini-game is nerve, not health; what a clan that
+## likes you pays more of is more stars; a full slot takes no more; a hit shakes one out and costs health; a friendly monster's heart
+## is still health, and goes nowhere near the slot.
+func _stars_pay() -> void:
+	var flow = _flow(84)
+	var m = await _at_menu(flow, "rock")
+	var s = flow.state
+	var heard := []
+	flow.happened.connect(func(name, data): if name == "nerve": heard.append(data))
+	m.max_hp = 200
+	m.hp = 200
+	s.rotate_mini_games = false
+	await _into_dodge(flow)
+	s.max_hp = 20
+	s.hp = 10
+	var run = s.dodge
+	run.iframes = 1e12 # no hit before the one that is meant
+	var here := Dodge.index(run.soul.x, run.soul.y)
+	var drop := func(kind: String) -> void:
+		run.hazards = []
+		run.add_hazard(flow.clock, [here], 0.0, 500.0, kind, {"at": here})
+		await flow.tick(flow.clock + 16.0)
+	await drop.call("star")
+	_check(s.nerve == 1 and s.hp == 10, "a star caught is a star in the slot, and heals nothing (%d stars, %d HP)" % [s.nerve, s.hp])
+	_check(heard.back().how == "star" and heard.back().gained == 1 and heard.back().total == 1, "and the picture is told which one flew in")
+	run.prize = 1 # a clan that likes you
+	await drop.call("star")
+	_check(s.nerve == 3 and heard.back().gained == 2, "a clan that likes you pays more stars for each one (%d)" % s.nerve)
+	s.nerve = Combat.NERVE_MAX - 1
+	run.prize = 1
+	await drop.call("star")
+	_check(s.nerve == Combat.NERVE_MAX and heard.back().gained == 1 and s.hp == 10, "the slot holds five: the second of two that fits is the only one (%d)" % s.nerve)
+	await drop.call("star")
+	_check(s.nerve == Combat.NERVE_MAX and heard.back().gained == 0 and s.hp == 10, "a star that finds it full is lost, and still heals nothing")
+	run.iframes = 0.0
+	await drop.call("goo")
+	_check(s.nerve == Combat.NERVE_MAX - 1 and heard.back().how == "lost" and heard.back().total == Combat.NERVE_MAX - 1 and s.hp < 10, "a hit shakes one out of the slot and costs health (%d stars, %d HP)" % [s.nerve, s.hp])
+	run.iframes = 1e12
+	var hp: int = s.hp
+	var stars: int = s.nerve
+	await drop.call("heart")
+	_check(s.hp == hp + Combat.HEART_HEAL and s.nerve == stars, "a heart is still health, and the slot does not see it (%d HP, %d stars)" % [s.hp, s.nerve])
+	_use()
+	# with the feature off a star heals, as it did
+	var off = _flow(85, ["no-nerve"])
+	var foe = await _at_menu(off, "rock")
+	foe.max_hp = 200
+	foe.hp = 200
+	off.state.rotate_mini_games = false
+	await _into_dodge(off)
+	off.state.max_hp = 20
+	off.state.hp = 10
+	off.state.dodge.iframes = 1e12
+	var spot := Dodge.index(off.state.dodge.soul.x, off.state.dodge.soul.y)
+	off.state.dodge.hazards = []
+	off.state.dodge.add_hazard(off.clock, [spot], 0.0, 500.0, "star", {"at": spot})
+	await off.tick(off.clock + 16.0)
+	_check(off.state.nerve == 0 and off.state.hp == 11, "no-nerve: a star heals, as before (%d stars, %d HP)" % [off.state.nerve, off.state.hp])
+	_use()
+
+
 ## nerve: a close call and a clean dodge earn it, a hit shakes one out, a strike that lands or a SPARE spends it.
 func _nerve() -> void:
 	# the rule, on a run alone: stepping off a square in its last moments
@@ -402,14 +464,14 @@ func _nerve() -> void:
 	m.max_hp = 200
 	m.hp = 200
 	_check(s.nerve == 0 and s.viewing("nerve"), "a fight starts with none")
-	_check(not str(s.menu[0].sub).contains("NERVE"), "with none held FIGHT says nothing about a zero bonus (%s)" % s.menu[0].sub)
+	_check(not str(s.menu[0].sub).contains("STARS"), "with none held FIGHT says nothing about a zero bonus (%s)" % s.menu[0].sub)
 	await _into_dodge(flow)
 	_end_dodge(flow)
 	await flow.tick(flow.clock + 20.0)
 	_check(s.stage == "menu" and s.nerve == 1, "a dodge with no hit in it earns a point (%s, %d)" % [s.stage, s.nerve])
 	_check(heard.any(func(e): return e[0] == "nerve" and e[1].how == "clean" and e[1].total == 1), "and says so")
-	_check(str(s.menu[0].sub).contains("NERVE 1/5: +2 ON HIT"), "FIGHT says what it adds (%s)" % s.menu[0].sub)
-	_check(str(s.menu[2].sub).contains("spend 1 Nerve") and str(s.menu[2].sub).contains("→"), "SPARE compares odds before and after spending (%s)" % s.menu[2].sub)
+	_check(str(s.menu[0].sub).contains("STARS 1/5: +2 ON HIT"), "FIGHT says what it adds (%s)" % s.menu[0].sub)
+	_check(str(s.menu[2].sub).contains("spend 1 star") and str(s.menu[2].sub).contains("→"), "SPARE compares odds before and after spending (%s)" % s.menu[2].sub)
 	await _into_dodge(flow)
 	here = Dodge.index(s.dodge.soul.x, s.dodge.soul.y)
 	s.dodge.hazards = []
@@ -428,7 +490,7 @@ func _nerve() -> void:
 	# a miss keeps it, a strike that lands spends it
 	s.nerve = 3
 	await flow.press("1")
-	_check(s.stage == "fightbar" and s.hint.contains("3/5 NERVE: +6 ON HIT"), "the strike bar says what is riding on it (%s)" % s.hint)
+	_check(s.stage == "fightbar" and s.hint.contains("3/5 STARS: +6 ON HIT"), "the strike bar says what is riding on it (%s)" % s.hint)
 	await flow.tick(s.bar.t0 + s.bar.dur + 10.0)
 	_check(s.nerve == 3 and m.hp == 200, "a miss keeps the nerve (%d)" % s.nerve)
 	await _through_dodge(flow)
@@ -440,16 +502,18 @@ func _nerve() -> void:
 	var plain_hit: int = Combat.strike(0.5, false, false).damage
 	_check(m.hp == 200 - plain_hit - 3 * Combat.NERVE_DAMAGE and s.nerve == 0, "a strike that lands spends it all for a harder hit (%d left)" % m.hp)
 	_check(heard.any(func(e): return e[0] == "strike" and e[1].nerve == 3 * Combat.NERVE_DAMAGE), "the strike says how much of it was nerve")
+	_check(heard.any(func(e): return e[0] == "nerve" and e[1].how == "spent" and e[1].spent == 3 and e[1]["for"] == "strike"), "and the stars say they went into a strike")
 	# SPARE spends it for better odds
 	await _through_dodge(flow)
 	s.nerve = Combat.NERVE_MAX
 	flow.dice.pin(0.99) # refused, whatever the odds: they are what is checked
 	var before: float = await flow.encounter.mercy(m)
 	await flow.go("menu")
-	_check(s.menu[0].sub.contains("NERVE 5/5") and s.menu[2].sub.contains("spend 5 Nerve") and s.menu[2].sub.contains("→"), "menu compares the damage and mercy uses before commitment")
+	_check(s.menu[0].sub.contains("STARS 5/5") and s.menu[2].sub.contains("spend 5 stars") and s.menu[2].sub.contains("→"), "menu compares the damage and mercy uses before commitment")
 	await flow.press("3")
 	var rolled: float = s.mind_rows.filter(func(row): return row.id == "mercy").front().answer
 	_check(is_equal_approx(rolled, minf(1.0, before + Combat.nerve_mercy(Combat.NERVE_MAX))) and s.nerve == 0, "SPARE spends it for better odds (%.2f from %.2f)" % [rolled, before])
+	_check(heard.any(func(e): return e[0] == "nerve" and e[1].how == "spent" and e[1].spent == Combat.NERVE_MAX and e[1]["for"] == "spare"), "and the stars say they went into the mercy")
 	flow.dice.unpin()
 	# the next fight starts with none
 	await _through_dodge(flow)
@@ -467,7 +531,7 @@ func _nerve() -> void:
 	_end_dodge(off)
 	await off.tick(off.clock + 20.0)
 	_check(off.state.stage == "menu" and off.state.nerve == 0 and not off.state.viewing("nerve"), "no-nerve: a clean dodge earns nothing, and nothing is shown")
-	_check(not off.state.menu[0].sub.contains("NERVE") and not off.state.menu[2].sub.contains("Nerve"), "no-nerve: menu does not mention the disabled resource")
+	_check(not off.state.menu[0].sub.contains("STARS") and not off.state.menu[2].sub.contains("star"), "no-nerve: menu does not mention the disabled resource")
 	await _into_dodge(off)
 	off.state.dodge.hazards = []
 	off.state.dodge.add_hazard(off.clock, [Dodge.index(off.state.dodge.soul.x, off.state.dodge.soul.y)], 100.0, 300.0, "goo")
@@ -2201,7 +2265,7 @@ func _hostility() -> void:
 	_check(s.menu[2].get("disabled", false) and str(s.menu[2].sub).begins_with("ENRAGED"), "enraged: SPARE is greyed out and says why (%s)" % str(s.menu[2]))
 	s.nerve = 2
 	await flow.go("menu")
-	_check(str(s.menu[0].sub).contains("NERVE 2/5") and not str(s.menu[0].sub).contains("SPARE"), "enraged: FIGHT still shows the nerve it adds, and no SPARE chance the fight won't take (%s)" % s.menu[0].sub)
+	_check(str(s.menu[0].sub).contains("STARS 2/5") and not str(s.menu[0].sub).contains("SPARE"), "enraged: FIGHT still shows the nerve it adds, and no SPARE chance the fight won't take (%s)" % s.menu[0].sub)
 	_check(await flow.encounter.mercy(elite) == 0.0, "its odds are none, however friendly it is")
 	await flow.press("3")
 	_check(s.stage == "menu" and elite.gone == "", "and SPARE does nothing (%s)" % s.stage)

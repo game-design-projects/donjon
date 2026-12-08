@@ -37,7 +37,7 @@ func enter(flow, args: Dictionary) -> void:
 	if s.sharpened > 0:
 		s.hint += " · WHETTED +%d" % s.sharpened
 	if s.nerve > 0 and flow.feature("nerve"):
-		s.hint += " · %d/%d NERVE: +%d ON HIT" % [s.nerve, Combat.NERVE_MAX, Combat.nerve_damage(s.nerve)]
+		s.hint += " · %d/%d STARS: +%d ON HIT" % [s.nerve, Combat.NERVE_MAX, Combat.nerve_damage(s.nerve)]
 	if Keepsakes.has(s, "sharp_tooth"):
 		s.hint += " · TOOTH +%d" % Keepsakes.TOOTH_DAMAGE
 	if flow.trinkets.has("crew"):
@@ -181,7 +181,7 @@ func _finish(flow) -> void:
 		flow.encounter.judge("slay_begging")
 	var line := "%s %s%s%s" % [Texts.hit(landed.result.damage, landed.result.crit), Texts.followed(_followed, _follow_damage), landed.found, Texts.foe_feels(m, decision.feeling)]
 	if landed.nerve > 0:
-		line += " Nerve added %d damage." % landed.nerve
+		line += " Stars added %d damage." % landed.nerve
 	if landed.betrayal != "":
 		line = str(landed.betrayal) + " " + line
 		decision.pacified = false

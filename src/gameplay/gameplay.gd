@@ -88,6 +88,7 @@ var flow
 var audio
 var _rng
 var _clock_ms := 0.0
+var _star_charge_ms := 0.0 # stars were just spent on a strike: this long until they land, and the strike's picture waits for them
 var _viewport: SubViewport
 var _stage
 var _frame: Control
@@ -727,13 +728,23 @@ func _on_event(name: String, data: Dictionary) -> void:
 			_overlay.intro_at = _clock_ms
 			_overlay.intro_strength = 0.5 * _softness()
 		"strike":
-			_stage.flash_foe(s.foe, now)
-			_overlay.hurt_until = _clock_ms + 300.0
-			_shake()
-			_postfx.flash(Color.WHITE, (0.5 if data.crit else 0.25) * _softness())
-			_overlay.popup(("CRIT %d" if data.crit else "%d") % data.damage, Palette.MERCY if data.crit else Palette.INK, Vector2(224, 96))
-			if int(data.get("nerve", 0)) > 0:
-				_overlay.popup("NERVE +%d" % data.nerve, Palette.YOU, Vector2(224, 120))
+			# Stars spent on it fly from the slot into the monster first, and the hit lands when they do: bigger for each one.
+			var stars: int = int(data.get("nerve", 0)) / Combat.NERVE_DAMAGE
+			var waits := _star_charge_ms
+			_star_charge_ms = 0.0
+			var foe = s.foe
+			var lands := func():
+				if flow == null or flow.state != s or s.foe != foe:
+					return
+				_stage.flash_foe(foe, _clock_ms / 1000.0)
+				_overlay.hurt_until = _clock_ms + 300.0 + 60.0 * stars
+				_shake(stars)
+				_postfx.flash(Color.WHITE, (0.5 if data.crit else 0.25) * (1.0 + 0.3 * stars) * _softness())
+				_overlay.popup(("CRIT %d" if data.crit else "%d") % data.damage, Palette.MERCY if data.crit else Palette.INK, Vector2(224, 96), 22 + 5 * stars)
+			if waits > 0.0:
+				_overlay.later(waits, lands)
+			else:
+				lands.call()
 		"miss":
 			_overlay.popup("MISS", Palette.DIM, Vector2(224, 96))
 		"follow":
@@ -753,19 +764,26 @@ func _on_event(name: String, data: Dictionary) -> void:
 		"keepsake":
 			_postfx.flash(Palette.MERCY, 0.3 * _softness())
 		"nerve":
-			# A point of nerve says how many you hold, so the resource is not just a word over the soul (#175: testers earned
-			# close calls and never noticed).
-			var held := "NERVE %d/%d" % [int(data.get("total", 0)), Combat.NERVE_MAX]
+			# Stars are the one reward, and they are shown by moving: one flies from where it was earned into the slot, one falls out
+			# of it when you are hit, and the rest fly into the strike or the mercy they are spent on. None of it is a word.
+			var total := int(data.get("total", 0))
+			var gained := int(data.get("gained", 1))
 			match data.how:
 				"close":
-					_overlay.popup("CLOSE CALL · %s" % held, Palette.YOU, _overlay.soul_at() + Vector2(0, -6))
 					_postfx.flash(Palette.YOU, 0.12 * _softness())
+					_overlay.star_gain(_overlay.soul_at(), total, gained)
+				"star":
+					_overlay.star_gain(_overlay.soul_at(), total, gained)
 				"clean":
-					_overlay.popup("CLEAN DODGE · %s" % held, Palette.YOU, Vector2(224, 150))
-		"star":
-			_overlay.popup("+%d" % int(data.get("heal", 1)), Palette.MERCY, _overlay.prize_at())
-		"heart":
-			_overlay.popup("+1", Palette.MERCY, _overlay.soul_at() + Vector2(0, -6))
+					_overlay.star_gain(_overlay.box_center(), total, gained)
+				"lost":
+					_overlay.star_lost(total)
+				"spent":
+					var how := str(data.get("for", "strike"))
+					var wait: float = _overlay.star_spend(int(data.get("spent", 0)), _overlay.mercy_at() if how == "spare" else _overlay.foe_body(), how)
+					_star_charge_ms = wait if how == "strike" else 0.0
+		"heart": # a heart is health, and flies to the health bar: not into the star slot
+			_overlay.heart_fly(_overlay.soul_at())
 			_postfx.flash(Palette.MERCY, 0.12 * _softness())
 		"beat":
 			_postfx.beat()
@@ -847,9 +865,11 @@ func _softness() -> float:
 	return 0.35 if Settings.get_value("calm") else 1.0
 
 
-func _shake() -> void:
+## `stars` spent on the hit make it shake longer and harder.
+func _shake(stars := 0) -> void:
 	if Settings.get_value("shake"):
-		_overlay.shake_until = _clock_ms + 250.0
+		_overlay.shake_until = _clock_ms + 250.0 + 70.0 * stars
+		_overlay.shake_scale = 1.0 + 0.45 * stars
 
 
 ## Esc, or a pad's Start, is the pause menu: in every state of a run, with the full map, the journal, the achievements or a story's

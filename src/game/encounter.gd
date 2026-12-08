@@ -268,12 +268,13 @@ func note_mercy(odds: float) -> void:
 
 
 ## The nerve the player holds is spent on a strike that landed or a SPARE. Returns how many points it was (0 without the feature).
-func spend_nerve() -> int:
+func spend_nerve(for_what := "strike") -> int:
 	var s = flow.state
 	var held: int = s.nerve if flow.feature("nerve") else 0
 	if held > 0:
 		s.nerve = 0
-		flow.event("nerve", {"total": 0, "how": "spent"})
+		print("encounter: %d stars spent on a %s" % [held, for_what])
+		flow.event("nerve", {"total": 0, "how": "spent", "spent": held, "for": for_what})
 	return held
 
 

@@ -45,9 +45,11 @@ func pick(flow, index: int) -> void:
 	var id: String = s.skills[index]
 	var attacks: bool = Skills.damage(f, id, m.boss) > 0
 	var bonus := 0
+	var star_damage := 0 # what the stars spent on it added
 	if attacks:
 		bonus = Social.strike_bonus(m) + Combat.party_aid(s.party_size()) + s.strike_edge() + s.sharpened + (Combat.HOARD_FIRE_BONUS if s.has_ally("dragon") else 0)
-		bonus += Combat.nerve_damage(flow.encounter.spend_nerve()) + (Keepsakes.TOOTH_DAMAGE if Keepsakes.has(s, "sharp_tooth") else 0) + (Trinkets.DAGGER_DAMAGE if flow.trinkets.has("crew") else 0)
+		star_damage = Combat.nerve_damage(flow.encounter.spend_nerve())
+		bonus += star_damage + (Keepsakes.TOOTH_DAMAGE if Keepsakes.has(s, "sharp_tooth") else 0) + (Trinkets.DAGGER_DAMAGE if flow.trinkets.has("crew") else 0)
 	var did: Dictionary = Skills.use(f, id, m.boss, bonus)
 	print("skills: %s on %s: %s, %d energy left" % [id, m.name, did, f.energy])
 	var words := []
@@ -58,7 +60,7 @@ func pick(flow, index: int) -> void:
 		if betrayal != "":
 			words.append(betrayal)
 		m.hp = maxi(0, m.hp - did.damage)
-		flow.event("strike", {"damage": did.damage, "crit": false})
+		flow.event("strike", {"damage": did.damage, "crit": false, "nerve": star_damage})
 		Combat.apply_hit_to_mood(m)
 		words.append(Skills.line("hit") % [Skills.label(id), did.damage])
 		if m.hp <= 0:

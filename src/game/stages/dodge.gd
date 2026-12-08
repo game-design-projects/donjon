@@ -2,8 +2,10 @@
 ## how hard it presses, and how it feels shows in the attack (the feature mood-attacks, rules/dodge_run.gd). Health at zero is the
 ## end of the fight; surviving the time brings the menu back.
 ##
-## Nerve (the feature nerve) is earned here: a point for every close call (dodge_run.gd) and one for a dodge with no hit in it; a
-## hit shakes one out. A friendly monster's hearts heal you and please it.
+## Stars (nerve, the feature nerve) are the one reward earned here, and fill the star slot on the picture's right: a star caught or
+## won in a mini-game, a point for every close call (dodge_run.gd) and one for a dodge with no hit in it; a hit shakes one out
+## (and costs health). The next strike that lands, or SPARE, spends them all. A friendly monster's hearts are the other thing:
+## they heal you and please it.
 ##
 ## Every other attack is a mini-game (rules/stakes.gd, #320): what it asks is worked out here as it starts, from the floor, how
 ## the last ones went and what you have done to this monster's clan, and how it went is learned from as it ends.
@@ -163,8 +165,10 @@ func tick(flow, t: float) -> void:
 			"shield":
 				flow.event("shield")
 			"star":
-				s.hp = mini(s.max_hp, s.hp + 1 + run.prize) # a clan that likes you plays for more (Stakes.level)
-				flow.event("star", {"heal": 1 + run.prize})
+				if not flow.feature("nerve"): # no-nerve plays the game as it was: a star heals
+					s.hp = mini(s.max_hp, s.hp + 1 + run.prize)
+					continue
+				_earn(flow, "star", 1 + run.prize) # a clan that likes you plays for more: each star is worth more (Stakes.level)
 			"heart":
 				_hearts += 1
 				s.hp = mini(s.max_hp, s.hp + Combat.HEART_HEAL)
@@ -223,12 +227,13 @@ func _learn(flow, run) -> void:
 	print("dodge: mini-game %s over, %d hits, %d of %d done right: hands %+.2f, now %.2f" % [run.genre, run.hits, run.wins, run.needs, moved, s.mini_skill])
 
 
-## A point of nerve, for a close call ("close") or a dodge with no hit in it ("clean").
-func _earn(flow, how: String) -> void:
+## `worth` stars, for a star caught or won ("star"), a close call ("close") or a dodge with no hit in it ("clean"). What does not
+## fit in the slot is lost, and the event says so (`gained`): the picture bounces the star off the full slot.
+func _earn(flow, how: String, worth := 1) -> void:
 	var s = flow.state
-	if s.nerve >= Combat.NERVE_MAX:
-		return
-	s.nerve += 1
-	print_verbose("dodge: nerve %d (%s)" % [s.nerve, how])
-	flow.event("nerve", {"total": s.nerve, "how": how})
-	flow.coach.say("nerve_close" if how == "close" else "nerve")
+	var gained := mini(worth, Combat.NERVE_MAX - s.nerve)
+	s.nerve += gained
+	print_verbose("dodge: %d star(s) (%s), now %d, %d fitted" % [worth, how, s.nerve, gained])
+	flow.event("nerve", {"total": s.nerve, "how": how, "gained": gained})
+	if gained > 0:
+		flow.coach.say("nerve_close" if how == "close" else "nerve")

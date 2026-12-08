@@ -57,10 +57,10 @@ static func spare_tip(mercy: float, boss: bool) -> String:
 
 static func spare_chance(before: float, after: float, spent: int, guaranteed: bool) -> String:
 	if guaranteed:
-		return "100% chance: promise kept. No Nerve needed."
+		return "100% chance: promise kept. No stars needed."
 	if spent > 0:
-		return "%s → %s chance · spend %d Nerve. At 50%%+ its name turns gold." % [Combat.chance_label(before), Combat.chance_label(after), spent]
-	return "%s chance · no Nerve spent. ACTs it likes can raise the odds." % Combat.chance_label(before)
+		return "%s → %s chance · spend %d star%s. At 50%%+ its name turns gold." % [Combat.chance_label(before), Combat.chance_label(after), spent, "" if spent == 1 else "s"]
+	return "%s chance · no stars spent. ACTs it likes can raise the odds." % Combat.chance_label(before)
 
 
 static func not_ready(foe, odds: float) -> String:

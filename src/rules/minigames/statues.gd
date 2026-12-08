@@ -1,6 +1,6 @@
 ## Statues: you start at the left edge and a star waits at the right. An eye over the box opens and shuts. While it is shut,
 ## walk; while it is open, touch nothing: any key then hurts. The eye takes a moment to open (its warning, with a sound), so
-## there is always time to stop. Reaching the star heals, and the next one waits at the far side, so you cross back. Level 3
+## there is always time to stop. Reaching the star is a star for the slot, and the next one waits at the far side, so you cross back. Level 3
 ## brings feints (the eye starts to open and shuts again), level 4 a few pillars in the way, level 5 shorter times shut.
 ## Someone who never reaches a star is hit once at the end. The whole of the eye's comings and goings is laid out at the start
 ## (`mem.eye`), so the picture (view/minis/statues.gd) and the hazards agree to the millisecond.
