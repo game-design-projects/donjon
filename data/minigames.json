@@ -68,6 +68,7 @@
   {"id": "focus", "monster": "gazer", "tone": "test", "kind": "tune by feedback"},
   {"id": "antidote", "monster": "cobra", "tone": "play", "kind": "gather in order"},
   {"id": "tug", "monster": "cobra", "tone": "test", "kind": "pull on slack"},
-  {"id": "mongoose", "monster": "cobra", "tone": "test", "kind": "bait"}
+  {"id": "mongoose", "monster": "cobra", "tone": "test", "kind": "bait"},
+  {"id": "chain", "monster": "boulder", "tone": "play", "kind": "set a chain reaction"}
  ]
 }

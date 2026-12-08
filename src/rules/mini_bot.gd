@@ -51,6 +51,7 @@ const BOTS := {
 	"antidote": preload("res://src/rules/mini_bots/antidote.gd"),
 	"tug": preload("res://src/rules/mini_bots/tug.gd"),
 	"mongoose": preload("res://src/rules/mini_bots/mongoose.gd"),
+	"chain": preload("res://src/rules/mini_bots/chain.gd"),
 }
 
 
