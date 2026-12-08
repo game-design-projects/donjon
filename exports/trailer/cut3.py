@@ -9,7 +9,8 @@
 
 The films come from film3.sh beside this file (tools/fight_film.gd, tools/explore_film.gd and tools/clan_shots.gd under
 godot's --write-movie), each with a log whose `mark <name> <frame>` lines say where its moments are. Only the game's
-picture is used: the HUD around it is cropped off. It opens on the game's own opening film (assets/video/intro.ogv).
+picture is used: the HUD around it is cropped off, but for one close-up of the talk box while a line is typed into it. It
+opens on the game's own opening film (assets/video/intro.ogv).
 """
 import math
 import os
@@ -25,7 +26,10 @@ FPS = 30
 BEAT = 60 / 172
 W, H = 1920, 1080
 PW, PH, PY = 1920, 824, 128  # the game's picture on the frame: full width, bars above and below
-CROP = "crop=1134:486:23:53"  # the picture inside a filmed 1180x820 frame
+GAME_W = 1180  # how wide the game's screen is; a film made at twice that is read the same way
+PICTURE = (23, 53, 1134, 486)  # the picture on that screen: x, y, width, height
+TYPING = (12, 603, 320, 137)  # the talk box, close, while a line goes into it
+REPLY = (90, 103, 1000, 429)  # the one you said it to, a little closer than the picture: what it makes of the line and what it says back
 END = 144  # beats
 PIXEL = P + "/assets/fonts/PressStart2P-Regular.ttf"
 INK = (242, 234, 216)
@@ -56,7 +60,6 @@ CAPS = [
 ]
 CARD = (120, 128, "11 endings. I'm not spoiling them.")
 FLOORS = [(16, 18, "B1F"), (18, 19, "B2F"), (19, 21, "B3F"), (21, 23, "B4F"), (23, 24, "B5F")]
-SAID = (48, "> do you like oranges?")  # what the player types to the slime, written out above the picture as it is typed
 TITLE = (128, END)
 
 # ------------------------------------------------------------------------------------------------------ the drawn layer
@@ -175,11 +178,6 @@ def layer(f: int) -> Image.Image:
         if light < 1.0:
             me = Image.eval(me, lambda v: round(v * light))
         img.paste(me, ((W - 440) // 2, 455))
-    g = f - fr(SAID[0])
-    if 0 <= g < 30:  # typed for 0.7 s, sent, and then the game's own picture has the words fly at the slime
-        shown = SAID[1][: g + 2]
-        width = draw.textlength(SAID[1], font=font(28))
-        draw.text(((W - width) / 2, PY - 62), shown + ("_" if g < 24 and g % 8 < 5 else ""), font=font(28), fill=TEAL)
     for a, b, text in CAPS:
         if fr(a) <= f < fr(b) - 2:
             typed(draw, text, 32, PY + PH + (H - PY - PH) // 2 + 2, f, fr(a) + 2)
@@ -213,8 +211,9 @@ def at(film: str, mark: str, off: int = 0, nth: int = 0) -> int:
     return _marks[film][mark][nth] + off
 
 
-# (beats, film, first frame[, "flash"]) in order; a film of None is black, for what the layer draws, and INTRO is the
-# game's own opening film (assets/video/intro.ogv): hands reach for the chest, it opens onto a corridor and takes you in
+# (beats, film, first frame[, "flash"][, a part of the screen]) in order; a film of None is black, for what the layer draws,
+# and INTRO is the game's own opening film (assets/video/intro.ogv): hands reach for the chest, it opens onto a corridor and
+# takes you in. A part of the screen (x, y, width, height) is shown in place of the game's picture: a close-up.
 INTRO = "intro"
 INTRO_LID = 64  # the frame of that film the lid starts to lift on
 T = [
@@ -225,13 +224,15 @@ T = [
     # a fight's flash comes 10 frames before its `intro` mark: each walk-up is cut so it lands on the second beat
     (2, "a_slime", at("a_slime", "intro", -20)), (2, "a_duelist", at("a_duelist", "intro", -20)),
     (2, "a_gazer", at("a_gazer", "intro", -21)), (2, "a_golem", at("a_golem", "intro", -21)),
-    (8, "a_slime", at("a_slime", "talk", -23)),
+    # the line is typed into the game's talk box, a letter every two frames, and sent; then the one it was said to
+    (4, "say", at("say", "typing", 5), TYPING), (4, "say", at("say", "talk", 1), REPLY),
     (5, "a_slime", at("a_slime", "spare", 6)), (3, "a_slime", at("a_slime", "joined", 4)),
-    (3, "b", at("b", "5_request_done", 4)),
-    (5, "pebble", at("pebble", "strike_lands", -11, 1)),
+    (2, "b", at("b", "5_request_done", 4)),
     (1, "h_coil", at("h_coil", "teleport", 40)), (1, "h_burrow", at("h_burrow", "teleport", 40)),
     (1, "h_crew", at("h_crew", "teleport", 40)), (1, "h_old_stone", at("h_old_stone", "teleport", 40)),
-    (2, "h_coil", at("h_coil", "hall")), (2, "h_crew", at("h_crew", "walk", 22)),
+    # the clans have heard you killed a rock: a bandit is glad of it, the rocks come after you, and the one that catches you says so
+    (4, "likes", at("likes", "intro", -10)),
+    (3, "hunt", at("hunt", "hunt", -3)), (3, "hunt", at("hunt", "caught", -10)),
     (2, "sapper", at("sapper", "strike_lands", -11)), (2, "cobra", at("cobra", "strike_lands", -11)),
     (2, "a_crusher", at("a_crusher", "strike_lands", -11)), (2, "captain", at("captain", "strike_lands", -11)),
     (1, "bandit", at("bandit", "strike_lands", 0, 1)), (1, "spitter", at("spitter", "strike_lands", 0, 1)),
@@ -254,11 +255,17 @@ os.makedirs(work, exist_ok=True)
 # to lose the frames it was still holding there.
 SAME = "setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709:chroma_location=left"  # the tags, as a filter: the encoder takes them from the frames
 TO_709 = "in_color_matrix=bt601:out_color_matrix=bt709"
-GAME = f"{CROP},scale={PW}:{PH}:flags=lanczos:in_range=pc:out_range=tv:{TO_709},format=yuv420p"
 
 
 def probe(name: str, *args: str) -> str:
     return subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", *args, "-of", "csv=p=0", name], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def game(film: str, part: tuple) -> str:
+    """The filter that makes a part of a film's screen the frame's picture."""
+    k = int(probe(f"{F}/{film}.avi", "-show_entries", "stream=width")) // GAME_W
+    x, y, w, h = (v * k for v in part)
+    return f"crop={w}:{h}:{x}:{y},scale={PW}:{PH}:flags=lanczos:in_range=pc:out_range=tv:{TO_709},format=yuv420p"
 
 
 TAIL_F = 18  # frames of black after the fade out, while the music finishes going
@@ -280,7 +287,8 @@ for i, clip in enumerate(T):
         cmd = ["ffmpeg", "-v", "error", "-y", "-i", P + "/assets/video/intro.ogv", "-vf", vf] + enc
     else:
         # a film that ends before the clip does holds its last picture, so the clips after it stay on their beats
-        vf = GAME + (",fade=t=in:st=0:d=0.14:color=white" if "flash" in clip else "") + f",pad={W}:{H}:0:{PY}:black,setsar=1,tpad=stop_mode=clone:stop_duration=3,{SAME}"
+        part = next((x for x in clip[3:] if isinstance(x, tuple)), PICTURE)
+        vf = game(film, part) + (",fade=t=in:st=0:d=0.14:color=white" if "flash" in clip else "") + f",pad={W}:{H}:0:{PY}:black,setsar=1,tpad=stop_mode=clone:stop_duration=3,{SAME}"
         cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{first / FPS:.4f}", "-i", f"{F}/{film}.avi", "-vf", vf] + enc
     subprocess.run(cmd, check=True)
     got = int(probe(name, "-count_frames", "-show_entries", "stream=nb_read_frames"))

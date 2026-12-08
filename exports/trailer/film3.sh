@@ -22,12 +22,24 @@ walk() { # name, then explore_film's own words
   name="$1"; shift
   run "$name" Godot --path . --write-movie "$OUT/$name.avi" --fixed-fps 30 -s res://tools/explore_film.gd -- nosave seed=7 nofocus "$@"
 }
+# A film at twice the game's size, for a close-up. Godot takes a film's size from the project's settings, so those are
+# overridden (override.cfg, beside project.godot) while it is made, and the file is taken away again after.
+twice() {
+  printf '[display]\n\nwindow/size/viewport_width=2360\nwindow/size/viewport_height=1640\nwindow/stretch/scale=2.0\n' > override.cfg
+  "$@"
+  rm -f override.cfg
+}
+trap 'rm -f override.cfg' EXIT
 for n in 1 2 3 4 5; do walk e$n floor=$n; done
 FILM_HELLO=1 walk hello floor=1
 walk k3 floor=3 only=crack
 FILM_COLD=6 walk cold1 floor=1
 for clan in coil burrow crew old_stone; do FILM_HALL=$clan walk h_$clan floor=2; done
 fight a_slime slime 1 "talk:do you like oranges?|spare"
+twice fight say slime 1 "talk:do you like oranges?" # the line going into the talk box, close, and what the slime makes of it
+# the clans have heard you killed a rock called GLOP: a bandit is glad of it, and the rocks come after you
+FILM_WHO=PATCH FILM_DEED=slain:pebble:GLOP fight likes bandit 2 ""
+FILM_HUNT=pebble FILM_DEED=slain:pebble:GLOP walk hunt floor=2
 fight a_duelist duelist 3 "strike"
 fight a_gazer gazer 3 "strike"
 fight a_golem golem 5 "strike"
@@ -35,7 +47,6 @@ fight a_crusher crusher 4 "strike"
 while read -r kind floor; do
   fight "$kind" "$kind" "$floor" "strike|strike"
 done <<LIST
-pebble 2
 sapper 4
 cobra 3
 captain 5
