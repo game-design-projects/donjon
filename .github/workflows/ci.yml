@@ -114,6 +114,11 @@ jobs:
         run: |
           set -euo pipefail
           tools/check.sh res://tools/gameplay_test.gd
+      # Esc and a pad's Start open the pause menu in every state of a run (every stage, the layers over the game, every attack).
+      - name: Check the pause menu
+        run: |
+          set -euo pipefail
+          tools/check.sh res://tools/pause_test.gd
       # The numbers of the rules (strike, odds, dodge cells, words, hints) against the values the game had before the rewrite.
       - name: Check the rules
         run: |
