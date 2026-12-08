@@ -125,6 +125,9 @@ static func chase(run, g: Vector2i, to: Vector2i) -> Vector2i:
 
 static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	var mem: Dictionary = run.mem
+	if mem.get("owed", false):
+		mem.owed = false
+		run.hurt(t, events)
 	if t - float(mem.away_at) < AWAY_MS:
 		return
 	if mem.get("pending_lay", false):
@@ -151,7 +154,10 @@ static func _caught(run, t: float, events = null) -> void:
 	var mem: Dictionary = run.mem
 	mem.caught_at = t
 	mem.caught = run.soul
-	run.hurt(t, events)
+	if events != null:
+		run.hurt(t, events)
+	else:
+		mem.owed = true # caught on your own step: the hit lands with the next update
 	run.soul = mem.start
 	mem.guards = mem.starts.duplicate()
 	mem.waited = t

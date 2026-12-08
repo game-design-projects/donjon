@@ -43,6 +43,9 @@ static func swap_ms(run) -> float:
 
 static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	var mem: Dictionary = run.mem
+	if mem.get("owed", false):
+		mem.owed = false
+		run.hurt(t, events)
 	match mem.phase:
 		"next":
 			if t < mem.next:
@@ -106,8 +109,10 @@ static func _choose(run, t: float, place: int, events = null) -> void:
 	mem.phase = "reveal"
 	if mem.good:
 		run.win(events, 1, "good")
-	else:
+	elif events != null:
 		run.hurt(t, events)
+	else:
+		mem.owed = true # a key's miss lands with the next update, like any hit (rules/mini_demo.gd watches for it there)
 
 
 static func key(run, d: Vector2i, t: float) -> bool:

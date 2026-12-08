@@ -1,6 +1,7 @@
 ## Cairn (the rock's game, docs/MONSTER_GAMES.md): a cairn's first stone lies on the floor, and the next slides back and forth
 ## above it, a square at a time. Down drops it: what lies over the stone below stays, what hangs over the edge falls away, so the
-## next stone is only as wide as what stayed. A stone that misses altogether brings the cairn down (a hit) and it starts again.
+## next stone is only as wide as what stayed. Half of it or more falling lands on your foot (a hit); a stone that misses
+## altogether brings the cairn down (a hit) and it starts again.
 ## Built to its height: something done right, and another is started. A stone left sliding too long drops by itself. A higher
 ## level starts narrower, slides quicker and builds higher.
 extends RefCounted
@@ -57,6 +58,9 @@ static func row(run) -> int:
 
 static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	var mem: Dictionary = run.mem
+	if mem.get("owed", false):
+		mem.owed = false
+		run.hurt(t, events)
 	if t < float(mem.wait):
 		return
 	if mem.get("restart", false):
@@ -89,6 +93,12 @@ static func _drop(run, t: float, events = null) -> void:
 		mem.wait = t + SHOW_MS
 		mem.restart = true
 		return
+	if (mem.w - (hi - lo)) * 2 >= mem.w:
+		mem.down_at = t # half of it or more falls, on your foot
+		if events != null:
+			run.hurt(t, events)
+		else:
+			mem.owed = true
 	mem.layers.append({"x": lo, "w": hi - lo})
 	if mem.layers.size() > LAYERS[run.level - 1]:
 		mem.built_at = t

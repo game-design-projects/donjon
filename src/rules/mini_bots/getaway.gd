@@ -66,3 +66,14 @@ static func _search(run, steps: int) -> String:
 			best_v = v
 			best = NAMES[d]
 	return best
+
+
+## The WATCH card's mistake: walk toward the nearest guard.
+static func slip(run, _t: float) -> String:
+	var mem: Dictionary = run.mem
+	if not mem.has("guards") or mem.guards.is_empty() or mem.get("pending_lay", false):
+		return ""
+	var g: Vector2i = mem.guards[0]
+	if g.x != run.soul.x:
+		return "right" if g.x > run.soul.x else "left"
+	return "down" if g.y > run.soul.y else "up"

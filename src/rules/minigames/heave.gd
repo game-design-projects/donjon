@@ -10,9 +10,9 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const LASTS_MS := 9000.0
 const STONES := [1, 1, 2, 2, 2]
-const PULLS := [7, 9, 9, 12, 14] # how far from solved a layout is made, by level
+const PULLS := [3, 5, 7, 9, 11] # how far from solved a layout is made, by level
 const WALLS := [3, 3, 4, 4, 5]
-const DONE_MS := 450.0
+const DONE_MS := 300.0
 const DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
 
@@ -91,6 +91,9 @@ static func _stuck(run, stones: Array, marks: Array) -> bool:
 
 static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	var mem: Dictionary = run.mem
+	if mem.get("owed", false):
+		mem.owed = false
+		run.hurt(t, events)
 	if mem.pending and t - float(mem.done_at) >= DONE_MS:
 		mem.pending = false
 		_lay(run)
@@ -124,7 +127,7 @@ static func key(run, d: Vector2i, t: float) -> bool:
 	elif _stuck(run, mem.stones, mem.marks):
 		mem.cracked_at = t
 		mem.cracked = mem.stones[i] if i >= 0 else Vector2i(-1, -1)
-		run.hurt(t)
+		mem.owed = true # the hit lands with the next update
 		mem.stones = mem.start.duplicate()
 		run.soul = mem.you_start
 	return true

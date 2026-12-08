@@ -11,9 +11,9 @@ const Rng = preload("res://src/utils/rng.gd")
 const LASTS_MS := 9000.0
 const LENGTH := [3, 3, 4, 4, 5] # by level
 const ROCKS := [2, 3, 3, 4, 5] # loose rocks besides the tunnel's walls, by level
-const HAWK_MS := [5200.0, 4700.0, 4800.0, 4400.0, 4200.0] # from a start to the hawk reaching you, by level, divided by tempo()
+const HAWK_MS := [3900.0, 3800.0, 4000.0, 3800.0, 3600.0] # from a start to the hawk reaching you, by level, divided by tempo()
 const HAWK_LEAST_MS := 2800.0
-const HOME_MS := 500.0 # snug in the burrow this long before the next
+const HOME_MS := 300.0 # snug in the burrow this long before the next
 const DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
 

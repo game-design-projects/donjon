@@ -9,6 +9,7 @@ extends "res://tools/minigames_test.gd"
 const Attacks = preload("res://src/rules/attacks.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
 const Kinds = preload("res://src/rules/kinds.gd")
+const MiniView = preload("res://src/view/mini_view.gd")
 
 
 func _name() -> String:
@@ -24,11 +25,49 @@ func _run() -> void:
 	if _only.is_empty():
 		_the_games()
 		_the_turns()
+	var ids := []
 	for id in Stakes.monster_ids():
 		var kind := str(Stakes.game(id).monster)
 		if (_only.is_empty() or _only.has(id)) and (depth == 0 or int(Kinds.info(kind).depth) == depth):
-			_a_game(id)
+			ids.append(id)
+	_cards(ids)
+	for id in ids:
+		_a_game(id)
 	_finish()
+
+
+## Each game's WATCH card (rules/mini_demo.gd): its demo does it right, slips once and is hit, and goes round again, in a round
+## of 3 to 20 s; and its tutorial hurts nobody.
+func _cards(ids: Array) -> void:
+	for id in ids:
+		var demo = MiniDemo.make(id)
+		var seen := []
+		var hit_right := false
+		var rights_at_slip := -1
+		while demo.loops == 0 and demo.t < MiniDemo.MOST_MS * 3.0:
+			var was: String = demo.phase
+			var hits_before: int = demo.run.hits
+			demo.play(TICK_MS / MiniDemo.SPEED)
+			if demo.loops > 0:
+				break
+			if demo.phase != was:
+				seen.append(demo.phase)
+				if demo.phase == "slip":
+					rights_at_slip = demo.rights if not demo.split else demo.right_goal
+			if was == "right" and demo.run.hits > hits_before:
+				hit_right = true
+		var ok: bool = demo.run.level == 1 and seen.has("slip") and seen.has("after") and seen.find("slip") < seen.find("after") and not hit_right and rights_at_slip >= 1 and demo.loops == 1
+		var round_s: float = demo.round_ms() / 1000.0
+		print("monster_games_test: card %s: %d done right, then a slip (%s, seed %d), a round of %.1f s" % [id, rights_at_slip, demo.slip, demo.seed_value, round_s])
+		_check(ok, "%s: its card's demo does it right, then slips and is hit, then starts again" % id)
+		_check(round_s >= 3.0 and round_s <= 20.0, "%s: its demo's round takes %.1f s (3 to 20)" % [id, round_s])
+		var run = DodgeRun.start(id, 1.0, false, 0, 0.0, {}, 0.6, {}, "", {"level": 1, "lead": 0.0, "tutorial": true})
+		var rng := Rng.new(5)
+		var t := 0.0
+		while not run.is_over(t) and t < 12000.0:
+			run.update(t, rng)
+			t += TICK_MS
+		_check(run.hits == 0, "%s: in its tutorial nothing hurts, even doing nothing" % id)
 
 
 ## Every game has a line in data/minigames.json, a name and its keys, a script, a bot and a picture, and belongs to the kind whose

@@ -14,6 +14,8 @@ static func key(run, _t: float) -> String:
 	var best_v := -INF
 	var i := 0
 	for name in WAYS:
+		if not Merge.drained(mem.board, mem.drain, WAYS[name]).is_empty():
+			continue
 		var res := Merge.tilt(mem.board, WAYS[name])
 		if not res.moved:
 			continue
@@ -29,3 +31,14 @@ static func key(run, _t: float) -> String:
 			best = name
 		i += 1
 	return best
+
+
+## The WATCH card's mistake: tilt toward the drain while a blob lies in its line.
+static func slip(run, t: float) -> String:
+	var mem: Dictionary = run.mem
+	if not mem.has("drain") or Merge.drained(mem.board, mem.drain, mem.drain.side).is_empty():
+		return key(run, t)
+	for name in WAYS:
+		if WAYS[name] == mem.drain.side:
+			return name
+	return ""

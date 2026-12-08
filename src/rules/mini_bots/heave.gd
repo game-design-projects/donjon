@@ -19,6 +19,28 @@ static func key(run, _t: float) -> String:
 	return _memo[id]
 
 
-static func slip(run, t: float) -> String:
-	var right := key(run, t)
-	return {"up": "down", "down": "up", "left": "right", "right": "left"}.get(right, "")
+static func slip(run, _t: float) -> String:
+	var mem: Dictionary = run.mem
+	if mem.get("stones", []).is_empty() or mem.pending:
+		return ""
+	# walk (pushing nothing) to where one push sends a stone into a corner, and push
+	var seen := {run.soul: ""}
+	var queue := [run.soul]
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		for d in NAMES:
+			var to: Vector2i = c + d
+			if not Heave.free_at(run, to, []) :
+				continue
+			var i: int = mem.stones.find(to)
+			if i >= 0:
+				var st: Array = mem.stones.duplicate()
+				if Heave.free_at(run, to + d, st):
+					st[i] = to + d
+					if Heave._stuck(run, st, mem.marks):
+						return seen[c] if seen[c] != "" else NAMES[d]
+				continue
+			if not seen.has(to):
+				seen[to] = seen[c] if seen[c] != "" else NAMES[d]
+				queue.append(to)
+	return ""

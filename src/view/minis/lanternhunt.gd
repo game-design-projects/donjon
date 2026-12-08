@@ -18,6 +18,12 @@ static func draw(o, run, accent: Color) -> void:
 	var now: float = o.clock_ms
 	var cell: float = MiniView.cell_size(o)
 	o.draw_rect(MiniView.box(o), Color(0, 0, 0, 0.92))
+	var oil: float = 1.0 - clampf((now - float(mem.oil_from)) / LanternHunt.oil_ms(run), 0.0, 1.0)
+	var b: Rect2 = MiniView.box(o)
+	o.draw_rect(Rect2(b.position.x + 6.0, b.end.y - 6.0, (b.size.x - 12.0) * oil, 3.0), Color(WARM, 0.8))
+	var out: float = MiniView.since(o, mem.out_at, 400.0)
+	if out < 1.0:
+		o.draw_rect(b, Color(Palette.WARN, 0.25 * (1.0 - out)))
 	for k in Dodge.COLS * Dodge.ROWS:
 		var c := Vector2i(k % Dodge.COLS, k / Dodge.COLS)
 		var r: Rect2 = MiniView.cell(o, k).grow(-1.0)

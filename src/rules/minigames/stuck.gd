@@ -8,10 +8,10 @@ extends RefCounted
 const Rng = preload("res://src/utils/rng.gd")
 
 const LASTS_MS := 7200.0
-const PULLS := [4, 5, 6, 7, 8] # wriggles to get out, by level
-const DROP_MS := [2400.0, 2200.0, 2000.0, 1800.0, 1600.0] # from a drop showing to its landing, by level, divided by tempo()
+const PULLS := [4, 5, 5, 6, 7] # wriggles to get out, by level
+const DROP_MS := [1900.0, 1800.0, 1700.0, 1600.0, 1500.0] # from a drop showing to its landing, by level, divided by tempo()
 const DROP_LEAST_MS := 1100.0
-const REST_MS := 700.0 # after a drop has landed, before the goo takes you again
+const REST_MS := 450.0 # after a drop has landed, before the goo takes you again
 const AFTER_HIT_MS := 600.0 # and this much longer after one landed on you
 const SINK_FROM := 3 # from this level a wriggle the same way as the last lets you sink back one
 const HOP_MS := 260.0 # how long the hop clear of the pool takes (view)

@@ -1,5 +1,5 @@
 ## Slime trail (the slime's trump, docs/MONSTER_GAMES.md): you are slime now, and every square you walk on is wet with you. A wet
-## square dries after a while. Have every square of the patch wet at once: the patch shines (something done right) and dries
+## square dries after a while, and stepping back onto one still wet slips you (a hit). Have every square of the patch wet at once: the patch shines (something done right) and dries
 ## for the next go. A patch never covered by the time it is over costs a hit. So walk it in an order that never leaves you
 ## going back over dry ground: up one line and down the next. A higher level has a bigger patch, drying quicker, and from level
 ## 4 a stone or two in it to walk round.
@@ -51,6 +51,9 @@ static func dry_ms(run) -> float:
 
 static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	var mem: Dictionary = run.mem
+	if mem.get("owed", false):
+		mem.owed = false
+		run.hurt(t, events)
 	_wet(run, t)
 	if t - float(mem.shone_at) < SHINE_MS:
 		return
@@ -81,9 +84,13 @@ static func _wet(run, t: float) -> void:
 ## You can't step off the patch.
 static func key(run, d: Vector2i, t: float) -> bool:
 	var to: Vector2i = run.soul + d
-	if not run.mem.patch.has(Dodge.index(to.x, to.y)):
+	var k := Dodge.index(to.x, to.y)
+	if not run.mem.patch.has(k):
 		run.tell({"type": "sound", "name": "bump"})
 		return true
+	if wetness(run, k, t) > 0.0 and t - float(run.mem.shone_at) >= SHINE_MS:
+		run.mem.slid_at = t # back onto your own wet trail: you slip on it
+		run.mem.owed = true
 	run.move(d.x, d.y, t)
 	_wet(run, t)
 	return true

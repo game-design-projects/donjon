@@ -23,3 +23,9 @@ static func key(run, t: float) -> String:
 	if i < 0 or i + 1 >= path.size():
 		return ""
 	return NAMES.get(path[i + 1] - run.soul, "")
+
+
+## The WATCH card's mistake: step back the way it came, onto its own wet trail.
+static func slip(run, t: float) -> String:
+	var right := key(run, t)
+	return {"up": "down", "down": "up", "left": "right", "right": "left"}.get(right, "")

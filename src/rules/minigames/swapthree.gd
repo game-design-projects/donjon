@@ -1,8 +1,9 @@
 ## Swap three (the gumdrop's game, docs/MONSTER_GAMES.md): a tray of sweets, five by five, each of a shape (round, square,
 ## three-cornered; a fourth, a diamond, from level 3). You stand on one. An arrow pushes your sweet into the next one's place
 ## and theirs into yours, if that lines up three or more of a shape; they pop (something done right), the sweets above drop
-## into the gap and new ones fall in from the top. A push that lines nothing up only walks you onto that sweet. The time ends
-## with fewer pops than asked: a hit for each one short, two at the most. A higher level asks more pops.
+## into the gap and new ones fall in from the top. A push that lines nothing up only walks you onto that sweet. Too long without
+## a pop and the gumdrop loses patience (a hit); the third time ends it. The time ends
+## with fewer pops than asked is not played well. A higher level asks more pops.
 extends RefCounted
 
 const Rng = preload("res://src/utils/rng.gd")
@@ -12,10 +13,11 @@ const LO := 1 # the tray's first column and row in the box
 const LASTS_MS := 9000.0
 const SHAPES := [3, 3, 4, 4, 4] # by level
 const NEEDS := [2, 3, 3, 4, 4]
-const SHORT_MOST := 2
 const POP_MS := 280.0 # popped sweets burst for this long (view)
 const SETTLE_MS := 420.0 # after a pop the sweets drop and settle: keys meanwhile do nothing
 const PRIZE_EVERY := 3 # every third pop is a prize
+const STALE_MS := [3600.0, 3300.0, 3000.0, 2800.0, 2600.0] # this long without a pop and the gumdrop loses patience (a hit), by level, divided by tempo()
+const STALE_LEAST_MS := 1900.0
 
 
 static func begin(run, rng: Rng) -> void:
@@ -24,18 +26,20 @@ static func begin(run, rng: Rng) -> void:
 	run.needs = NEEDS[run.level - 1]
 	run.lasts(LASTS_MS)
 	run.soul = Vector2i(LO + N / 2, LO + N / 2)
-	var mem := {"rng": Rng.new(rng.int_range(1, 1 << 30)), "tray": [], "popped": [], "popped_at": -1e9, "charged": false}
+	var mem := {"rng": Rng.new(rng.int_range(1, 1 << 30)), "tray": [], "popped": [], "popped_at": -1e9, "charged": false, "stale_from": run.t0, "stale_at": -1e9}
 	run.mem = mem
 	_fill(run)
 
 
 static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	var mem: Dictionary = run.mem
-	if t >= run.end_t - 32.0 and not mem.charged:
-		mem.charged = true
-		for i in mini(SHORT_MOST, run.needs - run.wins):
-			run.iframes = 0.0
-			run.hurt(t, events)
+	if t - float(mem.stale_from) >= maxf(STALE_LEAST_MS, STALE_MS[run.level - 1] / run.tempo()):
+		mem.stale_from = t
+		mem.stale_at = t
+		mem.stales = int(mem.get("stales", 0)) + 1
+		run.hurt(t, events)
+		if mem.stales >= 3:
+			run.finish(t) # it has lost patience for good
 
 
 static func key(run, d: Vector2i, t: float) -> bool:
@@ -65,6 +69,7 @@ static func key(run, d: Vector2i, t: float) -> bool:
 		lines = matches(tray)
 	mem.popped = popped
 	mem.popped_at = t
+	mem.stale_from = t
 	if not has_move(tray):
 		_fill(run) # nothing left to line up: a fresh tray
 	return true

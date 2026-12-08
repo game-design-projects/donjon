@@ -1,8 +1,8 @@
 ## Ricochet (the bandit's game, docs/MONSTER_GAMES.md): you walk the bottom row with a knife. Up throws it up and to the right,
 ## down throws it up and to the left; it flies a square at a time on the slant and bounces off the box's sides, and a crate
 ## stops it. Hit the coin purse up there (something done right) and another hangs somewhere else; from level 2 the crates
-## stand where a straight throw would go, so the throw that lands is a bank off a side. A throw that misses, from level 3,
-## brings a knife back at you (a hit). The time ends with fewer purses than asked: a hit. A higher level asks more, and
+## stand where a straight throw would go, so the throw that lands is a bank off a side. A throw that misses brings a knife back
+## at you (a hit). The time ends with fewer purses than asked: a hit. A higher level asks more, and
 ## the knife flies quicker.
 extends RefCounted
 
@@ -14,7 +14,6 @@ const LASTS_MS := 8500.0
 const NEEDS := [2, 2, 3, 3, 3]
 const CRATES := [0, 2, 3, 3, 4]
 const STEP_MS := [80.0, 75.0, 70.0, 60.0, 55.0] # a square of the knife's flight, by level
-const MISS_HURTS_FROM := 3
 const REST_MS := 350.0 # after a throw lands, before the next can go
 
 
@@ -80,10 +79,7 @@ static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 			_hang(run)
 		else:
 			mem.missed_at = t
-			if run.level >= MISS_HURTS_FROM:
-				run.hurt(t, events)
-			else:
-				events.append({"type": "sound", "name": "bump"})
+			run.hurt(t, events)
 	if t >= run.end_t - 32.0 and not mem.charged and run.wins < run.needs:
 		mem.charged = true
 		run.iframes = 0.0

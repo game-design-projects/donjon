@@ -2,8 +2,9 @@
 ## board: every blob slides that way as far as it goes, and two blobs of one size that meet become one blob a size bigger (each
 ## blob joins once a tilt). Every tilt that moves something lets a new little blob drip in, and drips keep coming by themselves
 ## too; a board with no room left for a drip spills over you (a hit) and its little blobs drain away. A blob grown to full size
-## (`BIG`) is something done right, and the slime takes it back. A tilt takes a moment, and keys in it count for nothing. A higher
-## level drips faster and asks a bigger blob, and from level 3 a stone that never joins sits on the board.
+## (`BIG`) is something done right, and the slime takes it back. A tilt takes a moment, and keys in it count for nothing. One
+## square of the tray's edge is a drain: tilt that way while blobs lie in its line and they slide out and are lost (a hit). A
+## higher level drips faster and asks a bigger blob, and from level 3 a stone that never joins sits on the board.
 extends RefCounted
 
 const Rng = preload("res://src/utils/rng.gd")
@@ -32,6 +33,8 @@ static func begin(run, rng: Rng) -> void:
 	var mem := {"board": board, "rng": Rng.new(rng.int_range(1, 1 << 30)), "drip": run.t0 + drip_ms(run), "joined": {}, "dripped": -1,
 		"spilt_at": -1e9, "tilted_at": -1e9, "tilt": Vector2i.ZERO, "grown_at": -1e9, "grown": -1}
 	run.mem = mem
+	var side: Vector2i = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)][mem.rng.int_range(0, 3)]
+	mem.drain = {"side": side, "line": mem.rng.int_range(0, N - 1)}
 	if run.level >= STONE_FROM:
 		board[_empty(run)[mem.rng.int_range(0, N * N - 1)]] = STONE
 	for i in START:
@@ -45,6 +48,9 @@ static func drip_ms(run) -> float:
 
 static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	var mem: Dictionary = run.mem
+	if mem.get("owed", false):
+		mem.owed = false
+		run.hurt(t, events)
 	if t >= mem.drip:
 		mem.drip = t + drip_ms(run)
 		if not _drop(run, t):
@@ -58,8 +64,14 @@ static func key(run, d: Vector2i, t: float) -> bool:
 		return true
 	if t - float(mem.tilted_at) < TILT_MS:
 		return true
+	var lost := drained(mem.board, mem.drain, d)
+	if not lost.is_empty():
+		for k in lost:
+			mem.board[k] = 0
+		mem.lost_at = t
+		mem.owed = true # lost down the drain: the hit lands with the next update
 	var res := tilt(mem.board, d)
-	if not res.moved:
+	if not res.moved and lost.is_empty():
 		run.tell({"type": "sound", "name": "bump"})
 		return true
 	mem.board = res.board
@@ -78,6 +90,20 @@ static func key(run, d: Vector2i, t: float) -> bool:
 	if not _drop(run, t):
 		_spill(run, t)
 	return true
+
+
+## The squares whose blobs a tilt along `d` loses down the drain: in its line, from the drain back to the first stone.
+static func drained(board: Array, drain: Dictionary, d: Vector2i) -> Array:
+	if d != drain.side:
+		return []
+	var out := []
+	for i in N:
+		var k := _cell(int(drain.line), i, d)
+		if board[k] == STONE:
+			break
+		if board[k] > 0:
+			out.append(k)
+	return out
 
 
 ## The board after tilting it along `d`: {board, moved, joined: [the squares where blobs joined]}. Pure, for the bot too.
