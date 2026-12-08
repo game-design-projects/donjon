@@ -177,7 +177,7 @@ def memory(f: int) -> Image.Image:
     small = Image.fromarray(a.clip(0, 255).astype(np.uint8)).resize((PW // 4, PH // 4), Image.Resampling.BILINEAR)
     a += 0.55 * np.asarray(small.filter(ImageFilter.GaussianBlur(7)).resize((PW, PH), Image.Resampling.BILINEAR), dtype=np.float32)  # its lines glow
     a[(_ys % 4) >= 2] *= 0.74  # the lines of a screen
-    a += rng.normal(0, 9 + 34 * kick, (PH, PW, 1))  # grain
+    a += np.repeat(np.repeat(rng.normal(0, 5 + 26 * kick, (PH // 4, PW // 4, 1)), 4, axis=0), 4, axis=1)  # grain, coarse: fine grain made the file twice the size
     a *= _edge * (0.8 + 0.2 * rng.random()) * min(1.0, (g + 1) / 3)  # it flickers
     if rng.random() < 0.04 and kick < 0.5:
         a = 255 - a  # and now and then is seen inside out
@@ -428,7 +428,7 @@ final = [
     f"[1:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva420p[drawn];[0:v][drawn]overlay=0:0:format=yuv420,fade=t=out:st={length - 0.9:.3f}:d=0.9,format=yuv420p,{SAME}[v];"
     f"[2:a]atrim=0:{length + tail:.3f},afade=t=out:st={length - 2.6:.3f}:d={2.6 + tail:.3f}[a]",
     "-map", "[v]", "-map", "[a]", "-t", f"{length + tail:.3f}",
-    "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS), "-fps_mode", "cfr", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out,
+    "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-r", str(FPS), "-fps_mode", "cfr", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out,
 ]
 pipe = subprocess.Popen(final, stdin=subprocess.PIPE)
 for f in range(frames + TAIL_F):
