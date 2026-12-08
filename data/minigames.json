@@ -69,8 +69,8 @@
   {"id": "frog", "monster": "adder", "tone": "play", "kind": "tag a runner"},
   {"id": "burrows", "monster": "adder", "tone": "test", "kind": "toggle puzzle"},
   {"id": "ambush", "monster": "adder", "tone": "test", "kind": "anticipate"},
-  {"id": "stepping", "monster": "pebbles", "tone": "play", "kind": "path memory"},
-  {"id": "scales", "monster": "pebbles", "tone": "test", "kind": "balance a sum"},
-  {"id": "mosaic", "monster": "pebbles", "tone": "play", "kind": "complete a pattern"}
+  {"id": "stepping", "monster": "pebble", "tone": "play", "kind": "path memory"},
+  {"id": "scales", "monster": "pebble", "tone": "test", "kind": "balance a sum"},
+  {"id": "mosaic", "monster": "pebble", "tone": "play", "kind": "complete a pattern"}
  ]
 }
