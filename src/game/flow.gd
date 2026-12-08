@@ -469,12 +469,13 @@ func _make_floor(way := {}) -> void:
 ## down the stairs: the old floor stays on the screen while the next is made, and no frame has the whole of it to do.
 func _make_floor_over_frames(way := {}) -> void:
 	var maker = _floor_maker(way)
+	var main_loop = Engine.get_main_loop()
 	if maker != null:
 		var slice_from := Time.get_ticks_usec()
 		var frames := 0
 		while maker.step():
-			if Time.get_ticks_usec() - slice_from >= FLOOR_SLICE_US:
-				await Engine.get_main_loop().process_frame
+			if main_loop != null and Time.get_ticks_usec() - slice_from >= FLOOR_SLICE_US:
+				await main_loop.process_frame
 				slice_from = Time.get_ticks_usec()
 				frames += 1
 		print_verbose("flow: B%dF made in %d passes over %d frames, %d ms of work" % [state.depth, maker.passes, frames + 1, maker.spent_us / 1000])
