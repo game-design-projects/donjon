@@ -47,7 +47,7 @@ const MOVING_GRACE_MS := 300.0 # a hazard with the rule "moving" spares someone 
 const LEVEL_SPEED := [1.0, 1.0, 1.08, 1.16, 1.24, 1.32]
 ## Mini-games that are not "lit squares hurt, and you can walk off one": the box's own checks of fairness (tools/kinds_test.gd)
 ## don't read them, and each is checked by its own rule (tools/minigames_test.gd).
-const OWN_RULES := ["beats", "bite", "dash", "dig", "echo", "freeze", "guard", "leap", "sigils", "statues", "sway", "volley", "stuck", "merge", "trail", "juggle", "swapthree", "gumballs", "ricochet", "getaway", "shellgame", "home", "charm", "lanternhunt", "heave", "cairn", "lever", "magnet", "icerink", "oddone", "shuffle", "balloon", "splitshot", "roundup", "moreless", "defuse", "hotpotato", "minesweep", "bothheads", "outguess", "midpoint", "epicenter", "brace", "bridge", "pack", "squeeze", "fold"]
+const OWN_RULES := ["beats", "bite", "dash", "dig", "echo", "freeze", "guard", "leap", "sigils", "statues", "sway", "volley", "stuck", "merge", "trail", "juggle", "swapthree", "gumballs", "ricochet", "getaway", "shellgame", "home", "charm", "lanternhunt", "heave", "cairn", "lever", "magnet", "icerink", "oddone", "shuffle", "balloon", "splitshot", "roundup", "moreless", "defuse", "hotpotato", "minesweep", "bothheads", "outguess", "midpoint", "epicenter", "brace", "bridge", "pack", "squeeze", "fold", "splatart", "fill", "barricade", "pairs", "keyring", "disguise", "range", "crossing", "watch", "frog", "burrows", "ambush", "stepping", "scales", "mosaic"]
 const AFRAID_DURATION := 0.75 # a frightened monster breaks off early
 const AFRAID_FALTERS := 3 # and one hazard in this many never comes
 const GIFT_FIRST_MS := 900.0 # a friendly monster's first heart
@@ -134,6 +134,21 @@ const MINI_GAMES := {
 	"pack": preload("res://src/rules/minigames/pack.gd"),
 	"squeeze": preload("res://src/rules/minigames/squeeze.gd"),
 	"fold": preload("res://src/rules/minigames/fold.gd"),
+	"splatart": preload("res://src/rules/minigames/splatart.gd"),
+	"fill": preload("res://src/rules/minigames/fill.gd"),
+	"barricade": preload("res://src/rules/minigames/barricade.gd"),
+	"pairs": preload("res://src/rules/minigames/pairs.gd"),
+	"keyring": preload("res://src/rules/minigames/keyring.gd"),
+	"disguise": preload("res://src/rules/minigames/disguise.gd"),
+	"range": preload("res://src/rules/minigames/range.gd"),
+	"crossing": preload("res://src/rules/minigames/crossing.gd"),
+	"watch": preload("res://src/rules/minigames/watch.gd"),
+	"frog": preload("res://src/rules/minigames/frog.gd"),
+	"burrows": preload("res://src/rules/minigames/burrows.gd"),
+	"ambush": preload("res://src/rules/minigames/ambush.gd"),
+	"stepping": preload("res://src/rules/minigames/stepping.gd"),
+	"scales": preload("res://src/rules/minigames/scales.gd"),
+	"mosaic": preload("res://src/rules/minigames/mosaic.gd"),
 }
 
 var genre := ""

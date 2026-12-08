@@ -71,6 +71,21 @@
   {"id": "bridge", "monster": "quake", "tone": "play", "kind": "build a path"},
   {"id": "pack", "monster": "crusher", "tone": "play", "kind": "pack shapes"},
   {"id": "squeeze", "monster": "crusher", "tone": "play", "kind": "change shape"},
-  {"id": "fold", "monster": "crusher", "tone": "test", "kind": "fold in your head"}
+  {"id": "fold", "monster": "crusher", "tone": "test", "kind": "fold in your head"},
+  {"id": "splatart", "monster": "spitter", "tone": "play", "kind": "copy a picture"},
+  {"id": "fill", "monster": "spitter", "tone": "test", "kind": "stop at a level"},
+  {"id": "barricade", "monster": "spitter", "tone": "test", "kind": "defend lanes"},
+  {"id": "pairs", "monster": "pickpocket", "tone": "play", "kind": "pair memory"},
+  {"id": "keyring", "monster": "pickpocket", "tone": "test", "kind": "match a shape"},
+  {"id": "disguise", "monster": "pickpocket", "tone": "play", "kind": "blend in"},
+  {"id": "range", "monster": "lookout", "tone": "test", "kind": "estimate a distance"},
+  {"id": "crossing", "monster": "lookout", "tone": "play", "kind": "cross traffic"},
+  {"id": "watch", "monster": "lookout", "tone": "test", "kind": "notice the change"},
+  {"id": "frog", "monster": "adder", "tone": "play", "kind": "tag a runner"},
+  {"id": "burrows", "monster": "adder", "tone": "test", "kind": "toggle puzzle"},
+  {"id": "ambush", "monster": "adder", "tone": "test", "kind": "anticipate"},
+  {"id": "stepping", "monster": "pebble", "tone": "play", "kind": "path memory"},
+  {"id": "scales", "monster": "pebble", "tone": "test", "kind": "balance a sum"},
+  {"id": "mosaic", "monster": "pebble", "tone": "play", "kind": "complete a pattern"}
  ]
 }
