@@ -69,6 +69,7 @@ const VIEWS := {
 	"focus": preload("res://src/view/minis/focus.gd"),
 	"antidote": preload("res://src/view/minis/antidote.gd"),
 	"tug": preload("res://src/view/minis/tug.gd"),
+	"mongoose": preload("res://src/view/minis/mongoose.gd"),
 }
 
 

@@ -50,6 +50,7 @@ const BOTS := {
 	"focus": preload("res://src/rules/mini_bots/focus.gd"),
 	"antidote": preload("res://src/rules/mini_bots/antidote.gd"),
 	"tug": preload("res://src/rules/mini_bots/tug.gd"),
+	"mongoose": preload("res://src/rules/mini_bots/mongoose.gd"),
 }
 
 

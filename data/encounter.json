@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "mongoose": {
+   "name": "MONGOOSE",
+   "plain": "BAIT IT TO STRIKE A ROCK, THEN BITE WHILE STUNNED",
+   "keys": "ARROWS MOVE"
+  },
   "tug": {
    "name": "TUG",
    "plain": "PULL ONLY WHEN THE ROPE GOES SLACK",
