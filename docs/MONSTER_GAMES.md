@@ -36,7 +36,7 @@ four.
 | gates (WALLS) | Be at the gap of a wall flying in | dodge to a gap | **Replace** (same verb as the attacks CRUSH and VENOM). Its script stays for the dragon's trial only. New: **MAGNET** |
 | stars (STARS) | Walk to falling stars, avoid splashes | catch | Keep |
 | dance (DANCE) | Be on the moving pad when the beat lands | rhythm (position) | **Replace** (rhythm cluster). New: **ICE RINK** |
-| beats (DRUMS) | Press a lane's arrow as its note crosses the line | rhythm (arrow lanes) | **Replace** (rhythm is dropped, below). New: **SWING** |
+| beats (DRUMS) | Press a lane's arrow as its note crosses the line | rhythm (arrow lanes) | **Replace** (rhythm is dropped, below). New: **LINK** |
 | guard (SHIELD) | Turn the shield to the side a bolt comes from | block / face | Keep |
 | fuses (SNUFF) | Run to the bomb whose fuse is shortest | prioritise targets | Keep |
 | bite (THE LINE) | Pull on the real bite, never on a nibble | go / no-go reflex | Keep |
