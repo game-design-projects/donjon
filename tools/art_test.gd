@@ -479,7 +479,8 @@ func _the_set_wears_it() -> void:
 	stage.update(s, 0.0, FRAME)
 	var m = s.floor_map.monsters.filter(func(o): return not o.lurking and not o.boss)[0]
 	m.cell = s.floor_map.start + Vector2i(1, 0)
-	stage.update(s, 0.1, FRAME)
+	for i in 30: # a floor's monsters stand up a few a frame
+		stage.update(s, 0.1, FRAME)
 	_check(stage._models[m] is Figure, "a monster is a figure")
 	var champion = s.floor_map.monsters.filter(func(o): return o.boss)[0]
 	var champion_model: Node3D = stage._models[champion]

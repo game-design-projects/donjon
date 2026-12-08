@@ -4,6 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+- A fight no longer waits long on Jev: a blow's feeling, mercy and pressure are one request (two trips before), the connection is kept between questions (`network.gd`), a question is cut off after 2 s and tried once more (was 8 s, twice), and a blow waits at most 1 s for Jev before the local rules answer it (`mind/jev_mind.gd`, `game/encounter.gd`).
 - No freeze on the stairs: the next floor is made a pass at a time over several frames (`FloorGen.begin`, `Flow._make_floor_over_frames`), its fold seam is found without a walk from every wall (75 -> 15-20 ms on the biggest floor, `rules/architecture.gd`) and its monsters stand up a few a frame, nearest first (`view/stage.gd`): no frame over ~35 ms where the way down used to take 100-350.
 - No freeze on the first floor: the picture's shaders are compiled one a frame once the menu is up (`view/shader_warmup.gd`, ~1 s of freeze at the first step, 1.4-4.7 s on the web) and the floor is built behind the run's first story picture.
 - Faster steps: a step works out what the camera sees once (not twice), rays walk the grid cell by cell and the reveal's walk stops where the view does, so a step frame on a 45x45 floor drops from ~22 ms to a few (`rules/vision.gd`, `state.gd`, `stage.gd`).
