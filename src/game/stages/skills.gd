@@ -30,7 +30,7 @@ func _fill(flow) -> void:
 		status += " · BLOCK %d" % f.block
 	if int(f.bruised) > 0:
 		status += " · BRUISED %d" % f.bruised
-	s.hint = "%s · ENTER USE%s · I INFO" % [status, " · ESC BACK" if int(f.used) == 0 else ""]
+	s.hint = "%s · ENTER USE%s · I INFO" % [status, " · X BACK" if int(f.used) == 0 else ""]
 
 
 func pick(flow, index: int) -> void:

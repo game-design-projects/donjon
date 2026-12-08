@@ -37,6 +37,7 @@ Every script at the top of `tools/` is named in this doc, one line each, and bot
 | `foe_info_test` | In real encounters, the foe info explains the B#F floor level, existing HP/attack-pace scaling and the existing elite bonuses; no new monster progression rule (#318) |
 | `meta_test` | Achievements, Legacy, hunger, camp, butchering, a save without any of them, and every script's `.uid` beside it and in the commit |
 | `art_test` | The atlases, how a figure moves, warmth, moods, what hangs on the walls, Wick from her first hop to a saved game |
+| `pause_test` | Esc and a pad's Start open the pause menu in every state of a run (each stage the flow has, the full map, the journal, the achievements, a story's picture, mid-warp, with a question to Jev out, and each of the 16 mini-games on its card and in play): the clock and the stage hold, no key reaches the game under the menu, a held Esc does not flicker it, and the next Esc or Start resumes from where it was |
 | `features_test` | Each feature with its flag on and off (it switches them itself), and the champion holding the stairs over 1,000 seeds (the issue #26 measurement) |
 | `reveal_lifecycle_test` | Fresh and loaded floor reveal state, visibility and combat deferral, broken walls, stairwell timing, setting changes and seeded routes |
 
