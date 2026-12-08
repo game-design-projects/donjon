@@ -911,45 +911,6 @@ func _owns_focus(panel: Control) -> bool:
 	return focus != null and (focus == panel or panel.is_ancestor_of(focus))
 
 
-## Esc, or a pad's Start, is the pause menu: in every state of a run, with the full map, the journal, the achievements or a story's
-## picture up, with a question out to Jev, mid-warp or mid-game. Once it is up Esc is its own back / resume, and Start resumes.
-## Returns whether the press was used. Press and not repeat only: a held Esc must not open the menu and shut it again.
-func take_pause_key(event: InputEvent) -> bool:
-	if flow == null or _on_title:
-		return false
-	var esc: bool = event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE
-	var start: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START
-	if not esc and not start:
-		return false
-	if event is InputEventKey and event.echo:
-		return true # swallowed: a held Esc does nothing more
-	if _pause.visible:
-		if _trophy.visible and _trophy_over_pause:
-			if start or not _owns_focus(_trophy): # it has the key when it has the focus; otherwise Esc still puts it away
-				_trophy.close()
-				return true
-			return false
-		if start:
-			print("gameplay: Start resumes the pause menu")
-			_resume()
-			return true
-		if _owns_focus(_pause):
-			return false # the menu has the key: back a page, or resume
-		_pause._cancel()
-		if _pause.visible:
-			_pause.grab_focus()
-		return true
-	print("gameplay: %s asks for the pause menu (stage %s%s)" % ["Esc" if esc else "Start", flow.state.stage, ", busy" if flow.busy else ""])
-	_open_pause()
-	return true
-
-
-## Whether the keyboard focus is in `panel` or something inside it.
-func _owns_focus(panel: Control) -> bool:
-	var focus := get_viewport().gui_get_focus_owner()
-	return focus != null and (focus == panel or panel.is_ancestor_of(focus))
-
-
 func _open_pause() -> void:
 	if _pause.visible:
 		return
