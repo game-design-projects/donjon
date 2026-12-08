@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-08
+
 ### Added
 - MAGNET, ICE RINK, ODD ONE, SHUFFLE and BALLOON take the place of WALLS, DANCE, ECHO, SIGILS and HOT AND COLD in the sixteen mini-games (each with its own rule, picture and bot; WALLS stays as the dragon's trial, the others' scripts stay in the code).
 - Every kind of monster fights with four things: its signature attack, as before, and three games of its own (`data/kinds.json` `attacks`, docs/GAMES.md); the first three come in order, the fourth (its trump) the first turn it is at half health, held back by a friendly one and brought out by an elite.
@@ -793,7 +795,8 @@ Donjon moves from the browser to Godot. The web version's last changes, made jus
 - `npm test`: tests for the view geometry (`crawler/test/render.test.js`) and music mood switching (`crawler/test/ambient.test.js`).
 
 <!-- No v0.5.3 tag exists yet, so that version has no compare link; add it when the tag is cut. -->
-[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.10.0...main
+[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.11.0...main
+[0.11.0]: https://github.com/game-design-projects/final-project/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/game-design-projects/final-project/compare/v0.9.7...v0.10.0
 [0.9.7]: https://github.com/game-design-projects/final-project/compare/v0.9.6...v0.9.7
 [0.9.6]: https://github.com/game-design-projects/final-project/compare/v0.9.5...v0.9.6
