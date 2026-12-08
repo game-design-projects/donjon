@@ -47,6 +47,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Pull requests merge themselves (squash) once CI passes on their newest commit, and a green one left behind `main` gets `main` merged in and CI run again (`.github/workflows/automerge.yml`); drafts, forks and the `hold` label wait for a person.
 
 ### Fixed
+- The line at the stairs about the floor's record no longer reads "The a mended torch wick is in your journal": it now says "You have the mended torch wick in your journal. J opens it." Showing a record to a monster had the same doubled word ("You show GLOP the a mended torch wick."), and both lines wrote names in lower case ("the crew's tally"). A record is now named once, with its capitals kept, and a wall writing is named as `the wall writing "CARVED DEEP"`.
 - Dungeon reveal waits for camera exposure, carries unfinished panels across turns and combat, follows walkable routes, includes the stairwell, and lights faces exposed by broken walls without replaying settled corridors. Environmental lighting preserves stone detail, palette, torch glow and calm mode; comparison tools and lifecycle checks cover the new behavior.
 - The opening picture after the true ending (`cg_premise_melted`) redrawn cleaner: plain walls, and the floor covered in molten gold that dripped in through cracks.
 - The Burrow's ending picture (`cg_end_burrow`) no longer has a dragon sitting among the slimes; the only dragons left are in the slimes' crayon drawing, where 2 of them light a candle on a slime's head.

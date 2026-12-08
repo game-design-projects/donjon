@@ -53,7 +53,7 @@ func pick(flow, index: int) -> void:
 			return
 		flow.encounter.judge("question")
 		flow.event("sound", {"name": "good" if float(answer.effect) > 4.0 else "odd"})
-		await flow.encounter.after_player([State.sys_line("You show %s the %s." % [m.name, Investigation.clue(s.active_evidence).title.to_lower()]), State.speech(m.name, str(answer.line))], decision, false)
+		await flow.encounter.after_player([State.sys_line("You show %s %s." % [m.name, Investigation.named(Investigation.clue(s.active_evidence))]), State.speech(m.name, str(answer.line))], decision, false)
 	elif index == acts.size() + 2 + int(s.active_evidence != "" and s.evidence.has(s.active_evidence)) and not s.theories.is_empty():
 		var decision: Dictionary = await flow.encounter.decide(m, [{"intent": "question", "w": 1.0}], "DISCUSS THEORY")
 		var answer: Dictionary = Investigation.discuss_theory(m, s, s.theories.size() - 1)

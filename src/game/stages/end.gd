@@ -224,7 +224,7 @@ func _after(key: String, otherwise: String) -> String:
 func _record_line(s) -> Array:
 	var c: Dictionary = Investigation.for_floor(s.depth, "stairs")
 	if not c.is_empty() and s.evidence.has(str(c.id)):
-		return [State.sys_line("The %s is in your journal. J opens it." % str(c.title).to_lower())]
+		return [State.sys_line("You have %s in your journal. J opens it." % Investigation.named(c))]
 	return []
 
 
