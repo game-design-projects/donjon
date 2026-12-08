@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "tug": {
+   "name": "TUG",
+   "plain": "PULL ONLY WHEN THE ROPE GOES SLACK",
+   "keys": "ANY ARROW PULLS"
+  },
   "antidote": {
    "name": "ANTIDOTE",
    "plain": "GATHER THE HERBS IN THE ORDER THE RECIPE SHOWS",

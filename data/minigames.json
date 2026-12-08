@@ -66,6 +66,7 @@
   {"id": "mirrors", "monster": "gazer", "tone": "play", "kind": "route a beam"},
   {"id": "shadowplay", "monster": "gazer", "tone": "play", "kind": "cast a shadow"},
   {"id": "focus", "monster": "gazer", "tone": "test", "kind": "tune by feedback"},
-  {"id": "antidote", "monster": "cobra", "tone": "play", "kind": "gather in order"}
+  {"id": "antidote", "monster": "cobra", "tone": "play", "kind": "gather in order"},
+  {"id": "tug", "monster": "cobra", "tone": "test", "kind": "pull on slack"}
  ]
 }

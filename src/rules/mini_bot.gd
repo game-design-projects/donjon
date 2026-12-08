@@ -49,6 +49,7 @@ const BOTS := {
 	"shadowplay": preload("res://src/rules/mini_bots/shadowplay.gd"),
 	"focus": preload("res://src/rules/mini_bots/focus.gd"),
 	"antidote": preload("res://src/rules/mini_bots/antidote.gd"),
+	"tug": preload("res://src/rules/mini_bots/tug.gd"),
 }
 
 
