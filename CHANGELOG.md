@@ -18,7 +18,13 @@ All notable changes to this project are documented here. The format follows [Kee
 - A friendly monster's heart is still health and pleases it, but is drawn as a heart and flies to the health bar, not the slot.
 - `tools/reward_reel.gd` films the whole loop; `no-nerve` brings back the heal.
 
+### Removed
+- `tools/nerve_shots.gd`: it photographed the nerve pips that are gone, and stalled on the mini-game card that now waits for a key; `tools/reward_reel.gd` takes its place.
+
 - Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
+
+### Fixed
+- The window is the player's: starting a game, the test room, a new scene or a load no longer shrinks a maximized or full-screen window back to 1180x820 (`Settings.apply()` put the window mode back every time); the window's mode, size and place are kept a moment after the player changes them and come back at the next start, on a screen that is there, and only the WINDOW setting moves it.
 
 ### Added
 - The test room lies on its side: you start at its left end facing right, and the mini-game stands, B1F to B5F, the elites and the champions follow one after another along the hall, each zone in its own colour (#341).

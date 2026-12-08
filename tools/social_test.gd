@@ -594,6 +594,12 @@ func _finish_attack(flow) -> void:
 		await flow.tick(flow.clock + 1000)
 		await flow.press("confirm")
 	if flow.state.stage == "dodge":
+		var run = flow.state.dodge
+		if run != null and run.watching:
+			# The card now waits for an explicit key before the mini-game begins (#341).
+			flow.clock = run.watch_from + run.watch_guard + 1
+			await flow.tick(flow.clock)
+			await flow.press("confirm")
 		await flow.tick(flow.state.dodge.end_t + 1)
 
 func _demo() -> void:
