@@ -35,6 +35,7 @@ const BOTS := {
 	"shellgame": preload("res://src/rules/mini_bots/shellgame.gd"),
 	"home": preload("res://src/rules/mini_bots/home.gd"),
 	"charm": preload("res://src/rules/mini_bots/charm.gd"),
+	"lanternhunt": preload("res://src/rules/mini_bots/lanternhunt.gd"),
 }
 
 

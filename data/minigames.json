@@ -52,6 +52,7 @@
   {"id": "getaway", "monster": "bandit", "tone": "test", "kind": "evade"},
   {"id": "shellgame", "monster": "bandit", "tone": "play", "kind": "track"},
   {"id": "home", "monster": "snake", "tone": "play", "kind": "long body"},
-  {"id": "charm", "monster": "snake", "tone": "play", "kind": "pursue"}
+  {"id": "charm", "monster": "snake", "tone": "play", "kind": "pursue"},
+  {"id": "lanternhunt", "monster": "snake", "tone": "play", "kind": "search"}
  ]
 }
