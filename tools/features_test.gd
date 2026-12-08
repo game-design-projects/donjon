@@ -120,6 +120,7 @@ func _run() -> void:
 	await _keepsakes()
 	await _skill_combat()
 	await _test_room()
+	await _test_room_stands()
 	_close_camera()
 	_finish()
 
@@ -194,7 +195,7 @@ func _test_room() -> void:
 		var at: Vector2i = queue.pop_back()
 		for dir in FloorMap.DIRS:
 			var next: Vector2i = at + dir
-			if room.is_open(next) and not reach.has(next) and room.monster_at(next) == null:
+			if room.is_open(next) and not reach.has(next) and room.monster_at(next) == null and room.stand_at(next).is_empty():
 				reach[next] = true
 				queue.append(next)
 	_check(room.monsters.all(func(m): return room.is_open(m.cell) and FloorMap.DIRS.any(func(dir): return reach.has(m.cell + dir))), "everyone can be walked up to without a fight on the way")
@@ -241,7 +242,7 @@ func _test_room() -> void:
 	for _i in 4:
 		await flow.press("up")
 	_check(s.cell == f.start + FloorMap.DIRS[0] * 4 and f.monsters.map(func(m): return m.cell) == before and s.hunger == 0.0, "walking, nobody moves and nobody gets hungry")
-	s.cell = f.start + FloorMap.DIRS[0]
+	s.cell = Vector2i(f.start.x, f.monsters[0].cell.y) # the aisle along B1F's row (the mini-game stands are nearer)
 	await flow.press("left")
 	var front = f.monster_at(s.cell + FloorMap.DIRS[s.facing])
 	_check(front != null and s.lines.size() == 1 and s.lines[0].text == TestRoom.describe(front), "facing one, the log says who it is: %s" % (s.lines[0].text if not s.lines.is_empty() else ""))
@@ -2245,6 +2246,102 @@ func _hostility() -> void:
 func _check_quietly(ok: bool, what: String) -> void:
 	if not ok:
 		_check(false, what)
+
+## test-room: a stand for each of the mini-games and a level post, so any game can be played at any level without a restart.
+func _test_room_stands() -> void:
+	var words := TestRoom.table()
+	var room = TestRoom.make(Rng.new(5))
+	var games: Array = room.stands.filter(func(st): return st.kind == "game")
+	var posts: Array = room.stands.filter(func(st): return st.kind == "level")
+	_check(games.map(func(st): return st.game) == Stakes.ids() and games.size() == 16, "a stand for each of the sixteen mini-games, in the table's order (%d)" % games.size())
+	_check(posts.size() == 1 and room.stands.size() == 17, "and one level post")
+	var cells := {}
+	for st in room.stands:
+		cells[st.cell] = true
+	_check(cells.size() == room.stands.size() and room.stands.all(func(st): return room.is_open(st.cell) and st.cell != room.start and st.cell != room.stairs and room.monster_at(st.cell) == null and room.pickups.all(func(p): return p.cell != st.cell) and room.quester.cell != st.cell), "each in a cell of its own, on no one else's")
+	var reach := {room.start: true}
+	var queue := [room.start]
+	while not queue.is_empty():
+		var at: Vector2i = queue.pop_back()
+		for dir in FloorMap.DIRS:
+			var next: Vector2i = at + dir
+			if room.is_open(next) and not reach.has(next) and room.monster_at(next) == null and room.stand_at(next).is_empty():
+				reach[next] = true
+				queue.append(next)
+	_check(room.stands.all(func(st): return reach.has(st.cell + FloorMap.DIRS[2])), "every stand can be walked up to from the aisle below it")
+	_check(room.stands.all(func(st): return room.reserved().has(st.cell) and room.in_the_way(st.cell)), "and no monster, pad or route takes its cell")
+	var nearest: int = room.stands.map(func(st): return st.cell.y).min()
+	_check(room.monsters.all(func(m): return m.cell.y < nearest - 1), "the stands are nearer the start than the first monster")
+	_check(Stakes.ids().all(func(id): return TestRoom.tag_of({"kind": "game", "game": id}, 5).begins_with(TestRoom.game_name(id)) and TestRoom.tag_of({"kind": "game", "game": id}, 5).ends_with("L5")), "a stand's tag is its game's name and its level")
+	_check(TestRoom.tag_of(posts[0], 3) == "LEVEL 3", "and the post's is the level")
+	_check(range(1, 6).map(func(l): return TestRoom.next_level(l)) == [2, 3, 4, 5, 1], "the level post goes 1 to 5 and round to 1")
+	var back: FloorMap = FloorMap.from_dict(JSON.parse_string(JSON.stringify(room.to_dict())), Monster)
+	_check(back.stands.size() == room.stands.size() and back.stands.all(func(st): return not room.stand_at(st.cell).is_empty() and room.stand_at(st.cell).game == st.game), "the stands survive a save and a load")
+	_check(Hud.log_fits([State.sys_line(TestRoom.describe_stand(posts[0], 5))], 760.0) == 1 and games.all(func(st): return Hud.log_fits([State.sys_line(TestRoom.describe_stand(st, 5))], 760.0) == 1), "what the log says of a stand fits a narrow log")
+	_check(Overlay.banner_fits(str(words.banner)), "and the banner, which names the stands, fits")
+	# in the flow
+	Flags.set_args(PackedStringArray(["nosave", "nosound"]))
+	var flow = Flow.new(Rng.new(5), LocalMind.new())
+	await flow.test_room()
+	var s = flow.state
+	var f = s.floor_map
+	_check(f.stands.size() == 17 and s.room_level == 1, "the flow opens the room with them, set to level 1")
+	var post: Dictionary = f.stands.filter(func(st): return st.kind == "level")[0]
+	var placed := func(st: Dictionary) -> void:
+		s.cell = st.cell + FloorMap.DIRS[2]
+		s.facing = 0
+		s.look()
+	# looking at one, the log says which and at what level
+	s.cell = Vector2i(f.start.x, f.stands[1].cell.y) # the aisle beside the nearest row, facing the way you came
+	s.facing = 0
+	await flow.press("left")
+	_check(s.lines.size() == 1 and s.lines[0].text == TestRoom.describe_stand(f.stands[1], 1), "facing a stand, the log says its game and level: %s" % (s.lines[0].text if not s.lines.is_empty() else ""))
+	# the level post: one up each time, and round to 1; it does not move you
+	placed.call(post)
+	var levels := []
+	for _i in 5:
+		await flow.press("up")
+		levels.append(s.room_level)
+	_check(levels == [2, 3, 4, 5, 1] and s.stage == "explore" and s.cell == post.cell + FloorMap.DIRS[2], "the level post goes 2 3 4 5 and round to 1, and you stay where you stand (%s)" % str(levels))
+	_check(s.lines[0].text == str(words.post_set) % 1, "and the log says the level it is at: %s" % s.lines[0].text)
+	# every game at every level: it starts at once, at that level, and ends back where you stood
+	var heard := []
+	flow.happened.connect(func(n, d): if n == "stage": heard.append(d.to))
+	var wrong := []
+	for st in games:
+		for level in range(1, Stakes.LEVELS + 1):
+			s.room_level = level
+			placed.call(st)
+			var at: Vector2i = s.cell
+			await flow.press("up")
+			var run = s.dodge
+			if s.stage != "dodge" or run == null or run.genre != st.game or run.level != level or run.why != [str(Stakes.table().why.chosen)] or s.foe == null or s.cell != at or run.lead <= 0.0:
+				wrong.append("%s L%d: %s" % [st.game, level, s.stage])
+			_end_dodge(flow)
+			await flow.tick(flow.clock + 100.0)
+			if s.stage != "explore" or s.cell != at or s.foe != null or s.dodge != null or s.lines.is_empty() or s.lines[0].text != str(words.drill_over) % [TestRoom.game_name(st.game), level, words.drill_clean]:
+				wrong.append("%s L%d ends in %s" % [st.game, level, s.stage])
+			await flow.tick(flow.clock + 60000.0)
+	_check(wrong.is_empty(), "each of the sixteen games starts from its stand at each of the five levels, with the card saying the room picked it, and ends back at the stand's foot (%s)" % str(wrong.slice(0, 3)))
+	_check(s.mini_played.is_empty() and s.mini_skill == 0.0 and s.struggle == 0.0 and s.hp == s.max_hp and f.monsters_left() == TestRoom.count(), "nothing was learned from them, and the room and the party are as they were")
+	_check(not heard.has("intro") and not heard.has("menu") and not heard.has("dead"), "and none of them was a fight (%s)" % str(heard.slice(0, 4)))
+	# a fall ends the game, not the walk
+	s.room_level = 3
+	placed.call(f.stands[3])
+	await flow.press("up")
+	s.hp = 1
+	s.dodge.hurt(flow.clock + 1.0e6)
+	await flow.tick(flow.clock + 100.0)
+	_check(s.stage == "explore" and s.hp == s.max_hp and s.lines[0].text == str(words.drill_over) % [TestRoom.game_name(f.stands[3].game), 3, words.drill_fell], "a fall in one ends it and stands you up in the room: %s" % (s.lines[0].text if not s.lines.is_empty() else s.stage))
+	# a run after it asks for games as it always did: its second attack is the one the run has played least
+	await flow.new_run()
+	var run_state = flow.state
+	var foe = Monster.given({"species": "snake", "genre": "shadow", "hp": 22}, Vector2i.ZERO, "TESTER", [], {"friendliness": 20.0, "anger": 10.0, "fear": 10.0})
+	foe.turn = 1
+	_check(not run_state.testing and run_state.room_level == 1 and Stakes.is_mini(run_state.genre_of(foe)) and run_state.genre_of(foe) == Stakes.pick(run_state, foe), "a run after the test room brings its mini-games as before (%s)" % run_state.genre_of(foe))
+	foe.turn = 0
+	_check(not Stakes.is_mini(run_state.genre_of(foe)), "and its first attack is still the monster's own")
+
 
 
 ## The state's field for a key of its save: `lordsMet` is `lords_met`, `maxHp` is `max_hp`, `hp` is `hp`.

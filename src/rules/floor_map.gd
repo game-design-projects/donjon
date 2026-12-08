@@ -21,6 +21,7 @@ var pickups: Array = [] # {cell: Vector2i, item: String}, things lying about
 var merchant := {} # {cell: Vector2i, stock: [item id]}, or empty when no trader is here
 var envoys: Array = [] # [{cell, clan, name, species}]: the clans' askers standing here (rules/envoys.gd); in a clan's hall, its lord ({lord: true, title})
 var quester := {} # {cell, species, name, kind, target, want, taken}, and a lord's {title, lord} (rules/requests.gd), or empty when nobody here is asking
+var stands: Array = [] # {cell, kind: "game"|"level", game}: the test room's mini-game stands and its level post (rules/test_room.gd); walked into, never onto
 var lore := {} # {cell: Vector2i, side: int, read: bool}: writing on the wall at `side` of that cell (rules/lore.gd), or empty
 var evidence: Array = [] # {cell, id}: authored records still lying on this floor
 var seam := {} # {cell, knocks, heard}: an optional fold between corridors already connected by the floor
@@ -70,6 +71,8 @@ func reserved() -> Dictionary:
 		out[merchant.cell] = true
 	if not quester.is_empty():
 		out[quester.cell] = true
+	for st in stands:
+		out[st.cell] = true
 	for e in envoys:
 		out[e.cell] = true
 	if not lore.is_empty():
@@ -79,7 +82,15 @@ func reserved() -> Dictionary:
 
 ## Whether stepping into this cell would take you somewhere other than through it (a pad, a trader, someone asking), so a route goes round it.
 func in_the_way(c: Vector2i) -> bool:
-	return pad_partner(c) != null or merchant_at(c) or quester_at(c) or not envoy_at(c).is_empty()
+	return pad_partner(c) != null or merchant_at(c) or quester_at(c) or not envoy_at(c).is_empty() or not stand_at(c).is_empty()
+
+
+## The test room's stand (or its level post) in this cell, or {}.
+func stand_at(c: Vector2i) -> Dictionary:
+	for st in stands:
+		if st.cell == c:
+			return st
+	return {}
 
 
 ## The clan's asker (or, in its hall, the lord) standing in this cell, or {}.
@@ -172,6 +183,8 @@ func to_dict() -> Dictionary:
 		out.seam = {"cell": [seam.cell.x, seam.cell.y], "knocks": int(seam.knocks), "heard": bool(seam.heard)}
 	if not evidence.is_empty():
 		out.evidence = evidence.map(func(e): return {"cell": [e.cell.x, e.cell.y], "id": e.id})
+	if not stands.is_empty(): # only the test room has any
+		out.stands = stands.map(func(st): return {"cell": [st.cell.x, st.cell.y], "kind": st.kind, "game": st.game})
 	if not envoys.is_empty(): # only then, so a floor with none reads as it always did
 		out.envoys = envoys.map(func(e):
 			var one: Dictionary = e.duplicate()
@@ -236,6 +249,8 @@ static func from_dict(d: Dictionary, monster_script):
 		f.quester.target = int(asking.get("target", -1))
 		f.quester.want = str(asking.get("want", ""))
 		f.quester.taken = bool(asking.get("taken", false))
+	for one_stand in d.get("stands", []):
+		f.stands.append({"cell": _cell(one_stand.cell), "kind": str(one_stand.kind), "game": str(one_stand.game)})
 	for e in d.get("envoys", []):
 		var one: Dictionary = e.duplicate()
 		one.cell = _cell(e.cell)

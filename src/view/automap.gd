@@ -213,6 +213,9 @@ func secret_marks() -> Array:
 		out.append({"rect": Rect2(Vector2(f.merchant.cell) * s + Vector2.ONE, Vector2.ONE * (s - 2.0)), "color": Palette.INK})
 	if not f.quester.is_empty() and state.seen.has(f.quester.cell) and _in_window(f.quester.cell):
 		out.append({"rect": Rect2(Vector2(f.quester.cell) * s + Vector2.ONE, Vector2.ONE * (s - 2.0)), "color": Palette.YOU})
+	for st in f.stands: # the test room's mini-game stands, and the level post
+		if state.seen.has(st.cell) and _in_window(st.cell):
+			out.append({"rect": Rect2(Vector2(st.cell) * s + Vector2.ONE * 2.0, Vector2.ONE * (s - 4.0)), "color": Palette.YOU if st.kind == "level" else Palette.MERCY})
 	for e in f.envoys: # a clan's asker, or in its hall the lord
 		if state.seen.has(e.cell) and _in_window(e.cell):
 			out.append({"rect": Rect2(Vector2(e.cell) * s + Vector2.ONE, Vector2.ONE * (s - 2.0)), "color": Palette.of_species(str(e.species)) if e.get("lord", false) else Palette.YOU})

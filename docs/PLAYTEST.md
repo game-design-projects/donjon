@@ -36,6 +36,7 @@ The order matters less than the coverage; the numbers are ten-minute blocks.
 The **TEST ROOM** on the main menu is for a question the run cannot ask in thirty minutes: every kind of monster in a row, so
 a tester can fight a deep one without walking there, and say whether it felt different from a first-floor one. A clan's lord
 stands on its aisle with a favour to ask, so the ask, the walk for the thing and the pay can be tried in one room.
+Its nearest rows are the sixteen mini-games, one token each, tagged with the game and its level: walk into one to play it, into the blue crown to change the level (1 to 5). That is how to put one game at one level in front of a tester, for "is DRUMS at level 4 fair, and can you read its card?", without a restart or a flag.
 
 ## What to watch for
 

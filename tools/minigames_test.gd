@@ -108,6 +108,9 @@ func _the_stakes() -> void:
 	_check(seen.size() == Stakes.ids().size(), "a run plays every game before any twice (%d of %d)" % [seen.size(), Stakes.ids().size()])
 	_check(not repeated, "and never the same one twice running")
 
+	var picked: Dictionary = Stakes.chosen(4) # what a test room stand is played for: the level picked, and nothing else (#341)
+	_check(picked.level == 4 and picked.prize == 0 and picked.why == [str(Stakes.table().why.chosen)] and picked.lead > 0.0, "a game picked in the test room is the level picked, and its card says so (%s)" % str(picked.why))
+	_check(Stakes.chosen(0).level == 1 and Stakes.chosen(9).level == Stakes.LEVELS, "whatever the level asked for, it is one of the five")
 	s.mini_played = []
 	s.mini_skill = 0.0
 	s.depth = 1

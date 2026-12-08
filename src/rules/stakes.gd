@@ -121,6 +121,14 @@ static func level(state, m, easy: bool, genre := "") -> Dictionary:
 	return {"level": clampi(roundi(raw), 1, LEVELS), "why": why.slice(0, WHY_MAX), "prize": prize, "lead": lead, "raw": raw}
 
 
+## What a mini-game picked in the test room (rules/test_room.gd) is played for: the level the player chose, and that is the
+## whole of why. No floor, hands, deeds or setting reach it, and nothing is learned from it (`learn` is not called), so a
+## stand can be played again and again at the same level. The card stands as long as it does the first time a run meets a game.
+static func chosen(level_picked: int) -> Dictionary:
+	var t: Dictionary = table()
+	return {"level": clampi(level_picked, 1, LEVELS), "why": [str(t.why.chosen)], "prize": 0, "lead": float(t.lead_ms.first), "raw": float(level_picked)}
+
+
 ## A mini-game is over: `hits` landed in it, and `done` is whether what it asked was done (the run's `wins` reached its
 ## `needs`). Your hands are read from it, for the level of the ones to come, and the run remembers the game was played.
 ## Returns how far the skill moved.

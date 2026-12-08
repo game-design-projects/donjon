@@ -22,6 +22,7 @@ const DodgeRun = preload("res://src/rules/dodge_run.gd")
 const Social = preload("res://src/rules/social.gd")
 const Stakes = preload("res://src/rules/stakes.gd")
 const State = preload("res://src/game/state.gd")
+const TestRoom = preload("res://src/rules/test_room.gd")
 const Texts = preload("res://src/game/texts.gd")
 const Warmth = preload("res://src/rules/warmth.gd")
 
@@ -31,18 +32,20 @@ var _hits := 0 # how many hits this dodge has landed
 var _hearts := 0 # how many hearts were caught
 var _rule := {} # the attack's rule, for the hint
 var _mini := false # this dodge is a mini-game, not the monster's own attack
+var _drill := "" # the mini-game a test room stand started, or "": played at the level the room is set to, from the walk and back to it
 
 
 func enter(flow, args: Dictionary) -> void:
 	var s = flow.state
 	var m = s.foe
-	var genre: String = flow.encounter.foe_genre(m)
-	var trial: bool = int(m.social.get("trial", 0)) > 0
+	_drill = str(args.get("drill", ""))
+	var genre: String = _drill if _drill != "" else flow.encounter.foe_genre(m)
+	var trial: bool = _drill == "" and int(m.social.get("trial", 0)) > 0
 	if trial:
 		genre = "gates" # the dragon's telegraphed walls trial, even on a mini-game turn
-	_mini = not trial and s.rotate_mini_games and Stakes.turn(m) and Stakes.is_mini(genre)
-	var stakes: Dictionary = Stakes.level(s, m, flow.easy_dodge, genre) if _mini else {}
-	if _mini and s.mini_level_asked > 0:
+	_mini = _drill != "" or (not trial and s.rotate_mini_games and Stakes.turn(m) and Stakes.is_mini(genre))
+	var stakes: Dictionary = Stakes.chosen(s.room_level) if _drill != "" else (Stakes.level(s, m, flow.easy_dodge, genre) if _mini else {})
+	if _drill == "" and _mini and s.mini_level_asked > 0:
 		stakes.level = s.mini_level_asked # the flag mini-level=N, to try a game at a level
 	var pace := Pace.of(m, s.depth, s.struggle, s.party_size(), flow.easy_dodge)
 	if flow.coach.active(): # the TIPS setting: someone who knows the game gets no slow start either
@@ -64,7 +67,8 @@ func enter(flow, args: Dictionary) -> void:
 		s.dodge.burning = Trinkets.sorted(flow.trinkets).map(func(clan): return Trinkets.colour(clan))
 		if int(m.turn) == 0:
 			flow.announce(str(m.name), str(Trinkets.table().lines.all))
-	flow.encounter.think_ahead(m) # the mercy the menu after it needs, asked while you dodge (a heart caught changes it: then it asks again)
+	if _drill == "":
+		flow.encounter.think_ahead(m) # the mercy the menu after it needs, asked while you dodge (a heart caught changes it: then it asks again)
 	if Keepsakes.has(s, "quick_feet"):
 		s.dodge.nerve_window = Combat.NERVE_WINDOW_MS * Keepsakes.QUICK_WINDOW
 	_hits = 0
@@ -117,6 +121,9 @@ func tick(flow, t: float) -> void:
 				if s.nerve > 0:
 					s.nerve = maxi(0, s.nerve - Combat.NERVE_LOST_ON_HIT)
 					flow.event("nerve", {"total": s.nerve, "how": "lost"})
+				if s.hp <= 0 and _drill != "":
+					await _end_drill(flow, run, true)
+					return
 				if s.hp <= 0:
 					s.struggle = Pace.after_dodge(s.struggle, _hits)
 					_learn(flow, run)
@@ -141,6 +148,9 @@ func tick(flow, t: float) -> void:
 			"sound":
 				if e.name != "":
 					flow.event("sound", {"name": e.name})
+	if run.is_over(t) and _drill != "":
+		await _end_drill(flow, run, false)
+		return
 	if run.is_over(t):
 		s.dodge = null
 		s.foe.turn += 1
@@ -155,6 +165,19 @@ func tick(flow, t: float) -> void:
 		var trial := Social.trial_over(s.foe, s)
 		s.say([State.sys_line(trial if trial != "" else Texts.pauses(s.foe, spareable))])
 		await flow.go("menu")
+
+
+## A test room stand's mini-game is over: you are back on the walk where you stood, with the room and the party as they were
+## (`Flow._in_test_room`), and the log says how it went. Nothing is learned from it: the next ones ask what the stand says again.
+func _end_drill(flow, run, fell: bool) -> void:
+	var s = flow.state
+	var words: Dictionary = TestRoom.table()
+	var how := str(words.drill_fell) if fell else (str(words.drill_clean) if run.hits == 0 else str(words.drill_hits) % run.hits)
+	print("dodge: stand %s at level %d over, %s, %d of %d done right" % [_drill, run.level, how, run.wins, run.needs])
+	s.dodge = null
+	var done := _drill
+	_drill = ""
+	await flow.go("explore", {"lines": [State.sys_line(str(words.drill_over) % [TestRoom.game_name(done), run.level, how])]})
 
 
 ## A mini-game is over, one way or the other: what the next ones ask moves with how this one went (Stakes.learn).

@@ -1,5 +1,6 @@
-## The test room: one hall that holds every monster there is, for trying each of them out. They stand in rows with an aisle
-## either side of each: the kinds of B1F nearest the start, each deeper floor's behind them, then one elite of every clan
+## The test room: one hall that holds every monster there is, for trying each of them out, and every mini-game. They stand in rows
+## with an aisle either side of each: first the mini-games' stands (one for each game in data/minigames.json, four to a row, and the
+## level post beside the nearest row, which sets the level they are all played at), then the kinds of B1F nearest the start, each deeper floor's behind them, then one elite of every clan
 ## (data/floors.json's `test_room.elites` says of which kind), and the champions at the far end. Each is made as its own floor
 ## would make it (its health at that floor's toughness, a champion with its floor's attacks), nobody walks about, and the stairs
 ## in the corner behind you are the way out. The flow puts the room and the party back as they were after every fight
@@ -17,7 +18,9 @@ const Lords = preload("res://src/rules/lords.gd")
 const Requests = preload("res://src/rules/requests.gd")
 const Monster = preload("res://src/rules/monster.gd")
 const Rng = preload("res://src/utils/rng.gd")
+const Stakes = preload("res://src/rules/stakes.gd")
 
+const STAND_COLS := 4 # how many mini-game stands stand in a row; the level post stands beside the nearest row
 const SEED := 400 # its monsters are drawn from a seed of their own (rules/floors.gd has 100 and 200, the practice floor 300)
 
 
@@ -44,6 +47,39 @@ static func rows() -> Array:
 	return out
 
 
+## The mini-game stands, nearest the start first: rows of `STAND_COLS` game ids, in data/minigames.json's order.
+static func stand_rows() -> Array:
+	var ids := Stakes.ids()
+	var out := []
+	for i in range(0, ids.size(), STAND_COLS):
+		out.append(ids.slice(i, i + STAND_COLS))
+	return out
+
+
+## The foe a mini-game stand plays against: a B1F kind made on a seed of its own (the dodge box wants a foe, and what the game asks of
+## you comes from the stand's level, not from it). Nothing about it is kept.
+static func drill_foe():
+	var line: Dictionary = FloorGen.roster_line(Kinds.at_depth(1)[0], Floors.plan(1))
+	return Monster.make(Rng.new(SEED), line, Vector2i.ZERO, {})
+
+
+## The level after `level` at the level post: one up, and back to 1 after the last.
+static func next_level(level: int) -> int:
+	return level % Stakes.LEVELS + 1
+
+
+## The mini-game's name on its stand and in the log: its name in data/encounter.json.
+static func game_name(id: String) -> String:
+	return str(Content.table("encounter").genres[id].name)
+
+
+## What the stand's tag says: its game and the level it is played at, or for the level post, the level.
+static func tag_of(stand: Dictionary, level: int) -> String:
+	if stand.kind == "level":
+		return str(table().post_tag) % level
+	return str(table().stand_tag) % [game_name(str(stand.game)), level]
+
+
 ## How many monsters the room holds.
 static func count() -> int:
 	var n := 0
@@ -59,8 +95,10 @@ static func make(rng: Rng):
 	var cols := 0
 	for row in all:
 		cols = maxi(cols, row.size())
+	var stands := stand_rows()
+	cols = maxi(cols, STAND_COLS + 1) # the level post takes a stall beside the nearest row of stands
 	var inner_w := cols * 2 + 1 # an aisle, then a stall and an aisle for each
-	var inner_h := all.size() * 2 + 1
+	var inner_h := (all.size() + stands.size()) * 2 + 1
 	var f := FloorMap.new()
 	f.seed_value = rng.seed_value
 	f.size = maxi(inner_h, inner_w + 2) + 2 # a floor is square; the +2 inside leaves a wall to cut the way out into
@@ -74,11 +112,15 @@ static func make(rng: Rng):
 	f.start = Vector2i(left + (cols / 2) * 2, bottom) # the foot of the middle aisle, so the rows run away on both sides
 	f.stairs = Vector2i(left - 1, bottom)
 	f.grid[f.stairs.y][f.stairs.x] = 1
+	for r in stands.size(): # nearest the start: a stand for each mini-game, played by walking into it
+		for c in stands[r].size():
+			f.stands.append({"cell": Vector2i(left + 1 + c * 2, bottom - 1 - r * 2), "kind": "game", "game": str(stands[r][c])})
+	f.stands.append({"cell": Vector2i(left + 1 + STAND_COLS * 2, bottom - 1), "kind": "level", "game": ""})
 	var taken := {}
 	for r in all.size():
 		var row: Array = all[r]
 		for c in row.size():
-			var m = Monster.make(rng, row[c], Vector2i(left + 1 + c * 2, bottom - 1 - r * 2), taken)
+			var m = Monster.make(rng, row[c], Vector2i(left + 1 + c * 2, bottom - 1 - (r + stands.size()) * 2), taken)
 			if row[c].get("elite", false):
 				m.become_elite(float(Clans.elite().hp_scale))
 			f.monsters.append(m)
@@ -99,7 +141,7 @@ static func make(rng: Rng):
 				f.quester = {} # nowhere for the thing to lie: a favour that could not be paid is no favour to show
 		else:
 			f.quester = {}
-	print("test room: %dx%d, %d monsters in %d rows, in %d ms" % [f.size, f.size, f.monsters.size(), all.size(), (Time.get_ticks_usec() - t0) / 1000])
+	print("test room: %dx%d, %d monsters in %d rows, %d stands in %d rows, in %d ms" % [f.size, f.size, f.monsters.size(), all.size(), f.stands.size(), stands.size(), (Time.get_ticks_usec() - t0) / 1000])
 	return f
 
 
@@ -123,21 +165,43 @@ static func describe(m) -> String:
 	return str(t.elite if m.elite else t.kind) % [m.name, Kinds.title(m), depth_of(m), genre, m.max_hp]
 
 
-## What the log says standing at `cell` and facing `facing`: who is right in front of you, or failing that who stands at your
-## sides, or "" with nobody near.
-static func ahead(floor_map, cell: Vector2i, facing: int) -> String:
+## What the log says standing at `cell` and facing `facing`: who (or which mini-game stand) is right in front of you, or failing
+## that who stands at your sides, or "" with nobody near. `level` is the level the stands are set to.
+static func ahead(floor_map, cell: Vector2i, facing: int, level := 1) -> String:
 	var front = floor_map.monster_at(cell + FloorMap.DIRS[facing])
 	if front != null:
 		return describe(front)
-	var left = floor_map.monster_at(cell + FloorMap.DIRS[(facing + 3) % 4])
-	var right = floor_map.monster_at(cell + FloorMap.DIRS[(facing + 1) % 4])
+	var stand: Dictionary = floor_map.stand_at(cell + FloorMap.DIRS[facing])
+	if not stand.is_empty():
+		return describe_stand(stand, level)
+	var left = _at(floor_map, cell + FloorMap.DIRS[(facing + 3) % 4])
+	var right = _at(floor_map, cell + FloorMap.DIRS[(facing + 1) % 4])
 	if left == null and right == null:
 		return ""
 	var t := table()
 	return str(t.beside) % [_short(left, t), _short(right, t)]
 
 
-static func _short(m, t: Dictionary) -> String:
-	if m == null:
+## One line about a stand, for the log: the game and what kind it is and the level it is played at; for the level post, how to set it.
+static func describe_stand(stand: Dictionary, level: int) -> String:
+	var t := table()
+	if stand.kind == "level":
+		return str(t.post) % [level, Stakes.LEVELS]
+	return str(t.stand) % [game_name(str(stand.game)), Stakes.game(str(stand.game)).kind, level]
+
+
+## A monster or a stand in `cell`, or null.
+static func _at(floor_map, cell: Vector2i):
+	var m = floor_map.monster_at(cell)
+	if m != null:
+		return m
+	var stand: Dictionary = floor_map.stand_at(cell)
+	return null if stand.is_empty() else stand
+
+
+static func _short(who, t: Dictionary) -> String:
+	if who == null:
 		return str(t.nobody)
-	return m.name if m.boss else "%s%s" % ["ELITE " if m.elite else "", Kinds.title(m)]
+	if who is Dictionary: # a stand
+		return str(t.post_name) if who.kind == "level" else game_name(str(who.game))
+	return who.name if who.boss else "%s%s" % ["ELITE " if who.elite else "", Kinds.title(who)]

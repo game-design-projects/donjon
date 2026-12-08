@@ -1,5 +1,5 @@
-## Pictures of the test room, to look at: its row on the main menu, walking in, the view down an aisle, facing one of them, a
-## fight with a deep one, the room put back after it, the whole map, the champions' row and the way out. It needs a real window:
+## Pictures of the test room, to look at: its row on the main menu, walking in, the view down an aisle, the mini-game stands (facing
+## one, the level post, a game started from its stand and the room after it), facing a monster, a fight with a deep one, the room put back after it, the whole map, the champions' row and the way out. It needs a real window:
 ##   godot --path . -s res://tools/room_shots.gd -- out=/some/dir [nofocus]
 ## Nothing reaches the player's saves (`nosave` is always on).
 extends SceneTree
@@ -45,14 +45,48 @@ func _initialize() -> void:
 	s.banner = null
 	await _wait(0.3)
 	await _shot("2_down_the_aisle")
+	# the mini-game stands: facing one, the level post, a game started from its stand, and the room after it
 	await flow.press("up")
 	await _wait(0.6)
 	await flow.press("left")
 	await _wait(0.8)
-	await _shot("3_facing_one")
+	await _shot("3_facing_a_stand")
 	await flow.press("right")
 	await _wait(0.8)
-	await _shot("4_between_two")
+	await _shot("4_between_two_stands")
+	var post: Dictionary = f.stands.filter(func(st): return st.kind == "level")[0]
+	s.cell = post.cell + FloorMap.DIRS[2]
+	s.facing = 0
+	s.look()
+	await _wait(0.8)
+	await _shot("4a_the_level_post")
+	await flow.press("up")
+	await flow.press("up")
+	await _wait(0.6)
+	await _shot("4b_level_3")
+	var stand: Dictionary = f.stands.filter(func(st): return st.game == "beats")[0]
+	s.cell = stand.cell + FloorMap.DIRS[2]
+	s.facing = 0
+	s.look()
+	await _wait(0.8)
+	await _shot("4c_before_a_stand")
+	await flow.press("up")
+	await _until("dodge")
+	await _wait(0.5)
+	await _shot("4d_a_stand_card")
+	s.dodge.hazards = []
+	s.dodge.end_t = flow.clock
+	await _until("explore")
+	await _wait(1.2)
+	await _shot("4e_back_in_the_room")
+	await flow.tick(flow.clock + 60000.0)
+	# facing monsters, along B1F's row
+	s.cell = Vector2i(f.start.x, f.monsters[0].cell.y)
+	s.facing = 0
+	s.look()
+	await flow.press("left")
+	await _wait(0.8)
+	await _shot("4f_facing_one")
 	# a fight with a deep one, and the room after it
 	var deep = f.monsters.filter(func(m): return m.kind == "cobra")[0]
 	s.cell = deep.cell + FloorMap.DIRS[1]

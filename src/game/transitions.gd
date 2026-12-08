@@ -12,12 +12,13 @@
 ##   A fight that ends (spared, slain, a cut paid, fled) goes from menu, act, talk or fightbar straight back to explore,
 ##   or, with fights queued (social-demo), on to the next intro.
 ##   A champion out of the way leaves keepsakes (the feature keepsakes): the fight ends in keepsake, and goes on from there as above.
+##   The test room's mini-game stands go from explore straight to dodge and, when it is over, back to explore (no fight, no menu).
 ##   The Hoard's vault on one floor of a run opens out of the walk (explore to keepsake, #161), and the choice goes back to explore.
 extends RefCounted
 
 const ALLOWED := {
 	"": ["explore"], # a new run or a loaded one
-	"explore": ["intro", "end", "explore", "trade", "request", "envoy", "camp", "keepsake"], # envoy: a clan's asker; keepsake: the Hoard's vault, out of the walk (#161)
+	"explore": ["intro", "end", "explore", "trade", "request", "envoy", "camp", "keepsake", "dodge"], # envoy: a clan's asker; keepsake: the Hoard's vault, out of the walk (#161); dodge: a mini-game stand in the test room
 	"camp": ["explore"],
 	"intro": ["menu", "wait", "dodge"], # a monster that caught you strikes first
 	"social": ["menu", "wait", "explore", "intro", "keepsake"],
@@ -34,7 +35,7 @@ const ALLOWED := {
 	"fightbar": ["wait", "explore", "intro", "menu", "keepsake"],
 	"keepsake": ["explore", "intro"], # one is taken, and the fight's end goes on
 	"wait": ["dodge"],
-	"dodge": ["menu", "dead"],
+	"dodge": ["menu", "dead", "explore"], # explore: a stand's mini-game is over (test room)
 	"dead": ["intro", "explore"],
 	"end": ["explore", "last_say"], # last_say: through the Last Door with the champion the trinkets brought back
 	"last_say": ["end", "last_say"], # the answer at the hoard: the true ending, or asked again

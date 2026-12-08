@@ -76,6 +76,10 @@ func _step(flow, backwards: bool) -> void:
 			_stirred(flow, monster)
 		await flow.go("intro", {"foe": monster})
 		return
+	var stand: Dictionary = s.floor_map.stand_at(next)
+	if not stand.is_empty(): # the test room's mini-game stand, or its level post
+		await _stand(flow, stand)
+		return
 	if s.floor_map.merchant_at(next):
 		await flow.go("trade")
 		return
@@ -112,6 +116,23 @@ func _step(flow, backwards: bool) -> void:
 	if flow.feature("roaming") and not s.testing and s.visiting == "" and await _monsters_move(flow): # in the test room everyone keeps their place
 		return
 	_notice(flow)
+
+
+## Walked into one of the test room's stands (rules/test_room.gd). The level post moves the level every stand plays at one up (and
+## round to 1 after the last), and you stay where you stand. A mini-game stand starts that game at that level, at once: the dodge
+## stage plays it with the card first and sends you back to this cell afterwards (`drill`).
+func _stand(flow, stand: Dictionary) -> void:
+	var s = flow.state
+	if stand.kind == "level":
+		var was: int = s.room_level
+		s.room_level = TestRoom.next_level(was)
+		print("explore: the level post, level %d -> %d" % [was, s.room_level])
+		s.say([State.sys_line(str(TestRoom.table().post_set) % s.room_level)])
+		flow.event("sound", {"name": "chime"})
+		return
+	print("explore: stand %s at %s, level %d" % [stand.game, stand.cell, s.room_level])
+	s.foe = TestRoom.drill_foe()
+	await flow.go("dodge", {"drill": str(stand.game)})
 
 
 func _get_hungrier(flow) -> void:
@@ -304,7 +325,7 @@ func _read_the_wall(flow) -> void:
 func _notice(flow) -> void:
 	var s = flow.state
 	if s.testing: # the test room says who you are looking at, or who is at your sides
-		var who := TestRoom.ahead(s.floor_map, s.cell, s.facing)
+		var who := TestRoom.ahead(s.floor_map, s.cell, s.facing, s.room_level)
 		if who != "":
 			s.say([State.sys_line(who)])
 		return

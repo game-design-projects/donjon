@@ -28,6 +28,7 @@ const Fonts = preload("res://src/view/fonts.gd")
 const Palette = preload("res://src/view/palette.gd")
 const SecretProps = preload("res://src/view/secret_props.gd")
 const Requests = preload("res://src/rules/requests.gd")
+const TestRoom = preload("res://src/rules/test_room.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Roaming = preload("res://src/rules/roaming.gd")
 const Vision = preload("res://src/rules/vision.gd")
@@ -52,6 +53,8 @@ const TAG_PIXEL_SIZE := 0.00234 # with fixed_size and this FOV, 16 font pixels c
 const TAG_GAP := 0.12 # above the head
 const TAG_FADE_S := 0.12 # how long a tag takes to come and go
 const TRADER_SHEET := "trader" # the figure drawn for him
+const STAND_DRAWING := "coin" # the mini-game stands' drawing in the props sheet: a token with a star on it; the level post is a crown
+const STAND_HEIGHT := 0.6
 const HOP_GLIDE_MS := 240.0 # how long a drawn figure takes over a cell: it hops, so a little longer than a step
 const WARMTH_EASE := 0.3 # how fast the walls catch up with how warm the halls are, per second
 const OPENING_AFTER_S := 1.1 # she sets out once the words about the door have been read a little
@@ -116,6 +119,7 @@ var _trader_tag: Label3D
 var _quester: Node3D
 var _quester_tag: Label3D
 var _envoys: Array = [] # [{node, tag, cell}]: the clans' askers on this floor, or the lord in its hall (rules/envoys.gd)
+var _stands: Array = [] # [{node, tag, stand, light}]: the test room's mini-game stands and its level post (rules/test_room.gd)
 var _stirs := {} # Monster -> Node3D, what you see of it while it lurks
 var _pos := Vector3.ZERO
 var _yaw := 0.0
@@ -481,6 +485,18 @@ func _build_trader() -> void:
 		_quester = _figure(Sprites.lord_look(str(asks.species)) if str(asks.get("lord", "")) != "" else str(asks.species), Palette.YOU, asks.cell)
 		_quester_tag = _name_tag(str(Requests.table().tag), Palette.YOU, _top_of(_quester))
 		_quester.add_child(_quester_tag)
+	for old in _stands:
+		old.node.queue_free()
+	_stands = []
+	for st in _floor_map.stands:
+		var level_post: bool = st.kind == "level"
+		var tint: Color = Palette.YOU if level_post else Palette.MERCY
+		var node := Figure.prop("props", "crown" if level_post else STAND_DRAWING, tint, STAND_HEIGHT)
+		node.position = DungeonMesh.center(st.cell)
+		add_child(node)
+		var tag := _name_tag(TestRoom.tag_of(st, 1), tint, STAND_HEIGHT)
+		node.add_child(tag)
+		_stands.append({"node": node, "tag": tag, "stand": st, "light": 0.0})
 	for old in _envoys:
 		old.node.queue_free()
 	_envoys = []
@@ -643,6 +659,13 @@ func _show_monsters(state, now: float, dt: float) -> void:
 		_quester.visible = not state.floor_map.quester.is_empty()
 		if _quester.visible:
 			_show_figure(_quester, _quester_tag, state.floor_map, state.floor_map.quester.cell, now)
+	for st in _stands:
+		var to_you: Vector3 = _camera.position - st.node.position
+		st.node.rotation.y = atan2(to_you.x, to_you.z)
+		var text := TestRoom.tag_of(st.stand, state.room_level)
+		if st.tag.text != text: # the level post was walked into
+			st.tag.text = text
+			_tag_key = []
 	_stairs_slab.visible = state.floor_map.monster_at(state.floor_map.stairs) != null
 	for m in state.floor_map.monsters:
 		var here: bool = not m.is_gone() and m.cell != state.cell and m != off_set
@@ -841,6 +864,8 @@ func _show_tags(state, dt: float) -> void:
 	if off_set != null: # the battle screen is up: its names are the ones that count
 		for tag in _tags.values():
 			tag.visible = false
+		for st in _stands:
+			st.tag.visible = false
 		return
 	var key := [_pos, _yaw, state.floor_map.monsters_left(), state.floor_map.steps]
 	if key != _tag_key:
@@ -855,6 +880,10 @@ func _show_tags(state, dt: float) -> void:
 		var d: float = _pos.distance_to(_models[m].position) / CELL
 		tag.modulate.a = clampf(1.15 - maxf(0.0, d - 0.43) * 0.16, 0.35, 1.0) * light
 		tag.visible = light > 0.0
+	for st in _stands:
+		st.light = move_toward(st.light, 1.0 if st.tag.get_meta("wanted", false) else 0.0, dt / TAG_FADE_S)
+		st.tag.modulate.a = st.light
+		st.tag.visible = st.light > 0.0
 
 
 func _pick_tags(state) -> void:
@@ -873,6 +902,18 @@ func _pick_tags(state) -> void:
 			placed.append(rect)
 			tag.set_meta("wanted", true)
 			_first_sight(m)
+	var stands := _stands.duplicate() # then the test room's stands, nearest first, on what room the monsters' names left
+	stands.sort_custom(func(a, b): return a.node.position.distance_squared_to(_pos) < b.node.position.distance_squared_to(_pos))
+	for st in stands:
+		st.tag.set_meta("wanted", false)
+		var top: Vector3 = st.tag.global_position
+		if st.stand.cell == state.cell or _camera.is_position_behind(top) or not Vision.sees_body(state.floor_map, from, st.stand.cell):
+			continue
+		var at := project(top, Vector2(get_viewport().size))
+		var rect := Rect2(at.x - st.tag.text.length() * 4.0, at.y - 8.0, st.tag.text.length() * 8.0, 8.0).grow(5.0)
+		if not placed.any(func(r): return r.intersects(rect)):
+			placed.append(rect)
+			st.tag.set_meta("wanted", true)
 
 
 ## The first time a line reaches it, a drawn monster looks up.
