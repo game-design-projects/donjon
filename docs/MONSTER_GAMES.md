@@ -96,7 +96,7 @@ This work comes after B1F's games, with the mini-game replacements.
 - No game asks you to tell colours apart or mix them: where two things differ, they differ in shape or size (GUMBALLS sorts round
   from square, SWAP THREE matches shapes, DISGUISE matches hats by shape).
 - Every game fits a fight turn (5 to 15 s) at every level. The planning games are tiny: PILE-UP is 2 babies at level 1 and 3 from
-  level 3; BATTLESHIP a 4x4 sea with one 2-long ship, two from level 3, eight shots; MINESWEEP a strip 3 wide and 5 long, its
+  level 3; BATTLESHIP a 4x4 sea with one 2-long ship, two from level 3, ten shots (thirteen against two ships); MINESWEEP a strip 3 wide and 5 long, its
   clues drawn as dots, not digits; GRAND TOUR 3 flags, 5 at level 5; HEAVE one stone, two from level 3.
 - A planning game's bot also has `static func slip(run, t) -> String`, its one scripted mistake for the WATCH demo (the generic
   slips, idle, opposite, toward and mash, can't make a puzzle go wrong in 4.5 s).
@@ -208,25 +208,25 @@ added numbers); GUMBALLS, SWAP THREE and DISGUISE tell things apart by shape, no
 
 | Kind (note) | Game | What you do | Verb | Why it fits |
 | --- | --- | --- | --- | --- |
-| BROOD MOTHER (Her babies hop after you.) | NURSERY `nursery` | The babies follow you in a line: lead them to their beds | escort | Her babies follow |
-|  | PILE-UP `pileup` | Move the stack of babies to the other bed, one at a time, never a big one on a small one | rearrange under a rule | Her babies pile up |
-|  | LOST ONE `lostone` | Find the lost baby in the maze and bring it out | find a way | A lost baby |
+| BROOD MOTHER (Her babies hop after you.) | NURSERY `nursery` | The babies hop after you in a line, a square a beat: lead them over the rocks to their beds, and no faster than they hop or the line snaps (changed: the leash) | escort | Her babies follow |
+|  | PILE-UP `pileup` | Move the stack of babies to the last of three beds, one at a time, never a big one on a small one (changed: three beds, so there is room to move them) | rearrange under a rule | Her babies pile up |
+|  | LOST ONE `lostone` | Find the lost baby in the maze and bring it out, on a thread that only reaches so far (changed: the thread) | find a way | A lost baby |
 | | ★ trump: **LOST ONE** | | | |
-| TIDE (Floods the box but for one island.) | HIGH WATER `highwater` | Watch the tide rise and fall, then mark where the next one reaches | predict a cycle | The tide |
-|  | BEACHCOMB `beachcomb` | Grab shells as the sea goes out; be back before it comes in | greed and retreat | The tide goes out |
-|  | CURRENTS `currents` | Currents push you each step: use them to reach the shore | navigate forces | Water moves you |
+| TIDE (Floods the box but for one island.) | HIGH WATER `highwater` | Watch the tide rise and fall, each high water left as a pebble on the beach, then mark where the next one reaches | predict a cycle | The tide |
+|  | BEACHCOMB `beachcomb` | Grab shells as the sea goes out; be back on the dry strip before it comes in, or it takes them and you | greed and retreat | The tide goes out |
+|  | CURRENTS `currents` | Rivers push you a square further each step that ends in one: use them to reach the shore, round the whirlpools; from level 4 the rivers turn round now and then | navigate forces | Water moves you |
 | | ★ trump: **CURRENTS** | | | |
-| CAPTAIN (Marches a rank of pawns at you.) | BATTLESHIP `battleship` | Fire at squares; hits and misses show. Sink its ships | probe a hidden layout | A captain's ships |
-|  | JUMP CHAIN `jumpchain` | Jump its pawns, one after another, without stopping | plan a sequence of jumps | Ranks of pawns |
+| CAPTAIN (Marches a rank of pawns at you.) | BATTLESHIP `battleship` | Fire at squares; hits and misses show. Sink its ships, in ten shots at the most, thirteen against two ships (changed: was eight, too few to be fair; a shot at a square already fired at is wasted) | probe a hidden layout | A captain's ships |
+|  | JUMP CHAIN `jumpchain` | Jump its pawns, one after another, without stopping: each jump soon after the last, and never into a corner with pawns left (changed: what stopping costs) | plan a sequence of jumps | Ranks of pawns |
 |  | GANGPLANK `gangplank` | Shove the crew off the plank before they shove you | shove | A ship's plank |
 | | ★ trump: **GANGPLANK** | | | |
-| HYPNOCOIL (Turns left into right.) | SPIN `spin` | The keys turn a quarter each beat (the compass shows how): get to the goal | adapt to turning controls | Turns left into right |
-|  | SLEEPWALK `sleepwalk` | Every step you press happens a second later | act under delay | Half asleep |
-|  | WHICH IS ME `whichisme` | Several of you drift about; only one moves with your keys. Find yourself and get to the door | find which one you control | Turns your head round |
+| HYPNOCOIL (Turns left into right.) | SPIN `spin` | The keys turn a quarter every few steps (the dial shows how, and how many steps are left): get to the goal round the holes before the time is up (changed: a turn every few steps, not on a beat) | adapt to turning controls | Turns left into right |
+|  | SLEEPWALK `sleepwalk` | Every step you press happens a moment later (footprints show the steps to come): walk to your bed round the holes | act under delay | Half asleep |
+|  | WHICH IS ME `whichisme` | Several of you drift about; only one moves with your keys. Find yourself and get to the door before the time is up | find which one you control | Turns your head round |
 | | ★ trump: **WHICH IS ME** | | | |
-| GOLEM (Brings its fists down on the beat.) | RUNE `rune` | Walk the glyph on its chest, line by line | trace a shape | A golem's runes |
-|  | ALIGN `align` | Turn the rings until the symbols line up | rotate to align | A stone mechanism |
-|  | ASSEMBLE `assemble` | Its parts lie scattered: carry each to where it belongs on the body | assemble | A golem made of parts |
+| GOLEM (Brings its fists down on the beat.) | RUNE `rune` | Walk the glyph on its chest, line by line (only the line you are on shows, and it goes dark if you are slow) | trace a shape | A golem's runes |
+|  | ALIGN `align` | Turn the rings until the gems line up at the top (from level 3 the rings are geared together) before the time is up | rotate to align | A stone mechanism |
+|  | ASSEMBLE `assemble` | Its parts lie scattered: carry each, one at a time, to the mark of its shape on the body; a wrong mark throws it back | assemble | A golem made of parts |
 | | ★ trump: **ASSEMBLE** | | | |
 
 The third game of each kind is its trump.
