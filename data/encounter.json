@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "splitshot": {
+   "name": "SPLIT SHOT",
+   "plain": "PLACE THE BLOB SO ITS FOUR PIECES HIT THE TARGETS",
+   "keys": "ARROWS MOVE THE AIM"
+  },
   "lever": {
    "name": "LEVER",
    "plain": "SET THE STONE SO THE BAR TIPS THE BOULDER ONTO THE LEDGE",

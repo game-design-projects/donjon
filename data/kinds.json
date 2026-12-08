@@ -19,7 +19,7 @@
   "cobra":      {"species": "snake",  "depth": 3, "title": "COBRA",        "genre": "venom",     "hp": 24, "color": "#3fbf7f", "note": "Spits a ring of venom round you.", "roam": {"kind": "still"}},
   "boulder":    {"species": "rock",   "depth": 3, "title": "BOULDER",      "genre": "roll",      "hp": 32, "color": "#9a9aaa", "note": "Rolls down the rows.", "roam": {"kind": "patrol"}},
 
-  "splitter":   {"species": "slime",  "depth": 4, "title": "SPLITTER",     "genre": "split",     "hp": 22, "color": "#ff6a3d", "note": "Lands big, then splits four ways."},
+  "splitter":   {"species": "slime",  "depth": 4, "title": "SPLITTER",     "genre": "split", "attacks": ["split", "splitshot"],     "hp": 22, "color": "#ff6a3d", "note": "Lands big, then splits four ways."},
   "sapper":     {"species": "bandit", "depth": 4, "title": "SAPPER",       "genre": "bombs",     "hp": 26, "color": "#ffa94d", "note": "Leaves bombs that tick down.", "roam": {"kind": "still"}},
   "twinhead":   {"species": "snake",  "depth": 4, "title": "TWINHEAD",     "genre": "twin",      "hp": 26, "color": "#8be0e8", "note": "Two heads, two lanterns."},
   "quake":      {"species": "rock",   "depth": 4, "title": "QUAKESTONE",   "genre": "quake",     "hp": 32, "color": "#d08a5a", "note": "Stomps, and the floor rings out from where it lands."},
