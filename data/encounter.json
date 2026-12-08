@@ -427,6 +427,81 @@
    "name": "SPLAT ART",
    "plain": "SPIT ON THE SQUARES TO COPY THE PICTURE",
    "keys": "ARROWS MOVE, UP SPITS"
+  },
+  "assemble": {
+   "name": "ASSEMBLE",
+   "plain": "CARRY EACH PART TO WHERE IT BELONGS ON THE BODY",
+   "keys": "ARROWS MOVE"
+  },
+  "align": {
+   "name": "ALIGN",
+   "plain": "TURN THE RINGS UNTIL THE GEMS LINE UP AT THE TOP",
+   "keys": "UP/DOWN RING, LEFT/RIGHT TURN"
+  },
+  "rune": {
+   "name": "RUNE",
+   "plain": "WALK THE GLYPH LINE BY LINE. STEP OFF IT AND IT HURTS",
+   "keys": "ARROWS MOVE"
+  },
+  "whichisme": {
+   "name": "WHICH IS ME",
+   "plain": "ONLY ONE OF YOU MOVES WITH THE KEYS. GET IT TO THE DOOR",
+   "keys": "ARROWS MOVE"
+  },
+  "sleepwalk": {
+   "name": "SLEEPWALK",
+   "plain": "EVERY STEP YOU PRESS HAPPENS A MOMENT LATER",
+   "keys": "ARROWS STEP, LATE"
+  },
+  "spin": {
+   "name": "SPIN",
+   "plain": "THE KEYS TURN A QUARTER EVERY SO OFTEN. REACH THE GOAL",
+   "keys": "ARROWS STEP (THEY TURN)"
+  },
+  "gangplank": {
+   "name": "GANGPLANK",
+   "plain": "SHOVE THE CREW OFF THE PLANK BEFORE THEY SHOVE YOU",
+   "keys": "LEFT / RIGHT STEP AND SHOVE"
+  },
+  "jumpchain": {
+   "name": "JUMP CHAIN",
+   "plain": "JUMP THE PAWNS ONE AFTER ANOTHER. NEVER GET STUCK",
+   "keys": "ARROWS JUMP"
+  },
+  "battleship": {
+   "name": "BATTLESHIP",
+   "plain": "FIRE AT SQUARES. HITS AND MISSES SHOW. SINK THEM ALL",
+   "keys": "LEFT/RIGHT/DOWN AIM, UP FIRES"
+  },
+  "currents": {
+   "name": "CURRENTS",
+   "plain": "THE CURRENT PUSHES YOU EACH STEP. REACH THE SHORE",
+   "keys": "ARROWS STEP"
+  },
+  "beachcomb": {
+   "name": "BEACHCOMB",
+   "plain": "GRAB SHELLS WHILE THE SEA IS OUT. BE BACK BEFORE IT COMES",
+   "keys": "ARROWS MOVE"
+  },
+  "highwater": {
+   "name": "HIGH WATER",
+   "plain": "WATCH THE TIDE, THEN MARK WHERE THE NEXT ONE REACHES",
+   "keys": "UP / DOWN SET, RIGHT MARKS"
+  },
+  "lostone": {
+   "name": "LOST ONE",
+   "plain": "FIND THE LOST BABY IN THE MAZE AND BRING IT OUT",
+   "keys": "ARROWS MOVE"
+  },
+  "pileup": {
+   "name": "PILE-UP",
+   "plain": "MOVE THE STACK OVER. NEVER A BIG ONE ON A SMALL ONE",
+   "keys": "LEFT / RIGHT MOVE, DOWN GRABS"
+  },
+  "nursery": {
+   "name": "NURSERY",
+   "plain": "LEAD THE BABIES TO THEIR BEDS. NO FASTER THAN THEY HOP",
+   "keys": "ARROWS MOVE"
   }
  },
  "roster": [

@@ -93,6 +93,21 @@ const VIEWS := {
 	"stepping": preload("res://src/view/minis/stepping.gd"),
 	"scales": preload("res://src/view/minis/scales.gd"),
 	"mosaic": preload("res://src/view/minis/mosaic.gd"),
+	"nursery": preload("res://src/view/minis/nursery.gd"),
+	"pileup": preload("res://src/view/minis/pileup.gd"),
+	"lostone": preload("res://src/view/minis/lostone.gd"),
+	"highwater": preload("res://src/view/minis/highwater.gd"),
+	"beachcomb": preload("res://src/view/minis/beachcomb.gd"),
+	"currents": preload("res://src/view/minis/currents.gd"),
+	"battleship": preload("res://src/view/minis/battleship.gd"),
+	"jumpchain": preload("res://src/view/minis/jumpchain.gd"),
+	"gangplank": preload("res://src/view/minis/gangplank.gd"),
+	"spin": preload("res://src/view/minis/spin.gd"),
+	"sleepwalk": preload("res://src/view/minis/sleepwalk.gd"),
+	"whichisme": preload("res://src/view/minis/whichisme.gd"),
+	"rune": preload("res://src/view/minis/rune.gd"),
+	"align": preload("res://src/view/minis/align.gd"),
+	"assemble": preload("res://src/view/minis/assemble.gd"),
 }
 
 

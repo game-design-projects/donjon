@@ -74,6 +74,21 @@ const BOTS := {
 	"stepping": preload("res://src/rules/mini_bots/stepping.gd"),
 	"scales": preload("res://src/rules/mini_bots/scales.gd"),
 	"mosaic": preload("res://src/rules/mini_bots/mosaic.gd"),
+	"nursery": preload("res://src/rules/mini_bots/nursery.gd"),
+	"pileup": preload("res://src/rules/mini_bots/pileup.gd"),
+	"lostone": preload("res://src/rules/mini_bots/lostone.gd"),
+	"highwater": preload("res://src/rules/mini_bots/highwater.gd"),
+	"beachcomb": preload("res://src/rules/mini_bots/beachcomb.gd"),
+	"currents": preload("res://src/rules/mini_bots/currents.gd"),
+	"battleship": preload("res://src/rules/mini_bots/battleship.gd"),
+	"jumpchain": preload("res://src/rules/mini_bots/jumpchain.gd"),
+	"gangplank": preload("res://src/rules/mini_bots/gangplank.gd"),
+	"spin": preload("res://src/rules/mini_bots/spin.gd"),
+	"sleepwalk": preload("res://src/rules/mini_bots/sleepwalk.gd"),
+	"whichisme": preload("res://src/rules/mini_bots/whichisme.gd"),
+	"rune": preload("res://src/rules/mini_bots/rune.gd"),
+	"align": preload("res://src/rules/mini_bots/align.gd"),
+	"assemble": preload("res://src/rules/mini_bots/assemble.gd"),
 }
 
 
