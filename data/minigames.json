@@ -49,6 +49,7 @@
   {"id": "swapthree", "monster": "gumdrop", "tone": "play", "kind": "match three"},
   {"id": "gumballs", "monster": "gumdrop", "tone": "test", "kind": "sort"},
   {"id": "ricochet", "monster": "bandit", "tone": "test", "kind": "bank a shot"},
-  {"id": "getaway", "monster": "bandit", "tone": "test", "kind": "evade"}
+  {"id": "getaway", "monster": "bandit", "tone": "test", "kind": "evade"},
+  {"id": "shellgame", "monster": "bandit", "tone": "play", "kind": "track"}
  ]
 }
