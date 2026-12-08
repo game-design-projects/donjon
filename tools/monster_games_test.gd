@@ -85,6 +85,7 @@ func _the_games() -> void:
 		var ok: bool = genres.has(id) and str(genres[id].get("plain", "")) != "" and str(genres[id].get("keys", "")) != ""
 		ok = ok and DodgeRun.MINI_GAMES.has(id) and MiniBot.BOTS.has(id) and MiniView.VIEWS.has(id) and DodgeRun.OWN_RULES.has(id)
 		_check(ok, "%s has a name, its keys, a rule, a bot and a picture" % id)
+		_check(str(genres[id].plain).length() <= 60 and str(genres[id].get("keys", "")).length() <= 30, "%s's rule and keys fit the hint line" % id)
 		_check(str(owners.get(id, "")) == str(line.monster), "%s is played by the %s, whose attacks name it" % [id, line.monster])
 		_check(not Stakes.is_mini(id), "%s is no mini-game a turn could pick" % id)
 	for kind in Kinds.all():

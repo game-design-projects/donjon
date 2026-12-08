@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- Every kind of monster fights with four things: its signature attack, as before, and three games of its own (`data/kinds.json` `attacks`, docs/MONSTER_GAMES.md); the first three come in order, the fourth (its trump) the first turn it is at half health, held back by a friendly one and brought out by an elite.
+- B1F's fifteen monster games: SLIME's MERGE, STUCK, SLIME TRAIL; GUMDROP's JUGGLE, SWAP THREE, GUMBALLS; BANDIT's RICOCHET, GETAWAY, SHELL GAME; SNAKE's HOME, CHARM, LANTERN HUNT; ROCK's HEAVE, CAIRN, LEVER — each with its own rule, picture, bot and WATCH card, levels 1 to 5.
+- A champion fights its floor's trumps after its floor's signatures and its own attack.
+- `attack=N` (or `attack=<id>`) makes every monster fight its Nth attack every turn: `test-room meet=slime attack=2`; in the test room a monster goes round all four.
+- `tools/monster_games_test.gd` plays every monster game as `minigames_test` plays the mini-games, checks each WATCH card, and checks the turn rule (`floor=N` for one floor's).
+
 ### Changed
 - A mini-game pays one thing, stars, and you can see what they do without reading (#320): a star caught, won or earned by a clean dodge or a close call flies into a five-socket star slot down the picture's right edge, and no longer heals.
 - A hit shakes a star out of the slot (it falls, and health goes); FIGHT sends every star flying into the strike, which lands bigger (number, burst, shake) for each; SPARE sends them to its mercy gauge; a full slot glows, and a sixth star bounces off it.

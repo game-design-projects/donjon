@@ -175,7 +175,7 @@ func _test_room() -> void:
 	_check(elites.all(func(m): return m.max_hp > roundi(float(Kinds.info(m.kind).hp) * float(Floors.plan(int(Kinds.info(m.kind).depth)).hp_scale))), "tougher than their kind")
 	var champions: Array = room.monsters.filter(func(m): return m.boss)
 	var named: Array = Content.table("floors").champions
-	_check(champions.size() == Floors.run_floors() and range(champions.size()).all(func(i): return champions[i].name == str(named[i].name) and champions[i].max_hp == int(named[i].hp) and champions[i].genres == Kinds.genres_at(i + 1) + named[i].get("also", []) and TestRoom.depth_of(champions[i]) == i + 1), "and every champion, with its floor's attacks")
+	_check(champions.size() == Floors.run_floors() and range(champions.size()).all(func(i): return champions[i].name == str(named[i].name) and champions[i].max_hp == int(named[i].hp) and champions[i].genres == Kinds.genres_at(i + 1) + named[i].get("also", []) + Kinds.trumps_at(i + 1) and TestRoom.depth_of(champions[i]) == i + 1), "and every champion, with its floor's attacks")
 	_check(room.monsters.size() == TestRoom.count(), "that is everyone (%d)" % room.monsters.size())
 	# and a lord asking its favour, so the walk's other half can be tried without a run that has one
 	_check(not room.quester.is_empty() and str(room.quester.get("title", "")) != "", "a lord asks its favour in the test room (%s)" % str(room.quester.get("title", "")))
@@ -461,6 +461,7 @@ func _nerve() -> void:
 	var heard := []
 	flow.happened.connect(func(name, data): if name in ["nerve", "strike"]: heard.append([name, data]))
 	s.rotate_mini_games = false # the rock's own stomps every turn: a mini-game opens on its card, when no key counts yet
+	s.attack_pick = "1" # and its signature every turn: its own games (docs/MONSTER_GAMES.md) open on a card too
 	m.max_hp = 200
 	m.hp = 200
 	_check(s.nerve == 0 and s.viewing("nerve"), "a fight starts with none")

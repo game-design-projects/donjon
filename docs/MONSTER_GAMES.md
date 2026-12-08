@@ -92,17 +92,16 @@ This work comes after B1F's games, with the mini-game replacements.
 ### No numbers, no colours to tell apart, short enough for a turn
 
 - Nothing is read as a number or a word: quantities are piles, lengths, sizes and tilts you see (SCALES weighs pebbles of visible
-  sizes and the pan tips; MORE OR LESS flashes two heaps; LOOT's bag shows how full it is).
+  sizes and the pan tips; MORE OR LESS flashes two heaps; the bars that run down show how long is left).
 - No game asks you to tell colours apart or mix them: where two things differ, they differ in shape or size (GUMBALLS sorts round
   from square, SWAP THREE matches shapes, DISGUISE matches hats by shape).
 - Every game fits a fight turn (5 to 15 s) at every level. The planning games are tiny: PILE-UP is 2 babies at level 1 and 3 from
   level 3; BATTLESHIP a 4x4 sea with one 2-long ship, two from level 3, eight shots; MINESWEEP a strip 3 wide and 5 long, its
-  clues drawn as dots, not digits; GRAND TOUR 3 flags, 5 at level 5; LOOT 5 things, 7 at level 5; HEAVE one stone, two from
-  level 3; KNOT 2 crossings, 4 at level 5.
+  clues drawn as dots, not digits; GRAND TOUR 3 flags, 5 at level 5; HEAVE one stone, two from level 3.
 - A planning game's bot also has `static func slip(run, t) -> String`, its one scripted mistake for the WATCH demo (the generic
   slips, idle, opposite, toward and mash, can't make a puzzle go wrong in 4.5 s).
 
-Changed after review: COUNT became LEVER (it counted), PRISM became SHADOW PLAY (it mixed colours), SUM became SPLIT SHOT (it
+Changed after review: LOOT became RICOCHET and KNOT became HOME (both were too slow to read in a turn), COUNT became LEVER (it counted), PRISM became SHADOW PLAY (it mixed colours), SUM became SPLIT SHOT (it
 added numbers); GUMBALLS, SWAP THREE and DISGUISE tell things apart by shape, not colour.
 
 ### B1F
@@ -117,11 +116,11 @@ added numbers); GUMBALLS, SWAP THREE and DISGUISE tell things apart by shape, no
 |  | SWAP THREE `swapthree` | Swap two neighbouring sweets; three of a shape in a line pop | match three | Candy |
 |  | GUMBALLS `gumballs` | Flip the chute so each gumball rolls into the jar of its shape (round or square) | sort | A gumball machine |
 | | ★ trump: **GUMBALLS** | | | |
-| BANDIT (Walks a beat and fights like a chess piece.) | LOOT `loot` | Pick up the best things that still fit the bag, then get out before the guard | choose under a limit | A thief's haul |
+| BANDIT (Walks a beat and fights like a chess piece.) | RICOCHET `ricochet` | Walk the floor and throw a knife on the slant (up: to the right, down: to the left); bank it off a side into the purse, past the crates (changed: was LOOT) | bank a shot | A thief's knife and a purse to cut |
 |  | GETAWAY `getaway` | Guards take a step each time you do: reach the door without one reaching you | evade step by step | Walks a beat, and gets away |
 |  | SHELL GAME `shellgame` | Follow the coin's cup as they shuffle, then pick it | track | A street thief's trick |
 | | ★ trump: **SHELL GAME** | | | |
-| SNAKE (Follows you a while, then fights with a lantern.) | KNOT `knot` | The snake has tied itself up: swap its crossings over and under until it lies free | untangle | A coiled snake |
+| SNAKE (Follows you a while, then fights with a lantern.) | HOME `home` | You are a long snake, your body following your head: crawl all of you into the burrow before the hawk's shadow reaches you (changed: was KNOT) | move a long body | A snake going to ground |
 |  | CHARM `charm` | Keep your flute under its swaying head | pursuit tracking | Snake charming |
 |  | LANTERN HUNT `lanternhunt` | In the dark, only your lantern's little light shows: find the eggs | search with a small light | It fights with a lantern |
 | | ★ trump: **LANTERN HUNT** | | | |
@@ -254,7 +253,7 @@ the shape of their danger, and no new game is a dodge of lit squares.
 | build a path | bridge BRIDGE (QUAKESTONE) |
 | catch | stars (mini) |
 | change shape | squeeze SQUEEZE (CRUSHER) |
-| choose under a limit | loot LOOT (BANDIT) |
+| bank a shot | ricochet RICOCHET (BANDIT) |
 | classify | brace BRACE (QUAKESTONE) |
 | compare quantities | moreless MORE OR LESS (SPLITTER) |
 | complete a pattern | mosaic MOSAIC (PEBBLES) |
@@ -328,6 +327,6 @@ the shape of their danger, and no new game is a dodge of lit squares.
 | track | shellgame SHELL GAME (BANDIT) |
 | tune by feedback | focus FOCUS (GAZER) |
 | two at once | bothheads BOTH HEADS (TWINHEAD) |
-| untangle | knot KNOT (SNAKE) |
+| move a long body | home HOME (SNAKE) |
 | wriggle (alternate) | stuck STUCK (SLIME) |
 | keep off the lit squares | the 26 signature attacks: bullet (splashes), bounce (ricochet), chess (piece reach), shadow (hide from an orbiting light), rhythm (stomps, to be put on music), spit (lanes), traps (remembered squares), crossfire (aimed bolts), slither (chaser), rockfall (stones that stay), puddles (lasting goo), queen (queen lines), gaze (turning beam), venom (ring with a gap), roll (rolling lanes), split (scatter), bombs (countdown crosses), twin (two lights), quake (rings), crush (closing walls), brood (hopping chasers), tide (one island), pawns (marching ranks), hypno (mirrored keys), golem (fists where you were), fire (dragon's breath) |

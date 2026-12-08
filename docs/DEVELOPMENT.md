@@ -29,6 +29,7 @@ Every script at the top of `tools/` is named in this doc, one line each, and bot
 | `saves_test` | Save slots, `nosave`, refusing a bad save |
 | `rules_test` | Strike, odds, dodge cells, word reading, hints |
 | `kinds_test` | Five kinds to a floor and none on two, each clan on every floor, a floor's monsters and champion, warrens, old saves, and every attack: it makes hazards, warns your square 0.3 s ahead, never lights the whole box or walls you in, and is the same attack twice on one seed |
+| `monster_games_test` | The monsters' own games (docs/MONSTER_GAMES.md): which of its four attacks a monster fights with on a turn (the opening, the trump at half health, a friend holding it back, an elite, the test room, `attack=`, mini-game turns, old saves), every game's line in the tables, its WATCH card, and every game played whole as `minigames_test` plays the mini-games (`only=<id,...>`, `floor=N`, `seeds=N`) |
 | `network_test` | Timeouts, retries, Jev's answers |
 | `view_test` | Models, sight, camera, automap, palettes |
 | `audio_test` | Every sound name has a recipe, music, voices, mix (run it without `nosound`) |
@@ -81,7 +82,7 @@ During a run, J opens the journal. It retains found records and wall writings, c
 
 Flags change one run. From source they go after `--`; the list with descriptions is `KNOWN` in `src/utils/flags.gd`.
 
-`debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `mini=<id>` · `mini-level=N` · `social-demo` · `notips` · `nofx` · `pad` · `pad-only` · `fold-only` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus`
+`debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `attack=N` · `mini=<id>` · `mini-level=N` · `social-demo` · `notips` · `nofx` · `pad` · `pad-only` · `fold-only` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus`
 
 ### A mini-game
 
@@ -98,6 +99,8 @@ To try one monster, or all of them: TEST ROOM on the main menu, or `godot --path
 To play a mini-game: walk into its stand (a gold token tagged with the game's name and what it will be played as, `DRUMS L3`, or `DRUMS TUTORIAL` for a game the room has not shown yet). The game's card comes up at once (its demo in a small screen, see below) and the game starts when a key sends it; when it is over, or a hit takes the last HP, you are back at the stand's foot with the room as it was, and the log says how it went. Walking into the level post (the blue crown, tagged `LEVEL 3`) raises the level every stand plays at by one, 1 to 5, then `TUTORIAL` (each game's first time over again, card and all, as often as you like), then round to 1, and you stay where you are. The level is the one picked and nothing else (no floor, hands, deeds or EASY DODGE: `Stakes.chosen`); the pace is B1F's; nothing is learned from the game, so the run's own mini-game rotation, `mini=` and `mini-level=` are as they were. What the room has shown is `State.room_seen`, apart from the tips' `seen`, so playing the room leaves the real game's tutorials alone. Keyboard and `pad` both work, since it is only walking.
 
 After every fight or mini-game, however it ended, the room and the party are put back as they were on walking in (health, gold, bag, friends, what the clans think, what a heavy blow has shown it about a kind, the lords it paid, and the lord and what it wants), so no fight colours the next. Nothing there is saved, earns an achievement or leaves embers, nobody roams, and nobody gets hungry. The stairs in the corner behind the start are the way out. `test-room meet=cobra` starts in the fight with the room's cobra; `tools/room_shots.gd` photographs the stands, the level post and a game's card; `tools/layer_shots.gd` (`force` draws two figures and the wall drawings in the wrong order on purpose) and `tools/layer_sweep.gd` (`floor=N`) check that a nearer thing always hides a farther one; `seed=N` fixes who they are; `no-test-room` takes the row off the menu.
+
+Each kind has four attacks: its signature dodge and three games of its own (docs/MONSTER_GAMES.md). In the room a monster goes round all four, one a turn, and the log names the four as you face it. `attack=N` makes every monster fight its Nth every turn (no mini-game between), and `attack=<id>` that attack, champions too: `godot --path . -- test-room meet=slime attack=2` is the slime's MERGE.
 
 ## Playing from source with Jev
 

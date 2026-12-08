@@ -207,7 +207,7 @@
   "ricochet": {
    "name": "RICOCHET",
    "plain": "THROW SO IT BOUNCES OFF THE WALL INTO THE TARGET",
-   "keys": "LEFT / RIGHT MOVE, UP THROWS"
+   "keys": "LEFT/RIGHT MOVE, UP/DOWN THROW"
   },
   "gumballs": {
    "name": "GUMBALLS",

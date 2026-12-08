@@ -85,7 +85,7 @@ func _the_table() -> void:
 	_check(kinds.size() >= 10, "of many kinds (%d)" % kinds.size())
 	_check(Stakes.table().games.filter(func(g): return int(g.from) == 1).size() >= 5, "the first floor has enough of them to tell apart")
 	for id in DodgeRun.OWN_RULES:
-		_check(ids.has(id), "%s, a game with a rule of its own, is in the table" % id)
+		_check(ids.has(id) or Stakes.is_monster_game(id), "%s, a game with a rule of its own, is in the table (a mini-game's or a monster's, docs/MONSTER_GAMES.md)" % id)
 
 
 func _the_stakes() -> void:
