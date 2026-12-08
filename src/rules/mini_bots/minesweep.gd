@@ -13,7 +13,7 @@ static func key(run, _t: float) -> String:
 	var mem: Dictionary = run.mem
 	if mem.get("phase", "") != "cross":
 		return ""
-	var id := "%d|%d|%d|%d|%s" % [mem.layout, mem.shown, mem.boomed, mem.sure, run.soul]
+	var id := "%d|%d|%d|%d|%s" % [mem.mines, mem.shown, mem.boomed, mem.sure, run.soul]
 	if not _memo.has(id):
 		if _memo.size() > 20000:
 			_memo.clear()

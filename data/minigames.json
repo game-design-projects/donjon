@@ -65,6 +65,9 @@
   {"id": "minesweep", "monster": "sapper", "tone": "test", "kind": "deduce"},
   {"id": "bothheads", "monster": "twinhead", "tone": "play", "kind": "two at once"},
   {"id": "outguess", "monster": "twinhead", "tone": "test", "kind": "read a pattern"},
-  {"id": "midpoint", "monster": "twinhead", "tone": "play", "kind": "bisect"}
+  {"id": "midpoint", "monster": "twinhead", "tone": "play", "kind": "bisect"},
+  {"id": "epicenter", "monster": "quake", "tone": "test", "kind": "locate a source"},
+  {"id": "brace", "monster": "quake", "tone": "play", "kind": "classify"},
+  {"id": "bridge", "monster": "quake", "tone": "play", "kind": "build a path"}
  ]
 }

@@ -67,6 +67,9 @@ const VIEWS := {
 	"bothheads": preload("res://src/view/minis/bothheads.gd"),
 	"outguess": preload("res://src/view/minis/outguess.gd"),
 	"midpoint": preload("res://src/view/minis/midpoint.gd"),
+	"epicenter": preload("res://src/view/minis/epicenter.gd"),
+	"brace": preload("res://src/view/minis/brace.gd"),
+	"bridge": preload("res://src/view/minis/bridge.gd"),
 }
 
 

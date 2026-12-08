@@ -48,6 +48,9 @@ const BOTS := {
 	"bothheads": preload("res://src/rules/mini_bots/bothheads.gd"),
 	"outguess": preload("res://src/rules/mini_bots/outguess.gd"),
 	"midpoint": preload("res://src/rules/mini_bots/midpoint.gd"),
+	"epicenter": preload("res://src/rules/mini_bots/epicenter.gd"),
+	"brace": preload("res://src/rules/mini_bots/brace.gd"),
+	"bridge": preload("res://src/rules/mini_bots/bridge.gd"),
 }
 
 

@@ -164,6 +164,21 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "bridge": {
+   "name": "BRIDGE",
+   "plain": "LAY PLANKS OVER THE CRACKS AND CROSS BEFORE THEY OPEN",
+   "keys": "ARROWS MOVE"
+  },
+  "brace": {
+   "name": "BRACE",
+   "plain": "STAND FOR A SMALL TREMOR, CROUCH FOR A BIG ONE",
+   "keys": "UP STANDS, DOWN CROUCHES"
+  },
+  "epicenter": {
+   "name": "EPICENTER",
+   "plain": "THE STONES SHAKE IN TURN. STAND WHERE IT BEGAN",
+   "keys": "ARROWS MOVE"
+  },
   "midpoint": {
    "name": "MIDPOINT",
    "plain": "STAND HALF WAY BETWEEN ITS TWO HEADS",
