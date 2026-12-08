@@ -61,6 +61,8 @@ const VIEWS := {
 	"dam": preload("res://src/view/minis/dam.gd"),
 	"sponge": preload("res://src/view/minis/sponge.gd"),
 	"smallest": preload("res://src/view/minis/smallest.gd"),
+	"safesquare": preload("res://src/view/minis/safesquare.gd"),
+	"footwork": preload("res://src/view/minis/footwork.gd"),
 }
 
 

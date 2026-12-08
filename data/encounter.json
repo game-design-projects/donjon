@@ -164,6 +164,16 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "footwork": {
+   "name": "FOOTWORK",
+   "plain": "STAY AT BLADE'S LENGTH AS SHE STEPS IN AND OUT",
+   "keys": "LEFT / RIGHT STEP"
+  },
+  "safesquare": {
+   "name": "SAFE SQUARE",
+   "plain": "STAND WHERE NO QUEEN REACHES",
+   "keys": "ARROWS MOVE"
+  },
   "smallest": {
    "name": "SMALLEST FIRST",
    "plain": "POP THE BUBBLES FROM SMALLEST TO BIGGEST",

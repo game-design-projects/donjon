@@ -42,6 +42,8 @@ const BOTS := {
 	"dam": preload("res://src/rules/mini_bots/dam.gd"),
 	"sponge": preload("res://src/rules/mini_bots/sponge.gd"),
 	"smallest": preload("res://src/rules/mini_bots/smallest.gd"),
+	"safesquare": preload("res://src/rules/mini_bots/safesquare.gd"),
+	"footwork": preload("res://src/rules/mini_bots/footwork.gd"),
 }
 
 

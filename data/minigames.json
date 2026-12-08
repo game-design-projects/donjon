@@ -59,6 +59,8 @@
   {"id": "lever", "monster": "rock", "tone": "test", "kind": "lever"},
   {"id": "dam", "monster": "ooze", "tone": "play", "kind": "contain"},
   {"id": "sponge", "monster": "ooze", "tone": "play", "kind": "manage a load"},
-  {"id": "smallest", "monster": "ooze", "tone": "test", "kind": "rank by size"}
+  {"id": "smallest", "monster": "ooze", "tone": "test", "kind": "rank by size"},
+  {"id": "safesquare", "monster": "duelist", "tone": "test", "kind": "spatial reasoning"},
+  {"id": "footwork", "monster": "duelist", "tone": "test", "kind": "keep spacing"}
  ]
 }
