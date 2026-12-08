@@ -50,6 +50,7 @@ const BOTS := {
 	"gangplank": preload("res://src/rules/mini_bots/gangplank.gd"),
 	"spin": preload("res://src/rules/mini_bots/spin.gd"),
 	"sleepwalk": preload("res://src/rules/mini_bots/sleepwalk.gd"),
+	"whichisme": preload("res://src/rules/mini_bots/whichisme.gd"),
 }
 
 
