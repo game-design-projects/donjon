@@ -119,29 +119,18 @@ void fragment() {
 		float e = max(max(edge_line(UV.y, px), edge_line(1.0 - UV.y, px)), seam);
 		detail = max(e, stones * 0.65);
 		col = mix(mix(glow, lc * fade, stones * 0.5), lc * fade, e);
-		if (tinted) {
-			col = max(col, lc * 0.14);
-		}
 		if (gold > 0.5) {
 			float runs = gold_runs(world_pos.x + world_pos.z, world_pos.y, 1.7, px * 0.75);
 			col = mix(col, vec3(1.0, 0.8, 0.22) * max(fade, 0.35), runs);
 		}
-	} else if (tinted) {
-		// a zone's floor and ceiling (the test room): the cell's edges as lines in its colour, and a faint fill, from across the hall too
-		float z = max(0.0, length(CAMERA_POSITION_WORLD - world_pos) / cell - 0.43);
-		float fade = clamp(1.15 - z * 0.16, 0.6, 1.0);
-		float e = max(max(edge_line(UV.x, line_px * 0.75), edge_line(1.0 - UV.x, line_px * 0.75)), max(edge_line(UV.y, line_px * 0.75), edge_line(1.0 - UV.y, line_px * 0.75)));
-		ambient_glow = torch_glow(world_pos);
-		detail = e;
-		col = max(lc * 0.12, lc * fade * e);
 	} else if (drawn > 0.5) {
 		bool below = world_pos.y < 0.5;
 		float z = max(0.0, length(CAMERA_POSITION_WORLD - world_pos) / cell - 0.43);
-		float fade = clamp(1.15 - z * 0.16, fade_floor, 1.0);
+		float fade = clamp(1.15 - z * 0.16, tinted ? 0.6 : fade_floor, 1.0);
 		float flags = masonry(world_pos.xz * vec2(0.92, 1.15) + (below ? vec2(0.0) : vec2(0.37, 0.61)), 0.9, below ? 7.0 : 13.0) * smoothstep(0.02, 0.32, warmth) * (1.0 - smoothstep(1.6, 5.0, z));
 		ambient_glow = torch_glow(world_pos);
 		detail = flags;
-		col = mix(ambient_glow * 0.45, lc * fade, flags * (below ? 0.36 : 0.22));
+		col = mix(ambient_glow * 0.45, lc * fade, flags * (below ? 0.36 : 0.22) * (tinted ? 2.2 : 1.0)); // a zone's floor and ceiling: the same stones, a little brighter in its colour
 	}
 	if (reveal_enabled) {
 		float start = texture(reveal_times, UV2).r;

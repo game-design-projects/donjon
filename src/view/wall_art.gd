@@ -29,8 +29,8 @@ static func build(floor_map, wall_color: Color, accent: Color, torches: Array, l
 	var marks := MeshKit.Builder.new()
 	var flames := MeshKit.Builder.new()
 	var half := Materials.CELL / 2.0
-	var ink := MeshKit.color(wall_color)
 	for p in Decor.placements(floor_map):
+		var ink := MeshKit.color(floor_map.wall_tints.get(p.cell.x, wall_color)) # in the test room, a zone's drawings wear its colour
 		var face = Decor._Face.new(DungeonMesh.center(p.cell), p.side, half)
 		match p.kind:
 			"torch":
