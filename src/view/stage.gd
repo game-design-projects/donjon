@@ -538,6 +538,8 @@ func _name_tag(text: String, color: Color, top: float) -> Label3D:
 	tag.fixed_size = true
 	tag.shaded = false
 	tag.no_depth_test = true
+	tag.render_priority = Materials.PRIORITY_NAMES
+	tag.outline_render_priority = Materials.PRIORITY_NAMES
 	tag.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	tag.outline_size = 0
 	tag.modulate = color
@@ -840,6 +842,8 @@ func _add_monster(m) -> void:
 	tag.shaded = false
 	tag.double_sided = true
 	tag.no_depth_test = true # a wall's edge must not slice the name in two; it is hidden when no line reaches its monster
+	tag.render_priority = Materials.PRIORITY_NAMES
+	tag.outline_render_priority = Materials.PRIORITY_NAMES
 	tag.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	tag.outline_size = 0
 	tag.modulate = Palette.monster(m) # the boss red comes from here, as the body's does
