@@ -47,6 +47,7 @@ const BOTS := {
 	"currents": preload("res://src/rules/mini_bots/currents.gd"),
 	"battleship": preload("res://src/rules/mini_bots/battleship.gd"),
 	"jumpchain": preload("res://src/rules/mini_bots/jumpchain.gd"),
+	"gangplank": preload("res://src/rules/mini_bots/gangplank.gd"),
 }
 
 

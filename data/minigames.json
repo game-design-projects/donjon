@@ -64,6 +64,7 @@
   {"id": "beachcomb", "monster": "tide", "tone": "play", "kind": "greed and retreat"},
   {"id": "currents", "monster": "tide", "tone": "play", "kind": "navigate forces"},
   {"id": "battleship", "monster": "captain", "tone": "test", "kind": "probe a hidden layout"},
-  {"id": "jumpchain", "monster": "captain", "tone": "test", "kind": "plan a sequence of jumps"}
+  {"id": "jumpchain", "monster": "captain", "tone": "test", "kind": "plan a sequence of jumps"},
+  {"id": "gangplank", "monster": "captain", "tone": "play", "kind": "shove"}
  ]
 }
