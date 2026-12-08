@@ -8,6 +8,8 @@
 ## without anyone drawing it in.
 extends RefCounted
 
+const Attacks = preload("res://src/rules/attacks.gd")
+const DodgeRun = preload("res://src/rules/dodge_run.gd")
 const Clans = preload("res://src/rules/clans.gd")
 const Content = preload("res://src/rules/content.gd")
 const FloorGen = preload("res://src/rules/floor_gen.gd")
@@ -186,7 +188,8 @@ static func describe(m) -> String:
 	var t := table()
 	if m.boss:
 		return str(t.champion) % [m.name, depth_of(m), m.max_hp]
-	var genre := str(Content.table("encounter").genres[m.genre].name)
+	var genres: Dictionary = Content.table("encounter").genres
+	var genre := " / ".join(Attacks.list_of(m, DodgeRun.MINI_GAMES).map(func(g): return str(genres[g].name))) # its four, in the order the room's turns go round them
 	return str(t.elite if m.elite else t.kind) % [m.name, Kinds.title(m), depth_of(m), genre, m.max_hp]
 
 

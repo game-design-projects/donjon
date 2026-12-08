@@ -369,6 +369,7 @@ func _apply_features() -> void:
 		push_warning("flow: mini=%s is not a mini-game (one of %s)" % [asked, ", ".join(Stakes.ids())])
 		asked = ""
 	state.mini_asked = asked
+	state.attack_pick = Flags.value("attack") # attack=N: one of each monster's four (rules/attacks.gd)
 	state.mini_level_asked = clampi(int(Flags.value("mini-level")), 0, Stakes.LEVELS) if Flags.value("mini-level") != "" else 0
 	state.floors_of = Floors.run_floors()
 	for name in VIEW_FEATURES:

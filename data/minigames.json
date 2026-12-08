@@ -40,5 +40,9 @@
   {"id": "volley", "from": 3, "tone": "test", "kind": "shoot"},
   {"id": "dig", "from": 4, "tone": "test", "kind": "dig"},
   {"id": "sway", "from": 4, "tone": "test", "kind": "balance"}
+ ],
+ "monster_games": [
+  {"id": "stuck", "monster": "slime", "tone": "test", "kind": "wriggle"},
+  {"id": "merge", "monster": "slime", "tone": "play", "kind": "merge"}
  ]
 }

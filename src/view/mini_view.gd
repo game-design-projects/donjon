@@ -43,6 +43,8 @@ const VIEWS := {
 	"statues": preload("res://src/view/minis/statues.gd"),
 	"sway": preload("res://src/view/minis/sway.gd"),
 	"volley": preload("res://src/view/minis/volley.gd"),
+	"stuck": preload("res://src/view/minis/stuck.gd"),
+	"merge": preload("res://src/view/minis/merge.gd"),
 }
 
 

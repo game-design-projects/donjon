@@ -11,6 +11,7 @@
 ## the last ones went and what you have done to this monster's clan, and how it went is learned from as it ends.
 extends "res://src/game/stages/stage.gd"
 
+const Attacks = preload("res://src/rules/attacks.gd")
 const Clans = preload("res://src/rules/clans.gd")
 const Combat = preload("res://src/rules/combat.gd")
 const Content = preload("res://src/rules/content.gd")
@@ -47,7 +48,12 @@ func enter(flow, args: Dictionary) -> void:
 	var trial: bool = _drill == "" and int(m.social.get("trial", 0)) > 0
 	if trial:
 		genre = "gates" # the dragon's telegraphed walls trial, even on a mini-game turn
-	_mini = _drill != "" or (not trial and s.rotate_mini_games and Stakes.turn(m) and Stakes.is_mini(genre))
+	_mini = _drill != "" or (not trial and ((s.rotate_mini_games and Stakes.turn(m) and Stakes.is_mini(genre)) or Stakes.is_monster_game(genre))) # a monster's own game is played like a mini-game
+	if not trial and not m.boss and int(m.cornered) < 0: # its trump, the first time it brings it out (rules/attacks.gd)
+		var own: Array = Attacks.list_of(m, DodgeRun.MINI_GAMES)
+		if own.size() > Attacks.TRUMP and genre == own[Attacks.TRUMP]:
+			m.cornered = Attacks.own_turn(int(m.turn), int(Stakes.table().every) if s.rotate_mini_games and not s.practice else 0)
+			print("dodge: %s brings out its trump, %s (own turn %d, HP %d/%d)" % [m.name, genre, m.cornered, m.hp, m.max_hp])
 	var stakes: Dictionary
 	if _drill != "":
 		var teaches: bool = s.room_level > Stakes.LEVELS or not s.room_seen.has(_drill) # the level post's last setting, or a game the room has not shown yet

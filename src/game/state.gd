@@ -8,7 +8,9 @@ const Combat = preload("res://src/rules/combat.gd")
 const Clans = preload("res://src/rules/clans.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Content = preload("res://src/rules/content.gd")
+const Feelings = preload("res://src/rules/feelings.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
+const DodgeRun = preload("res://src/rules/dodge_run.gd")
 const Experience = preload("res://src/rules/experience.gd")
 const FloorMap = preload("res://src/rules/floor_map.gd")
 const Items = preload("res://src/rules/items.gd")
@@ -104,6 +106,7 @@ var rotate_mini_games := false # every other attack is a mini-game (rules/stakes
 var mini_skill := 0.0 # how the mini-games have gone lately: what the next ones ask moves with it (Stakes.learn)
 var mini_played: Array = [] # the mini-games this run has played, oldest first: the least played come next (Stakes.pick)
 var mini_asked := "" # the flag mini=<id>: every mini-game turn brings this one (the flow hands it in; never saved)
+var attack_pick := "" # the flag attack=N: every monster fights its Nth attack ("1".."4") or the attack it names on every turn; never saved
 var mini_level_asked := 0 # the flag mini-level=N: every mini-game is played at this level; 0 leaves it to Stakes.level
 var social_offer := {} # only the social stage owns this popup
 var social_typing := false
@@ -147,11 +150,14 @@ func charms() -> Dictionary:
 	return out
 
 
-## The attack `m` fights with on its current turn.
+## The attack `m` fights with on its current turn: a mini-game on a mini-game's turn, else one of its kind's four (its signature
+## or one of its games, rules/attacks.gd) or a champion's next. `attack=` (attack_pick) makes every turn the one it names.
 func genre_of(m) -> String:
-	if rotate_mini_games and not practice and Stakes.turn(m): # the practice floor teaches the fight itself first
+	var minis: bool = rotate_mini_games and not practice # the practice floor teaches the fight itself first
+	if minis and Stakes.turn(m) and attack_pick == "":
 		return mini_asked if mini_asked != "" else Stakes.pick(self, m)
-	return Dodge.genre_on_turn(m, Content.table("encounter").boss.genres)
+	var opts := {"known": DodgeRun.MINI_GAMES, "mood": Feelings.mood(m), "testing": testing, "forced": attack_pick, "every": int(Stakes.table().every) if minis else 0}
+	return Dodge.genre_on_turn(m, Content.table("encounter").boss.genres, opts)
 
 
 ## Whether the views should show this feature.
@@ -374,7 +380,7 @@ static func from_dict(d: Dictionary):
 	var skill_range: Dictionary = Stakes.table().level.skill
 	s.mini_skill = clampf(float(d.miniSkill), float(skill_range.least), float(skill_range.most)) if SaveCheck.is_num(d.get("miniSkill")) else 0.0
 	for id in (d.get("miniPlayed", []) if d.get("miniPlayed") is Array else []).slice(-Stakes.PLAYED_MAX):
-		if id is String and Stakes.is_mini(id):
+		if id is String and Stakes.is_game(id):
 			s.mini_played.append(id)
 	for id in d.get("skills", []) if d.get("skills") is Array else []:
 		Skills.learn(s.skills, str(id))

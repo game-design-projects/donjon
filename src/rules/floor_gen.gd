@@ -11,6 +11,7 @@ const Investigation = preload("res://src/rules/investigation.gd")
 const Architecture = preload("res://src/rules/architecture.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Lords = preload("res://src/rules/lords.gd")
+const DodgeRun = preload("res://src/rules/dodge_run.gd")
 const Kinds = preload("res://src/rules/kinds.gd")
 const Monster = preload("res://src/rules/monster.gd")
 const Requests = preload("res://src/rules/requests.gd")
@@ -280,6 +281,7 @@ static func champion_line(plan: Dictionary) -> Dictionary:
 	if genres.is_empty():
 		genres = boss.genres
 	genres = genres + champion.get("also", []) # attacks that are this champion's alone, after its floor's
+	genres = genres + Kinds.trumps_at(int(plan.get("depth", 1))).filter(func(g): return DodgeRun.MINI_GAMES.has(g)) # then its floor's kinds' trumps
 	return {"species": boss.species, "genre": genres[0], "genres": genres, "hp": champion.hp, "name": champion.name, "boss": true}
 
 

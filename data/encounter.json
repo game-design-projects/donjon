@@ -164,6 +164,16 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "merge": {
+   "name": "MERGE",
+   "plain": "TILT: EVERY BLOB SLIDES. TWO THE SAME SIZE JOIN",
+   "keys": "ARROWS TILT"
+  },
+  "stuck": {
+   "name": "STUCK",
+   "plain": "WRIGGLE LEFT, RIGHT, LEFT TO GET OUT BEFORE IT LANDS",
+   "keys": "LEFT / RIGHT WRIGGLE"
+  },
   "dig": {
    "name": "DIG",
    "plain": "THE ROOF IS COMING DOWN. DIG TO THE BOTTOM",
