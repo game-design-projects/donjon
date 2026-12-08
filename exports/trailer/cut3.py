@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pillow"]
+# dependencies = ["pillow", "numpy"]
 # ///
 """Cuts the Donjon trailer (v3) from films of the game, on the beats of the fight theme (172 BPM).
 
@@ -11,6 +11,10 @@ The films come from film3.sh beside this file (tools/fight_film.gd, tools/explor
 godot's --write-movie), each with a log whose `mark <name> <frame>` lines say where its moments are. Only the game's
 picture is used: the HUD around it is cropped off, but for one close-up of the talk box while a line is typed into it. It
 opens on the game's own opening film (assets/video/intro.ogv).
+
+Where the trailer goes from one thing to the next a shape wipes over the picture and off it again (WIPES), the first
+strikes land on a frame of the picture turned inside out ("impact"), and the Last Door is shown as something remembered
+badly (`memory`): it comes closer in jumps, tears, splits into colours and goes out like an old screen.
 """
 import math
 import os
@@ -18,7 +22,8 @@ import re
 import subprocess
 import sys
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 P = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project: this file is in exports/trailer
 F = sys.argv[1]
@@ -133,6 +138,118 @@ def wick_now(t: float) -> tuple:
     return 0, 2 if breath > 0.72 else 1 if breath > 0.3 else 0
 
 
+# ------------------------------------------------------------------------------------------------- the door, remembered
+DOOR = (112, 120)
+PUSH = [(1.0, 341), (1.24, 332), (1.52, 322), (1.9, 314)]  # how close the door is, and where on it, after each jump in: one every second beat
+OTHER = [(113.5, "cg_premise"), (117.5, "cg_gate")]  # for 3 frames from this beat, something else is remembered in its place
+OUT_F = 5  # frames it takes to go out, shut to a line across the middle like an old screen
+_ys = np.arange(PH)
+_xs = np.arange(PW)
+_edge = np.clip(1.25 - 0.9 * np.hypot((_xs[None, :] - PW / 2) / (PW / 2), (_ys[:, None] - PH / 2) / (PH / 2)) ** 2.2, 0.0, 1.0)[..., None]  # darker towards the corners
+
+
+def memory(f: int) -> Image.Image:
+    """The Last Door as it is remembered on frame f: every picture of it is worked out from f alone, so a cut is the same each time."""
+    g = f - fr(DOOR[0])
+    left = fr(DOOR[1]) - f  # frames to go, this one counted
+    rng = np.random.default_rng(f)
+    step = min(len(PUSH) - 1, int(g / FPS / BEAT / 2))
+    since = f - fr(DOOR[0] + step * 2)  # frames since it last jumped closer
+    kick = max(0.0, 1 - since / 6)  # how hard the picture is shaken: at each jump, and gone 6 frames on
+    if rng.random() < 0.07:
+        kick = max(kick, 0.6)
+    name = "cg_door"
+    zoom, cy = PUSH[step]
+    for beat, other in OTHER:
+        if 0 <= f - fr(beat) < 3:
+            name, zoom, cy, kick = other, 1.15, 341, 1.0
+    zoom *= 1 + 0.0016 * since
+    a = np.asarray(story(name, PALE, zoom, 512, cy, 1.0), dtype=np.float32)
+    seen_twice = np.asarray(story(name, PALE, zoom * 0.93, 512 + 9 * math.sin(g / 7), cy, 1.0), dtype=np.float32)
+    a = np.maximum(a, seen_twice * (0.3 + 0.3 * kick))  # the same door a little further off, over itself
+    shift = np.sin(_ys / 38 + g * 0.45) * (2 + 12 * kick)  # every row drifts sideways, in a slow wave
+    for _ in range(int(kick * 7) + int(rng.random() < 0.2)):  # and bands of rows are torn out of place
+        y0, tall = int(rng.integers(0, PH - 80)), int(rng.integers(6, 80))
+        shift[y0 : y0 + tall] += rng.integers(-160, 160)
+    a = a[_ys[:, None], (_xs[None, :] - shift.astype(int)[:, None]) % PW]
+    apart = int(3 + 24 * kick)  # red goes one way and blue the other
+    a = np.stack([np.roll(a[..., 0], -apart, axis=1), a[..., 1], np.roll(a[..., 2], apart, axis=1)], axis=-1)
+    small = Image.fromarray(a.clip(0, 255).astype(np.uint8)).resize((PW // 4, PH // 4), Image.Resampling.BILINEAR)
+    a += 0.55 * np.asarray(small.filter(ImageFilter.GaussianBlur(7)).resize((PW, PH), Image.Resampling.BILINEAR), dtype=np.float32)  # its lines glow
+    a[(_ys % 4) >= 2] *= 0.74  # the lines of a screen
+    a += rng.normal(0, 9 + 34 * kick, (PH, PW, 1))  # grain
+    a *= _edge * (0.8 + 0.2 * rng.random()) * min(1.0, (g + 1) / 3)  # it flickers
+    if rng.random() < 0.04 and kick < 0.5:
+        a = 255 - a  # and now and then is seen inside out
+    out = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+    if left <= OUT_F:
+        tall = max(3, round(PH * ((left - 1) / OUT_F) ** 2.2))
+        line = Image.eval(out.resize((PW, tall), Image.Resampling.BILINEAR), lambda v: min(255, round(v * 1.8) + (150 if tall <= 3 else 0)))
+        out = Image.new("RGB", (PW, PH), (0, 0, 0))
+        out.paste(line, (0, (PH - tall) // 2))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------ the wipes
+# (the beat of a cut, a shape, its edge's colour[, mirrored]): the shape covers the picture over the WIPE_IN frames before
+# the cut and goes off it, the way it was going, over the WIPE_OUT frames after. Only the picture: the line under it stays.
+WIPES = [
+    (24, "iris", TEAL), (32, "slash", INK), (40, "diamonds", INK), (48, "dots", TEAL), (56, "blinds", INK),
+    (64, "slash", TEAL, True), (88, "curtain", PALE), (96, "blinds", TEAL, True),
+]
+WIPE_IN, WIPE_OUT = 4, 5
+LEAD = 0.07  # how far ahead of the black its coloured edge runs, of the whole way
+
+
+def shape(kind: str, p: float, leaving: bool) -> Image.Image:
+    """How much of the picture the shape covers when it is p of the way over it (white is covered); `leaving`, it is on its way off."""
+    mask = Image.new("L", (PW, PH), 0)
+    draw = ImageDraw.Draw(mask)
+    p = min(1.0, p)
+    if p <= 0:
+        return mask
+    if p >= 1:
+        draw.rectangle((0, 0, PW, PH), fill=255)
+    elif kind == "slash":  # a leaning edge, left to right
+        lean = 360
+        x = (1 - p if leaving else p) * (PW + lean)
+        draw.polygon([(x, 0), (PW, 0), (PW, PH), (x - lean, PH)] if leaving else [(0, 0), (x, 0), (x - lean, PH), (0, PH)], fill=255)
+    elif kind == "curtain":  # straight down
+        draw.rectangle((0, (1 - p) * PH, PW, PH) if leaving else (0, 0, PW, p * PH), fill=255)
+    elif kind == "blinds":  # eight bars, every other one from the other side
+        tall = PH / 8
+        for i in range(8):
+            from_left = (i % 2 == 0) != leaving
+            draw.rectangle((0, i * tall, p * PW, (i + 1) * tall) if from_left else ((1 - p) * PW, i * tall, PW, (i + 1) * tall), fill=255)
+    elif kind == "iris":  # a ring closing on the middle, and opening from it
+        r = math.hypot(PW, PH) / 2 * (1 - p)
+        draw.rectangle((0, 0, PW, PH), fill=255)
+        draw.ellipse((PW / 2 - r, PH / 2 - r, PW / 2 + r, PH / 2 + r), fill=0)
+    else:  # dots or diamonds growing on a grid, the left ones first; they leave from the left too
+        cell = 64 if kind == "dots" else 96
+        for row in range(-1, PH // cell + 2):
+            for col in range(-1, PW // cell + 2):
+                x, y = col * cell + (cell // 2 if kind == "dots" and row % 2 else 0), row * cell
+                along = min(1.0, max(0.0, x / PW))
+                r = min(1.0, max(0.0, p * 1.6 - 0.6 * (1 - along if leaving else along))) * cell * (0.8 if kind == "dots" else 1.1)
+                if r > 0 and kind == "dots":
+                    draw.ellipse((x - r, y - r, x + r, y + r), fill=255)
+                elif r > 0:
+                    draw.polygon([(x - r, y), (x, y - r), (x + r, y), (x, y + r)], fill=255)
+    return mask
+
+
+def wipe(img: Image.Image, f: int) -> None:
+    for cut, kind, color, *mirrored in WIPES:
+        g = f - fr(cut)
+        if not -WIPE_IN <= g < WIPE_OUT:
+            continue
+        p = (g + WIPE_IN + 1) / WIPE_IN if g < 0 else 1 - (g + 1) / (WIPE_OUT + 1)
+        for fill, cover in ((color, p + LEAD if p < 1 else 0.0), ((0, 0, 0), p)):
+            mask = shape(kind, cover, g >= 0)
+            img.paste(fill + (255,), (0, PY), ImageOps.mirror(mask) if mirrored else mask)
+
+
 INTRO_W = round(854 * PH / 480 / 2) * 2  # the opening film (854x480) as tall as the game's picture
 _sides: list = []
 
@@ -161,11 +278,9 @@ def layer(f: int) -> Image.Image:
     for a, b, text in FLOORS:  # which floor the walk is on, above the picture
         if fr(a) <= f < fr(b):
             draw.text((40, PY - 52), text, font=font(24), fill=tuple(round(c * 0.62) for c in INK))
-    if fr(112) <= f < fr(120):  # the Last Door
-        t = (f - fr(112)) / (fr(120) - fr(112))
-        light = min(1.0, (f - fr(112)) / 8, (fr(120) - 1 - f) / 6)
-        art = story("cg_door", PALE, math.exp(math.log(1.42) * t), 512 - 4 * t, 341 - 24 * t, max(0.0, light))
-        img.paste(art, (0, PY))
+    if fr(DOOR[0]) <= f < fr(DOOR[1]):  # the Last Door
+        img.paste(memory(f), (0, PY))
+    wipe(img, f)
     if fr(CARD[0]) <= f < fr(CARD[1]) - 3:
         typed(draw, CARD[2], 40, H // 2, f, fr(CARD[0]) + 3)
     if f >= fr(TITLE[0]):  # DONJON, and Wick below it
@@ -211,11 +326,13 @@ def at(film: str, mark: str, off: int = 0, nth: int = 0) -> int:
     return _marks[film][mark][nth] + off
 
 
-# (beats, film, first frame[, "flash"][, a part of the screen]) in order; a film of None is black, for what the layer draws,
+# (beats, film, first frame[, "flash"][, "impact"][, a part of the screen]) in order; "impact" turns the picture inside out
+# for the 2 frames the strike lands on (IMPACT frames into the clip), the way a hit is drawn in anime; a film of None is black, for what the layer draws,
 # and INTRO is the game's own opening film (assets/video/intro.ogv): hands reach for the chest, it opens onto a corridor and
 # takes you in. A part of the screen (x, y, width, height) is shown in place of the game's picture: a close-up.
 INTRO = "intro"
 INTRO_LID = 64  # the frame of that film the lid starts to lift on
+IMPACT = 11
 T = [
     (16, INTRO, 0),
     (2, "e1", 148, "flash"), (1, "e2", 165), (2, "e3", 160), (2, "e4", 180), (1, "e5", 88),
@@ -233,8 +350,8 @@ T = [
     # the clans have heard you killed a rock: a bandit is glad of it, the rocks come after you, and the one that catches you says so
     (4, "likes", at("likes", "intro", -10)),
     (3, "hunt", at("hunt", "hunt", -3)), (3, "hunt", at("hunt", "caught", -10)),
-    (2, "sapper", at("sapper", "strike_lands", -11)), (2, "cobra", at("cobra", "strike_lands", -11)),
-    (2, "a_crusher", at("a_crusher", "strike_lands", -11)), (2, "captain", at("captain", "strike_lands", -11)),
+    (2, "sapper", at("sapper", "strike_lands", -IMPACT), "impact"), (2, "cobra", at("cobra", "strike_lands", -IMPACT), "impact"),
+    (2, "a_crusher", at("a_crusher", "strike_lands", -IMPACT), "impact"), (2, "captain", at("captain", "strike_lands", -IMPACT), "impact"),
     (1, "bandit", at("bandit", "strike_lands", 0, 1)), (1, "spitter", at("spitter", "strike_lands", 0, 1)),
     (1, "rock", at("rock", "strike_lands", 0, 1)),
     (5, "cold1", at("cold1", "cold", -21)),
@@ -288,7 +405,7 @@ for i, clip in enumerate(T):
     else:
         # a film that ends before the clip does holds its last picture, so the clips after it stay on their beats
         part = next((x for x in clip[3:] if isinstance(x, tuple)), PICTURE)
-        vf = game(film, part) + (",fade=t=in:st=0:d=0.14:color=white" if "flash" in clip else "") + f",pad={W}:{H}:0:{PY}:black,setsar=1,tpad=stop_mode=clone:stop_duration=3,{SAME}"
+        vf = game(film, part) + (",fade=t=in:st=0:d=0.14:color=white" if "flash" in clip else "") + (f",negate=enable='between(n,{IMPACT},{IMPACT + 1})'" if "impact" in clip else "") + f",pad={W}:{H}:0:{PY}:black,setsar=1,tpad=stop_mode=clone:stop_duration=3,{SAME}"
         cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{first / FPS:.4f}", "-i", f"{F}/{film}.avi", "-vf", vf] + enc
     subprocess.run(cmd, check=True)
     got = int(probe(name, "-count_frames", "-show_entries", "stream=nb_read_frames"))
