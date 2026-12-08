@@ -33,6 +33,7 @@ const BOTS := {
 	"ricochet": preload("res://src/rules/mini_bots/ricochet.gd"),
 	"getaway": preload("res://src/rules/mini_bots/getaway.gd"),
 	"shellgame": preload("res://src/rules/mini_bots/shellgame.gd"),
+	"home": preload("res://src/rules/mini_bots/home.gd"),
 }
 
 
