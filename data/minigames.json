@@ -44,6 +44,7 @@
  "monster_games": [
   {"id": "stuck", "monster": "slime", "tone": "test", "kind": "wriggle"},
   {"id": "merge", "monster": "slime", "tone": "play", "kind": "merge"},
-  {"id": "trail", "monster": "slime", "tone": "play", "kind": "cover"}
+  {"id": "trail", "monster": "slime", "tone": "play", "kind": "cover"},
+  {"id": "juggle", "monster": "gumdrop", "tone": "play", "kind": "keep aloft"}
  ]
 }

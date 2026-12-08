@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "juggle": {
+   "name": "JUGGLE",
+   "plain": "BE UNDER EACH ONE AS IT COMES DOWN",
+   "keys": "LEFT / RIGHT MOVE"
+  },
   "trail": {
    "name": "SLIME TRAIL",
    "plain": "COVER EVERY SQUARE BEFORE THE FIRST ONES DRY",
