@@ -76,14 +76,14 @@ fight-slime), never within ±20 ms. The files were rendered by an earlier state 
 rendering them again needs the orchestra's samples (`tools/music/fetch.sh`), which this work did not fetch. So no chart can be
 trusted to be on the music, and rhythm is dropped:
 
-- DRUMS (`beats`) is replaced by **SWING** `swing` (below), a verb nobody has.
+- DRUMS (`beats`) is replaced by **LINK** `link` (below), a verb nobody has.
 - ROCK's signature RHYTHM is flagged for replacement: it stays as it is for now (the user asked that each monster keep its
   signature), and the next pass either replaces it or, once the tunes are rendered again with their scores, puts its stomps on
   the ROCK fight tune's accents.
 
 | New mini-game (replaces) | What you do | Verb |
 | --- | --- | --- |
-| SWING `swing` (beats) | Swing on a rope and let go at the right moment to fly to the next rope; miss and you drop | swing and let go |
+| LINK `link` (beats) | Dots in pairs on a small board: draw a thread from each to its twin, threads never crossing | link pairs |
 
 ## The 75 monster games
 
@@ -302,7 +302,7 @@ the shape of their danger, and no new game is a dodge of lit squares.
 | rearrange under a rule | pileup PILE-UP (BROOD MOTHER) |
 | redirect | hotpotato HOT POTATO (SAPPER) |
 | reorder tiles | shuffle SHUFFLE (new mini) |
-| swing and let go | swing SWING (new mini) |
+| link pairs | link LINK (new mini) |
 | rotate to align | align ALIGN (GOLEM) |
 | route | switchyard SWITCHYARD (BOULDER) |
 | route a beam | mirrors MIRRORS (GAZER) |
