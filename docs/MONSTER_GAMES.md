@@ -36,7 +36,7 @@ four.
 | gates (WALLS) | Be at the gap of a wall flying in | dodge to a gap | **Replace** (same verb as the attacks CRUSH and VENOM). Its script stays for the dragon's trial only. New: **MAGNET** |
 | stars (STARS) | Walk to falling stars, avoid splashes | catch | Keep |
 | dance (DANCE) | Be on the moving pad when the beat lands | rhythm (position) | **Replace** (rhythm cluster). New: **ICE RINK** |
-| beats (DRUMS) | Press a lane's arrow as its note crosses the line | rhythm (arrow lanes) | **Keep as the one rhythm game, rebuilt on real music** (below) |
+| beats (DRUMS) | Press a lane's arrow as its note crosses the line | rhythm (arrow lanes) | **Replace** (rhythm is dropped, below). New: **SWING** |
 | guard (SHIELD) | Turn the shield to the side a bolt comes from | block / face | Keep |
 | fuses (SNUFF) | Run to the bomb whose fuse is shortest | prioritise targets | Keep |
 | bite (THE LINE) | Pull on the real bite, never on a nibble | go / no-go reflex | Keep |
@@ -65,27 +65,25 @@ The replacements:
 | SHUFFLE `shuffle` (sigils) | A 3x3 picture with one gap: slide its tiles back into place | reorder tiles |
 | BALLOON `balloon` (freeze) | Each press pumps the balloon and fills the prize; step off before it pops (where, you never know) | gamble |
 
-## The one rhythm game, on real music
+## Rhythm: dropped
 
-DRUMS stays the only rhythm game, and only if it plays to the game's own music. The music is written by
-`tools/music/build-themes.py` from tables and seeds (mode, metre, tempo, head motif, rhythm cells, phrases), so the notes of every
-tune are known exactly, not guessed from the audio. The plan:
+The user's rule was: a rhythm game only on real music, with an authored chart that follows it, or none. The music is written
+by `tools/music/build-themes.py` from tables and seeds, so the plan was to take each tune's notes from the script itself
+(`tools/music/export_score.py` writes every onset of a tune) and write the charts from them. Checked against the shipped
+`.ogg` files (`tools/music/check_score.py`: onsets measured by spectral flux, the score slid against them), the exported
+notes do not line up: the best lag differs by part and by tune (from −883 to +868 ms for fight-rock, fight-bandit and
+fight-slime), never within ±20 ms. The files were rendered by an earlier state of the script or with a loop seam moved, and
+rendering them again needs the orchestra's samples (`tools/music/fetch.sh`), which this work did not fetch. So no chart can be
+trusted to be on the music, and rhythm is dropped:
 
-- An export in the build script writes each fight tune's score as data: every melody, bass and drum onset with its velocity, bar
-  and beat, into `data/charts/<tune>.json`. No rendering is needed for it.
-- A chart is **authored from that score**, per level, not drawn from a random grid: level 1 takes the strong accents (the head
-  motif's notes, downbeats that carry the kettle drums); level 2 adds the melody's rhythm on the main beats; level 3 the melody's
-  off-beats; level 4 the ostinato's fills; level 5 the bass under the melody as two-lane chords. Rests stay rests: where the music
-  breathes, so does the chart. Lanes follow pitch (low notes left, high right) so phrases make shapes.
-- The game plays the actual tune and judges against the audio clock (the player's playback position plus the output latency), not
-  frame time.
-- A test checks every note in a chart against the score's onsets within ±20 ms, and that the rendered `.ogg`'s onsets (measured)
-  agree with the score within the same.
-- ROCK's signature RHYTHM gets the same: its stomps land on accents of the ROCK fight tune's chart.
-- If the export cannot be matched to the rendered files within ±20 ms, rhythm is dropped altogether: DRUMS is replaced by a new
-  game with an unused verb and RHYTHM is flagged for the same. The report says which happened.
+- DRUMS (`beats`) is replaced by **SWING** `swing` (below), a verb nobody has.
+- ROCK's signature RHYTHM is flagged for replacement: it stays as it is for now (the user asked that each monster keep its
+  signature), and the next pass either replaces it or, once the tunes are rendered again with their scores, puts its stomps on
+  the ROCK fight tune's accents.
 
-This work comes after B1F's games, with the mini-game replacements.
+| New mini-game (replaces) | What you do | Verb |
+| --- | --- | --- |
+| SWING `swing` (beats) | Swing on a rope and let go at the right moment to fly to the next rope; miss and you drop | swing and let go |
 
 ## The 75 monster games
 
@@ -304,7 +302,7 @@ the shape of their danger, and no new game is a dodge of lit squares.
 | rearrange under a rule | pileup PILE-UP (BROOD MOTHER) |
 | redirect | hotpotato HOT POTATO (SAPPER) |
 | reorder tiles | shuffle SHUFFLE (new mini) |
-| rhythm on real music | beats DRUMS (mini) |
+| swing and let go | swing SWING (new mini) |
 | rotate to align | align ALIGN (GOLEM) |
 | route | switchyard SWITCHYARD (BOULDER) |
 | route a beam | mirrors MIRRORS (GAZER) |
@@ -329,4 +327,4 @@ the shape of their danger, and no new game is a dodge of lit squares.
 | two at once | bothheads BOTH HEADS (TWINHEAD) |
 | move a long body | home HOME (SNAKE) |
 | wriggle (alternate) | stuck STUCK (SLIME) |
-| keep off the lit squares | the 26 signature attacks: bullet (splashes), bounce (ricochet), chess (piece reach), shadow (hide from an orbiting light), rhythm (stomps, to be put on music), spit (lanes), traps (remembered squares), crossfire (aimed bolts), slither (chaser), rockfall (stones that stay), puddles (lasting goo), queen (queen lines), gaze (turning beam), venom (ring with a gap), roll (rolling lanes), split (scatter), bombs (countdown crosses), twin (two lights), quake (rings), crush (closing walls), brood (hopping chasers), tide (one island), pawns (marching ranks), hypno (mirrored keys), golem (fists where you were), fire (dragon's breath) |
+| keep off the lit squares | the 26 signature attacks: bullet (splashes), bounce (ricochet), chess (piece reach), shadow (hide from an orbiting light), rhythm (stomps; flagged for replacement, rhythm is dropped), spit (lanes), traps (remembered squares), crossfire (aimed bolts), slither (chaser), rockfall (stones that stay), puddles (lasting goo), queen (queen lines), gaze (turning beam), venom (ring with a gap), roll (rolling lanes), split (scatter), bombs (countdown crosses), twin (two lights), quake (rings), crush (closing walls), brood (hopping chasers), tide (one island), pawns (marching ranks), hypno (mirrored keys), golem (fists where you were), fire (dragon's breath) |

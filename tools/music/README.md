@@ -65,3 +65,7 @@ the spectrum under 120 Hz (the kettle drums are held between E2 and D#3 so it st
 above 2.5 kHz (`air`) keeps the close-miked sections from coming out dull. Check an encode
 with `ffmpeg -i assets/audio/music/fight-slime.ogg -af astats -f null - 2>&1 | grep -E "Overall|RMS level|Peak level"`;
 it should read about -17 dB RMS.
+
+`export_score.py` writes a tune's notes (every onset build-themes.py writes for it) without rendering, and `check_score.py`
+measures whether those notes line up with the shipped `.ogg`. They were written for a rhythm game's charts; the shipped files
+did not line up (docs/MONSTER_GAMES.md, "Rhythm: dropped"), so nothing uses them yet.
