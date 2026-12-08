@@ -62,6 +62,9 @@
   {"id": "moreless", "monster": "splitter", "tone": "test", "kind": "compare quantities"},
   {"id": "defuse", "monster": "sapper", "tone": "test", "kind": "trace by eye"},
   {"id": "hotpotato", "monster": "sapper", "tone": "play", "kind": "redirect"},
-  {"id": "minesweep", "monster": "sapper", "tone": "test", "kind": "deduce"}
+  {"id": "minesweep", "monster": "sapper", "tone": "test", "kind": "deduce"},
+  {"id": "bothheads", "monster": "twinhead", "tone": "play", "kind": "two at once"},
+  {"id": "outguess", "monster": "twinhead", "tone": "test", "kind": "read a pattern"},
+  {"id": "midpoint", "monster": "twinhead", "tone": "play", "kind": "bisect"}
  ]
 }

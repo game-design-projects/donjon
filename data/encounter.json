@@ -164,6 +164,21 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "midpoint": {
+   "name": "MIDPOINT",
+   "plain": "STAND HALF WAY BETWEEN ITS TWO HEADS",
+   "keys": "ARROWS MOVE"
+  },
+  "outguess": {
+   "name": "OUTGUESS",
+   "plain": "IT BITES BY HABIT. GUARD THE SIDE IT BITES NEXT",
+   "keys": "LEFT / RIGHT GUARD"
+  },
+  "bothheads": {
+   "name": "BOTH HEADS",
+   "plain": "ONE KEY MOVES BOTH HEADS, MIRRORED. BRING THEM HOME",
+   "keys": "ARROWS MOVE BOTH"
+  },
   "minesweep": {
    "name": "MINESWEEP",
    "plain": "THE DOTS COUNT THE MINES AROUND. CROSS WITHOUT ONE",

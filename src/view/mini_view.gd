@@ -64,6 +64,9 @@ const VIEWS := {
 	"defuse": preload("res://src/view/minis/defuse.gd"),
 	"hotpotato": preload("res://src/view/minis/hotpotato.gd"),
 	"minesweep": preload("res://src/view/minis/minesweep.gd"),
+	"bothheads": preload("res://src/view/minis/bothheads.gd"),
+	"outguess": preload("res://src/view/minis/outguess.gd"),
+	"midpoint": preload("res://src/view/minis/midpoint.gd"),
 }
 
 

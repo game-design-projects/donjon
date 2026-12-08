@@ -45,6 +45,9 @@ const BOTS := {
 	"defuse": preload("res://src/rules/mini_bots/defuse.gd"),
 	"hotpotato": preload("res://src/rules/mini_bots/hotpotato.gd"),
 	"minesweep": preload("res://src/rules/mini_bots/minesweep.gd"),
+	"bothheads": preload("res://src/rules/mini_bots/bothheads.gd"),
+	"outguess": preload("res://src/rules/mini_bots/outguess.gd"),
+	"midpoint": preload("res://src/rules/mini_bots/midpoint.gd"),
 }
 
 
