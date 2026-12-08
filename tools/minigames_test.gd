@@ -19,6 +19,7 @@ const Flow = preload("res://src/game/flow.gd")
 const LocalMind = preload("res://src/mind/local_mind.gd")
 const MiniBot = preload("res://src/rules/mini_bot.gd")
 const MiniDemo = preload("res://src/rules/mini_demo.gd")
+const MiniView = preload("res://src/view/mini_view.gd")
 const Monster = preload("res://src/rules/monster.gd")
 const Rng = preload("res://src/utils/rng.gd")
 const Stakes = preload("res://src/rules/stakes.gd")
@@ -34,12 +35,13 @@ const IDLE_HITS := 4 # the most a game may cost someone who never touches a key
 const BOSS_SHARP_HITS := 1.25 # what someone who knows the rule may take at level 5 in a champion's fight
 const SHARP := [[1, 0.72, 0.25], [3, 0.85, 0.5], [5, 1.0, 1.0]] # level, pace, the most hits a dodge the sharp hands may take
 const BASE := ["nosave", "nosound"]
+const REPLACED := ["echo", "freeze", "sigils"] # mini-games the table dropped (ECHO, HOT AND COLD, SIGILS); their scripts stay beside the rest
 
 var _seeds := 8
 
 
-## Gets SIGILS wrong on purpose: the opposite of every arrow the bot would press (a stand-in for a bot's own `slip`).
-class WrongSigils:
+## Gets SHUFFLE wrong on purpose: the opposite of every arrow the bot would press (a stand-in for a bot's own `slip`).
+class WrongShuffle:
 	static var asked := 0
 
 	static func slip(run, t: float) -> String:
@@ -85,7 +87,9 @@ func _the_table() -> void:
 	_check(kinds.size() >= 10, "of many kinds (%d)" % kinds.size())
 	_check(Stakes.table().games.filter(func(g): return int(g.from) == 1).size() >= 5, "the first floor has enough of them to tell apart")
 	for id in DodgeRun.OWN_RULES:
-		_check(ids.has(id) or Stakes.is_monster_game(id), "%s, a game with a rule of its own, is in the table (a mini-game's or a monster's, docs/MONSTER_GAMES.md)" % id)
+		_check(ids.has(id) or Stakes.is_monster_game(id) or REPLACED.has(id), "%s, a game with a rule of its own, is in the table (a mini-game's or a monster's, docs/MONSTER_GAMES.md) or was replaced there" % id)
+	for id in REPLACED:
+		_check(not ids.has(id) and DodgeRun.MINI_GAMES.has(id) and MiniBot.has(id) and MiniView.VIEWS.has(id), "%s was replaced in the table (docs/MONSTER_GAMES.md) and its script, bot and picture are kept" % id)
 
 
 func _the_stakes() -> void:
@@ -128,7 +132,7 @@ func _the_stakes() -> void:
 	s.mini_skill = 0.0
 	s.depth = 1
 	s.reputation = {}
-	var plain: Dictionary = Stakes.level(s, m, false, "gates")
+	var plain: Dictionary = Stakes.level(s, m, false, "magnet")
 	_check(plain.level == 1 and plain.prize == 0 and plain.why.is_empty(), "a first mini-game on the first floor is level 1, with nothing to say why")
 	s.depth = 5
 	var deep_floor: Dictionary = Stakes.level(s, m, false)
@@ -164,22 +168,22 @@ func _the_stakes() -> void:
 
 	s.mini_skill = 0.0
 	s.mini_played = []
-	_check(Stakes.learn(s, "gates", 0, true) > 0.0, "a mini-game with no hit in it raises what the next ones ask")
-	_check(Stakes.learn(s, "gates", 0, false) == 0.0, "one left unplayed does not")
-	_check(Stakes.learn(s, "gates", 1, true) < 0.0 and Stakes.learn(s, "gates", 3, true) < 0.0, "hits lower it")
+	_check(Stakes.learn(s, "magnet", 0, true) > 0.0, "a mini-game with no hit in it raises what the next ones ask")
+	_check(Stakes.learn(s, "magnet", 0, false) == 0.0, "one left unplayed does not")
+	_check(Stakes.learn(s, "magnet", 1, true) < 0.0 and Stakes.learn(s, "magnet", 3, true) < 0.0, "hits lower it")
 	for i in 20:
-		Stakes.learn(s, "gates", 0, true)
+		Stakes.learn(s, "magnet", 0, true)
 	_check(s.mini_skill == float(Stakes.table().level.skill.most), "it tops out (%.1f)" % s.mini_skill)
-	var card: Dictionary = Stakes.level(s, m, false, "gates")
+	var card: Dictionary = Stakes.level(s, m, false, "magnet")
 	_check(card.watch and card.guard == float(Stakes.table().card.guard_ms) and card.lead == float(Stakes.table().card.zoom_ms), "every mini-game has a card that waits for a key, deaf for its first %d ms" % int(card.guard))
 	s.depth = 2
 	var saved: Dictionary = s.to_dict()
 	var back = State.from_dict(JSON.parse_string(JSON.stringify(saved)))
 	_check(back != null and back.mini_skill == s.mini_skill and back.mini_played == s.mini_played, "a save keeps your hands and the games played")
 	saved.miniSkill = 99
-	saved.miniPlayed = ["gates", "nonsense", 7]
+	saved.miniPlayed = ["magnet", "nonsense", 7]
 	var mended = State.from_dict(JSON.parse_string(JSON.stringify(saved)))
-	_check(mended != null and mended.mini_skill == float(Stakes.table().level.skill.most) and mended.mini_played == ["gates"], "and a save's nonsense is mended")
+	_check(mended != null and mended.mini_skill == float(Stakes.table().level.skill.most) and mended.mini_played == ["magnet"], "and a save's nonsense is mended")
 
 
 ## The card of every game (#341): a demo on a script, played right and then got wrong until the game's own hit lands, round and
@@ -221,19 +225,19 @@ func _the_cards() -> void:
 		_check(idle == 0 and run.hits == 0 and not run.hurt(t + 1.0e6) and run.hits == 0, "%s: in its tutorial nothing hurts, even doing nothing" % id)
 	_check(unscripted.is_empty(), "every card's demo does it right, then slips and is hit, then starts again (%s)" % str(unscripted))
 
-	# a game whose mistakes the usual slips don't make gives its bot `slip(run, t)`, tried first (a stand-in here: sigils typed wrong)
-	MiniDemo.stand_ins["sigils"] = WrongSigils
-	MiniDemo.forget("sigils")
-	var own: Dictionary = MiniDemo.plan("sigils")
-	var by_own = MiniDemo.make("sigils")
+	# a game whose mistakes the usual slips don't make gives its bot `slip(run, t)`, tried first (a stand-in here: shuffle slid wrong)
+	MiniDemo.stand_ins["shuffle"] = WrongShuffle
+	MiniDemo.forget("shuffle")
+	var own: Dictionary = MiniDemo.plan("shuffle")
+	var by_own = MiniDemo.make("shuffle")
 	var own_hit := false
 	while by_own.loops == 0:
 		by_own.play(TICK_MS / MiniDemo.SPEED)
 		own_hit = own_hit or by_own.phase == "after"
-	_check(own.slip == "own" and own_hit and WrongSigils.asked > 0, "a bot's own slip(run, t) is the demo's mistake when it has one (%s, asked %d times)" % [str(own), WrongSigils.asked])
-	MiniDemo.stand_ins.erase("sigils")
-	MiniDemo.forget("sigils")
-	_check(MiniDemo.plan("sigils").slip != "own", "and without one the usual slips are tried")
+	_check(own.slip == "own" and own_hit and WrongShuffle.asked > 0, "a bot's own slip(run, t) is the demo's mistake when it has one (%s, asked %d times)" % [str(own), WrongShuffle.asked])
+	MiniDemo.stand_ins.erase("shuffle")
+	MiniDemo.forget("shuffle")
+	_check(MiniDemo.plan("shuffle").slip != "own", "and without one the usual slips are tried")
 
 	# the card waits: an hour of nothing is still the card, with nothing come and no key counted
 	var stakes: Dictionary = Stakes.chosen(2)
@@ -263,8 +267,8 @@ func _the_cards() -> void:
 		t += TICK_MS
 	_check(after > 0, "and then the game comes")
 	# the first look waits for one whole round of the demo
-	var first = DodgeRun.start("sigils", 1.0, false, 0, 0.0, {}, 0.6, {}, "", Stakes.teach(Stakes.chosen(1)))
-	first.demo = MiniDemo.make("sigils")
+	var first = DodgeRun.start("shuffle", 1.0, false, 0, 0.0, {}, 0.6, {}, "", Stakes.teach(Stakes.chosen(1)))
+	first.demo = MiniDemo.make("shuffle")
 	t = 0.0
 	var early := false
 	while first.demo.loops == 0:
@@ -273,8 +277,8 @@ func _the_cards() -> void:
 		first.demo.play(TICK_MS)
 		t += TICK_MS
 	_check(first.first_look and not early and first.can_go(t), "the first time a game is met its card takes no key until its demo has played one whole round (%.1f s), then it does" % (t / 1000.0))
-	var again = DodgeRun.start("sigils", 1.0, false, 0, 0.0, {}, 1.0, {}, "", Stakes.chosen(1))
-	again.demo = MiniDemo.make("sigils")
+	var again = DodgeRun.start("shuffle", 1.0, false, 0, 0.0, {}, 1.0, {}, "", Stakes.chosen(1))
+	again.demo = MiniDemo.make("shuffle")
 	_check(not again.first_look and again.can_go(deaf), "after that, a key is taken as soon as the card's first moments are past")
 
 

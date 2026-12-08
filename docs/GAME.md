@@ -179,24 +179,24 @@ Every other attack is a mini-game instead of the monster's own attack, and most 
 
 | Game | Kind | From | What you do |
 | --- | --- | --- | --- |
-| WALLS | Dodge | B1F | Walls fly in; be at the gap when one reaches you |
+| MAGNET | Attract and repel | B1F | You are a magnet: a step toward the iron ball pulls it a square toward you, a step away pushes it; get it onto its pad, and don't let it clamp on you |
 | STARS | Catch | B1F | Catch the stars, each one a star for the slot; keep off the red |
-| DANCE | Rhythm | B1F | Be on the light when the beat lands |
+| ICE RINK | Slide to a stop | B1F | Every step slides you until a rock or the edge stops you; reach the star before it melts, and don't stop on thin ice |
 | DRUMS | Rhythm | B1F | Four lanes, one an arrow: press each as its note crosses the line |
 | SHIELD | Block | B1F | You stand still and turn a shield to meet each bolt; a hollow bolt swaps sides on its way in |
 | SNUFF | Chase | B1F | Step on a lit bomb to put it out; one left burning blows along its row and column |
 | THE LINE | Reflex | B1F | Wait for the float to go under, then pull, and not before |
 | LEAP | Jump | B2F | You have weight: jump the rolling stones, stay low under the beams |
-| ECHO | Memory | B2F | Four lights play a sequence; play it back |
+| ODD ONE | Spot the odd one | B2F | Shapes all alike but one (smaller, turned, a notch bitten out): step onto it; a wrong one is a hit |
 | RUNAWAY | Steer | B2F | You can't stop: steer for the stars and off the walls |
-| SIGILS | Command | B2F | Press a row of arrows in order before its fuse burns down |
-| HOT AND COLD | Nerve | B3F | Stand still while a blue bar passes over you; keep stepping through a red one |
+| SHUFFLE | Reorder tiles | B2F | A 3x3 picture with one gap, shuffled: you are the gap, slide the tiles back before time is up |
+| BALLOON | Gamble | B3F | Up pumps the balloon, down cashes in: a bigger one pays more once past the ring, and it pops somewhere above the ring |
 | STATUES | Nerve | B3F | Cross to the star, and touch no key while the eye is open |
 | VOLLEY | Shoot | B3F | Shoot them down before they land |
 | DIG | Dig | B4F | The roof is coming down: chip your way to the bottom |
 | TIGHTROPE | Balance | B4F | The wind pushes; lean against it and stay on |
 
-**Which one comes.** The run brings the games it has played least first, so a run meets many of them, and never the same one twice running. Among those it leans to how things stand: a monster that likes you, or whose clan does, brings one to play (DRUMS, ECHO, THE LINE...), and one that is angry, or whose clan is, brings a test (SHIELD, VOLLEY, DIG...). `mini=<id>` picks one to try ([Development](DEVELOPMENT.md#a-mini-game)).
+**Which one comes.** The run brings the games it has played least first, so a run meets many of them, and never the same one twice running. Among those it leans to how things stand: a monster that likes you, or whose clan does, brings one to play (DRUMS, ODD ONE, THE LINE...), and one that is angry, or whose clan is, brings a test (SHIELD, MAGNET, DIG...). `mini=<id>` picks one to try ([Development](DEVELOPMENT.md#a-mini-game)).
 
 **What it asks: a level, 1 to 5.** A level is faster, and it adds something to read: a second lane, a bolt that swaps sides, harder rock. It is the sum of where you are and what you have done (`data/minigames.json`), and every part of it that moved is below (the card shows only the five pips; the reasons are in the run's log of the game, `dodge: mini-game ... at level N`):
 

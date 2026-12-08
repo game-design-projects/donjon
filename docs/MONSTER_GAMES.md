@@ -59,11 +59,11 @@ The replacements:
 
 | New mini-game (replaces) | What you do | Verb |
 | --- | --- | --- |
-| MAGNET `magnet` (gates) | Your soul is a magnet: step toward iron to pull it, away to push it; get the cart into its bay | attract and repel |
-| ICE RINK `icerink` (dance) | Every step slides you until something stops you; reach the star | slide to a stop |
-| ODD ONE `oddone` (echo) | Many shapes, one differs a little: walk onto it | spot the odd one |
-| SHUFFLE `shuffle` (sigils) | A 3x3 picture with one gap: slide its tiles back into place | reorder tiles |
-| BALLOON `balloon` (freeze) | Each press pumps the balloon and fills the prize; step off before it pops (where, you never know) | gamble |
+| MAGNET `magnet` (gates) | Your soul is a magnet: an iron ball in line with you rolls a square toward you after a step toward it (or into its line), away from you after a step away, and by itself if you dawdle; lure it onto its pad, and a ball that reaches you clamps on (a hit) | attract and repel |
+| ICE RINK `icerink` (dance) | Every step slides you until a rock or the edge stops you; reach the star before it melts; stopping on thin ice cracks it under you (a hit) | slide to a stop |
+| ODD ONE `oddone` (echo) | Shapes all alike but one (smaller, turned, a notch missing): walk onto it; a wrong one pops (a hit) | spot the odd one |
+| SHUFFLE `shuffle` (sigils) | A 3x3 picture with one gap, you the gap: slide its tiles back into place before time runs out (a hit) | reorder tiles |
+| BALLOON `balloon` (freeze) | Up pumps the balloon (bigger past the ring pays more), down cashes in; it pops somewhere above the ring, where you never know (a hit) | gamble |
 
 ## Rhythm: one game, on the fight's own music
 

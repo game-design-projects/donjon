@@ -82,7 +82,7 @@ func _initialize() -> void:
 	await _wait(0.6)
 	await _shot("4b_level_3")
 	# between two near stands, as a player standing in an aisle sees them: each one's tag must show, above its own token
-	for at in [["sigils", "freeze", "5a_between_sigils_and_freeze"], ["gates", "stars", "5b_between_gates_and_stars"], ["echo", "dash", "5c_between_echo_and_dash"]]:
+	for at in [["shuffle", "balloon", "5a_between_shuffle_and_balloon"], ["magnet", "stars", "5b_between_magnet_and_stars"], ["oddone", "dash", "5c_between_oddone_and_dash"]]:
 		var left_one: Dictionary = f.stands.filter(func(st): return st.game == at[0])[0]
 		s.cell = left_one.cell + FloorMap.DIRS[2] + FloorMap.DIRS[TestRoom.BACK] # the aisle before the pair, looking along the hall at both
 		s.facing = TestRoom.FORWARD

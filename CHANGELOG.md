@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- MAGNET, ICE RINK, ODD ONE, SHUFFLE and BALLOON take the place of WALLS, DANCE, ECHO, SIGILS and HOT AND COLD in the sixteen mini-games (each with its own rule, picture and bot; WALLS stays as the dragon's trial, the others' scripts stay in the code).
 - Every kind of monster fights with four things: its signature attack, as before, and three games of its own (`data/kinds.json` `attacks`, docs/MONSTER_GAMES.md); the first three come in order, the fourth (its trump) the first turn it is at half health, held back by a friendly one and brought out by an elite.
 - B1F's fifteen monster games: SLIME's MERGE, STUCK, SLIME TRAIL; GUMDROP's JUGGLE, SWAP THREE, GUMBALLS; BANDIT's RICOCHET, GETAWAY, SHELL GAME; SNAKE's HOME, CHARM, LANTERN HUNT; ROCK's HEAVE, CAIRN, LEVER — each with its own rule, picture, bot and WATCH card, levels 1 to 5.
 - A champion fights its floor's trumps after its floor's signatures and its own attack.
