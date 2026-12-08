@@ -37,6 +37,11 @@ static func build(floor_map, wall_mat: Material, flat_mat: Material) -> ArrayMes
 			walls.cell_uv = (Vector2(c) + Vector2(0.5, 0.5)) / float(floor_map.size)
 			flats.cell_uv = walls.cell_uv
 			var mid := center(c)
+			var tint: Color = floor_map.wall_tints.get(c.y, Color.WHITE)
+			if tint != Color.WHITE:
+				tint = Color(tint.r, tint.g, tint.b, 0.5)
+			flats.tint = tint # floor and ceiling wear the colour of the walls beside them
+			walls.tint = tint
 			if c == floor_map.stairs:
 				_floor_round_hole(flats, mid, half)
 			else:
@@ -53,8 +58,6 @@ static func build(floor_map, wall_mat: Material, flat_mat: Material) -> ArrayMes
 					1: a = mid + Vector3(half, 0, -half); b = mid + Vector3(half, 0, half)
 					2: a = mid + Vector3(half, 0, half); b = mid + Vector3(-half, 0, half)
 					_: a = mid + Vector3(-half, 0, half); b = mid + Vector3(-half, 0, -half)
-				var tint: Color = floor_map.wall_tints.get(c.y, Color.WHITE)
-				walls.tint = tint if tint == Color.WHITE else Color(tint.r, tint.g, tint.b, 0.5)
 				walls.add(a, b, b + Vector3(0, WALL_H, 0), a + Vector3(0, WALL_H, 0))
 	var mesh := ArrayMesh.new()
 	walls.commit(mesh, wall_mat)

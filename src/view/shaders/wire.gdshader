@@ -126,6 +126,14 @@ void fragment() {
 			float runs = gold_runs(world_pos.x + world_pos.z, world_pos.y, 1.7, px * 0.75);
 			col = mix(col, vec3(1.0, 0.8, 0.22) * max(fade, 0.35), runs);
 		}
+	} else if (tinted) {
+		// a zone's floor and ceiling (the test room): the cell's edges as lines in its colour, and a faint fill, from across the hall too
+		float z = max(0.0, length(CAMERA_POSITION_WORLD - world_pos) / cell - 0.43);
+		float fade = clamp(1.15 - z * 0.16, 0.6, 1.0);
+		float e = max(max(edge_line(UV.x, line_px * 0.75), edge_line(1.0 - UV.x, line_px * 0.75)), max(edge_line(UV.y, line_px * 0.75), edge_line(1.0 - UV.y, line_px * 0.75)));
+		ambient_glow = torch_glow(world_pos);
+		detail = e;
+		col = max(lc * 0.12, lc * fade * e);
 	} else if (drawn > 0.5) {
 		bool below = world_pos.y < 0.5;
 		float z = max(0.0, length(CAMERA_POSITION_WORLD - world_pos) / cell - 0.43);
