@@ -104,6 +104,11 @@ jobs:
         run: |
           set -euo pipefail
           tools/check.sh res://tools/menu_test.gd
+      # The window: apply() leaves the player's window alone, only the start and the WINDOW setting move it, what they did is kept and comes back on a screen.
+      - name: Check the window
+        run: |
+          set -euo pipefail
+          tools/check.sh res://tools/window_test.gd
       # The save slots: write, read, rename, copy, delete, `nosave` keeping them in memory; a saved state that is wrong is refused or clamped.
       - name: Check the saves
         run: |
