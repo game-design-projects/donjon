@@ -6,10 +6,15 @@
 ## FILM_KIND is the kind the monster wears (data/kinds.json), or `boss` for the floor's champion. FILM_ACTS is what you do, turn
 ## by turn, split by `|`: `strike`, `heavy`, `talk:<a line to type>`, `spare` (it gives in and is asked along), `slay` (the
 ## next strike kills it) and `cold` (after the fight the halls are as cold as a run of killing leaves them, and you walk on).
-## The foe's attack is dodged between your turns. It prints the frame each moment begins on (`mark <name> <frame>`). The
-## party's tab and achievement pop-ups are left off the picture. Nothing reaches the player's saves.
+## A line you talk with goes into the game's own talk box a letter at a time. The foe's attack is dodged between your turns.
+## With FILM_DEED=slain:rock:GLOP (a deed, the kind it was done to, and to whom) the clans have heard of that deed before
+## the fight, so the monster you walk up to has something to say about it (WORD HAS SPREAD), and the film stays on that.
+## FILM_WHO=PATCH walks up to the monster of that name, not the floor's first. It prints the frame each moment begins on
+## (`mark <name> <frame>`). The party's tab and achievement pop-ups are left off the picture. Nothing reaches the player's
+## saves.
 extends SceneTree
 
+const Clans = preload("res://src/rules/clans.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
 const DodgeRun = preload("res://src/rules/dodge_run.gd")
 const Flags = preload("res://src/utils/flags.gd")
@@ -50,8 +55,13 @@ func _initialize() -> void:
 	_s = _flow.state
 	var f = _s.floor_map
 	var kind := OS.get_environment("FILM_KIND")
-	var m = f.monsters.filter(func(x): return x.boss).front() if kind == "boss" else f.monsters.filter(func(x): return not x.boss).front()
-	f.monsters = f.monsters.filter(func(x): return x == m or x.boss) # nobody else to walk into
+	var deed := OS.get_environment("FILM_DEED").split(":", false) # what the clans have heard of, done before the film: deed, kind, who
+	var who := OS.get_environment("FILM_WHO") # the one to walk up to, by name: the floor's first when it isn't said
+	var m = f.monsters.filter(func(x): return x.boss).front() if kind == "boss" else f.monsters.filter(func(x): return not x.boss and (who == "" or str(x.name) == who) and (deed.size() < 3 or str(x.name) != deed[2])).front()
+	for other in f.monsters: # nobody else to walk into, nor standing in the picture behind it
+		if other != m and not other.boss:
+			_forget(other)
+	f.monsters = f.monsters.filter(func(x): return x == m or x.boss)
 	if f.get("envoys") is Array:
 		f.envoys = []
 	if kind != "boss" and Kinds.has(kind):
@@ -65,6 +75,8 @@ func _initialize() -> void:
 	_s.max_hp = 60
 	_s.hp = 60
 	_s.banner = null
+	if deed.size() == 3:
+		Clans.record(_s, {"species": str(Kinds.info(deed[1]).species), "name": deed[2], "boss": false}, deed[0])
 	await _approach(m)
 	for act in OS.get_environment("FILM_ACTS").split("|", false):
 		if _s.stage == "menu" or (act == "cold" and _s.stage == "explore"):
@@ -98,13 +110,16 @@ func _approach(m) -> void:
 	var tries := 0
 	while _s.stage == "explore" and tries < 7:
 		await _flow.press("up")
-		_s.banner = null
+		if _s.stage == "explore": # what the picture says as the fight starts is left on it
+			_s.banner = null
 		await _wait(0.34)
 		tries += 1
 	if _s.stage == "explore": # it wandered off the line
 		_stand_before(m, 1)
 		await _flow.go("intro", {"foe": m})
 	_mark("intro")
+	if OS.has_environment("FILM_DEED"):
+		await _wait(3.2) # what it has heard, on the picture, and what it says about it
 	await _foe_turn()
 
 
@@ -120,8 +135,19 @@ func _act(m, act: String) -> void:
 			return
 		await _flow.press(str(say + 1))
 		await _wait(0.6)
+		var line := act.trim_prefix("talk:")
+		var box: LineEdit = _game._dock._talk # the game's own talk box: the line goes in a letter at a time, as it is typed
+		_mark("typing")
+		for i in line.length():
+			box.text = line.left(i + 1)
+			box.caret_column = i + 1
+			await process_frame
+			await process_frame
+		await _wait(0.5)
 		_mark("talk")
-		await _flow.submit_text(act.trim_prefix("talk:"))
+		box.clear()
+		await _flow.submit_text(line)
+		await _wait(2.4) # what it makes of the line, and what it says back, before the fight goes on
 		await _foe_turn()
 	elif act == "strike" or act == "heavy" or act == "slay":
 		if act == "slay":

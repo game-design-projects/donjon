@@ -4,20 +4,25 @@
 ## ahead and on the map; `only=crack` walks into a cracked wall and through it. With FILM_COLD=6 in the environment the halls
 ## go cold at the walk's sixth step, the way a run of killing leaves them, and with FILM_HELLO=1 it only stands where the
 ## run opens, while Wick hops up to say hello. With FILM_HALL=coil (or burrow, crew, old_stone) it takes that clan's teleporter
-## at the stairs and walks up its hall to its lord. Monsters other than the champion and the clans'
-## askers are taken off the floor, so nothing stops the walk, and the party's tab and achievement pop-ups are left off the
-## picture. It prints the frame the walk begins on (`mark walk <frame>`). Nothing reaches the player's saves.
+## at the stairs and walks up its hall to its lord. With FILM_HUNT=pebble (a kind, data/kinds.json) and
+## FILM_DEED=slain:pebble:GLOP (a deed, the kind it was done to, and to whom) three of that kind stand down a hall from you,
+## their clan has heard of the deed, and you back away while they come after you; then you stop, and one catches you. Monsters
+## other than the champion and the clans' askers are taken off the floor, so nothing stops the walk, and the party's tab and
+## achievement pop-ups are left off the picture. It prints the frame the walk begins on (`mark walk <frame>`). Nothing reaches
+## the player's saves.
 extends SceneTree
 
+const Clans = preload("res://src/rules/clans.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Flags = preload("res://src/utils/flags.gd")
 const FloorMap = preload("res://src/rules/floor_map.gd")
+const Kinds = preload("res://src/rules/kinds.gd")
 
 const STEPS := 30
 
 var _game
 var _story_frames := 0
-var _no_banners := false # in a hall: Wick's hello there would sit over the walk
+var _no_banners := false # in a hall, and while you are hunted: Wick's hello there would sit over the walk
 
 
 func _initialize() -> void:
@@ -41,7 +46,11 @@ func _initialize() -> void:
 		waited += 0.2
 	var s = _game.flow.state
 	var f = s.floor_map
-	f.monsters = f.monsters.filter(func(m): return m.boss) # nobody to walk into
+	var deed := OS.get_environment("FILM_DEED").split(":", false) # what the clans have heard of, done before the film: deed, kind, who
+	var hunters: Array = []
+	if OS.has_environment("FILM_HUNT"): # the ones that will come after you; nobody with the name of the one the deed was done to
+		hunters = f.monsters.filter(func(m): return not m.boss and (deed.size() < 3 or str(m.name) != deed[2])).slice(0, 3)
+	f.monsters = f.monsters.filter(func(m): return m.boss or hunters.has(m)) # nobody else to walk into
 	f.envoys = []
 	for e in _game._stage._envoys: # the set has already built them
 		e.node.queue_free()
@@ -57,7 +66,9 @@ func _initialize() -> void:
 		return
 	await _wait(1.2)
 	s.banner = null # Wick's hello, which every run opens on
-	if Flags.value("only") == "crack":
+	if not hunters.is_empty():
+		await _hunt(s, hunters, OS.get_environment("FILM_HUNT"), deed)
+	elif Flags.value("only") == "crack":
 		await _crack(s)
 	elif Envoys.is_clan(OS.get_environment("FILM_HALL")):
 		await _hall(s, OS.get_environment("FILM_HALL"))
@@ -104,6 +115,76 @@ func _hall(s, clan: String) -> void:
 	await _game.flow.press("up") # into the lord: it speaks
 	print("mark lord %d" % Engine.get_process_frames())
 	await _wait(2.5)
+
+
+## A clan's own come after you for what you did to one of them: you back away down a hall, they follow step for step, and
+## when you stop and step their way one of them has you.
+func _hunt(s, hunters: Array, kind: String, deed: PackedStringArray) -> void:
+	var f = s.floor_map
+	var best := {}
+	for y in f.size: # the hall with the most room: four cells to back into, five ahead, and floor either side of where they stand
+		for x in f.size:
+			for i in 4:
+				var c := Vector2i(x, y)
+				var d: Vector2i = FloorMap.DIRS[i]
+				var side := Vector2i(-d.y, d.x)
+				if range(-4, 6).any(func(k): return not _plain(f, c + d * k)):
+					continue
+				var wide := [side, -side].filter(func(v): return _plain(f, c + d * 3 + v)).size()
+				if best.is_empty() or wide > best.wide:
+					best = {"cell": c, "facing": i, "wide": wide}
+	if best.is_empty():
+		print("explore_film: no hall long enough to be hunted down on this floor")
+		return
+	var ahead: Vector2i = FloorMap.DIRS[best.facing]
+	var across := Vector2i(-ahead.y, ahead.x)
+	var places: Array = [best.cell + ahead * 3 + across, best.cell + ahead * 3 - across].filter(func(c): return _plain(f, c))
+	places = [best.cell + ahead * 2] + places + [best.cell + ahead * 4, best.cell + ahead * 5]
+	for i in hunters.size():
+		var m = hunters[i]
+		_forget(m)
+		m.species = str(Kinds.info(kind).species)
+		m.kind = kind
+		m.genre = str(Kinds.info(kind).genre)
+		m.cell = places[i]
+		m.lurking = false
+		m.hold = 0
+	if deed.size() == 3:
+		Clans.record(s, {"species": str(Kinds.info(deed[1]).species), "name": deed[2], "boss": false}, deed[0])
+	s.cell = best.cell
+	s.facing = best.facing
+	s.look()
+	_no_banners = true # Wick's hello would sit over them
+	await _wait(1.6)
+	print("mark hunt %d (B%dF)" % [Engine.get_process_frames(), s.depth])
+	for step in 4:
+		await _game.flow.press("down")
+		await _wait(0.34)
+	_no_banners = false # what the one that catches you has heard is said on the picture
+	print("mark turn %d" % Engine.get_process_frames())
+	var tries := 0
+	while s.stage == "explore" and tries < 4: # their way: the nearest walks into you
+		await _game.flow.press("up")
+		await _wait(0.34)
+		tries += 1
+	print("mark caught %d" % Engine.get_process_frames())
+	await _wait(4.0)
+
+
+## Floor with nothing on it: no pad to be carried off by, no stairs.
+func _plain(f, c: Vector2i) -> bool:
+	return f.is_open(c) and f.pad_partner(c) == null and c != f.stairs
+
+
+## The set builds a monster's model once; drop it, so a changed kind shows.
+func _forget(m) -> void:
+	var stage = _game._stage
+	if stage._models.has(m):
+		stage._models[m].queue_free()
+		stage._tags[m].queue_free()
+		stage._models.erase(m)
+		stage._tags.erase(m)
+		stage._tag_light.erase(m)
 
 
 ## Towards a cell (the stairs) by the shortest way, stopping `short` cells before it: short of the champion by the stairs.
