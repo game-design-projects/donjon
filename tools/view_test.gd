@@ -485,6 +485,11 @@ func _every_monster_stands_on_the_set() -> void:
 	var stage = _stage_for(s)
 	var all: Array = s.floor_map.monsters
 	var boss = all.back()
+	_check(stage._models.is_empty(), "the frame that builds a floor makes none of its monsters (%d)" % stage._models.size())
+	stage.update(s, 0.0, FRAME)
+	_check(not stage._models.is_empty() and stage._models.size() <= Stage.MONSTERS_BUILT_PER_FRAME and stage._models.size() < all.filter(func(m): return not m.lurking and not m.is_gone()).size(), "and the next makes some, not all of them (%d of %d)" % [stage._models.size(), all.size()])
+	for frame in 30: # the rest stand up in the next few
+		stage.update(s, 0.0, FRAME)
 	for facing in 4:
 		s.facing = facing
 		stage.update(s, 0.0, FRAME)

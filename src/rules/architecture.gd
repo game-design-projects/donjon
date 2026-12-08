@@ -36,6 +36,7 @@ static func place(f, depth: int) -> void:
 	if depth not in [2, 4, 5]:
 		return
 	var reach := _reachable(f, f.start)
+	var lanes := _lanes(f, reach)
 	var best := -1
 	var chosen := Vector2i.ZERO
 	for y in range(2, f.size - 2):
@@ -54,7 +55,7 @@ static func place(f, depth: int) -> void:
 					continue
 				if f.monster_at(a) != null or f.monster_at(b) != null:
 					continue
-				var distance := _distance(f, a, b)
+				var distance := _lane_distance(lanes, f.size, a, b)
 				if distance < 8:
 					continue
 				var score: int = distance * 100 + posmod(x * 47 + y * 31 + f.seed_value, 97)
@@ -63,6 +64,67 @@ static func place(f, depth: int) -> void:
 					chosen = wall
 	if best >= 0:
 		f.seam = {"cell": chosen, "knocks": 0, "heard": false}
+
+## The cells that can be walked, as a row-by-row array (a safe walk is over the cells `_reachable` found), so counting a walk is
+## array reads rather than a dictionary and the floor's questions about who stands where for every cell it passes: the walk from every
+## candidate wall took 75 ms on the biggest floor, a freeze on the way down.
+static func _lanes(f, reach: Dictionary) -> PackedByteArray:
+	var lanes := PackedByteArray()
+	lanes.resize(f.size * f.size)
+	for c in reach:
+		lanes[c.y * f.size + c.x] = 1
+	return lanes
+
+
+## The same count as `_distance` (steps from `origin` to `target` over `lanes`, -1 for none), over the array.
+static func _lane_distance(lanes: PackedByteArray, size: int, origin: Vector2i, target: Vector2i) -> int:
+	var goal := target.y * size + target.x
+	var start := origin.y * size + origin.x
+	if start == goal:
+		return 0
+	var seen := PackedByteArray()
+	seen.resize(size * size)
+	var steps := PackedInt32Array()
+	steps.resize(size * size)
+	var queue := PackedInt32Array()
+	queue.resize(size * size)
+	var head := 0
+	var tail := 1
+	queue[0] = start
+	seen[start] = 1
+	while head < tail:
+		var at := queue[head]
+		head += 1
+		var x := at % size
+		var y := at / size
+		var next := 0
+		for k in 4:
+			match k:
+				0:
+					if y == 0:
+						continue
+					next = at - size
+				1:
+					if x == size - 1:
+						continue
+					next = at + 1
+				2:
+					if y == size - 1:
+						continue
+					next = at + size
+				_:
+					if x == 0:
+						continue
+					next = at - 1
+			if lanes[next] == 1 and seen[next] == 0:
+				if next == goal:
+					return steps[at] + 1
+				seen[next] = 1
+				steps[next] = steps[at] + 1
+				queue[tail] = next
+				tail += 1
+	return -1
+
 
 static func _reachable(f, origin: Vector2i) -> Dictionary:
 	var seen := {origin: true}

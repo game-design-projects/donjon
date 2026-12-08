@@ -36,6 +36,8 @@ const CELL := Materials.CELL
 const SLAB_H := 0.03
 const FOV := 68.0
 const EYE := 0.85 # camera height
+const MONSTER_BUILD_US := 8000 # and none once a frame has spent this on them (a drawing's atlas loads with its first one)
+const MONSTERS_BUILT_PER_FRAME := 3 # each is a drawing loaded, a material and a name made: a whole floor's in one frame was 55-100 ms on the way down
 const STEP_MS := 150.0 # how long the camera takes over a step, a turn, and a lunge at a wall and back
 const TURN_MS := 170.0
 const WARP_MS := 380.0 # a pad's jump: the field of view swells and settles over this
@@ -108,6 +110,7 @@ var _opening_at := -1.0 # when it starts, in seconds; below 0 there is none wait
 var _opening_key := [] # where you stood and looked when it started
 ## The monster the battle screen is showing, so the set doesn't show it too.
 var off_set = null
+var _loaded_this_frame := false
 var _floor_changes := 0 # the walls broken on it when it was built
 var _secrets: Node3D
 var _secrets_built := -1 # how many chests and items it was built with
@@ -177,8 +180,10 @@ func is_built_for(floor_map) -> bool:
 func update(state, now: float, dt: float) -> void:
 	if state.floor_map == null:
 		return
+	_loaded_this_frame = false
 	if state.floor_map != _floor_map or state.floor_map.changes != _floor_changes:
 		_load_floor(state)
+		_loaded_this_frame = true # the floor was the frame's work: its monsters stand up from the next
 	if state.floor_map.treasure.size() + state.floor_map.pickups.size() != _secrets_built:
 		_build_secrets()
 	_now = now
@@ -657,6 +662,8 @@ func _show_monsters(state, now: float, dt: float) -> void:
 		if _quester.visible:
 			_show_figure(_quester, _quester_tag, state.floor_map, state.floor_map.quester.cell, now)
 	_stairs_slab.visible = state.floor_map.monster_at(state.floor_map.stairs) != null
+	var built := 0
+	var built_from := Time.get_ticks_usec()
 	for m in state.floor_map.monsters:
 		var here: bool = not m.is_gone() and m.cell != state.cell and m != off_set
 		_show_stir(m, here and m.lurking, state.floor_map, now)
@@ -669,7 +676,10 @@ func _show_monsters(state, now: float, dt: float) -> void:
 				_marks[m].visible = false
 			continue
 		if not _models.has(m):
+			if built >= MONSTERS_BUILT_PER_FRAME or _loaded_this_frame or (built > 0 and Time.get_ticks_usec() - built_from >= MONSTER_BUILD_US):
+				continue # the rest stand up in the next frames, the ones nearest the start first
 			_add_monster(m)
+			built += 1
 		var model: Node3D = _models[m]
 		model.visible = true
 		_walk_model(m, model, dt)
@@ -855,7 +865,7 @@ func _show_tags(state, dt: float) -> void:
 		for tag in _tags.values():
 			tag.visible = false
 		return
-	var key := [_pos, _yaw, state.floor_map.monsters_left(), state.floor_map.steps]
+	var key := [_pos, _yaw, state.floor_map.monsters_left(), state.floor_map.steps, _tags.size()] # (a name made a frame after the floor is asked for as well)
 	if key != _tag_key:
 		_tag_key = key
 		_pick_tags(state)
