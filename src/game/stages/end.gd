@@ -33,14 +33,14 @@ func enter(flow, args: Dictionary) -> void:
 		_at_toll = false
 		_ways = []
 		_true_ending(flow)
-		s.hint = "ENTER PICK · ESC MAIN MENU"
+		s.hint = "ENTER PICK · ESC MENU"
 		return
 	if args.has("clan"): # a lord's celebration: the run ends in its hall, with its clan's ending
 		_at_door = false
 		_at_toll = false
 		_ways = []
 		_finish(flow, Trinkets.ending(str(args.clan)), "clan")
-		s.hint = "ENTER PICK · ESC MAIN MENU"
+		s.hint = "ENTER PICK · ESC MENU"
 		return
 	flow.event("stairs")
 	s.run_over = not s.practice and not s.testing and Floors.is_last(s.depth)
@@ -85,7 +85,7 @@ func enter(flow, args: Dictionary) -> void:
 		_ask_toll(flow)
 	else:
 		_offer_ways(flow, [State.sys_line(Texts.floor_done(s.depth)), State.sys_line(s.summary() + ".")])
-	s.hint = "ENTER PICK · ESC MAIN MENU"
+	s.hint = "ENTER PICK · ESC MENU"
 
 
 func _offer_ways(flow, lines: Array) -> void:

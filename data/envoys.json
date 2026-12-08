@@ -12,7 +12,7 @@
   "open_line": "Every request done. Its teleporter waits at the stairs.",
   "way_label": "%s'S TELEPORTER",
   "way_sub": "To %s, where its lord is. The stairs down are there too",
-  "say_hint": "TYPE IT · ENTER SAY IT · ESC NEVER MIND",
+  "say_hint": "TYPE IT · ENTER SAY IT · EMPTY ENTER NEVER MIND",
   "said": "You say: \"%s\"",
   "unheard": "JEV can't be reached right now, so nobody can judge that. Try again.",
   "yes_sub": "Say you will",
@@ -41,7 +41,7 @@
   "hear_sub": "What the lord of this clan has to say",
   "answer": "ANSWER",
   "answer_sub": "Type your answer. You can try as many times as you want",
-  "test_hint": "TYPE YOUR ANSWER · ENTER SAY IT · ESC NOT NOW",
+  "test_hint": "TYPE YOUR ANSWER · ENTER SAY IT · EMPTY ENTER NOT NOW",
   "hint_after": 3
  },
  "clans": {

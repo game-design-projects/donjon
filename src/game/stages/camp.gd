@@ -41,7 +41,7 @@ func _fill(flow) -> void:
 		_add_party(flow)
 		_add(s, "LEAVE", "Back to the walk", ["leave", null])
 	s.selected = mini(s.selected, s.menu.size() - 1)
-	s.hint = "ENTER PICK · ESC LEAVE · I INFO"
+	s.hint = "ENTER PICK · X LEAVE · I INFO"
 
 
 func _add(s, label: String, sub: String, act: Array) -> void:
