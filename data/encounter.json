@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "heave": {
+   "name": "HEAVE",
+   "plain": "PUSH THE STONES ONTO THE MARKS",
+   "keys": "ARROWS PUSH"
+  },
   "lanternhunt": {
    "name": "LANTERN HUNT",
    "plain": "FIND THE EGGS IN THE DARK",
