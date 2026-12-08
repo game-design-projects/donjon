@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - A friendly monster's heart is still health and pleases it, but is drawn as a heart and flies to the health bar, not the slot.
 - `tools/reward_reel.gd` films the whole loop; `no-nerve` brings back the heal.
 
+### Removed
+- `tools/nerve_shots.gd`: it photographed the nerve pips that are gone, and stalled on the mini-game card that now waits for a key; `tools/reward_reel.gd` takes its place.
+
 - Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
 
 ### Fixed

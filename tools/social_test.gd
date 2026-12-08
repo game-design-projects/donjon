@@ -593,6 +593,13 @@ func _finish_attack(flow) -> void:
 	if flow.state.stage == "wait":
 		await flow.tick(flow.clock + 1000)
 		await flow.press("confirm")
+	var run = flow.state.dodge if flow.state.stage == "dodge" else null
+	if run != null and run.watching: # a mini-game's card waits for a key (#341): give it one, as a player would
+		await flow.tick(maxf(flow.clock, run.watch_from + run.watch_guard) + 1)
+		if run.first_look:
+			run.go(flow.clock) # a first look's demo round is not what this test is about
+		else:
+			await flow.press("confirm")
 	if flow.state.stage == "dodge":
 		var run = flow.state.dodge
 		if run != null and run.watching:
