@@ -37,7 +37,7 @@ static func build(floor_map, wall_mat: Material, flat_mat: Material) -> ArrayMes
 			walls.cell_uv = (Vector2(c) + Vector2(0.5, 0.5)) / float(floor_map.size)
 			flats.cell_uv = walls.cell_uv
 			var mid := center(c)
-			var tint: Color = floor_map.wall_tints.get(c.y, Color.WHITE)
+			var tint: Color = floor_map.wall_tints.get(c.x, Color.WHITE)
 			if tint != Color.WHITE:
 				tint = Color(tint.r, tint.g, tint.b, 0.5)
 			flats.tint = tint # floor and ceiling wear the colour of the walls beside them

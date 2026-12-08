@@ -244,13 +244,13 @@ func _test_room() -> void:
 	var before: Array = f.monsters.map(func(m): return m.cell)
 	for _i in 4:
 		await flow.press("up")
-	_check(s.cell == f.start + FloorMap.DIRS[0] * 4 and f.monsters.map(func(m): return m.cell) == before and s.hunger == 0.0, "walking, nobody moves and nobody gets hungry")
-	s.cell = Vector2i(f.start.x, f.monsters[0].cell.y) # the aisle along B1F's row (the mini-game stands are nearer)
+	_check(s.cell == f.start + FloorMap.DIRS[s.facing] * 4 and f.monsters.map(func(m): return m.cell) == before and s.hunger == 0.0, "walking, nobody moves and nobody gets hungry")
+	s.cell = Vector2i(f.monsters[0].cell.x, f.start.y) # the aisle along B1F's row (the mini-game stands are nearer)
 	await flow.press("left")
 	var front = f.monster_at(s.cell + FloorMap.DIRS[s.facing])
 	_check(front != null and s.lines.size() == 1 and s.lines[0].text == TestRoom.describe(front), "facing one, the log says who it is: %s" % (s.lines[0].text if not s.lines.is_empty() else ""))
 	await flow.press("right")
-	_check(s.lines[0].text == str(words.beside) % [Kinds.title(front), Kinds.title(f.monster_at(s.cell + FloorMap.DIRS[1]))], "between two, who is on each side: %s" % s.lines[0].text)
+	_check(s.lines[0].text == str(words.beside) % [Kinds.title(front), Kinds.title(f.monster_at(s.cell + FloorMap.DIRS[(s.facing + 1) % 4]))], "between two, who is on each side: %s" % s.lines[0].text)
 	_check(f.monsters.all(func(m): return Hud.log_fits([State.sys_line(TestRoom.describe(m))], 760.0) == 1), "every such line fits a narrow log")
 	# its lord's favour is the walk's other half, and the room can pay it
 	var asker: Vector2i = f.quester.cell
@@ -2271,10 +2271,15 @@ func _test_room_stands() -> void:
 			if room.is_open(next) and not reach.has(next) and room.monster_at(next) == null and room.stand_at(next).is_empty():
 				reach[next] = true
 				queue.append(next)
-	_check(room.stands.all(func(st): return reach.has(st.cell + FloorMap.DIRS[2])), "every stand can be walked up to from the aisle below it")
+	_check(room.stands.all(func(st): return reach.has(st.cell + FloorMap.DIRS[TestRoom.BACK])), "every stand can be walked up to from the aisle before it")
 	_check(room.stands.all(func(st): return room.reserved().has(st.cell) and room.in_the_way(st.cell)), "and no monster, pad or route takes its cell")
-	var nearest: int = room.stands.map(func(st): return st.cell.y).min()
-	_check(room.monsters.all(func(m): return m.cell.y < nearest - 1), "the stands are nearer the start than the first monster")
+	var farthest: int = room.stands.map(func(st): return st.cell.x).max()
+	_check(room.monsters.all(func(m): return m.cell.x > farthest + 1), "the stands are nearer the start than the first monster")
+	_check(room.start_facing() == TestRoom.FORWARD and room.monsters.all(func(m): return m.cell.x > room.start.x) and room.grid.size() == room.size, "the hall runs left to right from the start, which faces along it")
+	var xs := {}
+	for m in room.monsters:
+		xs[m.cell.x] = true
+	_check(room.wall_tints.size() == 2 * xs.size() and room.monsters.all(func(m): return room.wall_tints.has(m.cell.x) and room.wall_tints.has(m.cell.x + 1)), "each row of monsters is a zone side by side, with its own colour")
 	var tagged := func(id: String, level: int, seen: bool) -> String: return TestRoom.tag_of({"kind": "game", "game": id}, level, {id: true} if seen else {})
 	_check(Stakes.ids().all(func(id): return tagged.call(id, 5, true).begins_with(TestRoom.game_name(id)) and tagged.call(id, 5, true).ends_with("L5")), "a stand's tag is its game's name and its level")
 	_check(Stakes.ids().all(func(id): return tagged.call(id, 2, false).ends_with("TUTORIAL") and tagged.call(id, 6, true).ends_with("TUTORIAL") and not tagged.call(id, 2, true).ends_with("TUTORIAL")), "which says TUTORIAL for a game the room has not shown yet, and while the post is on the tutorial")
@@ -2293,12 +2298,12 @@ func _test_room_stands() -> void:
 	_check(f.stands.size() == 17 and s.room_level == 1, "the flow opens the room with them, set to level 1")
 	var post: Dictionary = f.stands.filter(func(st): return st.kind == "level")[0]
 	var placed := func(st: Dictionary) -> void:
-		s.cell = st.cell + FloorMap.DIRS[2]
-		s.facing = 0
+		s.cell = st.cell + FloorMap.DIRS[TestRoom.BACK]
+		s.facing = TestRoom.FORWARD
 		s.look()
 	# looking at one, the log says which and at what level
-	s.cell = Vector2i(f.start.x, f.stands[1].cell.y) # the aisle beside the nearest row, facing the way you came
-	s.facing = 0
+	s.cell = Vector2i(f.stands[1].cell.x, f.start.y) # the aisle beside the nearest row, facing across the hall
+	s.facing = TestRoom.FORWARD
 	await flow.press("left")
 	_check(s.lines.size() == 1 and s.lines[0].text == TestRoom.describe_stand(f.stands[1], 1, s.room_seen), "facing a stand, the log says its game and level: %s" % (s.lines[0].text if not s.lines.is_empty() else ""))
 	# the level post: one up each time, and round to 1; it does not move you
@@ -2307,7 +2312,7 @@ func _test_room_stands() -> void:
 	for _i in 6:
 		await flow.press("up")
 		levels.append(s.room_level)
-	_check(levels == [2, 3, 4, 5, 6, 1] and s.stage == "explore" and s.cell == post.cell + FloorMap.DIRS[2], "the level post goes 2 3 4 5, the tutorial, and round to 1, and you stay where you stand (%s)" % str(levels))
+	_check(levels == [2, 3, 4, 5, 6, 1] and s.stage == "explore" and s.cell == post.cell + FloorMap.DIRS[TestRoom.BACK], "the level post goes 2 3 4 5, the tutorial, and round to 1, and you stay where you stand (%s)" % str(levels))
 	_check(s.lines[0].text == str(words.post_set) % 1, "and the log says the level it is at: %s" % s.lines[0].text)
 	# every game at every level: it starts at once, at that level, and ends back where you stood
 	var heard := []

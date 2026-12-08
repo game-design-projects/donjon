@@ -22,7 +22,8 @@ var merchant := {} # {cell: Vector2i, stock: [item id]}, or empty when no trader
 var envoys: Array = [] # [{cell, clan, name, species}]: the clans' askers standing here (rules/envoys.gd); in a clan's hall, its lord ({lord: true, title})
 var quester := {} # {cell, species, name, kind, target, want, taken}, and a lord's {title, lord} (rules/requests.gd), or empty when nobody here is asking
 var stands: Array = [] # {cell, kind: "game"|"level", game}: the test room's mini-game stands and its level post (rules/test_room.gd); walked into, never onto
-var wall_tints: Dictionary = {} # {map row y: Color}: walls on that row are drawn in that colour, not the palette's (the test room, to tell its floors apart; never saved)
+var entry := -1 # which way to face at the start, or -1 for toward the first open neighbour (the test room runs sideways)
+var wall_tints: Dictionary = {} # {map column x: Color}: walls, floor and ceiling in that column are drawn in that colour, not the palette's (the test room, to tell its floors apart; never saved)
 var lore := {} # {cell: Vector2i, side: int, read: bool}: writing on the wall at `side` of that cell (rules/lore.gd), or empty
 var evidence: Array = [] # {cell, id}: authored records still lying on this floor
 var seam := {} # {cell, knocks, heard}: an optional fold between corridors already connected by the floor
@@ -160,6 +161,8 @@ func monsters_left() -> int:
 
 ## Which way to face at the start: toward the first open neighbour.
 func start_facing() -> int:
+	if entry >= 0:
+		return entry
 	for i in 4:
 		if is_open(start + DIRS[i]):
 			return i

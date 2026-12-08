@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
 
 ### Added
+- The test room lies on its side: you start at its left end facing right, and the mini-game stands, B1F to B5F, the elites and the champions follow one after another along the hall, each zone in its own colour (#341).
 - The test room's walls, floor and ceiling change colour with the floor of the monsters around them (B1F green, B2F cyan, B3F violet, B4F gold, B5F pink, the elites white, the champions red), so you stand "in violet" among B3F's and the colour says which floor a row is from at a glance; the stands and the start keep the usual look (#341).
 - The test room's clan lord stands in a stall of the grid like the monsters (the first free one, a row above the level post) and what it wants lies in the next, instead of the lord blocking the aisle beside the start (#341).
 - A mini-game's card is shown, not told (#341): its name, its level as five pips and the four arrow keys, over a demo of the game played right in the box where it will be played (the game's own rule and picture at level 1, played by its bot), with the keys lighting up as it presses them; the rule sentences are gone.

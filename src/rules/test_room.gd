@@ -1,5 +1,5 @@
-## The test room: one hall that holds every monster there is, for trying each of them out, and every mini-game. They stand in rows
-## with an aisle either side of each: first the mini-games' stands (one for each game in data/minigames.json, four to a row, and the
+## The test room: one hall that holds every monster there is, for trying each of them out, and every mini-game. The hall lies on its
+## side, running left to right from the start, and they stand in rows across it, one after another, with an aisle either side of each: first the mini-games' stands (one for each game in data/minigames.json, four to a row, and the
 ## level post beside the nearest row, which sets the level they are all played at), then the kinds of B1F nearest the start, each deeper floor's behind them, then one elite of every clan
 ## (data/floors.json's `test_room.elites` says of which kind), and the champions at the far end. Each is made as its own floor
 ## would make it (its health at that floor's toughness, a champion with its floor's attacks), nobody walks about, and the stairs
@@ -21,6 +21,8 @@ const Rng = preload("res://src/utils/rng.gd")
 const Stakes = preload("res://src/rules/stakes.gd")
 
 const STAND_COLS := 4 # how many mini-game stands stand in a row; the level post stands beside the nearest row
+const FORWARD := 1 # the way the hall runs from the start: east, the rows of stands and monsters side by side along it
+const BACK := 3 # and the way to the start, from a stall: the aisle you came by
 const SEED := 400 # its monsters are drawn from a seed of their own (rules/floors.gd has 100 and 200, the practice floor 300)
 
 
@@ -112,37 +114,38 @@ static func make(rng: Rng):
 		cols = maxi(cols, row.size())
 	var stands := stand_rows()
 	cols = maxi(cols, STAND_COLS + 1) # the level post takes a stall beside the nearest row of stands
-	var inner_w := cols * 2 + 1 # an aisle, then a stall and an aisle for each
-	var inner_h := (all.size() + stands.size()) * 2 + 1
+	var inner_w := cols * 2 + 1 # across the hall: an aisle, then a stall and an aisle for each
+	var inner_h := (all.size() + stands.size()) * 2 + 1 # along it: the same, for each row of stands and monsters
 	var f := FloorMap.new()
 	f.seed_value = rng.seed_value
-	f.size = maxi(inner_h, inner_w + 2) + 2 # a floor is square; the +2 inside leaves a wall to cut the way out into
-	var left := (f.size - inner_w) / 2
-	var bottom := f.size - 2 # the row the party starts in
+	f.size = maxi(inner_h, inner_w + 2) + 2 # a floor is square; the +2 across leaves a wall to cut the way out into
+	var top := (f.size - inner_w) / 2
+	var at := func(d: int, k: int) -> Vector2i: return Vector2i(1 + d, top + k) # `d` cells along the hall from its start end, `k` across it
 	for y in f.size:
 		var row := []
 		for x in f.size:
-			row.append(1 if x >= left and x < left + inner_w and y > bottom - inner_h and y <= bottom else 0)
+			row.append(1 if x >= 1 and x <= inner_h and y >= top and y < top + inner_w else 0)
 		f.grid.append(row)
-	f.start = Vector2i(left + (cols / 2) * 2, bottom) # the foot of the middle aisle, so the rows run away on both sides
-	f.stairs = Vector2i(left - 1, bottom)
+	f.start = at.call(0, (cols / 2) * 2) # the middle of the start end, facing along the hall, so the rows run away on both sides
+	f.entry = FORWARD
+	f.stairs = at.call(0, -1)
 	f.grid[f.stairs.y][f.stairs.x] = 1
 	for r in stands.size(): # nearest the start: a stand for each mini-game, played by walking into it
 		for c in stands[r].size():
-			f.stands.append({"cell": Vector2i(left + 1 + c * 2, bottom - 1 - r * 2), "kind": "game", "game": str(stands[r][c])})
-	f.stands.append({"cell": Vector2i(left + 1 + STAND_COLS * 2, bottom - 1), "kind": "level", "game": ""})
+			f.stands.append({"cell": at.call(1 + r * 2, 1 + c * 2), "kind": "game", "game": str(stands[r][c])})
+	f.stands.append({"cell": at.call(1, 1 + STAND_COLS * 2), "kind": "level", "game": ""})
 	var taken := {}
 	for r in all.size():
 		var row: Array = all[r]
 		for c in row.size():
-			var m = Monster.make(rng, row[c], Vector2i(left + 1 + c * 2, bottom - 1 - (r + stands.size()) * 2), taken)
+			var m = Monster.make(rng, row[c], at.call(1 + (r + stands.size()) * 2, 1 + c * 2), taken)
 			if row[c].get("elite", false):
 				m.become_elite(float(Clans.elite().hp_scale))
 			f.monsters.append(m)
-	for r in all.size(): # the walls beside a row of monsters (its stall's map row and the aisle beyond it) wear that row's colour
-		var stall_y := bottom - 1 - (r + stands.size()) * 2
-		f.wall_tints[stall_y] = wall_color(r)
-		f.wall_tints[stall_y - 1] = wall_color(r)
+	for r in all.size(): # a row's zone, side by side along the hall: its stall's map column and the aisle beyond it wear that row's colour
+		var stall_x: int = at.call(1 + (r + stands.size()) * 2, 0).x
+		f.wall_tints[stall_x] = wall_color(r)
+		f.wall_tints[stall_x + 1] = wall_color(r)
 	# a clan's lord asking its favour, in a stall of the grid like everyone else (the aisles stay clear to walk): the walk's other half,
 	# so a playtest can try a favour (and the request stage that carries it) without reaching the floor of a run that has one. It
 	# takes the first stall nothing stands in, nearest the start, and the thing it wants lies in the next one. The room puts every
@@ -151,7 +154,7 @@ static func make(rng: Rng):
 	var free := []
 	for r in all.size() + stands.size():
 		for c in cols:
-			var stall := Vector2i(left + 1 + c * 2, bottom - 1 - r * 2)
+			var stall: Vector2i = at.call(1 + r * 2, 1 + c * 2)
 			if f.is_open(stall) and f.stand_at(stall).is_empty() and f.monster_at(stall) == null:
 				free.append(stall)
 	var lord: Dictionary = Lords.due("halls", f.seed_value, [], [], false, {})

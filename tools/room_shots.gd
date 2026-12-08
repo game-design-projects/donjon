@@ -6,6 +6,7 @@ extends SceneTree
 
 const Flags = preload("res://src/utils/flags.gd")
 const FloorMap = preload("res://src/rules/floor_map.gd")
+const TestRoom = preload("res://src/rules/test_room.gd")
 
 var _out := ""
 var _game
@@ -53,13 +54,13 @@ func _initialize() -> void:
 	s.look()
 	await _wait(0.8)
 	await _shot("2b_facing_the_lord")
-	s.cell = Vector2i(f.start.x, lord_at.y + 1)
-	s.facing = 0
+	s.cell = Vector2i(lord_at.x - 1, f.start.y)
+	s.facing = TestRoom.FORWARD
 	s.look()
 	await _wait(0.8)
 	await _shot("2c_lord_and_aisle_from_below")
 	s.cell = f.start
-	s.facing = 0
+	s.facing = TestRoom.FORWARD
 	s.look()
 	# the mini-game stands: facing one, the level post, a game started from its stand, and the room after it
 	await flow.press("up")
@@ -71,8 +72,8 @@ func _initialize() -> void:
 	await _wait(0.8)
 	await _shot("4_between_two_stands")
 	var post: Dictionary = f.stands.filter(func(st): return st.kind == "level")[0]
-	s.cell = post.cell + FloorMap.DIRS[2]
-	s.facing = 0
+	s.cell = post.cell + FloorMap.DIRS[TestRoom.BACK]
+	s.facing = TestRoom.FORWARD
 	s.look()
 	await _wait(0.8)
 	await _shot("4a_the_level_post")
@@ -83,19 +84,19 @@ func _initialize() -> void:
 	# between two near stands, as a player standing in an aisle sees them: each one's tag must show, above its own token
 	for at in [["sigils", "freeze", "5a_between_sigils_and_freeze"], ["gates", "stars", "5b_between_gates_and_stars"], ["echo", "dash", "5c_between_echo_and_dash"]]:
 		var left_one: Dictionary = f.stands.filter(func(st): return st.game == at[0])[0]
-		s.cell = left_one.cell + FloorMap.DIRS[1] + FloorMap.DIRS[2] # the aisle below the pair, looking up at both
-		s.facing = 0
+		s.cell = left_one.cell + FloorMap.DIRS[2] + FloorMap.DIRS[TestRoom.BACK] # the aisle before the pair, looking along the hall at both
+		s.facing = TestRoom.FORWARD
 		s.look()
 		await _wait(0.8)
 		await _shot(str(at[2]))
-	s.cell = Vector2i(f.start.x, f.start.y)
-	s.facing = 0
+	s.cell = f.start
+	s.facing = TestRoom.FORWARD
 	s.look()
 	await _wait(0.8)
 	await _shot("5d_at_the_start")
 	var stand: Dictionary = f.stands.filter(func(st): return st.game == "beats")[0]
-	s.cell = stand.cell + FloorMap.DIRS[2]
-	s.facing = 0
+	s.cell = stand.cell + FloorMap.DIRS[TestRoom.BACK]
+	s.facing = TestRoom.FORWARD
 	s.look()
 	await _wait(0.8)
 	await _shot("4c_before_a_stand")
@@ -110,16 +111,16 @@ func _initialize() -> void:
 	await _shot("4e_back_in_the_room")
 	await flow.tick(flow.clock + 60000.0)
 	# facing monsters, along B1F's row
-	s.cell = Vector2i(f.start.x, f.monsters[0].cell.y)
-	s.facing = 0
+	s.cell = Vector2i(f.monsters[0].cell.x, f.start.y)
+	s.facing = TestRoom.FORWARD
 	s.look()
 	await flow.press("left")
 	await _wait(0.8)
 	await _shot("4f_facing_one")
 	# a fight with a deep one, and the room after it
 	var deep = f.monsters.filter(func(m): return m.kind == "cobra")[0]
-	s.cell = deep.cell + FloorMap.DIRS[1]
-	s.facing = 3
+	s.cell = deep.cell + FloorMap.DIRS[2]
+	s.facing = 0
 	s.look()
 	await _wait(0.8)
 	await _shot("5_before_a_deep_one")
@@ -136,14 +137,14 @@ func _initialize() -> void:
 	await _shot("8_full_map")
 	_game.show_map(false)
 	# the far end: the elites and the champions
-	s.cell = Vector2i(f.start.x, 3)
-	s.facing = 0
+	s.cell = Vector2i(f.monsters.map(func(m): return m.cell.x).max(), f.start.y)
+	s.facing = TestRoom.FORWARD
 	s.look()
 	await _wait(0.8)
 	await _shot("9_elites_and_champions")
 	var champion = f.monsters.filter(func(m): return m.boss)[2]
-	s.cell = champion.cell + FloorMap.DIRS[2]
-	s.facing = 0
+	s.cell = champion.cell + FloorMap.DIRS[TestRoom.BACK]
+	s.facing = TestRoom.FORWARD
 	s.look()
 	await flow.press("left")
 	await flow.press("right")
@@ -151,8 +152,8 @@ func _initialize() -> void:
 	await _shot("10_a_champion")
 	# the way out
 	await flow.tick(flow.clock + 60000.0)
-	s.cell = f.stairs + FloorMap.DIRS[1] * 2
-	s.facing = 3
+	s.cell = f.stairs + FloorMap.DIRS[2] * 2
+	s.facing = 0
 	s.look()
 	await _wait(0.8)
 	await _shot("11_the_way_out_ahead")
