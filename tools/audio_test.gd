@@ -67,6 +67,12 @@ class FakeMusic:
 	func fight_with(who: String) -> void:
 		foes.append(who)
 
+	func switch_fight(name: String) -> void: # DRUMS asks for a charted tune
+		foes.append(name)
+
+	func battle_clock() -> Dictionary:
+		return {}
+
 	func set_scene(name: String) -> void:
 		scenes.append(name)
 

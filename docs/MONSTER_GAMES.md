@@ -36,7 +36,7 @@ four.
 | gates (WALLS) | Be at the gap of a wall flying in | dodge to a gap | **Replace** (same verb as the attacks CRUSH and VENOM). Its script stays for the dragon's trial only. New: **MAGNET** |
 | stars (STARS) | Walk to falling stars, avoid splashes | catch | Keep |
 | dance (DANCE) | Be on the moving pad when the beat lands | rhythm (position) | **Replace** (rhythm cluster). New: **ICE RINK** |
-| beats (DRUMS) | Press a lane's arrow as its note crosses the line | rhythm (arrow lanes) | **Replace** (rhythm is dropped, below). New: **LINK** |
+| beats (DRUMS) | Press a lane's arrow as its note crosses the line | rhythm (arrow lanes) | **Keep, the one rhythm game**, now charted from the fight's own music (below) |
 | guard (SHIELD) | Turn the shield to the side a bolt comes from | block / face | Keep |
 | fuses (SNUFF) | Run to the bomb whose fuse is shortest | prioritise targets | Keep |
 | bite (THE LINE) | Pull on the real bite, never on a nibble | go / no-go reflex | Keep |
@@ -65,25 +65,30 @@ The replacements:
 | SHUFFLE `shuffle` (sigils) | A 3x3 picture with one gap: slide its tiles back into place | reorder tiles |
 | BALLOON `balloon` (freeze) | Each press pumps the balloon and fills the prize; step off before it pops (where, you never know) | gamble |
 
-## Rhythm: dropped
+## Rhythm: one game, on the fight's own music
 
-The user's rule was: a rhythm game only on real music, with an authored chart that follows it, or none. The music is written
-by `tools/music/build-themes.py` from tables and seeds, so the plan was to take each tune's notes from the script itself
-(`tools/music/export_score.py` writes every onset of a tune) and write the charts from them. Checked against the shipped
-`.ogg` files (`tools/music/check_score.py`: onsets measured by spectral flux, the score slid against them), the exported
-notes do not line up: the best lag differs by part and by tune (from −883 to +868 ms for fight-rock, fight-bandit and
-fight-slime), never within ±20 ms. The files were rendered by an earlier state of the script or with a loop seam moved, and
-rendering them again needs the orchestra's samples (`tools/music/fetch.sh`), which this work did not fetch. So no chart can be
-trusted to be on the music, and rhythm is dropped:
+The music a fight plays is Abdulla's fight themes (`music-set`, on by default: `set-fight.ogg` for a monster, `set-boss.ogg` for
+a champion, `set-final.ogg` for the last), rendered from MIDI with FluidSynth; the MIDI ships beside the renders in
+`tools/music/music-set/`. (The per-place tunes in `assets/audio/music/` are `tools/music/build-themes.py` renders; a fight plays
+them only with `no-music-set`.) Measured on the shipped files (librosa 0.11.0): set-fight 172 BPM (tracked as 86.1), its beat
+grid within 7.7 ms (SD) of a straight line; set-boss the same tempo, 9.8 ms; the MIDI's notes land on onsets measured in the
+audio at a lag of +2 ms, 93 to 100% of the kettle's and the strings' within 20 ms.
 
-- DRUMS (`beats`) is replaced by **LINK** `link` (below), a verb nobody has.
-- ROCK's signature RHYTHM is flagged for replacement: it stays as it is for now (the user asked that each monster keep its
-  signature), and the next pass either replaces it or, once the tunes are rendered again with their scores, puts its stomps on
-  the ROCK fight tune's accents.
+So DRUMS stays, the only rhythm game, and plays to that music:
 
-| New mini-game (replaces) | What you do | Verb |
-| --- | --- | --- |
-| LINK `link` (beats) | Dots in pairs on a small board: draw a thread from each to its twin, threads never crossing | link pairs |
+- Its charts (`data/charts/<track>.json`) are written from the tune's MIDI by its layers, not by beat positions
+  (`tools/music/chart_from_midi.py`): level 1 what a listener claps on (every kettle stroke and the bass line's strongest
+  attacks), 2 adds the theme's main rhythm (its long notes and phrase starts), 3 the whole theme, 4 the counter-line (high
+  strings, the choir), 5 two layers striking together as two lanes. The theme takes the lanes by pitch, so the chart has the
+  tune's shape. Every chart note is within 20 ms of a MIDI note and of an onset measured in the shipped `.ogg`
+  (`tools/charts_test.py`); a note that can't be heard there is left out.
+- A game plays the stretch of the chart coming up in the music when its card is sent, and judges each press by the music
+  player's own clock (`Music.battle_clock`: playback position, time since the last mix, less the output latency), fed every
+  frame by the dodge stage. A fight playing a tune with no chart switches its music to the fight theme for it.
+- ROCK's signature RHYTHM stomps on the same chart's level 1 (level 2 when the foe presses hard) when the music is charted, and
+  keeps its own beat when there is none; it never changes the music.
+
+So five mini-games are replaced, not six.
 
 ## The 75 monster games
 
@@ -302,7 +307,7 @@ the shape of their danger, and no new game is a dodge of lit squares.
 | rearrange under a rule | pileup PILE-UP (BROOD MOTHER) |
 | redirect | hotpotato HOT POTATO (SAPPER) |
 | reorder tiles | shuffle SHUFFLE (new mini) |
-| link pairs | link LINK (new mini) |
+| rhythm on the fight's music | beats DRUMS (mini) |
 | rotate to align | align ALIGN (GOLEM) |
 | route | switchyard SWITCHYARD (BOULDER) |
 | route a beam | mirrors MIRRORS (GAZER) |
@@ -327,4 +332,4 @@ the shape of their danger, and no new game is a dodge of lit squares.
 | two at once | bothheads BOTH HEADS (TWINHEAD) |
 | move a long body | home HOME (SNAKE) |
 | wriggle (alternate) | stuck STUCK (SLIME) |
-| keep off the lit squares | the 26 signature attacks: bullet (splashes), bounce (ricochet), chess (piece reach), shadow (hide from an orbiting light), rhythm (stomps; flagged for replacement, rhythm is dropped), spit (lanes), traps (remembered squares), crossfire (aimed bolts), slither (chaser), rockfall (stones that stay), puddles (lasting goo), queen (queen lines), gaze (turning beam), venom (ring with a gap), roll (rolling lanes), split (scatter), bombs (countdown crosses), twin (two lights), quake (rings), crush (closing walls), brood (hopping chasers), tide (one island), pawns (marching ranks), hypno (mirrored keys), golem (fists where you were), fire (dragon's breath) |
+| keep off the lit squares | the 26 signature attacks: bullet (splashes), bounce (ricochet), chess (piece reach), shadow (hide from an orbiting light), rhythm (stomps, on the fight music's accents), spit (lanes), traps (remembered squares), crossfire (aimed bolts), slither (chaser), rockfall (stones that stay), puddles (lasting goo), queen (queen lines), gaze (turning beam), venom (ring with a gap), roll (rolling lanes), split (scatter), bombs (countdown crosses), twin (two lights), quake (rings), crush (closing walls), brood (hopping chasers), tide (one island), pawns (marching ranks), hypno (mirrored keys), golem (fists where you were), fire (dragon's breath) |

@@ -12,6 +12,7 @@
 extends "res://src/game/stages/stage.gd"
 
 const Attacks = preload("res://src/rules/attacks.gd")
+const Beats = preload("res://src/rules/minigames/beats.gd")
 const Clans = preload("res://src/rules/clans.gd")
 const Combat = preload("res://src/rules/combat.gd")
 const Content = preload("res://src/rules/content.gd")
@@ -83,6 +84,13 @@ func enter(flow, args: Dictionary) -> void:
 	if s.dodge.watching:
 		s.dodge.demo = MiniDemo.make(genre)
 		print("dodge: card of %s up, waiting for a key%s" % [genre, " (a first look: after one whole round of its demo)" if s.dodge.first_look else ""])
+	if genre == "beats":
+		_music_for(flow, s.dodge)
+	elif genre == "rhythm": # ROCK's stomps land on the fight's music when it is charted; it never changes the music
+		var c: Dictionary = flow.music_clock.call()
+		if not c.is_empty() and ResourceLoader.exists("res://data/charts/%s.json" % str(c.track)):
+			s.dodge.music = {"track": str(c.track), "laps": 0, "loop_ms": float(Beats.chart(str(c.track)).loop_ms)}
+			_feed_music(flow, s.dodge, flow.clock)
 	if _mini:
 		print("dodge: mini-game %s at level %d (%.2f before rounding; hands %.2f, prize +%d)%s" % [genre, stakes.level, stakes.raw, s.mini_skill, stakes.prize, ": " + ", ".join(stakes.why) if not stakes.why.is_empty() else ""])
 		flow.event("sound", {"name": "chime"})
@@ -131,6 +139,8 @@ func tick(flow, t: float) -> void:
 	var run = s.dodge
 	if run == null:
 		return
+	if run.genre == "beats" or (run.genre == "rhythm" and not run.music.is_empty()):
+		_feed_music(flow, run, t)
 	if run.watching: # the card's demo plays on the real clock while the card waits
 		if run.demo == null:
 			run.demo = MiniDemo.make(run.genre)
@@ -243,3 +253,30 @@ func _earn(flow, how: String, worth := 1) -> void:
 	flow.event("nerve", {"total": s.nerve, "how": how, "gained": gained})
 	if gained > 0:
 		flow.coach.say("nerve_close" if how == "close" else "nerve")
+
+
+## DRUMS plays to the fight's music (rules/minigames/beats.gd): the tune that is playing if it has a chart, else the fight theme,
+## which the music then switches to from its start.
+func _music_for(flow, run) -> void:
+	var c: Dictionary = flow.music_clock.call()
+	var track: String = str(c.get("track", ""))
+	if track == "" or not ResourceLoader.exists("res://data/charts/%s.json" % track):
+		track = Beats.TRACK
+		if not c.is_empty():
+			flow.event("music_track", {"name": track})
+	run.music = {"track": track, "laps": 0, "loop_ms": float(Beats.chart(track).loop_ms)}
+	print("dodge: drums to %s%s" % [track, "" if not c.is_empty() else " (no music playing: the game's clock stands in)"])
+	_feed_music(flow, run, flow.clock)
+
+
+## Where the music is now, from its player: kept unwrapped across the loop's end, so a note after it is still ahead.
+func _feed_music(flow, run, t: float) -> void:
+	var c: Dictionary = flow.music_clock.call()
+	if c.is_empty() or str(c.get("track", "")) != str(run.music.get("track", "")):
+		return
+	var ms: float = float(c.ms)
+	if run.music.has("raw") and ms < float(run.music.raw) - float(run.music.loop_ms) * 0.5:
+		run.music.laps = int(run.music.laps) + 1
+	run.music.raw = ms
+	run.music.now_ms = ms + int(run.music.laps) * float(run.music.loop_ms)
+	run.music.now_t = t

@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - B1F's fifteen monster games: SLIME's MERGE, STUCK, SLIME TRAIL; GUMDROP's JUGGLE, SWAP THREE, GUMBALLS; BANDIT's RICOCHET, GETAWAY, SHELL GAME; SNAKE's HOME, CHARM, LANTERN HUNT; ROCK's HEAVE, CAIRN, LEVER — each with its own rule, picture, bot and WATCH card, levels 1 to 5.
 - A champion fights its floor's trumps after its floor's signatures and its own attack.
 - `attack=N` (or `attack=<id>`) makes every monster fight its Nth attack every turn: `test-room meet=slime attack=2`; in the test room a monster goes round all four.
+- DRUMS plays to the fight's own music: its charts are written from Abdulla's fight themes' MIDI by the music's layers (kettle and bass, the theme's main rhythm, the whole theme, the counter-line, two layers at once), every note within 20 ms of an onset in the shipped audio (`data/charts/`, `tools/music/chart_from_midi.py`, `tools/charts_test.py`), and a press is judged by the music player's clock.
+- ROCK's RHYTHM stomps on the fight music's accents when the music is charted.
 - `tools/monster_games_test.gd` plays every monster game as `minigames_test` plays the mini-games, checks each WATCH card, and checks the turn rule (`floor=N` for one floor's).
 
 ### Changed

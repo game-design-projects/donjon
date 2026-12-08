@@ -25,6 +25,7 @@ func _run() -> void:
 	if _only.is_empty():
 		_the_games()
 		_the_turns()
+		_on_the_music()
 	var ids := []
 	for id in Stakes.monster_ids():
 		var kind := str(Stakes.game(id).monster)
@@ -131,3 +132,45 @@ func _order(count: int, cornered: int, turns: int) -> Array:
 	for n in turns:
 		out.append(Attacks.index_on(count, n, cornered if n >= cornered or cornered < 0 else -1))
 	return out
+
+
+## DRUMS and ROCK's RHYTHM play to the fight's music (data/charts/, checked against the audio by tools/charts_test.py): RHYTHM's
+## stomps land on the chart's notes, shown well ahead, and DRUMS judges a press by the music's clock, not the game's.
+func _on_the_music() -> void:
+	var chart: Dictionary = Content.table("charts/set-fight")
+	var accents := {}
+	for n in chart.levels["1"]:
+		accents[roundi(float(n[0]))] = true
+	var run = DodgeRun.start("rhythm", 1.0, false, 0, 0.0, {}, 0.72)
+	run.music = {"track": "set-fight", "now_ms": 0.0, "now_t": 0.0}
+	var rng := Rng.new(3)
+	var t := 0.0
+	var stomps := []
+	while not run.is_over(t):
+		run.music.now_ms = t # the music and the game's clock run together here
+		run.music.now_t = t
+		run.update(t, rng)
+		for h in run.hazards:
+			if not h.has("_seen"):
+				h._seen = true
+				stomps.append(h)
+		t += TICK_MS
+	var on := stomps.filter(func(h): return accents.has(roundi(float(h.music_ms))) and absf(float(h.hit) - float(h.music_ms)) <= 1.0)
+	_check(stomps.size() >= 3 and on.size() == stomps.size(), "RHYTHM to the fight theme: every stomp lands on one of its accents (%d of %d)" % [on.size(), stomps.size()])
+	_check(stomps.all(func(h): return float(h.hit) - float(h.warn) >= 300.0), "and shows at least 0.3 s before it does")
+	# DRUMS: the music runs 80 ms ahead of the game's clock; a press when the note sounds counts, one when the game's clock says so
+	var drums = DodgeRun.start("beats", 1.0, false, 0, 0.0, {}, 1.0, {}, "", {"level": 1, "lead": 0.0})
+	drums.music = {"track": "set-fight", "now_ms": 80.0, "now_t": 0.0}
+	drums.update(0.0, Rng.new(4))
+	var first: Dictionary = drums.mem.notes[0]
+	var lane: Vector2i = preload("res://src/rules/minigames/beats.gd").LANES[first.lane]
+	var sounds_at: float = float(first.ms) - 80.0 # game time at which the music reaches the note
+	drums.press(lane.x, lane.y, sounds_at)
+	_check(first.state == 1, "DRUMS: a press when the note sounds (the music's clock) strikes it")
+	var late = DodgeRun.start("beats", 1.0, false, 0, 0.0, {}, 1.0, {}, "", {"level": 1, "lead": 0.0})
+	late.music = {"track": "set-fight", "now_ms": 400.0, "now_t": 0.0}
+	late.update(0.0, Rng.new(4))
+	var n2: Dictionary = late.mem.notes[0]
+	var lane2: Vector2i = preload("res://src/rules/minigames/beats.gd").LANES[n2.lane]
+	late.press(lane2.x, lane2.y, float(n2.ms) - 400.0 + 300.0) # 300 ms after it sounded: outside any window
+	_check(n2.state == 0, "and one 0.3 s after it sounded does not")

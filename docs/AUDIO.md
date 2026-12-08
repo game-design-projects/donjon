@@ -51,6 +51,8 @@ With `music-set` on, which it is by default, a fight plays one of Abdulla's thre
 
 They are byte for byte the renders in `tools/music/music-set/`, which also holds their MIDI. `no-music-set` plays every foe its own tune from the tables above, and the exploring music, the stings and the camp are the same either way. They were rendered offline with FluidSynth on the MuseScore General soundfont (MIT); `assets/CREDITS.txt` has the record and `tools/music/music-set/README.md` how each track was made.
 
+DRUMS, the rhythm mini-game, is charted from these three themes' MIDI and judged by the fight player's clock (`Music.battle_clock`); ROCK's RHYTHM stomps on their accents. See [MONSTER_GAMES.md](MONSTER_GAMES.md).
+
 ### Good news: the stings
 
 `sting-fanfare.ogg` (4.8 s, E♭ major, trumpet and horn into a snare roll, a kettle, a cymbal and the glockenspiel) plays when you go down the stairs, and the exploring music returns a few seconds after it. `sting-victory.ogg` (2.6 s, B♭ major, harp and flute climbing into a held string chord) plays when a fight ends in mercy; a kill ends the fight with its own sound and no sting (#168).

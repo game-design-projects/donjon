@@ -154,6 +154,7 @@ var lanterns: Array = [] # each lantern's starting angle on its orbit (Dodge.lan
 var begun := false
 var level := 1 # what a mini-game asks, 1..5 (rules/stakes.gd); an attack of a monster's own is 1
 var why: Array = [] # why the level is what it is, in the card's words (Stakes.level)
+var music := {} # the fight's music, for a game played to it (minigames/beats.gd): {track, now_ms, now_t}, where the player was (ms into its loop, unwrapped) at game time now_t; fed by the dodge stage, {} with no music
 var prize := 0 # what each star is worth over its usual 1: a clan that likes you plays for more
 var tutorial := false # a first-time player's: slowed (stages/dodge.gd) and nothing in it hurts; it looks the same as any other go
 var lead := 0.0 # how long the card's screen takes to grow into the box once a key sends it (the card's last moment); `t0` is when it has

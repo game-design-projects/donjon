@@ -150,6 +150,7 @@ var repeating := false # the key being handled is one repeating by itself, not o
 var _held_over := false # a key still held from the fight stays dropped until something is pressed afresh
 ## The gameplay scene's short visual transition when the player steps onto a pad.
 var pad_transition: Callable
+var music_clock: Callable = func() -> Dictionary: return {} # where the fight's music is, {track, ms} (audio/music.gd battle_clock), set by the sound; {} without it
 
 
 func _init(game_rng, game_mind) -> void:

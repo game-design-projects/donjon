@@ -10,6 +10,7 @@ const FIELDS := {
 	"step": [], # the party walked one cell
 	"pad": [], # a pad carried the party to its partner somewhere else on the floor
 	"bump": [], # walked into a wall
+	"music_track": ["name"], # a game played to the music (DRUMS) wants a tune it has a chart of: the fight's music becomes that, from its start
 	"encounter": ["boss", "final"], # a fight begins: with a champion (`boss`), and with the last of them, who waits at the Last Door (`final`)
 	"strike": ["damage", "crit"], # your hit landed
 	"miss": [], # your swing missed
