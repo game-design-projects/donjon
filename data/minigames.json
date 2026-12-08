@@ -58,6 +58,7 @@
   {"id": "cairn", "monster": "rock", "tone": "play", "kind": "drop to align"},
   {"id": "lever", "monster": "rock", "tone": "test", "kind": "lever"},
   {"id": "nursery", "monster": "brood", "tone": "play", "kind": "escort"},
-  {"id": "pileup", "monster": "brood", "tone": "test", "kind": "rearrange under a rule"}
+  {"id": "pileup", "monster": "brood", "tone": "test", "kind": "rearrange under a rule"},
+  {"id": "lostone", "monster": "brood", "tone": "play", "kind": "find a way"}
  ]
 }
