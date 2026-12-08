@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-08
+
+### Fixed
+- CI's check job may run 30 minutes: with 91 games its suites take about 14 of the old 15, so the v0.11.0 release timed out before it built anything.
+
 ## [0.11.0] - 2026-12-08
 
 ### Added
@@ -795,7 +800,8 @@ Donjon moves from the browser to Godot. The web version's last changes, made jus
 - `npm test`: tests for the view geometry (`crawler/test/render.test.js`) and music mood switching (`crawler/test/ambient.test.js`).
 
 <!-- No v0.5.3 tag exists yet, so that version has no compare link; add it when the tag is cut. -->
-[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.11.0...main
+[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.11.1...main
+[0.11.1]: https://github.com/game-design-projects/final-project/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/game-design-projects/final-project/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/game-design-projects/final-project/compare/v0.9.7...v0.10.0
 [0.9.7]: https://github.com/game-design-projects/final-project/compare/v0.9.6...v0.9.7
