@@ -56,6 +56,21 @@
   {"id": "lanternhunt", "monster": "snake", "tone": "play", "kind": "search"},
   {"id": "heave", "monster": "rock", "tone": "test", "kind": "push"},
   {"id": "cairn", "monster": "rock", "tone": "play", "kind": "drop to align"},
-  {"id": "lever", "monster": "rock", "tone": "test", "kind": "lever"}
+  {"id": "lever", "monster": "rock", "tone": "test", "kind": "lever"},
+  {"id": "splatart", "monster": "spitter", "tone": "play", "kind": "copy a picture"},
+  {"id": "fill", "monster": "spitter", "tone": "test", "kind": "stop at a level"},
+  {"id": "barricade", "monster": "spitter", "tone": "test", "kind": "defend lanes"},
+  {"id": "pairs", "monster": "pickpocket", "tone": "play", "kind": "pair memory"},
+  {"id": "keyring", "monster": "pickpocket", "tone": "test", "kind": "match a shape"},
+  {"id": "disguise", "monster": "pickpocket", "tone": "play", "kind": "blend in"},
+  {"id": "range", "monster": "lookout", "tone": "test", "kind": "estimate a distance"},
+  {"id": "crossing", "monster": "lookout", "tone": "play", "kind": "cross traffic"},
+  {"id": "watch", "monster": "lookout", "tone": "test", "kind": "notice the change"},
+  {"id": "frog", "monster": "adder", "tone": "play", "kind": "tag a runner"},
+  {"id": "burrows", "monster": "adder", "tone": "test", "kind": "toggle puzzle"},
+  {"id": "ambush", "monster": "adder", "tone": "test", "kind": "anticipate"},
+  {"id": "stepping", "monster": "pebbles", "tone": "play", "kind": "path memory"},
+  {"id": "scales", "monster": "pebbles", "tone": "test", "kind": "balance a sum"},
+  {"id": "mosaic", "monster": "pebbles", "tone": "play", "kind": "complete a pattern"}
  ]
 }

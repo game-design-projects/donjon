@@ -7,11 +7,11 @@
   "snake":      {"species": "snake",  "depth": 1, "title": "SNAKE",        "genre": "shadow", "attacks": ["shadow", "home", "charm", "lanternhunt"],    "hp": 22, "color": "#6bd36b", "note": "Follows you a while, then fights with a lantern."},
   "rock":       {"species": "rock",   "depth": 1, "title": "ROCK",         "genre": "rhythm", "attacks": ["rhythm", "heave", "cairn", "lever"],    "hp": 30, "color": "#a7a39b", "note": "Stays put and stomps on the beat."},
 
-  "spitter":    {"species": "slime",  "depth": 2, "title": "SPITTER",      "genre": "spit",      "hp": 18, "color": "#ffc43d", "note": "Spits globs down the lanes.", "roam": {"kind": "still"}},
-  "pickpocket": {"species": "bandit", "depth": 2, "title": "PICKPOCKET",   "genre": "traps",     "hp": 22, "color": "#c77dff", "note": "Hides traps, and you have to remember where.", "roam": {"kind": "stalk", "sense": 6, "keeps_on": 4}},
-  "lookout":    {"species": "bandit", "depth": 2, "title": "LOOKOUT",      "genre": "crossfire", "hp": 24, "color": "#ff7f6e", "note": "Fires bolts down rows and columns, two at a time.", "roam": {"kind": "still"}},
-  "adder":      {"species": "snake",  "depth": 2, "title": "ADDER",        "genre": "slither",   "hp": 22, "color": "#c6e05f", "note": "Slithers through the box after you.", "roam": {"kind": "stalk", "sense": 6, "keeps_on": 5}},
-  "pebble":     {"species": "rock",   "depth": 2, "title": "PEBBLES",      "genre": "rockfall",  "hp": 26, "color": "#d8c39a", "note": "Drops stones that stay in your way.", "roam": {"kind": "drift", "every": 3}},
+  "spitter":    {"species": "slime",  "depth": 2, "title": "SPITTER",      "genre": "spit", "attacks": ["spit", "splatart", "fill", "barricade"],      "hp": 18, "color": "#ffc43d", "note": "Spits globs down the lanes.", "roam": {"kind": "still"}},
+  "pickpocket": {"species": "bandit", "depth": 2, "title": "PICKPOCKET",   "genre": "traps", "attacks": ["traps", "pairs", "keyring", "disguise"],     "hp": 22, "color": "#c77dff", "note": "Hides traps, and you have to remember where.", "roam": {"kind": "stalk", "sense": 6, "keeps_on": 4}},
+  "lookout":    {"species": "bandit", "depth": 2, "title": "LOOKOUT",      "genre": "crossfire", "attacks": ["crossfire", "range", "crossing", "watch"], "hp": 24, "color": "#ff7f6e", "note": "Fires bolts down rows and columns, two at a time.", "roam": {"kind": "still"}},
+  "adder":      {"species": "snake",  "depth": 2, "title": "ADDER",        "genre": "slither", "attacks": ["slither", "frog", "burrows", "ambush"],   "hp": 22, "color": "#c6e05f", "note": "Slithers through the box after you.", "roam": {"kind": "stalk", "sense": 6, "keeps_on": 5}},
+  "pebble":     {"species": "rock",   "depth": 2, "title": "PEBBLES",      "genre": "rockfall", "attacks": ["rockfall", "stepping", "scales", "mosaic"],  "hp": 26, "color": "#d8c39a", "note": "Drops stones that stay in your way.", "roam": {"kind": "drift", "every": 3}},
 
   "ooze":       {"species": "slime",  "depth": 3, "title": "OOZE",         "genre": "puddles",   "hp": 22, "color": "#b8d94a", "note": "Leaves puddles that stay.", "roam": {"kind": "drift", "every": 3}},
   "duelist":    {"species": "bandit", "depth": 3, "title": "DUELIST",      "genre": "queen",     "hp": 26, "color": "#ff4f8b", "note": "Moves like a queen: rows, columns and diagonals."},

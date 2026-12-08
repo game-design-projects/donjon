@@ -164,6 +164,81 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "mosaic": {
+   "name": "MOSAIC",
+   "plain": "PUT IN THE MISSING PEBBLES TO MAKE THE PATTERN WHOLE",
+   "keys": "LEFT / RIGHT MOVE, UP PLACES"
+  },
+  "scales": {
+   "name": "SCALES",
+   "plain": "ADD PEBBLES UNTIL THE PAN HANGS LEVEL",
+   "keys": "LEFT SMALL, RIGHT BIG, UP UNDO"
+  },
+  "stepping": {
+   "name": "STEPPING STONES",
+   "plain": "SEE WHICH STONES HOLD, THEN CROSS ON THEM",
+   "keys": "ARROWS STEP"
+  },
+  "ambush": {
+   "name": "AMBUSH",
+   "plain": "STRIKE THE MOMENT THE MOUSE REACHES YOU",
+   "keys": "LEFT / RIGHT STRIKE"
+  },
+  "burrows": {
+   "name": "BURROWS",
+   "plain": "A STAMP FLIPS A BURROW AND ITS NEIGHBOURS. SHUT THEM ALL",
+   "keys": "ARROWS STEP"
+  },
+  "frog": {
+   "name": "FROG",
+   "plain": "CATCH THE FROG. IT HOPS AWAY FROM YOU",
+   "keys": "ARROWS MOVE"
+  },
+  "watch": {
+   "name": "WATCH",
+   "plain": "ONE FIGURE IS NEW EACH TIME. POINT AT IT",
+   "keys": "LEFT / RIGHT POINT, UP PICKS"
+  },
+  "crossing": {
+   "name": "CROSSING",
+   "plain": "CROSS THE YARD BETWEEN THE BOLTS",
+   "keys": "ARROWS STEP"
+  },
+  "range": {
+   "name": "RANGE",
+   "plain": "SET THE MARKER TO THE TARGET BEFORE THE BOLT FLIES",
+   "keys": "UP/DOWN SET, LEFT/RIGHT FIRE"
+  },
+  "disguise": {
+   "name": "DISGUISE",
+   "plain": "MATCH YOUR HAT TO THE CROWD BEFORE THE EYE REACHES YOU",
+   "keys": "UP/DOWN HAT, LEFT/RIGHT MOVE"
+  },
+  "keyring": {
+   "name": "KEYRING",
+   "plain": "PICK THE KEY WHOSE TEETH FIT THE LOCK",
+   "keys": "LEFT / RIGHT POINT, UP PICKS"
+  },
+  "pairs": {
+   "name": "PAIRS",
+   "plain": "STEP ON TWO THINGS TO TURN THEM OVER. FIND THE PAIRS",
+   "keys": "ARROWS STEP"
+  },
+  "barricade": {
+   "name": "BARRICADE",
+   "plain": "PUSH CRATES INTO THE LANES BEFORE THE GLOBS COME",
+   "keys": "ARROWS WALK AND PUSH"
+  },
+  "fill": {
+   "name": "FILL",
+   "plain": "HOLD THE JAR UNDER THE SPIT. PULL AWAY AT THE LINE",
+   "keys": "LEFT / RIGHT MOVE"
+  },
+  "splatart": {
+   "name": "SPLAT ART",
+   "plain": "SPIT ON THE SQUARES TO COPY THE PICTURE",
+   "keys": "ARROWS MOVE, UP SPITS"
+  },
   "lever": {
    "name": "LEVER",
    "plain": "SET THE STONE SO THE BAR TIPS THE BOULDER ONTO THE LEDGE",

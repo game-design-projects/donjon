@@ -39,6 +39,21 @@ const BOTS := {
 	"heave": preload("res://src/rules/mini_bots/heave.gd"),
 	"cairn": preload("res://src/rules/mini_bots/cairn.gd"),
 	"lever": preload("res://src/rules/mini_bots/lever.gd"),
+	"splatart": preload("res://src/rules/mini_bots/splatart.gd"),
+	"fill": preload("res://src/rules/mini_bots/fill.gd"),
+	"barricade": preload("res://src/rules/mini_bots/barricade.gd"),
+	"pairs": preload("res://src/rules/mini_bots/pairs.gd"),
+	"keyring": preload("res://src/rules/mini_bots/keyring.gd"),
+	"disguise": preload("res://src/rules/mini_bots/disguise.gd"),
+	"range": preload("res://src/rules/mini_bots/range.gd"),
+	"crossing": preload("res://src/rules/mini_bots/crossing.gd"),
+	"watch": preload("res://src/rules/mini_bots/watch.gd"),
+	"frog": preload("res://src/rules/mini_bots/frog.gd"),
+	"burrows": preload("res://src/rules/mini_bots/burrows.gd"),
+	"ambush": preload("res://src/rules/mini_bots/ambush.gd"),
+	"stepping": preload("res://src/rules/mini_bots/stepping.gd"),
+	"scales": preload("res://src/rules/mini_bots/scales.gd"),
+	"mosaic": preload("res://src/rules/mini_bots/mosaic.gd"),
 }
 
 

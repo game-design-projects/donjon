@@ -58,6 +58,21 @@ const VIEWS := {
 	"heave": preload("res://src/view/minis/heave.gd"),
 	"cairn": preload("res://src/view/minis/cairn.gd"),
 	"lever": preload("res://src/view/minis/lever.gd"),
+	"splatart": preload("res://src/view/minis/splatart.gd"),
+	"fill": preload("res://src/view/minis/fill.gd"),
+	"barricade": preload("res://src/view/minis/barricade.gd"),
+	"pairs": preload("res://src/view/minis/pairs.gd"),
+	"keyring": preload("res://src/view/minis/keyring.gd"),
+	"disguise": preload("res://src/view/minis/disguise.gd"),
+	"range": preload("res://src/view/minis/range.gd"),
+	"crossing": preload("res://src/view/minis/crossing.gd"),
+	"watch": preload("res://src/view/minis/watch.gd"),
+	"frog": preload("res://src/view/minis/frog.gd"),
+	"burrows": preload("res://src/view/minis/burrows.gd"),
+	"ambush": preload("res://src/view/minis/ambush.gd"),
+	"stepping": preload("res://src/view/minis/stepping.gd"),
+	"scales": preload("res://src/view/minis/scales.gd"),
+	"mosaic": preload("res://src/view/minis/mosaic.gd"),
 }
 
 
