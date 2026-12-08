@@ -76,7 +76,7 @@ static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 		mem.lands = INF
 		if mem.hit:
 			mem.hit_at = t
-			run.win(events, 1, "good")
+			run.win(events, 3, "good")
 			_hang(run)
 		else:
 			mem.missed_at = t

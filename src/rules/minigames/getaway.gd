@@ -174,7 +174,7 @@ static func key(run, d: Vector2i, t: float) -> bool:
 	if to == mem.door:
 		mem.away_at = t
 		mem.pending_lay = true
-		run.win(null, 1, "good")
+		run.win(null, 2, "good")
 		return true
 	if mem.steps % EVERY == 0:
 		_guards_step(run, t)

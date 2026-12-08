@@ -120,7 +120,7 @@ static func key(run, d: Vector2i, t: float) -> bool:
 	if mem.stones.all(func(s): return mem.marks.has(s)):
 		mem.done_at = t
 		mem.pending = true
-		run.win(null, 1, "good")
+		run.win(null, 2, "good")
 	elif _stuck(run, mem.stones, mem.marks):
 		mem.cracked_at = t
 		mem.cracked = mem.stones[i] if i >= 0 else Vector2i(-1, -1)

@@ -113,7 +113,7 @@ static func key(run, d: Vector2i, t: float) -> bool:
 	if is_home(mem.body, mem.burrow):
 		mem.home_at = t
 		mem.pending = true
-		run.win(null, 1, "good")
+		run.win(null, 2, "good")
 	return true
 
 

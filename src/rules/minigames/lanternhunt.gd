@@ -61,7 +61,7 @@ static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	if mem.eggs.has(run.soul):
 		mem.eggs.erase(run.soul)
 		mem.took.append([run.soul, t])
-		run.win(events, 1, "good")
+		run.win(events, 3, "good")
 		if mem.eggs.is_empty():
 			_clutch(run, 2) # all found: another clutch, further off in the dark
 	if t >= run.end_t - 32.0 and not mem.charged and run.wins < run.needs:

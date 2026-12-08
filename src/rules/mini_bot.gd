@@ -38,6 +38,7 @@ const BOTS := {
 	"lanternhunt": preload("res://src/rules/mini_bots/lanternhunt.gd"),
 	"heave": preload("res://src/rules/mini_bots/heave.gd"),
 	"cairn": preload("res://src/rules/mini_bots/cairn.gd"),
+	"lever": preload("res://src/rules/mini_bots/lever.gd"),
 }
 
 
