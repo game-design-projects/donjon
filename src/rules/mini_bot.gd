@@ -26,6 +26,7 @@ const BOTS := {
 	"volley": preload("res://src/rules/mini_bots/volley.gd"),
 	"stuck": preload("res://src/rules/mini_bots/stuck.gd"),
 	"merge": preload("res://src/rules/mini_bots/merge.gd"),
+	"trail": preload("res://src/rules/mini_bots/trail.gd"),
 }
 
 
