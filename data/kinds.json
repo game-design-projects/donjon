@@ -20,7 +20,7 @@
   "boulder":    {"species": "rock",   "depth": 3, "title": "BOULDER",      "genre": "roll",      "hp": 32, "color": "#9a9aaa", "note": "Rolls down the rows.", "roam": {"kind": "patrol"}},
 
   "splitter":   {"species": "slime",  "depth": 4, "title": "SPLITTER",     "genre": "split", "attacks": ["split", "splitshot", "roundup", "moreless"],     "hp": 22, "color": "#ff6a3d", "note": "Lands big, then splits four ways."},
-  "sapper":     {"species": "bandit", "depth": 4, "title": "SAPPER",       "genre": "bombs", "attacks": ["bombs", "defuse", "hotpotato"],     "hp": 26, "color": "#ffa94d", "note": "Leaves bombs that tick down.", "roam": {"kind": "still"}},
+  "sapper":     {"species": "bandit", "depth": 4, "title": "SAPPER",       "genre": "bombs", "attacks": ["bombs", "defuse", "hotpotato", "minesweep"],     "hp": 26, "color": "#ffa94d", "note": "Leaves bombs that tick down.", "roam": {"kind": "still"}},
   "twinhead":   {"species": "snake",  "depth": 4, "title": "TWINHEAD",     "genre": "twin",      "hp": 26, "color": "#8be0e8", "note": "Two heads, two lanterns."},
   "quake":      {"species": "rock",   "depth": 4, "title": "QUAKESTONE",   "genre": "quake",     "hp": 32, "color": "#d08a5a", "note": "Stomps, and the floor rings out from where it lands."},
   "crusher":    {"species": "rock",   "depth": 4, "title": "CRUSHER",      "genre": "crush",     "hp": 34, "color": "#9fb7d9", "note": "Closes the walls in on you.", "roam": {"kind": "still"}},

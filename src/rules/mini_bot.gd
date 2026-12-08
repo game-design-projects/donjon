@@ -44,6 +44,7 @@ const BOTS := {
 	"moreless": preload("res://src/rules/mini_bots/moreless.gd"),
 	"defuse": preload("res://src/rules/mini_bots/defuse.gd"),
 	"hotpotato": preload("res://src/rules/mini_bots/hotpotato.gd"),
+	"minesweep": preload("res://src/rules/mini_bots/minesweep.gd"),
 }
 
 

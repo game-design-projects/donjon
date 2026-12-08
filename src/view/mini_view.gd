@@ -63,6 +63,7 @@ const VIEWS := {
 	"moreless": preload("res://src/view/minis/moreless.gd"),
 	"defuse": preload("res://src/view/minis/defuse.gd"),
 	"hotpotato": preload("res://src/view/minis/hotpotato.gd"),
+	"minesweep": preload("res://src/view/minis/minesweep.gd"),
 }
 
 
