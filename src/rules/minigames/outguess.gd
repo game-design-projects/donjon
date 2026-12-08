@@ -81,7 +81,7 @@ static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	if int(mem.guard) == side_of(run, k):
 		mem.result = "block"
 		mem.result_at = t
-		run.win(events, 2, "good")
+		run.win(events, 3, "good")
 	else:
 		mem.result = "bitten"
 		mem.result_at = t

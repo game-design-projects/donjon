@@ -128,7 +128,7 @@ static func key(run, d: Vector2i, t: float) -> bool:
 	mem.phase = "after"
 	mem.next = t + FLY_MS + REST_MS
 	if mem.good:
-		run.win(null, 2, "good")
+		run.win(null, 3, "good")
 	else:
 		mem.boom_at = t + FLY_MS
 		mem.owed = true

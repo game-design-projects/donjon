@@ -67,7 +67,7 @@ static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 		mem.result_size = mem.sizes[k]
 		if int(mem.stance) == int(mem.sizes[k]):
 			mem.result = "good"
-			run.win(events, 2, "good")
+			run.win(events, 3, "good")
 		else:
 			mem.result = "hit"
 			mem.misses = int(mem.misses) + 1

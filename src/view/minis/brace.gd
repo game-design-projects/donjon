@@ -31,6 +31,11 @@ static func draw(o, run, accent: Color) -> void:
 		var x: float = b.position.x + b.size.x * i / 28.0
 		pts.append(Vector2(x, y + sin(now * 0.05 + i * 1.7) * shake * cell * 0.6 + jitter * 0.3))
 	o.draw_polyline(pts, Palette.DIM if shake < 0.2 else accent, 2.5)
+	for i in 15: # the cavern's ceiling, its teeth shaking loose with the tremor
+		var tx: float = b.position.x + b.size.x * (i + 0.5) / 15.0
+		var tl: float = cell * (0.22 + 0.12 * float((i * 7) % 3)) * (1.0 + shake * 1.2)
+		var sway: float = sin(now * 0.07 + i) * shake * cell * 0.4
+		o.draw_colored_polygon(PackedVector2Array([Vector2(tx - cell * 0.2, b.position.y), Vector2(tx + cell * 0.2, b.position.y), Vector2(tx + sway, b.position.y + tl)]), MiniView.ROCK)
 	var you := Vector2(MiniView.at(o, 3, 0).x, y + jitter * 0.3)
 	var crouch: bool = int(mem.stance) == 1
 	if crouch:

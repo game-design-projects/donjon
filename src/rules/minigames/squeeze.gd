@@ -69,7 +69,7 @@ static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 		mem.result_shape = w.shape
 		if int(mem.shape) == int(w.shape):
 			mem.result = "through"
-			run.win(events, 2, "good")
+			run.win(events, 3, "good")
 		else:
 			mem.result = "crushed"
 			mem.misses = int(mem.misses) + 1

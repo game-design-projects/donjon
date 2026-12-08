@@ -123,7 +123,7 @@ static func key(run, d: Vector2i, t: float) -> bool:
 		mem.good = int(mem.pick) == int(mem.answer)
 		mem.phase = "reveal"
 		if mem.good:
-			run.win(null, 2, "good")
+			run.win(null, 3, "good")
 		else:
 			mem.owed = true
 	return true
