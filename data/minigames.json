@@ -64,6 +64,7 @@
   {"id": "footwork", "monster": "duelist", "tone": "test", "kind": "keep spacing"},
   {"id": "grandtour", "monster": "duelist", "tone": "play", "kind": "plan a route"},
   {"id": "mirrors", "monster": "gazer", "tone": "play", "kind": "route a beam"},
-  {"id": "shadowplay", "monster": "gazer", "tone": "play", "kind": "cast a shadow"}
+  {"id": "shadowplay", "monster": "gazer", "tone": "play", "kind": "cast a shadow"},
+  {"id": "focus", "monster": "gazer", "tone": "test", "kind": "tune by feedback"}
  ]
 }

@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "focus": {
+   "name": "FOCUS",
+   "plain": "TURN THE LENS UNTIL THE EYE IS SHARP",
+   "keys": "LEFT / RIGHT TURN THE LENS"
+  },
   "shadowplay": {
    "name": "SHADOW PLAY",
    "plain": "MOVE THE LAMP SO THE SLEEPER IS IN THE SHADOW",

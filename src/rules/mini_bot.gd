@@ -47,6 +47,7 @@ const BOTS := {
 	"grandtour": preload("res://src/rules/mini_bots/grandtour.gd"),
 	"mirrors": preload("res://src/rules/mini_bots/mirrors.gd"),
 	"shadowplay": preload("res://src/rules/mini_bots/shadowplay.gd"),
+	"focus": preload("res://src/rules/mini_bots/focus.gd"),
 }
 
 
