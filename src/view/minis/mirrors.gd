@@ -20,7 +20,6 @@ static func draw(o, run, accent: Color) -> void:
 	for c in tr.cells:
 		pts.append(MiniView.at(o, c.x, c.y))
 	if tr.cells.size() > 0 and not tr.lit:
-		var last: Vector2i = tr.cells.back()
 		var prev: Vector2 = pts[pts.size() - 2]
 		var cur: Vector2 = pts[pts.size() - 1]
 		pts.append(cur + (cur - prev).normalized() * cell * 0.5) # it runs out of the box
@@ -34,9 +33,8 @@ static func draw(o, run, accent: Color) -> void:
 	for c in mem.mirrors:
 		var at: Vector2 = MiniView.at(o, c.x, c.y)
 		var r: float = cell * 0.38
-		var a: Vector2 = Vector2(-r, r) if mem.mirrors[c] else Vector2(-r, -r)
+		var a: Vector2 = Vector2(-r, r) if mem.mirrors[c] else Vector2(-r, -r) # a slash runs from bottom left, a back-slash from top left
 		var turn: float = MiniView.since(o, mem.turned_at, 200.0) if c == mem.turned else 1.0
-		var pivot := Vector2.ZERO
 		var from_a: Vector2 = Vector2(-r, -r) if mem.mirrors[c] else Vector2(-r, r) # where the bar was a moment ago
 		var p0: Vector2 = from_a.lerp(a, turn)
 		o.draw_line(at + p0, at - p0, Palette.INK, 4.0)

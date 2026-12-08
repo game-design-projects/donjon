@@ -72,7 +72,7 @@ static func _lay(run, t: float) -> void:
 				break
 			total += d
 			at = order[k]
-		if not ok or total * STEP_MS > 0.6 * round_ms(run):
+		if not ok or total * STEP_MS > 0.6 * BUBBLES[run.level - 1] * EACH_MS[run.level - 1]:
 			continue
 		mem.bubbles = bubbles
 		mem.order = order

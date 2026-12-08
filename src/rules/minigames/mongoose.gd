@@ -86,7 +86,6 @@ static func _rocks(run) -> void:
 		if to < 0 or to * STEP_MS > 0.55 * TRACK_MS[run.level - 1]:
 			continue
 		# the way from the nearest shield square to the head
-		var key := MiniGrid.first_key(run.soul, cells, walls)
 		var at: Vector2i = run.soul
 		var seen := {at: true}
 		var queue := [at]
@@ -109,9 +108,6 @@ static func _rocks(run) -> void:
 		if back < 0 or back * STEP_MS > 0.6 * STUN_MS[run.level - 1]:
 			continue
 		mem.rocks = rocks
-		run.blocked = {}
-		for r in rocks:
-			run.blocked[MiniGrid.idx(r)] = true
 		return
 	push_error("mongoose: no layout found")
 

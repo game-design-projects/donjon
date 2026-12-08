@@ -72,9 +72,6 @@ static func _lay(run, t: float) -> void:
 		mem.fell = 0
 		mem.set_x = -1
 		run.soul = from
-		run.blocked = {}
-		for x in 7:
-			run.blocked[MiniGrid.idx(Vector2i(x, row))] = true # the track: walked beside, not on
 		return
 	push_error("chain: no board found")
 

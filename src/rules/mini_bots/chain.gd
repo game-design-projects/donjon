@@ -32,11 +32,13 @@ static func slip(run, _t: float) -> String:
 
 
 ## The key toward setting a stone at column `x` of the track: walk to the square beside it (on your side), then push.
-static func _set_at(run, x: int) -> String:
+static func _set_at(run, col: int) -> String:
 	var row: int = run.mem.row
 	var side: int = row - 1 if run.soul.y < row else row + 1
-	var stand := Vector2i(x, side)
+	var stand := Vector2i(col, side)
 	if run.soul == stand:
 		return "down" if side < row else "up"
-	var walls := MiniGrid.walls_of(run)
+	var walls := {}
+	for c in 7:
+		walls[Vector2i(c, row)] = true # the track: walked beside, not on
 	return MiniGrid.first_key(run.soul, {stand: true}, walls)

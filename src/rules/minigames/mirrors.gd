@@ -53,6 +53,11 @@ static func trace(mirrors: Dictionary, eye: int, crystal: Vector2i) -> Dictionar
 	return {"cells": cells, "lit": lit}
 
 
+## The squares you cannot walk on: the eye's and the crystal's.
+static func fixed(mem: Dictionary) -> Dictionary:
+	return {mem.crystal: true, Vector2i(0, int(mem.eye)): true}
+
+
 static func round_ms(run) -> float:
 	return ROUND_MS[run.level - 1] / run.tempo()
 
@@ -131,10 +136,9 @@ static func _lay(run, t: float) -> void:
 		mem.mirrors = mirrors
 		mem.eye = eye
 		mem.crystal = crystal
-		run.blocked = {MiniGrid.idx(crystal): true, MiniGrid.idx(Vector2i(0, eye)): true}
 		run.soul = from
 		var plan: Array = solve(run)
-		if plan.is_empty() or plan.size() * STEP_MS > 0.5 * round_ms(run):
+		if plan.is_empty() or plan.size() * STEP_MS > 0.5 * ROUND_MS[run.level - 1]:
 			continue
 		mem.phase = "play"
 		mem.from = t
@@ -154,7 +158,7 @@ static func solve(run) -> Array:
 	var id := "%d|%d|%d|%d" % [mem.id, hash(str(cells)), MiniGrid.idx(run.soul), bits0]
 	if _memo.has(id):
 		return _memo[id]
-	var walls := MiniGrid.walls_of(run)
+	var walls := fixed(mem)
 	var start := [run.soul, bits0, []]
 	var seen := {"%s|%d" % [run.soul, bits0]: true}
 	var queue := [start]
@@ -207,7 +211,7 @@ static func key(run, d: Vector2i, t: float) -> bool:
 	if mem.get("phase", "") != "play":
 		return true
 	var to: Vector2i = run.soul + d
-	if not MiniGrid.open(to, MiniGrid.walls_of(run)):
+	if not MiniGrid.open(to, fixed(mem)):
 		run.tell({"type": "sound", "name": "bump"})
 		return true
 	run.soul = to

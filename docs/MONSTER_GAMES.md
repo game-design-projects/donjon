@@ -159,22 +159,22 @@ added numbers); GUMBALLS, SWAP THREE and DISGUISE tell things apart by shape, no
 | Kind (note) | Game | What you do | Verb | Why it fits |
 | --- | --- | --- | --- | --- |
 | OOZE (Leaves puddles that stay.) | DAM `dam` | The ooze spreads; you leave walls where you walk. Wall it in | contain | Leaves puddles that stay |
-|  | SPONGE `sponge` | Soak up puddles, wring out at the drain; a full sponge is slow | manage a load | Puddles to clean |
+|  | SPONGE `sponge` | Soak up puddles, wring out at the drain; a full sponge is slow, and too many puddles at once floods the floor (changed: the flood is the cost) | manage a load | Puddles to clean |
 |  | SMALLEST FIRST `smallest` | Pop the bubbles from smallest to biggest | rank by size | Ooze bubbles |
 | | ★ trump: **SMALLEST FIRST** | | | |
 | DUELIST (Moves like a queen: rows, columns and diagonals.) | SAFE SQUARE `safesquare` | Queens on the board: stand where none of them reaches | spatial reasoning | Moves like a queen |
 |  | FOOTWORK `footwork` | Stay at blade's length as she steps in and out | keep spacing | A fencer |
-|  | GRAND TOUR `grandtour` | Move as a queen (a slide in any of eight ways): touch every flag in the fewest moves | plan a route | Moves like a queen |
+|  | GRAND TOUR `grandtour` | Move as a queen (an arrow slides you as far as the box goes, two arrows together slide a diagonal): touch every flag in the fewest moves (changed: the eight ways on four arrows) | plan a route | Moves like a queen |
 | | ★ trump: **GRAND TOUR** | | | |
 | GAZER (Its gaze sweeps the box like a lighthouse.) | MIRRORS `mirrors` | Turn the mirrors so its gaze lands on the crystal | route a beam | Its gaze is a beam |
 |  | SHADOW PLAY `shadowplay` | Move the lamp so the pillar's shadow falls on the sleeping one (changed: was PRISM) | cast a shadow | Light, and what it can't reach |
 |  | FOCUS `focus` | Turn the lens until the eye is sharp; it says nearer or farther only by its blur | tune by feedback | An eye focusing |
 | | ★ trump: **FOCUS** | | | |
 | COBRA (Spits a ring of venom round you.) | ANTIDOTE `antidote` | Gather the herbs in the order the recipe shows | gather in order | Venom needs a cure |
-|  | TUG `tug` | Pull only when the rope goes slack; pull against it and you're dragged | pull on slack | A coiling body |
+|  | TUG `tug` | Pull only when the rope goes slack (it straightens a moment before it tightens); pull against it and you're dragged (changed: any arrow pulls) | pull on slack | A coiling body |
 |  | MONGOOSE `mongoose` | Make it strike where a rock is, then bite while it's stunned | bait | Mongoose and cobra |
 | | ★ trump: **MONGOOSE** | | | |
-| BOULDER (Rolls down the rows.) | CHAIN `chain` | Set the stones so one roll knocks them all down | set a chain reaction | Rolls down the rows |
+| BOULDER (Rolls down the rows.) | CHAIN `chain` | Set the stones so one roll knocks them all down: spare stones, one for each gap in the track, and a fallen stone knocks the next (changed: you set stones, you don't push them) | set a chain reaction | Rolls down the rows |
 |  | BRAKE `brake` | It rolls faster downhill: each tap brakes. Stop it on the flag | control momentum | A rolling boulder |
 |  | SWITCHYARD `switchyard` | Throw the switches so each boulder rolls into its own hole | route | Rolls along tracks |
 | | ★ trump: **SWITCHYARD** | | | |

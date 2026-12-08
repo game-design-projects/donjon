@@ -74,7 +74,7 @@ static func _lay(run, t: float) -> void:
 			continue
 		var from: Vector2i = starts[mem.rng.int_range(0, starts.size() - 1)]
 		var d: int = MiniGrid.steps(from, safe, walls)
-		if d < 1 or d * STEP_MS > 0.55 * decide_ms(run):
+		if d < 1 or d * STEP_MS > 0.55 * DECIDE_MS:
 			continue
 		mem.queens = queens
 		mem.reach = reach
@@ -83,9 +83,6 @@ static func _lay(run, t: float) -> void:
 		mem.from = t
 		mem.moved_at = t
 		run.soul = from
-		run.blocked = {}
-		for q in queens:
-			run.blocked[MiniGrid.idx(q)] = true
 		return
 	push_error("safesquare: no fair board found")
 

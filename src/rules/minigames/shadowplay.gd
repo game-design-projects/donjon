@@ -88,7 +88,7 @@ static func _lay(run, t: float) -> void:
 		for p in pillars:
 			walls[p] = true
 		var d: int = MiniGrid.steps(from, good, walls)
-		if d < 1 or d * STEP_MS > 0.5 * wake_ms(run) * (1.0 - START_WAKE):
+		if d < 1 or d * STEP_MS > 0.5 * WAKE_MS[run.level - 1] * (1.0 - START_WAKE):
 			continue
 		mem.sleeper = s
 		mem.pillars = pillars

@@ -44,7 +44,7 @@ static func _lay(run, t: float) -> void:
 	var options := []
 	for to in n:
 		var d: int = absi(to - int(mem.p))
-		if d >= NEAR and d <= FAR[run.level - 1] and (d + 2) * STEP_MS <= 0.55 * time_ms(run):
+		if d >= NEAR and d <= FAR[run.level - 1] and (d + 2) * STEP_MS <= 0.55 * TIME_MS[run.level - 1]:
 			options.append(to)
 	if options.is_empty():
 		options.append(0 if int(mem.p) > n / 2 else n - 1)
