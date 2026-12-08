@@ -63,6 +63,9 @@ jobs:
               # The kinds of monster and their attacks: five to a floor, a champion in all of them, and every attack played whole — it
               # makes hazards, keeps to the box, warns your square in time, never walls you in, and is the same attack twice on one seed.
               tools/check.sh res://tools/kinds_test.gd
+              # Every kind's four attacks played by a sharp, a late, a novice and an idle player: the rule bots live, the idle one
+              # gets hurt but not killed, the same seed gives the same fight, and deeper floors hurt more.
+              tools/check.sh res://tools/attacks_test.gd -- nosave nosound
               # The talk with Jev against a stand-in transport: a proxy with no key is not retried, mercy and pressure are one request.
               tools/check.sh res://tools/network_test.gd
           - name: play-skill-combat

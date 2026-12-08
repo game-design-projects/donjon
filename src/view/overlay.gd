@@ -690,14 +690,23 @@ func _hazard(h: Dictionary, col: Color) -> void:
 		return
 	if h.has("glyph") and not live:
 		_rays(h, col)
+	var demo: bool = h.get("demo", false) # an attack's first, harmless wave: drawn faint, an outline where it lands
 	for k in h.cells:
 		var cell := _cell_rect(k)
-		if live:
+		if live and demo:
+			draw_rect(cell.grow(-1), Color(col, 0.28))
+			draw_rect(cell.grow(-2.5), Color(col, 0.9), false, 1.0)
+		elif live:
 			draw_rect(cell.grow(-1), Color(col, 0.85))
+		elif h.get("line", false): # a wire or a sightline: a thin bar through the square, along `dir`
+			var c := cell.get_center()
+			var along: Vector2 = Vector2(h.get("dir", Vector2i.RIGHT)).abs()
+			var half := Vector2(along.x * cell.size.x * 0.5, along.y * cell.size.y * 0.5) + Vector2(along.y, along.x) * 1.5
+			draw_rect(Rect2(c - half, half * 2.0), Color(col, 0.35 + 0.25 * absf(sin(clock_ms / 140.0))))
 		else:
-			draw_rect(cell.grow(-1), Color(col, warning_fill(h)))
-			draw_rect(cell.grow(-3.5), Color(col, 0.5 + 0.5 * absf(sin(clock_ms / 90.0))), false, 1.0)
-			if last_moment(h):
+			draw_rect(cell.grow(-1), Color(col, warning_fill(h) * (0.5 if demo else 1.0)))
+			draw_rect(cell.grow(-3.5), Color(col, (0.5 + 0.5 * absf(sin(clock_ms / 90.0))) * (0.6 if demo else 1.0)), false, 1.0)
+			if last_moment(h) and not demo:
 				draw_rect(cell.grow(-2.0), Palette.INK, false, 1.5) # stepping off it now is a close call
 	if h.has("glyph"):
 		var at := _cell_rect(h.at).get_center()
@@ -758,6 +767,57 @@ func _mark(h: Dictionary, live: bool) -> void:
 			draw_rect(r, ink, false, 1.5)
 			for i in 3:
 				draw_line(r.position + Vector2(4.5 + i * 4.5, 0), r.position + Vector2(4.5 + i * 4.5, 5), ink, 1.0)
+		"num": # a number in a disc: which goes first (h.num)
+			draw_circle(at, 8.0, Color.BLACK)
+			draw_arc(at, 7.5, 0.0, TAU, 20, ink, 1.5)
+			_text(_title, str(h.get("num", "")), at + Vector2(-10, 4), 8, ink, HORIZONTAL_ALIGNMENT_CENTER, 20.0)
+		"mound": # earth heaped over something moving underneath
+			var pts := PackedVector2Array([at + Vector2(-10, 5), at + Vector2(-6, -2), at + Vector2(0, -6), at + Vector2(6, -2), at + Vector2(10, 5)])
+			draw_colored_polygon(pts, Color.BLACK)
+			draw_polyline(pts, ink, 1.5)
+			draw_line(at + Vector2(-4, 1), at + Vector2(-1, -1), ink, 1.0)
+			draw_line(at + Vector2(3, 2), at + Vector2(5, 0), ink, 1.0)
+		"flame": # a lantern's flame, set down inside the box
+			var pts := PackedVector2Array([at + Vector2(0, -10), at + Vector2(5, -1), at + Vector2(4, 5), at + Vector2(0, 8), at + Vector2(-4, 5), at + Vector2(-5, -1)])
+			draw_colored_polygon(pts, Color.BLACK)
+			pts.append(pts[0])
+			draw_polyline(pts, LANTERN, 1.5)
+			draw_circle(at + Vector2(0, 3), 2.2, LANTERN)
+		"crosshair":
+			draw_arc(at, 8.0, 0.0, TAU, 20, Color.BLACK, 3.5)
+			draw_arc(at, 8.0, 0.0, TAU, 20, ink, 1.5)
+			for d in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+				draw_line(at + d * 4.0, at + d * 11.0, ink, 1.5)
+		"cup":
+			var pts := PackedVector2Array([at + Vector2(-8, 8), at + Vector2(8, 8), at + Vector2(5, -8), at + Vector2(-5, -8)])
+			draw_colored_polygon(pts, Color.BLACK)
+			pts.append(pts[0])
+			draw_polyline(pts, ink, 1.5)
+		"egg":
+			var pts := PackedVector2Array()
+			for i in 16:
+				var a := TAU * i / 16.0
+				pts.append(at + Vector2(cos(a) * 6.5, sin(a) * (9.0 if sin(a) < 0.0 else 7.0)))
+			draw_colored_polygon(pts, Color.BLACK)
+			pts.append(pts[0])
+			draw_polyline(pts, ink, 1.5)
+		"hand": # an open hand reaching
+			var r := Rect2(at - Vector2(6, 2), Vector2(12, 10))
+			draw_rect(r, Color.BLACK)
+			draw_rect(r, ink, false, 1.5)
+			for i in 3:
+				draw_line(at + Vector2(-4 + i * 4, -2), at + Vector2(-4 + i * 4, -9), ink, 2.0)
+		"drop":
+			var pts := PackedVector2Array([at + Vector2(0, -10), at + Vector2(6, 2), at + Vector2(3, 7), at + Vector2(-3, 7), at + Vector2(-6, 2)])
+			draw_colored_polygon(pts, Color.BLACK)
+			pts.append(pts[0])
+			draw_polyline(pts, ink, 1.5)
+		"gear":
+			draw_circle(at, 6.0, Color.BLACK)
+			draw_arc(at, 6.0, 0.0, TAU, 16, ink, 1.5)
+			for i in 8:
+				var a := TAU * i / 8.0 + clock_ms / 400.0
+				draw_line(at + Vector2(cos(a), sin(a)) * 6.0, at + Vector2(cos(a), sin(a)) * 10.0, ink, 2.0)
 		_:
 			push_error("overlay: no mark called '%s'" % h.mark)
 

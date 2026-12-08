@@ -1,0 +1,223 @@
+## A monster's four attacks (data/kinds.json `attacks`, rules/attacks.gd, docs/ATTACKS.md): which one it fights with on a turn,
+## and every one played whole, on its kind's floor at that floor's pace, by someone who knows how it works (tools/dodge_bot.gd),
+## by the same hands SLOW_MS late, and by nobody at all.
+##   the turns    the first three in order, the trump the first turn at half health (not for a friend; an elite's fourth turn),
+##                round the rest after; the test room round all four; `attack=`; a mini-game turn is not one of its own
+##   it is fair   the sharp hands are hardly hit (SHARP_MOST), and the late ones can still play it (LATE_MOST)
+##   it asks      doing nothing is hit (IDLE_LEAST on average) but never more than IDLE_MOST times a dodge
+##   it holds     the same seed plays the same dodge twice
+##   it deepens   a floor's new attacks are, for a novice (NOVICE_*), no easier than the floor above's (DEEPER_SLACK)
+##   it teaches   an attack met for the first time lands harmlessly at first, then hurts as ever
+## It prints a line an attack: hits a dodge for the sharp hands, the late ones, a novice and nobody. The checks of a dodge's
+## numbers hold for every new attack; a kind's signature is only measured (some, like the traps, never aim at you).
+##   godot --headless --path . -s res://tools/attacks_test.gd -- nosave nosound [only=engulf,lunge] [seeds=6]
+extends "res://tools/test_base.gd"
+
+const Attacks = preload("res://src/rules/attacks.gd")
+const Bot = preload("res://tools/dodge_bot.gd")
+const Combat = preload("res://src/rules/combat.gd")
+const Dodge = preload("res://src/rules/dodge.gd")
+const DodgeRun = preload("res://src/rules/dodge_run.gd")
+const Flags = preload("res://src/utils/flags.gd")
+const Kinds = preload("res://src/rules/kinds.gd")
+const Monster = preload("res://src/rules/monster.gd")
+const Pace = preload("res://src/rules/pace.gd")
+const Rng = preload("res://src/utils/rng.gd")
+
+const TICK_MS := 16.0
+const SHARP_LATENCY_MS := 200.0 # sees a warning this long after it is drawn
+const SHARP_DECIDE_MS := 120.0
+const SLOW_MS := 170.0 # the late hands see everything this much later still
+const PRESSURE := 1.0 # an ordinary turn's (Combat.dodge_intensity)
+const SHARP_MOST := [0.0, 0.35, 0.45, 0.55, 0.65, 0.75] # by floor (index = depth): mean hits a dodge for the sharp hands
+const LATE_MOST := [0.0, 1.3, 1.5, 1.7, 1.9, 2.1]
+const NOVICE_LATENCY_MS := 500.0 # someone new to it: sees late, presses slowly, only reacts to what is about to land, and forgets what hides
+const NOVICE_DECIDE_MS := 250.0
+const NOVICE_SLOTS := 2
+const IDLE_LEAST := 0.9
+const IDLE_MOST := 5
+const DEEPER_SLACK := 0.15
+
+var _seeds := 6
+var _only: Array = []
+
+
+func _name() -> String:
+	return "attacks_test"
+
+
+func _run() -> void:
+	Flags.set_args(OS.get_cmdline_user_args() as PackedStringArray + PackedStringArray(["nosave", "nosound"]))
+	_seeds = int(Flags.value("seeds")) if Flags.value("seeds") != "" else 6
+	_only = Array(Flags.value("only").split(",", false)) if Flags.value("only") != "" else []
+	if _only.is_empty():
+		_the_turns()
+		_teaching()
+	var late_by_floor := {}
+	for depth in range(1, Kinds.deepest() + 1):
+		for line in Kinds.at_depth(depth):
+			var m = Monster.make(Rng.new(1), line, Vector2i.ZERO)
+			var list := Attacks.list_of(m, DodgeRun.MINI_GAMES)
+			for i in list.size():
+				var g := str(list[i])
+				if not _only.is_empty() and not _only.has(g):
+					continue
+				var novice := _an_attack(g, depth, i > 0)
+				if i > 0:
+					if not late_by_floor.has(depth):
+						late_by_floor[depth] = []
+					late_by_floor[depth].append(novice)
+	if _only.is_empty():
+		_deeper(late_by_floor)
+	_finish()
+
+
+# ---------------------------------------------------------------- which attack, which turn
+
+func _the_turns() -> void:
+	var known: Dictionary = DodgeRun.MINI_GAMES
+	var m = Monster.make(Rng.new(3), Kinds.line("slime"), Vector2i.ZERO)
+	var list := Attacks.list_of(m, known)
+	_check(list == ["bullet", "engulf", "jiggle", "flood"], "a slime has its four, the signature first (%s)" % ", ".join(list))
+	m.meters.friendliness = 0.0
+	var seen := _turns(m, 6, {})
+	_check(seen == ["bullet", "engulf", "jiggle", "bullet", "engulf", "jiggle"], "at full health it shows the first three in order, then goes round them (%s)" % ", ".join(seen))
+	m.hp = m.max_hp / 2
+	seen = _turns(m, 7, {})
+	_check(seen == ["flood", "flood", "flood", "flood", "flood", "flood", "flood"], "cornered and nothing remembered, every turn would be its trump (%s)" % ", ".join(seen))
+	m.cornered = 1 # it brought the trump out on its second turn
+	seen = _turns(m, 8, {})
+	_check(seen == ["bullet", "flood", "engulf", "jiggle", "bullet", "engulf", "jiggle", "flood"], "brought out on its second turn: then the two it hadn't shown, then round all four (%s)" % ", ".join(seen))
+	m.cornered = 4
+	seen = _turns(m, 7, {})
+	_check(seen == ["bullet", "engulf", "jiggle", "bullet", "flood", "bullet", "engulf"], "brought out late: nothing new to show first, round all four after (%s)" % ", ".join(seen))
+	var friend = Monster.make(Rng.new(3), Kinds.line("slime"), Vector2i.ZERO)
+	friend.hp = 1
+	seen = _turns(friend, 4, {"mood": "friendly"})
+	_check(not seen.has("flood"), "a friendly one holds its trump back however hurt (%s)" % ", ".join(seen))
+	var elite = Monster.make(Rng.new(3), Kinds.line("golem"), Vector2i.ZERO)
+	elite.become_elite(1.5)
+	var elite_seen := _turns(elite, 5, {})
+	var golem := Attacks.list_of(elite, known)
+	_check(golem.size() < 4 or elite_seen.slice(0, 4) == golem, "an elite shows all four in order, its trump the fourth turn (%s)" % ", ".join(elite_seen))
+	seen = _turns(m, 8, {"testing": true})
+	_check(seen == ["bullet", "engulf", "jiggle", "flood", "bullet", "engulf", "jiggle", "flood"], "in the test room it goes round all four (%s)" % ", ".join(seen))
+	_check(_turns(m, 3, {"forced": "3"}) == ["jiggle", "jiggle", "jiggle"] and _turns(m, 2, {"forced": "lunge"}) == ["lunge", "lunge"], "attack=3 is its third every turn, and attack=<id> that attack")
+	var enc := {"boss": {"genres": ["chess"]}, "mini_games": ["gates", "stars", "dance"]}
+	var fresh = Monster.make(Rng.new(3), Kinds.line("slime"), Vector2i.ZERO)
+	var with_minis := []
+	for turn in 6:
+		fresh.turn = turn
+		with_minis.append(Dodge.genre_on_turn(fresh, enc.boss.genres, enc.mini_games, {"known": known}))
+	_check(with_minis == ["bullet", "engulf", "gates", "jiggle", "bullet", "stars"], "a mini-game's turn is not one of its own: its order goes on after it (%s)" % ", ".join(with_minis))
+	fresh.turn = 2
+	_check(Dodge.genre_on_turn(fresh, enc.boss.genres, enc.mini_games, {"known": known, "forced": "2"}) == "engulf", "attack= takes a mini-game's turn too")
+	var old: Dictionary = fresh.to_dict()
+	old.erase("cornered")
+	var back = Monster.from_dict(old)
+	_check(back.cornered == -1 and Attacks.list_of(back, known).size() == 4, "a save from before four attacks loads with its kind's four and its trump not yet out")
+	back.genre = "rhythm" # an old save's monster whose attack is not its kind's signature
+	_check(Attacks.list_of(back, known) == ["rhythm"], "a monster whose attack isn't its kind's signature keeps the one it has")
+	var champion = Monster.make(Rng.new(3), {"species": "dragon", "genre": "chess", "genres": ["chess", "bounce"], "hp": 40, "name": "X", "boss": true}, Vector2i.ZERO)
+	champion.turn = 1
+	_check(Dodge.genre_on_turn(champion, ["chess"], [], {"known": known}) == "bounce", "a champion still goes round its own list")
+
+
+## What `m` fights with on its turns 0..count-1 (no mini-games), with `m.cornered` as it is (the stage is what records it).
+func _turns(m, count: int, opts: Dictionary) -> Array:
+	var out := []
+	var o := opts.duplicate()
+	o.known = DodgeRun.MINI_GAMES
+	for turn in count:
+		m.turn = turn
+		var g := Attacks.pick(m, turn, o)
+		out.append(g)
+	return out
+
+
+## The first wave of an attack met for the first time lands and hurts nobody; the rest hurts.
+func _teaching() -> void:
+	var rng := Rng.new(5)
+	var run = DodgeRun.start("jiggle", PRESSURE, false, 0, 0.0, {}, 0.72)
+	run.teach()
+	var t := 0.0
+	var early := 0
+	var later := 0
+	while not run.is_over(t):
+		for e in run.update(t, rng):
+			if e.type == "hurt":
+				if t < DodgeRun.TEACH_MS:
+					early += 1
+				else:
+					later += 1
+		t += TICK_MS
+	_check(early == 0 and later > 0, "jiggle met for the first time: its first wave hurts nobody standing in it (%d), the rest does (%d)" % [early, later])
+
+
+# ---------------------------------------------------------------- each attack, played
+
+## Plays `genre` on floor `depth`'s pace; checks it (`judged`: a new attack, not a kind's signature) and returns a novice's mean
+## hits.
+func _an_attack(genre: String, depth: int, judged: bool) -> float:
+	var pace := Pace.BASE + Pace.PER_FLOOR * (depth - 1)
+	var sharp := _play_all(genre, pace, SHARP_LATENCY_MS)
+	var late := _play_all(genre, pace, SHARP_LATENCY_MS + SLOW_MS)
+	var novice := _play_all(genre, pace, NOVICE_LATENCY_MS, NOVICE_DECIDE_MS, NOVICE_SLOTS, false)
+	var idle := _play_all(genre, pace, -1.0)
+	var again := _play(genre, pace, SHARP_LATENCY_MS, 0)
+	print("attacks_test: B%dF %-10s sharp %.2f  late %.2f  novice %.2f  idle %.2f (most %d)%s" % [depth, genre, sharp.mean, late.mean, novice.mean, idle.mean, idle.most, "" if judged else "  (signature, measured)"])
+	_check(again == sharp.first, "%s: the same seed plays the same dodge twice (%d, %d hits)" % [genre, again, sharp.first])
+	if not judged:
+		return novice.mean
+	_check(sharp.mean <= SHARP_MOST[depth], "%s: the sharp hands are hit %.2f a dodge on B%dF (at most %.2f)" % [genre, sharp.mean, depth, SHARP_MOST[depth]])
+	_check(late.mean <= LATE_MOST[depth], "%s: hands %d ms late are hit %.2f a dodge (at most %.2f)" % [genre, int(SLOW_MS), late.mean, LATE_MOST[depth]])
+	_check(idle.mean >= IDLE_LEAST and idle.most <= IDLE_MOST, "%s: standing still is hit %.2f a dodge (at least %.1f), never more than %d (%d)" % [genre, idle.mean, IDLE_LEAST, IDLE_MOST, idle.most])
+	return novice.mean
+
+
+## {mean, most, first}: hits a dodge over the seeds; `latency` < 0 is nobody pressing anything.
+func _play_all(genre: String, pace: float, latency: float, decide := SHARP_DECIDE_MS, slots := Bot.PLAN_SLOTS, remembers := true) -> Dictionary:
+	var total := 0
+	var most := 0
+	var first := -1
+	for i in _seeds:
+		var hits := _play(genre, pace, latency, i, decide, slots, remembers)
+		if first < 0:
+			first = hits
+		total += hits
+		most = maxi(most, hits)
+	return {"mean": float(total) / _seeds, "most": most, "first": first}
+
+
+func _play(genre: String, pace: float, latency: float, i: int, decide := SHARP_DECIDE_MS, slots := Bot.PLAN_SLOTS, remembers := true) -> int:
+	var rng := Rng.new(2000 + i)
+	var run = DodgeRun.start(genre, PRESSURE, false, i % 3, 0.0, {}, pace)
+	var t := 0.0
+	var next_decide := 0.0
+	var hits := 0
+	while not run.is_over(t):
+		for e in run.update(t, rng):
+			if e.type == "hurt":
+				hits += 1
+		if latency >= 0.0 and t >= next_decide:
+			next_decide += decide
+			var k := Bot.key(run, t, latency, decide, slots, remembers)
+			if k != Vector2i.ZERO:
+				run.move(k.x, k.y, t)
+		t += TICK_MS
+	return hits
+
+
+## A floor's new attacks, for a novice, are on the whole no easier than the floor above's.
+func _deeper(late_by_floor: Dictionary) -> void:
+	var floors := late_by_floor.keys()
+	floors.sort()
+	var means := []
+	for depth in floors:
+		var list: Array = late_by_floor[depth]
+		var sum := 0.0
+		for v in list:
+			sum += v
+		means.append(sum / list.size())
+	for i in range(1, means.size()):
+		_check(means[i] >= means[i - 1] - DEEPER_SLACK, "B%dF's new attacks are no easier than B%dF's for a novice (%.2f, %.2f hits a dodge)" % [floors[i], floors[i - 1], means[i], means[i - 1]])

@@ -11,6 +11,7 @@ const Investigation = preload("res://src/rules/investigation.gd")
 const Architecture = preload("res://src/rules/architecture.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Lords = preload("res://src/rules/lords.gd")
+const DodgeRun = preload("res://src/rules/dodge_run.gd")
 const Kinds = preload("res://src/rules/kinds.gd")
 const Monster = preload("res://src/rules/monster.gd")
 const Requests = preload("res://src/rules/requests.gd")
@@ -272,14 +273,17 @@ static func _place_monsters(rng: Rng, walk: Dictionary, hall: Vector2i, plan: Di
 
 
 ## The roster line of the champion of the plan's floor: the Hoard's, with its floor's name and health, fighting in every attack
-## of its floor's kinds.
+## of its floor's kinds: their signatures, then its own (`also`), then their trumps, the fourth of each kind's attacks
+## (docs/ATTACKS.md), one a turn.
 static func champion_line(plan: Dictionary) -> Dictionary:
 	var boss: Dictionary = Content.table("encounter").boss
 	var champion: Dictionary = plan.get("champion", boss)
-	var genres: Array = Kinds.genres_at(int(plan.get("depth", 1)))
+	var depth := int(plan.get("depth", 1))
+	var genres: Array = Kinds.genres_at(depth)
 	if genres.is_empty():
 		genres = boss.genres
 	genres = genres + champion.get("also", []) # attacks that are this champion's alone, after its floor's
+	genres = genres + Kinds.trumps_at(depth).filter(func(g): return DodgeRun.MINI_GAMES.has(g)) # its floor's kinds' worst, last
 	return {"species": boss.species, "genre": genres[0], "genres": genres, "hp": champion.hp, "name": champion.name, "boss": true}
 
 

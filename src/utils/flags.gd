@@ -17,6 +17,7 @@ const KNOWN := {
 	"nojev": "monsters think with the local rules and never call Jev (the tools and tests always do)",
 	"seed": "seed=N: fixed random seed for the floor and the monsters (0 to 9223372036854775807, as the game prints it)",
 	"floor": "floor=N: start the run on floor N",
+	"attack": "attack=N: every monster fights with its Nth attack (1 to 4, data/kinds.json `attacks`) on every turn, and no mini-game comes between; attack=<id> fights with that attack, champions too (with `meet=` to try one monster's)",
 	"meet": "meet=<species or kind>: start in a fight with that monster (a kind from another floor is tried on one of this floor's; with `test-room`, the one standing in the room)",
 	"nofx": "no post-processing shader",
 	"pacifist": "for tools/autoplay.gd: never strike, only ACT and SPARE",

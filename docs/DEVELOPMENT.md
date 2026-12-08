@@ -30,6 +30,7 @@ Every script at the top of `tools/` is named in this doc, one line each, and bot
 | `saves_test` | Save slots, `nosave`, refusing a bad save |
 | `rules_test` | Strike, odds, dodge cells, word reading, hints |
 | `kinds_test` | Five kinds to a floor and none on two, each clan on every floor, a floor's monsters and champion, warrens, old saves, and every attack: it makes hazards, warns your square 0.3 s ahead, never lights the whole box or walls you in, and is the same attack twice on one seed |
+| `attacks_test` | A monster's four attacks (docs/ATTACKS.md): which one it fights with on a turn (the opening, the trump when cornered, a friend holding it back, an elite, the test room, `attack=`, mini-game turns, old saves), and every attack played whole on its floor's pace by `tools/dodge_bot.gd` — sharp hands, hands 170 ms late, a novice and nobody: the sharp hardly hit, the late can play it, standing still is hit but at most five times, a seed plays the same twice, deeper floors' new attacks no easier for the novice, and an attack met for the first time lands harmlessly at first (`only=<attack,...>`, `seeds=N`) |
 | `network_test` | Timeouts, retries, Jev's answers |
 | `view_test` | Models, sight, camera, automap, palettes |
 | `audio_test` | Every sound name has a recipe, music, voices, mix (run it without `nosound`) |
@@ -43,6 +44,8 @@ Every script at the top of `tools/` is named in this doc, one line each, and bot
 | `reveal_lifecycle_test` | Fresh and loaded floor reveal state, visibility and combat deferral, broken walls, stairwell timing, setting changes and seeded routes |
 
 `tools/run_tests.sh` runs them all and plays whole games: as the game ships, without a strike and without a word from the fight menu, from the practice floor and with `skill-combat`. It also runs three shell scripts: `tools/roads_test.sh`, the peaceful road and the attack-only one over the pilot's five seeds — both have to reach the stairs, the attack-only games have to end with less health, and every game must have taken the fight menu on that road (#163) — and `tools/favours_test.sh`, four seeded games played by the pilot until a favour goes all the way — asked, taken, done and paid — with a rid or a spare paid on the walk back to the asker, a spare finished alive, and a lord's second favour paid for (the pact), then the same seeds with the clans' askers on, where the pilot takes their requests and has to get one paid, open a clan's teleporter, walk through it and hear its lord out (#259) — and `tools/lords_test.sh`, the default seeds played the way a player's first games are, where every game has to reach the stairs, meet at least one of its clans' lords and have one clan swear to it (#166: a lord asks on the run's first floor of a biome, and where the biome comes back its second favour is the pact and the warren). CI runs all three too; the roads script prints one line per road, and the favour and lords scripts one at the end, rather than one per check. The four scripts limit each run with `timeout(1)` where the system has it (`gtimeout` from coreutils on macOS), and leave a run to the game's own watchdog (a suite's 90 s, autoplay's frame cap) where it has neither, so the same commands work on macOS and in CI. A suite that makes faults on purpose says where: `network_test` prints `errors expected below` before the checks that provoke them and `errors expected above` after, and the runner only fails a suite for a `SCRIPT ERROR` outside such a block.
+
+`tools/dodge_bot.gd` is not a test of its own: it is the player `attacks_test` plays every attack with, one who plans its steps over the next second from what it has seen, with a latency for how slow a hand it is.
 
 Tests can't judge how it looks. These draw the real thing and print numbers, with pictures if given `out=<dir>`. They need a window, which may stay hidden:
 
@@ -81,13 +84,15 @@ During a run, J opens the journal. It retains found records and wall writings, c
 
 Flags change one run. From source they go after `--`; the list with descriptions is `KNOWN` in `src/utils/flags.gd`.
 
-`debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `social-demo` · `notips` · `nofx` · `pad` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus` · `pad-only` · `fold-only`
+`debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `attack=N` · `social-demo` · `notips` · `nofx` · `pad` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus` · `pad-only` · `fold-only`
 
 ### The test room
 
 To try one monster, or all of them: TEST ROOM on the main menu, or `godot --path . -- test-room` (on the web build `?test-room`), which starts in it. One hall holds every kind in `data/kinds.json` in rows by floor (B1F nearest), then one elite of each clan (`test_room.elites` in `data/floors.json` says of which kind), then the five champions. Each is made as its own floor makes it, and its fight runs at that floor's pace. Facing one, the log says its name, kind, floor, attack and health. A clan's lord stands on the aisle beside the start, asking a fetch — the one favour the room can pay, since every fight is undone — with the thing it wants lying on the other side of the start.
 
 After every fight, however it ended, the room and the party are put back as they were on walking in (health, gold, bag, friends, what the clans think, what a heavy blow has shown it about a kind, the lords it paid, and the lord and what it wants), so no fight colours the next. Nothing there is saved, earns an achievement or leaves embers, nobody roams, and nobody gets hungry. The stairs in the corner behind the start are the way out. `test-room meet=cobra` starts in the fight with the room's cobra; `tools/layer_shots.gd` (`force` draws two figures and the wall drawings in the wrong order on purpose) and `tools/layer_sweep.gd` (`floor=N`) check that a nearer thing always hides a farther one; `seed=N` fixes who they are; `no-test-room` takes the row off the menu.
+
+Each kind has four attacks (docs/ATTACKS.md). In the room a monster goes round all four in order, one a turn, and the log names the four as you face it. To try one straight away, `attack=N` makes every monster fight with its Nth on every turn (no mini-game comes between), and `attack=<id>` with that attack, a champion too: `godot --path . -- test-room meet=bandit attack=3` is the bandit's PATROL. The first time you meet an attack (with the tips on, and once a session in the room), its first wave lands harmlessly and the dodge goes a little slower: the attack shows how it works instead of a line of text saying so.
 
 ## Playing from source with Jev
 

@@ -115,6 +115,66 @@
   "fire": {
    "name": "FIRE",
    "plain": "HE BREATHES FIRE DOWN 3 LANES, AND THE MIDDLE ONE KEEPS BURNING. GET OUT OF THE WAY"
+  },
+  "engulf": {
+   "name": "ENGULF",
+   "plain": "THE BLOB CREEPS AFTER YOU. KEEP OUT OF IT"
+  },
+  "jiggle": {
+   "name": "JIGGLE",
+   "plain": "IT WOBBLES SIDE TO SIDE. STAND ON THE SIDE AT REST"
+  },
+  "flood": {
+   "name": "GOO FLOOD",
+   "plain": "GOO RISES FROM ONE SIDE. KEEP TO THE DRY SIDE"
+  },
+  "hopscotch": {
+   "name": "HOPSCOTCH",
+   "plain": "IT HOPS AT YOU. LEAVE WHERE ITS SHADOW FALLS"
+  },
+  "yoyo": {
+   "name": "YO-YO",
+   "plain": "IT GOES OUT DOWN A LANE AND COMES BACK"
+  },
+  "gumpile": {
+   "name": "GUMBALLS",
+   "plain": "GUMBALLS FALL AND PILE UP. DON'T GET BURIED"
+  },
+  "lunge": {
+   "name": "LUNGE",
+   "plain": "IT DASHES ACROSS FROM ITS EDGE. GET OUT OF ITS LINE"
+  },
+  "patrol": {
+   "name": "PATROL",
+   "plain": "KEEP OUT OF THE GUARD'S SIGHT"
+  },
+  "ambush": {
+   "name": "AMBUSH",
+   "plain": "THEY THROW IN ORDER: 1, 2, 3, 4"
+  },
+  "tailing": {
+   "name": "TAILING",
+   "plain": "IT FOLLOWS YOUR TRACKS. DON'T STOP"
+  },
+  "burrow": {
+   "name": "BURROW",
+   "plain": "WHEN THE MOUND STOPS, GET AWAY"
+  },
+  "toss": {
+   "name": "LANTERN TOSS",
+   "plain": "HIDE FROM THE LANTERN BEHIND A PILLAR"
+  },
+  "echo": {
+   "name": "ECHO",
+   "plain": "WATCH THE STOMPS. THEY COME BACK IN THE DARK"
+  },
+  "rumble": {
+   "name": "RUMBLE",
+   "plain": "WHEN IT RUMBLES, STAND STILL"
+  },
+  "cascade": {
+   "name": "CASCADE",
+   "plain": "STONES FALL IN A CHAIN. STAY OFF ITS PATH"
   }
  },
  "roster": [

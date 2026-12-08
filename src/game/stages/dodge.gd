@@ -6,6 +6,7 @@
 ## hit shakes one out. A friendly monster's hearts heal you and please it.
 extends "res://src/game/stages/stage.gd"
 
+const Attacks = preload("res://src/rules/attacks.gd")
 const Clans = preload("res://src/rules/clans.gd")
 const Combat = preload("res://src/rules/combat.gd")
 const Content = preload("res://src/rules/content.gd")
@@ -43,7 +44,15 @@ func enter(flow, args: Dictionary) -> void:
 	var cold: Dictionary = Warmth.harder(s) # cold halls fight harder (#291), on top of an elite's own
 	harder.intensity = float(harder.get("intensity", 1.0)) * float(cold.intensity)
 	harder.damage = int(harder.get("damage", 0)) + int(cold.damage)
+	if not m.boss and int(m.cornered) < 0: # its trump, the first time it brings it out (rules/attacks.gd)
+		var own: Array = Attacks.list_of(m, DodgeRun.MINI_GAMES)
+		if own.size() > Attacks.TRUMP and genre == own[Attacks.TRUMP]:
+			m.cornered = Attacks.own_turn(int(m.turn), s.rotate_mini_games)
+			print("dodge: %s brings out its trump, %s (own turn %d, HP %d/%d)" % [m.name, genre, m.cornered, m.hp, m.max_hp])
 	s.dodge = DodgeRun.start(genre, float(args.get("pressure", 1.0)), m.boss, m.turn, flow.clock, s.charms(), pace, harder, mood)
+	if flow.coach.fresh("attack:%s" % genre): # the first time you meet an attack, its first wave is a harmless demonstration
+		s.dodge.teach()
+	print("dodge: %s fights in %s %s" % [m.name, genre, Attacks.slot_of(m, genre, DodgeRun.MINI_GAMES)])
 	s.dodge.guard = Combat.party_guard(s.allies.size()) + (Keepsakes.THICK_GUARD if Keepsakes.has(s, "thick_hide") else 0)
 	if flow.trinkets.has("old_stone") and int(m.turn) == 0: # the Old Stone's tile: its first attack lands softer
 		s.dodge.guard += Trinkets.TILE_GUARD

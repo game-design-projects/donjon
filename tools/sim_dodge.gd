@@ -126,7 +126,8 @@ func _measure(genre: String, intensity: float, boss: bool, seeds: int, latency: 
 				if plan.doomed:
 					doomed += 1
 				if plan.step != Vector2i.ZERO:
-					run.move(-plan.step.x if run.mirror else plan.step.x, -plan.step.y if run.mirror else plan.step.y)
+					var press: Vector2i = run.press_for(plan.step) # a mirrored or turned box: the key that goes this way
+					run.move(press.x, press.y)
 			t += TICK_MS
 		quiet = maxf(quiet, t - last_busy)
 		hits += got

@@ -62,6 +62,15 @@ func _the_table() -> void:
 		_check(ok, "%s: a %s on B%dF fighting in %s, %d HP, colour %s" % [id, k.species, int(k.depth), k.genre, int(k.hp), k.color])
 		_check(not used_genres.has(k.genre), "%s has an attack of its own (%s)" % [id, k.genre])
 		used_genres[k.genre] = true
+		var listed: Array = k.get("attacks", [])
+		if listed.is_empty():
+			continue
+		var whole: bool = listed.size() == 4 and str(listed[0]) == str(k.genre)
+		whole = whole and listed.all(func(g): return genres.has(str(g)) and DodgeRun.MINI_GAMES.has(str(g)))
+		_check(whole, "%s has four attacks, its signature first, each with a name and a script (%s)" % [id, ", ".join(listed)])
+		for g in listed.slice(1):
+			_check(not used_genres.has(g), "%s's %s is its own, no other kind's" % [id, g])
+			used_genres[g] = true
 	_check(Kinds.base_of("slime") == "slime" and Kinds.base_of("dragon") == "", "a species is its own kind; the Hoard's dragon has none")
 	var colours := {}
 	for id in Kinds.all():
@@ -93,7 +102,7 @@ func _floors_hold_their_kinds() -> void:
 					got[m.kind] = true
 			var champion = f.monsters[-1]
 			_check(got.keys().all(func(k): return want.has(k)) and want.keys().all(func(k): return got.has(k)), "B%dF (seed %d) holds its five kinds and no others (%s)" % [depth, run_seed, ", ".join(got.keys())])
-			_check(champion.boss and champion.kind == "" and champion.genres == Kinds.genres_at(depth) + Floors.plan(depth).champion.get("also", []), "B%dF's champion fights in its floor's five attacks, then its own (%s)" % [depth, ", ".join(champion.genres)])
+			_check(champion.boss and champion.kind == "" and champion.genres == Kinds.genres_at(depth) + Floors.plan(depth).champion.get("also", []) + Kinds.trumps_at(depth), "B%dF's champion fights in its floor's five attacks, then its own, then its floor's trumps (%s)" % [depth, ", ".join(champion.genres)])
 			_check(f.monsters.filter(func(m): return not m.boss and m.genre != Kinds.info(m.kind).genre).is_empty(), "every monster on B%dF fights in its kind's attack" % depth)
 	var warren_depth := 3
 	for species in CLANS:

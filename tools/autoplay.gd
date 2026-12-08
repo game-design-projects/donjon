@@ -269,8 +269,13 @@ func _dodge_key(s, t: float) -> String:
 		if score < best_score:
 			best_score = score
 			best_key = option[0]
-	if run.mirror: # the box says MIRRORED: press the other way to go this way
-		return {"up": "down", "down": "up", "left": "right", "right": "left"}.get(best_key, best_key)
+	if best_key == "":
+		return ""
+	var dirs := {"up": Vector2i(0, -1), "down": Vector2i(0, 1), "left": Vector2i(-1, 0), "right": Vector2i(1, 0)}
+	var press: Vector2i = run.press_for(dirs[best_key]) # a mirrored or turned box: the key that goes this way
+	for name in dirs:
+		if dirs[name] == press:
+			return name
 	return best_key
 
 

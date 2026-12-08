@@ -1,0 +1,171 @@
+# A monster's four attacks
+
+Every kind of monster (`data/kinds.json`, five to a floor) has four attacks: its **signature**, the one it always had, and three
+more around the same idea. `attacks` in its line lists them, signature first and **trump** last; `genre` stays the signature, so
+an old save and anything that only knows one attack still work. Each attack is a file in `src/rules/minigames/` registered in
+`MINI_GAMES` (`src/rules/dodge_run.gd`), with its name and one-line rule in `data/encounter.json` `genres`.
+
+The rule for a new attack: it is a different way of dodging, not the signature redrawn. What you watch (a shape, a moving thing, a
+beat, a memory), where you stand (away, in a gap, close in, still) and when you move (at once, on the beat, after a stop) differ
+from the kind's other three. Its difficulty is its floor's: B1F has one thing to read at a time and long warnings; deeper floors add
+a second threat, a moving safe spot, controls that change, or something to remember.
+
+## Which one it uses (`src/rules/attacks.gd`)
+
+| When | What it fights with | Why |
+| --- | --- | --- |
+| Its first three turns of its own | The signature, then the second, then the third | Each is new once, one a turn: the player meets them in a fixed order |
+| The first turn it is at half health or less | Its trump | A wounded monster brings out the worst it has; the player earns that moment by fighting |
+| After that | Round the ones it has shown, never the same twice running (the first three while it holds the trump back; all four once it has used it, those it had not shown yet first) | Variety without surprise |
+| It is friendly | Holds the trump back however hurt | Matches the spare route: a monster that likes you pulls its punches |
+| A clan's elite | Its trump as its fourth turn, whatever its health | An elite is furious: it shows everything |
+| A champion | Its floor's five signatures, then its own (`also`, VEXALITH's fire), then the floor's five trumps, one a turn | The champion sums up the floor |
+| Test room | Round all four in order | A tester sees every one in four turns |
+| `attack=N` / `attack=<id>` | Its Nth (or that one) every turn, no mini-game between | Try one attack straight away |
+
+A turn that is a mini-game's (every third, `encounter.mini_games`) is not one of its own: the order carries on after it. The
+monster remembers the turn it brought its trump out (`cornered` in its save). Nothing rolls a die: a view can say what comes next.
+
+## Teaching by showing
+
+The first time you meet an attack (with the tips on; in the test room once a session), its dodge runs at 0.8 of its pace and
+what it lands in its first 1.8 s is a **demonstration**: drawn faint with an outline, it lands, shows its whole motion, and hurts
+nobody. Then it carries on for real. The hint line keeps the one short rule every attack has always had; there is no other text.
+(`DodgeRun.teach`, `Coach.fresh`, the `demo` mark in `view/overlay.gd`.)
+
+## The attacks
+
+★ = trump. Difficulty is the floor's: the shared speed (`intensity × pace`) rises down the floors, and each attack adds its own.
+
+### B1F — one thing to read at a time
+
+| Kind | Attack | How it works | Why it fits |
+| --- | --- | --- | --- |
+| SLIME | GOO RAIN `bullet` | Blobs splash crosses, some aimed | (signature) |
+| | ENGULF `engulf` | A 3x3 body creeps after you a square at a time, next square shown | A slime is mostly body; walk round it |
+| | JIGGLE `jiggle` | Left four / right four columns slam on a beat, shown a beat ahead; turns to rows after four | A wobbling slime; rhythm and sides, the middle never safe |
+| | ★ GOO FLOOD `flood` | Goo rises row by row from one side, holds, drains as it rises from the other; drops in the dry part | Space shrinks from one side; "rains goo" grown up |
+| GUMDROP | BOUNCE `bounce` | Ricochets diagonally | (signature) |
+| | HOPSCOTCH `hopscotch` | Hops up to two squares at you, lands in a plus and skids on a square | Discrete telegraphed jumps; step aside, not ahead |
+| | YO-YO `yoyo` | Shoots down your row or column, waits, comes back the same way | Timing of a return: step out and stay out |
+| | ★ GUMBALLS `gumpile` | Balls drop down columns and pile up as blocks that melt | Falling plus terrain that shrinks the bottom |
+| BANDIT | CHESS `chess` | Piece lands, its squares light | (signature) |
+| | LUNGE `lunge` | Crouches at an edge in line with you, dashes across, sets off back from where it stopped | A thief's dash; the line comes from a place you can track |
+| | PATROL `patrol` | A guard walks the edge, stabbing four squares in; turns back now and then | "Walks a beat": stealth, stay behind or beyond its sight |
+| | ★ AMBUSH `ambush` | Four bandits on four walls throw down their lines in numbered order | Read an order of four lines, the first aimed at you |
+| SNAKE | SHADOW `shadow` | Orbiting lantern, hide behind pillars | (signature) |
+| | TAILING `tailing` | Its head follows your exact tracks, slower than you | "Follows you a while": keep moving, never double back |
+| | BURROW `burrow` | A harmless mound tunnels after you; when it stops, a 3x3 burst | React to a stop, not to a light |
+| | ★ LANTERN TOSS `toss` | The lantern lands inside the box among four pillars and flares; shade from a point inside | The lantern, used up close |
+| ROCK | RHYTHM `rhythm` | Stomp patterns on the beat | (signature) |
+| | REVERB `reverb` | Shows two (three) stomps a beat each, then they land again in the dark, same order | Rhythm as memory |
+| | RUMBLE `rumble` | Pebbles on you (move), then every square but yours shakes (hold still) | A rock that stays put asks you to stay put |
+| | ★ CASCADE `cascade` | A chain of stones falls along a winding path toward you, the next few squares cracked ahead | A landslide; side-step a moving path |
+
+### B2F — a second rule on top
+
+| Kind | Attack | How it works | Why it fits |
+| --- | --- | --- | --- |
+| SPITTER | SPIT `spit` | Globs down lanes | (signature) |
+| | SPRINKLER `sprinkler` | Spins in the middle; globs fly out along eight directions in turn | Spitting turned radial; a rotating gap |
+| | BUBBLES `bubbles` | Bubbles rise slowly with a sway and pop in a plus where a ring shows | Slow drifting targets to read |
+| | ★ HOSE `hose` | A stream sweeps lane by lane and breaks for a breath; cross in the break | A wall you cross in time, not in space |
+| PICKPOCKET | TRAPS `traps` | Traps flash then hide | (signature) |
+| | SHELL GAME `shellgame` | Three cups shuffle; the one that flashed first blows a 3x3 | Sleight of hand; follow one |
+| | TRIPWIRE `tripwire` | Wires across rows and columns snap along their length when stepped on; grabs at your square push you to move | Triggered by you |
+| | ★ SWITCH `switch` | Swaps you to a marked square; traps spring around where you land | It moves you; react on arrival |
+| LOOKOUT | CROSSFIRE `crossfire` | Bolts down rows and columns | (signature) |
+| | SEARCHLIGHT `searchlight` | A 3x3 light wanders; if it finds you, bolts down your row and column | Being seen is the danger |
+| | ARROW RAIN `arrowrain` | A curtain of arrows sweeps across, holes alternating column to column | Zigzag with a sweep |
+| | ★ SNIPER `sniper` | A crosshair tracks you, stops, fires; two at once later | Juke at the moment it locks |
+| ADDER | SLITHER `slither` | Chases you | (signature) |
+| | SIDEWINDER `sidewinder` | A zigzag band crawls across; ride its bends up and down | Move with the shape |
+| | STRIKE `strike` | Coils, strikes three squares at you, slithers on, coils again | Wind-up and lunge from a moving body |
+| | ★ EGGS `eggs` | Eggs count down, hatch into snakelets that dart straight at you | Several timers, then lines |
+| PEBBLES | ROCKFALL `rockfall` | Stones stay in the way | (signature) |
+| | SKIPPING STONES `skipping` | Stones skip across, landing every other square | Stand between the skips |
+| | SLINGSHOT `slingshot` | An aim line swings from an edge, locks, fires down its whole length | Watch the swing, move at the lock |
+| | ★ CAGE `cage` | Stones fall in a ring round you with one gap, then the middle drops | Get out before it closes |
+
+### B3F — the safe place moves
+
+| Kind | Attack | How it works | Why it fits |
+| --- | --- | --- | --- |
+| OOZE | PUDDLES `puddles` | Puddles stay | (signature) |
+| | MOULD `spread` | Grows square by square from a seed, then dries | Spreading terrain |
+| | SLICK `slick` | Shiny squares slide you until you are off them; drops fall on you | Changes how you move |
+| | ★ DIVIDE `divide` | Two halves close in on you from both sides and splash where they meet | A pincer |
+| DUELIST | QUEEN `queen` | Queen lines | (signature) |
+| | FEINT `feint` | Two lines warn; the flickering one is a feint | Read the tell |
+| | WHIRL `whirl` | A three-square blade spins round the duelist as it steps toward you | A short rotating blade on a moving pivot |
+| | ★ CHECKMATE `checkmate` | Pieces take lines that stay; find the last free square before the queen | Space shrinks to one answer |
+| GAZER | GAZE `gaze` | Lighthouse beam | (signature) |
+| | MIRRORS `mirrors` | A beam bounces off mirrors; its path shows, mirrors turn between shots | Geometry to read |
+| | BLINDSPOT `blindspot` | Burns everything in its reach but the squares right beside the eye | Safe means close |
+| | ★ MEDUSA `medusa` | Squares you leave turn to stone behind you while a beam sweeps | Every step costs room |
+| COBRA | VENOM `venom` | Ring with a gap | (signature) |
+| | HOOD `hood` | Spit fans out in a widening cone from an edge | A shape that widens |
+| | ACID `acid` | Pools swell to a diamond and shrink back | Timing the size |
+| | ★ CONSTRICT `constrict` | Its body coils in a spiral from the edge inward; run the corridor out before the squeeze | A path out under pressure |
+| BOULDER | ROLL `roll` | Boulders roll across | (signature) |
+| | SLAM `slam` | Lands 3x3 on you, then a ring a beat later | Out, then back in |
+| | CAROM `carom` | A boulder strikes a resting stone, which rolls off at a right angle | A bent path to predict |
+| | ★ STAMPEDE `stampede` | Waves down every lane but one; the free lane shifts a square each wave | Follow the gap |
+
+### B4F — two things at once
+
+| Kind | Attack | How it works | Why it fits |
+| --- | --- | --- | --- |
+| SPLITTER | SPLIT `split` | Lands big, splits four ways | (signature) |
+| | SCATTER `scatter` | Lands, splits into four that land round it, which split again | Fractal landings |
+| | PING-PONG `pingpong` | Two halves bounce back and forth along a row and a column | Two oscillators |
+| | ★ REUNION `reunion` | Blobs rush in from the edges to meet at a point, then burst | Split in reverse |
+| SAPPER | BOMBS `bombs` | Countdown crosses | (signature) |
+| | LONG FUSE `longfuse` | A spark runs down a drawn fuse to a bomb | Track a path to its end |
+| | STICKY BOMB `sticky` | Sticks a step behind you with a count; outrun it | A hazard you carry |
+| | ★ THE BIG ONE `bigone` | A big bomb counts down; its blast reaches all but the far corners | Distance, not lines |
+| TWINHEAD | TWIN LANTERNS `twin` | Two lanterns in turn | (signature) |
+| | MIRRORED `mirrored` | Every drop lands on you and on your reflection through the middle | Two heads, symmetry |
+| | BRAID `braid` | Two bodies weave down the box as crossing waves | Two interleaved paths |
+| | ★ HYDRA `hydra` | Heads grow on the walls, each breathing down its line in turn, one more each wave | More heads |
+| QUAKESTONE | QUAKE `quake` | Rings from a stomp | (signature) |
+| | FAULT `fault` | A jagged crack splits the box; the side that tilts drops | Pick the side |
+| | SINKHOLE `sinkhole` | Pulls you a step toward it each beat and grows | Walk against a pull |
+| | ★ SPLINTER `splinter` | Cracks race out and branch | A tree of lines |
+| CRUSHER | CRUSH `crush` | Walls close in | (signature) |
+| | PISTONS `pistons` | Pistons punch out from the walls to different lengths | Machinery, per row |
+| | STAMP `stamp` | A shape turns over you, then slams | Read a rotating shape |
+| | ★ GEARS `gears` | Cross-shaped gears turn; stay between the teeth | Rotating machinery |
+
+### B5F — everything at once
+
+| Kind | Attack | How it works | Why it fits |
+| --- | --- | --- | --- |
+| BROOD MOTHER | BROOD `brood` | Babies hop after you | (signature) |
+| | SWARM `swarm` | A flock swoops after you with momentum and overshoots | Inertia to exploit |
+| | FEEDING TIME `feeding` | Food drops; babies dash straight at it; catch it first | A lure, lines to the food |
+| | ★ EMBRACE `embrace` | Mother (3x3) hops after you while her babies circle her | Big chaser with an orbit |
+| TIDE | TIDE `tide` | One island | (signature) |
+| | RIPTIDE `riptide` | A current shoves you a square toward the surf each beat | Walk against a push |
+| | BREAKERS `breakers` | Waves rush up from one side to a foam line, then pull back | Read how far it reaches |
+| | ★ MAELSTROM `maelstrom` | A pinwheel of water turns round the middle | Move with a rotation |
+| CAPTAIN | PAWNS `pawns` | Marching ranks | (signature) |
+| | BROADSIDE `broadside` | Cannons fire down the line, one after another | A ripple of shots |
+| | ORDERS `orders` | An arrow shows; on the beat every square but the one it points you to fires | Obey on the beat |
+| | ★ BOARDING `boarding` | Hooks land, ropes span the box, the crew charges down them | Lines that appear, then fire |
+| HYPNOCOIL | HYPNOSIS `hypno` | Mirrored controls | (signature) |
+| | VERTIGO `vertigo` | The keys turn a quarter each beat (a compass shows) | Controls that change |
+| | PENDULUM `pendulum` | A swinging arc sweeps across | Hypnotic sweep |
+| | ★ DOPPELGANGER `doppel` | Your double moves the opposite way; don't meet it | You steer the hazard |
+| GOLEM | FISTS `golem` | Fists on the beat | (signature) |
+| | CLAP `clap` | Two hands sweep in from both walls and clap in the middle | Pincer on the beat |
+| | TOPPLE `topple` | It falls over: a long body lands, the shadow growing from its feet | Big slow area |
+| | ★ BARRAGE `barrage` | A fist every beat where you are going if you keep going | Change direction |
+
+## Fairness and tests
+
+`tools/kinds_test.gd` plays every attack and fails one that warns your square less than 300 ms ahead, leaves no way off it at five
+steps a second, lights the whole box, walls you in or plays differently on the same seed. `tools/attacks_test.gd` checks the turn
+rule above and plays every attack on its floor's pace with `tools/dodge_bot.gd`: sharp hands are hardly hit, hands 170 ms late can
+still play it, standing still is hit at least about once a dodge and never more than five times, and a deeper floor's new attacks
+are no easier for a novice. `tools/attack_shots.gd` takes a picture of each, early (the demonstration) and later.

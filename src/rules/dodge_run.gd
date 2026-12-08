@@ -19,6 +19,16 @@
 ##   "dir": a Vector2i the arrow or the head points along
 ##   "shows": ms; it is drawn only from that long before `hit` (a thing moving one square at a time)
 ##   "flash": ms; while it warns it is drawn only for that long after `warn`, then hidden until it hurts (traps to remember)
+##   "demo": true on a hazard of an attack's first harmless wave (`teach`): drawn faint, and it never hurts
+##   "line": true draws it as a thin line through its squares and no fill while it warns (a wire, a fuse, a sightline)
+##
+## An attack may also take the keys: `static func key(run, d: Vector2i, t) -> bool` is asked first with the step `d` (after
+## `mirror`), and true means the attack handled it (it may move `run.soul` itself, sliding you on, or not at all). One that turns
+## the keys round some other way says how with `static func unmap(run, want: Vector2i) -> Vector2i`, the key to press to go
+## `want`, which the bots (`press_for`) use. An attack may move `run.soul` in `spawn` (a current, a swap).
+##
+## A monster has four attacks (rules/attacks.gd, docs/ATTACKS.md); the first time you meet one, the stage calls `teach`: the
+## run goes a little slower and what lands in its first TEACH_MS is shown and does not hurt, so the attack explains itself.
 extends RefCounted
 
 const Combat = preload("res://src/rules/combat.gd")
@@ -41,6 +51,8 @@ const GIFT_FIRST_MS := 900.0 # a friendly monster's first heart
 const GIFT_EVERY_MS := 1300.0
 const GIFT_WARN_MS := 700.0
 const GIFT_STAYS_MS := 1100.0
+const TEACH_MS := 1800.0 # an attack met for the first time: what lands this soon after it starts is a harmless demonstration
+const TEACH_PACE := 0.8 # and the whole of that first dodge goes this much slower
 const MINI_GAMES := {
 	"bullet": preload("res://src/rules/minigames/goo.gd"),
 	"chess": preload("res://src/rules/minigames/chess.gd"),
@@ -71,6 +83,26 @@ const MINI_GAMES := {
 	"traps": preload("res://src/rules/minigames/traps.gd"),
 	"twin": preload("res://src/rules/minigames/twin.gd"),
 	"venom": preload("res://src/rules/minigames/venom.gd"),
+	# B1F's kinds' other three attacks each (data/kinds.json `attacks`, docs/ATTACKS.md)
+	"engulf": preload("res://src/rules/minigames/engulf.gd"),
+	"jiggle": preload("res://src/rules/minigames/jiggle.gd"),
+	"flood": preload("res://src/rules/minigames/flood.gd"),
+	"hopscotch": preload("res://src/rules/minigames/hopscotch.gd"),
+	"yoyo": preload("res://src/rules/minigames/yoyo.gd"),
+	"gumpile": preload("res://src/rules/minigames/gumpile.gd"),
+	"lunge": preload("res://src/rules/minigames/lunge.gd"),
+	"patrol": preload("res://src/rules/minigames/patrol.gd"),
+	"ambush": preload("res://src/rules/minigames/ambush.gd"),
+	"tailing": preload("res://src/rules/minigames/tailing.gd"),
+	"burrow": preload("res://src/rules/minigames/burrow.gd"),
+	"toss": preload("res://src/rules/minigames/toss.gd"),
+	"echo": preload("res://src/rules/minigames/echo.gd"),
+	"rumble": preload("res://src/rules/minigames/rumble.gd"),
+	"cascade": preload("res://src/rules/minigames/cascade.gd"),
+	# B2F's
+	# B3F's
+	# B4F's
+	# B5F's
 }
 
 var genre := ""
@@ -110,6 +142,8 @@ var mem := {} # the attack's own state (rules/minigames/)
 var mirror := false # the controls are turned round: left goes right and up goes down (the hypnocoil)
 var lanterns: Array = [] # each lantern's starting angle on its orbit (Dodge.lantern_at); the shadow box has one
 var begun := false
+var demo_until := -1e9 # what the attack lands before this is a harmless demonstration (`teach`)
+var _spawning := false # the attack's own script is adding hazards (only its own can be a demonstration)
 
 
 ## `elite` is what a clan's elite adds ({intensity, damage}, Clans.elite()), or {} for anyone else. `foe_mood` is how it feels.
@@ -139,17 +173,38 @@ static func start(genre_id: String, pressure: float, boss_fight: bool, foe_turn_
 ## A step. Given the time `t` it is also looked at as a close call (see the top of the file); without it, it only moves. When
 ## the box is mirrored (`mirror`) it goes the other way.
 func move(dc: int, dr: int, t := -1.0) -> void:
-	var c := soul + (Vector2i(-dc, -dr) if mirror else Vector2i(dc, dr))
+	var d := Vector2i(-dc, -dr) if mirror else Vector2i(dc, dr)
+	var game: Script = MINI_GAMES.get(genre)
+	if game != null and _has(game, "key") and game.key(self, d, t):
+		return
+	var c := soul + d
 	if Dodge.in_box(c.x, c.y) and not blocked.has(Dodge.index(c.x, c.y)):
 		if t >= 0.0:
 			_close_call(Dodge.index(soul.x, soul.y), Dodge.index(c.x, c.y), t)
 		soul = c
 
 
+## The key to press to go `want`: the other way when the box is mirrored, or as the attack says when it turns the keys round
+## its own way (`unmap`). What a bot presses; a person reads it off the box.
+func press_for(want: Vector2i) -> Vector2i:
+	var game: Script = MINI_GAMES.get(genre)
+	if game != null and _has(game, "unmap"):
+		return game.unmap(self, want)
+	return -want if mirror else want
+
+
+## The first time this attack is met: the dodge goes slower, and what lands in its first TEACH_MS shows how it works and does not
+## hurt (each such hazard carries "demo").
+func teach() -> void:
+	pace *= TEACH_PACE
+	demo_until = t0 + TEACH_MS
+	print("dodge: %s met for the first time, a harmless first wave until +%d ms at pace %.2f" % [genre, int(TEACH_MS), pace])
+
+
 ## Stepping from square `from` to `to` at `t`: a close call for each thing about to land on `from` that `to` is clear of.
 func _close_call(from: int, to: int, t: float) -> void:
 	for h in hazards:
-		if h.kind in CATCHES or t >= h.hit or h.hit - t > nerve_window:
+		if h.kind in CATCHES or t >= h.hit or h.hit - t > nerve_window or h.get("demo", false):
 			continue
 		if not h.cells.has(from) or h.cells.has(to) or _nerved.has(h.group):
 			continue
@@ -182,6 +237,8 @@ func update(t: float, rng: Rng) -> Array:
 				events.append({"type": "heart" if h.kind == "heart" else "star"})
 				events.append({"type": "sound", "name": "good"})
 			continue
+		if h.get("demo", false):
+			continue # a demonstration: it lands and shows how, and hurts nobody
 		if not burning.is_empty() and t >= h.hit and t < h.end and h.cells.has(here): # on fire: the thing burns away
 			h.end = t
 			burn_flash = t
@@ -216,6 +273,8 @@ func add_hazard(t: float, cells: Array, warn_ms: float, hit_ms: float, kind: Str
 			live[k] = true
 	var h := {"cells": live, "warn": t, "hit": t + warn_ms, "end": t + warn_ms + hit_ms, "kind": kind, "sounded": false, "group": "%s@%d" % [kind, roundi(t)]}
 	h.merge(extra, true)
+	if _spawning and h.hit < demo_until and not kind in CATCHES:
+		h.demo = true
 	hazards.append(h)
 
 
@@ -225,11 +284,13 @@ func _spawn(t: float, rng: Rng, events: Array) -> void:
 		push_error("dodge: no mini-game '%s'" % genre)
 		return
 	var game: Script = MINI_GAMES[genre]
+	_spawning = true
 	if not begun:
 		begun = true
-		if has_begin(game):
+		if _has(game, "begin"):
 			game.begin(self, rng)
 	game.spawn(self, t, rng, events)
+	_spawning = false
 	if mood == "friendly" and t >= _next_gift:
 		_drop_heart(t, rng)
 
@@ -247,11 +308,19 @@ func _drop_heart(t: float, rng: Rng) -> void:
 	add_hazard(t, [at], GIFT_WARN_MS * pace, GIFT_STAYS_MS, "heart", {"at": at}) # (add_hazard undoes the pace: a heart falls as fast for anyone)
 
 
-static var _with_begin := {}
+static var _methods := {}
 
 
 ## Whether an attack's script sets itself up first (`static func begin(run, rng)`).
 static func has_begin(game: Script) -> bool:
-	if not _with_begin.has(game):
-		_with_begin[game] = game.get_script_method_list().any(func(m): return m.name == "begin")
-	return _with_begin[game]
+	return _has(game, "begin")
+
+
+## Whether an attack's script has the static function `method` (begin, key, unmap).
+static func _has(game: Script, method: String) -> bool:
+	if not _methods.has(game):
+		var names := {}
+		for m in game.get_script_method_list():
+			names[m.name] = true
+		_methods[game] = names
+	return _methods[game].has(method)

@@ -60,6 +60,17 @@ static func genres_at(depth: int) -> Array:
 	return at_depth(depth).map(func(e): return e.genre)
 
 
+## The trumps of floor `depth`'s kinds, the fourth of each one's attacks (data/kinds.json `attacks`), in the file's order: what
+## its champion brings out after their signatures. A kind with fewer than four has none.
+static func trumps_at(depth: int) -> Array:
+	var out := []
+	for e in at_depth(depth):
+		var list: Array = info(e.kind).get("attacks", [])
+		if list.size() >= 4:
+			out.append(str(list[3]))
+	return out
+
+
 ## The kind a monster of `species` is when nothing says (a save from before kinds, the practice slime, meet=<species>).
 static func base_of(species: String) -> String:
 	return species if has(species) else ""
