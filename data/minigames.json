@@ -66,6 +66,7 @@
   {"id": "battleship", "monster": "captain", "tone": "test", "kind": "probe a hidden layout"},
   {"id": "jumpchain", "monster": "captain", "tone": "test", "kind": "plan a sequence of jumps"},
   {"id": "gangplank", "monster": "captain", "tone": "play", "kind": "shove"},
-  {"id": "spin", "monster": "hypno", "tone": "test", "kind": "adapt to turning controls"}
+  {"id": "spin", "monster": "hypno", "tone": "test", "kind": "adapt to turning controls"},
+  {"id": "sleepwalk", "monster": "hypno", "tone": "play", "kind": "act under delay"}
  ]
 }

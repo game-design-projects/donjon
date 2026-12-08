@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "sleepwalk": {
+   "name": "SLEEPWALK",
+   "plain": "EVERY STEP YOU PRESS HAPPENS A MOMENT LATER",
+   "keys": "ARROWS STEP, LATE"
+  },
   "spin": {
    "name": "SPIN",
    "plain": "THE KEYS TURN A QUARTER EVERY SO OFTEN. REACH THE GOAL",
