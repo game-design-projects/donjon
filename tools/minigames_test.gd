@@ -36,6 +36,15 @@ const SHARP := [[1, 0.72, 0.25], [3, 0.85, 0.5], [5, 1.0, 1.0]] # level, pace, t
 const BASE := ["nosave", "nosound"]
 
 var _seeds := 8
+
+
+## Gets SIGILS wrong on purpose: the opposite of every arrow the bot would press (a stand-in for a bot's own `slip`).
+class WrongSigils:
+	static var asked := 0
+
+	static func slip(run, t: float) -> String:
+		asked += 1
+		return {"up": "down", "down": "up", "left": "right", "right": "left"}.get(MiniBot.key(run, t), "")
 var _only: Array = []
 
 
@@ -211,6 +220,20 @@ func _the_cards() -> void:
 			t += TICK_MS
 		_check(idle == 0 and run.hits == 0 and not run.hurt(t + 1.0e6) and run.hits == 0, "%s: in its tutorial nothing hurts, even doing nothing" % id)
 	_check(unscripted.is_empty(), "every card's demo does it right, then slips and is hit, then starts again (%s)" % str(unscripted))
+
+	# a game whose mistakes the usual slips don't make gives its bot `slip(run, t)`, tried first (a stand-in here: sigils typed wrong)
+	MiniDemo.stand_ins["sigils"] = WrongSigils
+	MiniDemo.forget("sigils")
+	var own: Dictionary = MiniDemo.plan("sigils")
+	var by_own = MiniDemo.make("sigils")
+	var own_hit := false
+	while by_own.loops == 0:
+		by_own.play(TICK_MS / MiniDemo.SPEED)
+		own_hit = own_hit or by_own.phase == "after"
+	_check(own.slip == "own" and own_hit and WrongSigils.asked > 0, "a bot's own slip(run, t) is the demo's mistake when it has one (%s, asked %d times)" % [str(own), WrongSigils.asked])
+	MiniDemo.stand_ins.erase("sigils")
+	MiniDemo.forget("sigils")
+	_check(MiniDemo.plan("sigils").slip != "own", "and without one the usual slips are tried")
 
 	# the card waits: an hour of nothing is still the card, with nothing come and no key counted
 	var stakes: Dictionary = Stakes.chosen(2)
