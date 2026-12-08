@@ -155,6 +155,31 @@
    "name": "HOT AND COLD",
    "plain": "STAND STILL IN THE BLUE. KEEP STEPPING IN THE RED"
   },
+  "magnet": {
+   "name": "MAGNET",
+   "plain": "YOU ARE A MAGNET. LURE THE IRON BALL ONTO ITS PAD",
+   "keys": "ARROWS STEP, PULL OR PUSH IT"
+  },
+  "icerink": {
+   "name": "ICE RINK",
+   "plain": "EVERY STEP SLIDES. REACH THE STAR BEFORE IT MELTS",
+   "keys": "ARROWS SLIDE"
+  },
+  "oddone": {
+   "name": "ODD ONE",
+   "plain": "STEP ONTO THE SHAPE THAT DIFFERS. A WRONG ONE HURTS",
+   "keys": "ARROWS WALK"
+  },
+  "shuffle": {
+   "name": "SHUFFLE",
+   "plain": "SLIDE THE TILES BACK INTO THE PICTURE",
+   "keys": "ARROWS SLIDE THE TILES"
+  },
+  "balloon": {
+   "name": "BALLOON",
+   "plain": "PUMP PAST THE RING, THEN CASH IN BEFORE IT POPS",
+   "keys": "UP PUMPS, DOWN CASHES IN"
+  },
   "statues": {
    "name": "STATUES",
    "plain": "CROSS TO THE STAR. WHILE THE EYE IS OPEN, TOUCH NOTHING"

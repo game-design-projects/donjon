@@ -58,6 +58,11 @@ const VIEWS := {
 	"heave": preload("res://src/view/minis/heave.gd"),
 	"cairn": preload("res://src/view/minis/cairn.gd"),
 	"lever": preload("res://src/view/minis/lever.gd"),
+	"magnet": preload("res://src/view/minis/magnet.gd"),
+	"icerink": preload("res://src/view/minis/icerink.gd"),
+	"oddone": preload("res://src/view/minis/oddone.gd"),
+	"shuffle": preload("res://src/view/minis/shuffle.gd"),
+	"balloon": preload("res://src/view/minis/balloon.gd"),
 }
 
 

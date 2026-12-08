@@ -39,6 +39,11 @@ const BOTS := {
 	"heave": preload("res://src/rules/mini_bots/heave.gd"),
 	"cairn": preload("res://src/rules/mini_bots/cairn.gd"),
 	"lever": preload("res://src/rules/mini_bots/lever.gd"),
+	"magnet": preload("res://src/rules/mini_bots/magnet.gd"),
+	"icerink": preload("res://src/rules/mini_bots/icerink.gd"),
+	"oddone": preload("res://src/rules/mini_bots/oddone.gd"),
+	"shuffle": preload("res://src/rules/mini_bots/shuffle.gd"),
+	"balloon": preload("res://src/rules/mini_bots/balloon.gd"),
 }
 
 

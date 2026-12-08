@@ -47,7 +47,7 @@ const MOVING_GRACE_MS := 300.0 # a hazard with the rule "moving" spares someone 
 const LEVEL_SPEED := [1.0, 1.0, 1.08, 1.16, 1.24, 1.32]
 ## Mini-games that are not "lit squares hurt, and you can walk off one": the box's own checks of fairness (tools/kinds_test.gd)
 ## don't read them, and each is checked by its own rule (tools/minigames_test.gd).
-const OWN_RULES := ["beats", "bite", "dash", "dig", "echo", "freeze", "guard", "leap", "sigils", "statues", "sway", "volley", "stuck", "merge", "trail", "juggle", "swapthree", "gumballs", "ricochet", "getaway", "shellgame", "home", "charm", "lanternhunt", "heave", "cairn", "lever"]
+const OWN_RULES := ["beats", "bite", "dash", "dig", "echo", "freeze", "guard", "leap", "sigils", "statues", "sway", "volley", "stuck", "merge", "trail", "juggle", "swapthree", "gumballs", "ricochet", "getaway", "shellgame", "home", "charm", "lanternhunt", "heave", "cairn", "lever", "magnet", "icerink", "oddone", "shuffle", "balloon"]
 const AFRAID_DURATION := 0.75 # a frightened monster breaks off early
 const AFRAID_FALTERS := 3 # and one hazard in this many never comes
 const GIFT_FIRST_MS := 900.0 # a friendly monster's first heart
@@ -113,6 +113,12 @@ const MINI_GAMES := {
 	"heave": preload("res://src/rules/minigames/heave.gd"),
 	"cairn": preload("res://src/rules/minigames/cairn.gd"),
 	"lever": preload("res://src/rules/minigames/lever.gd"),
+	# the mini-games that took the place of WALLS, DANCE, ECHO, SIGILS and HOT AND COLD (docs/MONSTER_GAMES.md)
+	"magnet": preload("res://src/rules/minigames/magnet.gd"),
+	"icerink": preload("res://src/rules/minigames/icerink.gd"),
+	"oddone": preload("res://src/rules/minigames/oddone.gd"),
+	"shuffle": preload("res://src/rules/minigames/shuffle.gd"),
+	"balloon": preload("res://src/rules/minigames/balloon.gd"),
 }
 
 var genre := ""
