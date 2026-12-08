@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "charm": {
+   "name": "CHARM",
+   "plain": "KEEP UNDER ITS HEAD",
+   "keys": "LEFT / RIGHT MOVE"
+  },
   "home": {
    "name": "HOME",
    "plain": "YOUR TAIL FOLLOWS YOUR HEAD. GET IN THE BURROW",
