@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "beachcomb": {
+   "name": "BEACHCOMB",
+   "plain": "GRAB SHELLS WHILE THE SEA IS OUT. BE BACK BEFORE IT COMES",
+   "keys": "ARROWS MOVE"
+  },
   "highwater": {
    "name": "HIGH WATER",
    "plain": "WATCH THE TIDE, THEN MARK WHERE THE NEXT ONE REACHES",

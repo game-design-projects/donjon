@@ -26,7 +26,7 @@
   "crusher":    {"species": "rock",   "depth": 4, "title": "CRUSHER",      "genre": "crush",     "hp": 34, "color": "#9fb7d9", "note": "Closes the walls in on you.", "roam": {"kind": "still"}},
 
   "brood":      {"species": "slime",  "depth": 5, "title": "BROOD MOTHER", "genre": "brood", "attacks": ["brood", "nursery", "pileup", "lostone"],     "hp": 26, "color": "#f7a8ff", "note": "Her babies hop after you.", "roam": {"kind": "still"}},
-  "tide":       {"species": "slime",  "depth": 5, "title": "TIDE",         "genre": "tide", "attacks": ["tide", "highwater"],      "hp": 24, "color": "#5fc8ff", "note": "Floods the box but for one island.", "roam": {"kind": "drift", "every": 1}},
+  "tide":       {"species": "slime",  "depth": 5, "title": "TIDE",         "genre": "tide", "attacks": ["tide", "highwater", "beachcomb"],      "hp": 24, "color": "#5fc8ff", "note": "Floods the box but for one island.", "roam": {"kind": "drift", "every": 1}},
   "captain":    {"species": "bandit", "depth": 5, "title": "CAPTAIN",      "genre": "pawns",     "hp": 30, "color": "#ff5f5f", "note": "Marches a rank of pawns at you."},
   "hypno":      {"species": "snake",  "depth": 5, "title": "HYPNOCOIL",    "genre": "hypno",     "hp": 26, "color": "#b48cff", "note": "Turns left into right.", "roam": {"kind": "stalk", "sense": 5, "keeps_on": 3}},
   "golem":      {"species": "rock",   "depth": 5, "title": "GOLEM",        "genre": "golem",     "hp": 38, "color": "#e0c46a", "note": "Brings its fists down on the beat.", "roam": {"kind": "still"}}

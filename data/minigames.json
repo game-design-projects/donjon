@@ -60,6 +60,7 @@
   {"id": "nursery", "monster": "brood", "tone": "play", "kind": "escort"},
   {"id": "pileup", "monster": "brood", "tone": "test", "kind": "rearrange under a rule"},
   {"id": "lostone", "monster": "brood", "tone": "play", "kind": "find a way"},
-  {"id": "highwater", "monster": "tide", "tone": "test", "kind": "predict a cycle"}
+  {"id": "highwater", "monster": "tide", "tone": "test", "kind": "predict a cycle"},
+  {"id": "beachcomb", "monster": "tide", "tone": "play", "kind": "greed and retreat"}
  ]
 }
