@@ -10,6 +10,7 @@ const Combat = preload("res://src/rules/combat.gd")
 const Content = preload("res://src/rules/content.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
+const MiniDemo = preload("res://src/view/mini_demo.gd")
 const MiniView = preload("res://src/view/mini_view.gd")
 const Feelings = preload("res://src/rules/feelings.gd")
 const Flags = preload("res://src/utils/flags.gd")
@@ -93,6 +94,9 @@ const TITLE_BLINK_MS := 600.0
 
 var state # State, set by the owner
 var clock_ms := 0.0
+var _demo = null # the demo on a mini-game's card, and the run it was made for (`_card_demo`)
+var _demo_for = null
+var _demo_clock := 0.0
 ## Until when the monster shakes (it was just hit), in clock ms.
 var hurt_until := 0.0
 ## Until when the battle screen shakes, in clock ms.
@@ -653,8 +657,43 @@ func _flashes() -> void:
 
 func _dodge_box(accent: Color) -> void:
 	var run = state.dodge
+	if MiniView.card_up(self, run):
+		# the card: a demo of the game, played by someone who knows it, in the box where it will be played (view/mini_demo.gd)
+		var demo = _card_demo(run)
+		var real_clock := clock_ms
+		clock_ms = demo.t # the demo's picture reads the demo's clock and its run
+		state.dodge = demo.run
+		_dodge_picture(demo.run, accent, true)
+		state.dodge = run
+		clock_ms = real_clock
+		MiniView.card(self, run, accent, demo)
+	else:
+		_dodge_picture(run, accent, false)
+		MiniView.coach(self, run, accent) # a first-time player is shown which arrow to press
+	_charms()
+	_keepsakes()
+	var bar := time_bar()
+	var left := clampf((run.end_t - clock_ms) / maxf(1.0, run.end_t - run.t0), 0.0, 1.0)
+	draw_rect(bar, Palette.FAINT)
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * left, bar.size.y)), Palette.DIM)
+
+
+## The demo for the card of `run`, made when its card first comes up and played on from the overlay's clock.
+func _card_demo(run):
+	if _demo_for != run or _demo == null:
+		_demo = MiniDemo.make(run.genre)
+		_demo_for = run
+		_demo_clock = clock_ms
+	_demo.play(clock_ms - _demo_clock)
+	_demo_clock = clock_ms
+	return _demo
+
+
+## The box with its squares, what is lit in them, the game's own picture and you: the game as `run` plays it. For a demo (the
+## card) it is drawn on its own clock, and the soul stands on its square.
+func _dodge_picture(run, accent: Color, demo: bool) -> void:
 	var box := dodge_box_rect()
-	if drawn_foe():
+	if drawn_foe() or demo:
 		draw_rect(box, Color.BLACK) # the halls behind it must not read as squares
 	for k in Dodge.COLS * Dodge.ROWS:
 		if run.blocked.has(k):
@@ -672,15 +711,10 @@ func _dodge_box(accent: Color) -> void:
 	var pulse: float = maxf(0.0, 1.0 - (clock_ms - run.pulse) / 180.0) if run.pulse > 0.0 else 0.0
 	draw_rect(box.grow(3), Palette.INK, false, 2.0 + pulse * 3.0)
 	if not run.free:
-		_soul(run)
-	if MiniView.card_up(self, run):
-		MiniView.card(self, run, accent)
-	_charms()
-	_keepsakes()
-	var bar := time_bar()
-	var left := clampf((run.end_t - clock_ms) / maxf(1.0, run.end_t - run.t0), 0.0, 1.0)
-	draw_rect(bar, Palette.FAINT)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * left, bar.size.y)), Palette.DIM)
+		if demo:
+			MiniView.soul(self, run, soul_square(run))
+		else:
+			_soul(run)
 
 
 ## A hazard: its squares fill slowly with a flickering outline until it lands, then light up. A chess piece shows on its

@@ -1,5 +1,5 @@
 ## Snuff's bot: run for the bomb that will go out soonest among those it can still reach, else the nearest, and step off
-## any row or column about to blow on the way, as the grid's bot would (tools/mini_bot.gd).
+## any row or column about to blow on the way, as the grid's bot would (src/rules/mini_bot.gd).
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")

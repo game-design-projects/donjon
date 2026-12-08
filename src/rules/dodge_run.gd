@@ -139,6 +139,10 @@ var begun := false
 var level := 1 # what a mini-game asks, 1..5 (rules/stakes.gd); an attack of a monster's own is 1
 var why: Array = [] # why the level is what it is, in the card's words (Stakes.level)
 var prize := 0 # what each thing caught heals over its usual 1: a clan that likes you plays for more
+var tutorial := false # a first-time player's: slowed (stages/dodge.gd) and nothing in it hurts, while the arrows to press are shown (view/mini_view.gd)
+var cue_key := "" # the arrow shown to a first-time player now, and when it was last asked for (view/mini_view.gd `prompt`)
+var cue_at := -1e9
+var taught := 0 # how many of the arrows shown it has been pressed as asked
 var lead := 0.0 # how long the card that names a mini-game stands before the first thing comes; `t0` is when it goes
 var taps := false # a game of presses: a held key says nothing more
 var free := false # the game draws you itself (a shield, a float, a rope): no soul on a square
@@ -159,6 +163,7 @@ static func start(genre_id: String, pressure: float, boss_fight: bool, foe_turn_
 	run.why = stakes.get("why", [])
 	run.prize = int(stakes.get("prize", 0))
 	run.lead = float(stakes.get("lead", 0.0))
+	run.tutorial = bool(stakes.get("tutorial", false))
 	t += run.lead # the card stands first: the game's own clock starts when it goes
 	run.pace = dodge_pace
 	run.genre = genre_id
@@ -210,6 +215,9 @@ func press(dc: int, dr: int, now: float, nerve := true, held := false) -> void:
 ## and the slime's charm taking the first. True when it landed. `events` is `update`'s; a key's goes with the next update.
 func hurt(t: float, events = null) -> bool:
 	var out: Array = _pending if events == null else events
+	if tutorial: # a first go at a game costs nothing: what would have hurt only bumps
+		out.append({"type": "sound", "name": "bump"})
+		return false
 	if t <= iframes:
 		return false
 	iframes = t + (SAFE_SNAKE_MS if snake_charm else SAFE_MS)

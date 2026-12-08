@@ -37,6 +37,7 @@ const KNOWN := {
 	"fold-only": "for tools/reveal_shots.gd: capture the optional fold seam before and after opening",
 	"motif": "motif=N: with the feature motifs, try only that section of the audition (from 1)",
 	"only": "only=<species>: for tools/flicker_check.gd, measure that monster alone; only=<attack,...>: for tools/sim_dodge.gd; only=<story id,...>: for tools/story_shots.gd; only=ending: for tools/trinket_shots.gd, the true ending",
+	"takes": "takes=<card,play,teach,reel,teachreel>: for tools/mini_shots.gd, which of the pictures to take (the card, the game played, the first-time tutorial, a reel of the card for a GIF); all of them with none named",
 	"seeds": "seeds=N: for tools/sim_dodge.gd, how many dodges per attack and intensity; for tools/sim_chart.gd, how many floors per biome and depth",
 	"at": "at=0.65: for tools/sim_chart.gd, the share of a floor seen at which instinct charts the rest, instead of the data's",
 	"csv": "csv=1: for tools/sim_dodge.gd, print CSV lines",

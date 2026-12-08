@@ -1,6 +1,7 @@
 {
  "every": 2,
- "lead_ms": {"first": 1300, "again": 750},
+ "lead_ms": {"first": 3600, "again": 1100},
+ "teach": {"pace": 0.6},
  "level": {
   "per_floor": 0.5,
   "skill": {"clean": 0.5, "hit": -0.25, "hits": -0.5, "least": -1.0, "most": 2.0},

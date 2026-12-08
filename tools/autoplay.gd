@@ -14,7 +14,7 @@ extends SceneTree
 
 const Clans = preload("res://src/rules/clans.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
-const MiniBot = preload("res://tools/mini_bot.gd")
+const MiniBot = preload("res://src/rules/mini_bot.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Trinkets = preload("res://src/rules/trinkets.gd")
 const Fault = preload("res://src/utils/fault.gd")

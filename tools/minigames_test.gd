@@ -1,5 +1,5 @@
 ## The mini-games (#320): the rule that picks one and says what it asks (rules/stakes.gd), and every game played whole by
-## someone who knows its rule (tools/mini_bot.gd), by the same hands a little late, and by nobody at all.
+## someone who knows its rule (src/rules/mini_bot.gd), by the same hands a little late, and by nobody at all.
 ##   every game   has a name, a rule in plain words, a file, a floor it comes from and a tone
 ##   it lasts     between LEAST_MS and MOST_MS, at any level and pace
 ##   the card     nothing comes and no key counts while the card that names it is up
@@ -17,7 +17,9 @@ const DodgeRun = preload("res://src/rules/dodge_run.gd")
 const Flags = preload("res://src/utils/flags.gd")
 const Flow = preload("res://src/game/flow.gd")
 const LocalMind = preload("res://src/mind/local_mind.gd")
-const MiniBot = preload("res://tools/mini_bot.gd")
+const MiniBot = preload("res://src/rules/mini_bot.gd")
+const MiniDemo = preload("res://src/view/mini_demo.gd")
+const MiniView = preload("res://src/view/mini_view.gd")
 const Monster = preload("res://src/rules/monster.gd")
 const Rng = preload("res://src/utils/rng.gd")
 const Stakes = preload("res://src/rules/stakes.gd")
@@ -51,6 +53,7 @@ func _run() -> void:
 		_the_table()
 		await _the_stakes()
 		_the_run()
+		_the_cards()
 	for id in Stakes.ids():
 		if _only.is_empty() or _only.has(id):
 			_a_game(id)
@@ -109,8 +112,11 @@ func _the_stakes() -> void:
 	_check(not repeated, "and never the same one twice running")
 
 	var picked: Dictionary = Stakes.chosen(4) # what a test room stand is played for: the level picked, and nothing else (#341)
-	_check(picked.level == 4 and picked.prize == 0 and picked.why == [str(Stakes.table().why.chosen)] and picked.lead > 0.0, "a game picked in the test room is the level picked, and its card says so (%s)" % str(picked.why))
+	_check(picked.level == 4 and picked.prize == 0 and picked.lead > 0.0 and not picked.tutorial and picked.why.is_empty(), "a game picked in the test room is the level picked and nothing else")
 	_check(Stakes.chosen(0).level == 1 and Stakes.chosen(9).level == Stakes.LEVELS, "whatever the level asked for, it is one of the five")
+	var taught: Dictionary = Stakes.chosen(4, true)
+	_check(taught.tutorial and taught.level == 1 and taught.lead == float(Stakes.table().lead_ms.first), "its tutorial is level 1 with the long card")
+	_check(Stakes.chosen(2, false, true).lead == float(Stakes.table().lead_ms.again) and Stakes.chosen(2, false, false).lead == float(Stakes.table().lead_ms.first), "and a game already shown has the short card")
 	s.mini_played = []
 	s.mini_skill = 0.0
 	s.depth = 1
@@ -166,6 +172,59 @@ func _the_stakes() -> void:
 	saved.miniPlayed = ["gates", "nonsense", 7]
 	var mended = State.from_dict(JSON.parse_string(JSON.stringify(saved)))
 	_check(mended != null and mended.mini_skill == float(Stakes.table().level.skill.most) and mended.mini_played == ["gates"], "and a save's nonsense is mended")
+
+
+## The card of every game is a demo of it being played right (view/mini_demo.gd), and a first-time player's go at it costs nothing and is
+## shown the arrows to press (#341).
+func _the_cards() -> void:
+	var demoless := []
+	var silent := []
+	for id in Stakes.ids():
+		var demo = MiniDemo.make(id)
+		if demo.run.genre != id or demo.run.level != 1 or demo.t < MiniDemo.PREROLL_MS - MiniDemo.TICK_MS:
+			demoless.append(id)
+			continue
+		var pressed := false
+		var moving := false
+		for i in 400: # 6.4 s of the card's clock, 16 ms a frame
+			demo.play(16.0)
+			pressed = pressed or demo.key != ""
+			moving = moving or not demo.run.hazards.is_empty() or not demo.run.mem.is_empty()
+		if not moving:
+			silent.append(id)
+		var run = DodgeRun.start(id, 1.0, false, 0, 0.0, {}, 0.6, {}, "", {"level": 1, "lead": 0.0, "tutorial": true})
+		var rng := Rng.new(5)
+		var idle := 0
+		var t := 0.0
+		while not run.is_over(t) and t < 12000.0:
+			for e in run.update(t, rng):
+				idle += 1 if e.type == "hurt" else 0
+			t += TICK_MS
+		_check(idle == 0 and run.hits == 0 and not run.hurt(t + 1.0e6) and run.hits == 0, "%s: in its tutorial nothing hurts, even doing nothing" % id)
+	_check(demoless.is_empty(), "every card has a demo of its game at level 1 (%s)" % str(demoless))
+	_check(silent.is_empty(), "and each demo has something happening in it (%s)" % str(silent))
+	# the arrows a first-time player is shown, from the bot that knows the rule
+	var cued := []
+	for id in Stakes.ids():
+		var run = DodgeRun.start(id, 1.0, false, 0, 0.0, {}, 0.6, {}, "", {"level": 1, "lead": 0.0, "tutorial": true})
+		var rng := Rng.new(9)
+		var t := 0.0
+		var shown := ""
+		var last_press := -1e9
+		while not run.is_over(t) and t < 12000.0 and shown == "":
+			run.update(t, rng)
+			shown = MiniView.prompt(run, t)
+			if shown == "" and t - last_press >= PRESS_GAP_MS:
+				var key := MiniBot.key(run, t)
+				if key != "":
+					var d: Vector2i = MiniBot.KEYS[key]
+					run.press(d.x, d.y, t)
+					last_press = t
+			t += TICK_MS
+		if shown != "":
+			cued.append(id)
+	_check(cued.size() >= 12, "most games show a first-time player an arrow to press (%d of %d: %s)" % [cued.size(), Stakes.ids().size(), str(cued)])
+	_check(MiniView.prompt(DodgeRun.start("beats", 1.0, false, 0, 0.0, {}, 1.0, {}, "", {"level": 1, "lead": 0.0}), 1000.0) == "", "and the real game shows none")
 
 
 func _the_run() -> void:

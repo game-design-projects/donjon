@@ -13,6 +13,7 @@ const Investigation = preload("res://src/rules/investigation.gd")
 const Architecture = preload("res://src/rules/architecture.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
 const Lore = preload("res://src/rules/lore.gd")
+const Stakes = preload("res://src/rules/stakes.gd")
 const State = preload("res://src/game/state.gd")
 const Survival = preload("res://src/rules/survival.gd")
 const TestRoom = preload("res://src/rules/test_room.gd")
@@ -127,7 +128,7 @@ func _stand(flow, stand: Dictionary) -> void:
 		var was: int = s.room_level
 		s.room_level = TestRoom.next_level(was)
 		print("explore: the level post, level %d -> %d" % [was, s.room_level])
-		s.say([State.sys_line(str(TestRoom.table().post_set) % s.room_level)])
+		s.say([State.sys_line(str(TestRoom.table().post_set_tutorial) if s.room_level > Stakes.LEVELS else str(TestRoom.table().post_set) % s.room_level)])
 		flow.event("sound", {"name": "chime"})
 		return
 	print("explore: stand %s at %s, level %d" % [stand.game, stand.cell, s.room_level])
@@ -325,7 +326,7 @@ func _read_the_wall(flow) -> void:
 func _notice(flow) -> void:
 	var s = flow.state
 	if s.testing: # the test room says who you are looking at, or who is at your sides
-		var who := TestRoom.ahead(s.floor_map, s.cell, s.facing, s.room_level)
+		var who := TestRoom.ahead(s.floor_map, s.cell, s.facing, s.room_level, s.room_seen)
 		if who != "":
 			s.say([State.sys_line(who)])
 		return

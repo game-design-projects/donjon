@@ -171,7 +171,7 @@ A champion's goo is read with `-- boss=1`: over 40 dodges its splash is the same
 
 ### Mini-games
 
-Every other attack is a mini-game instead of the monster's own attack, and most of them are not "lit squares hurt" at all (#320). A card names the game before anything comes: its name, its level as five pips, its rule, its keys, and why the level is what it is. The card stands a little over a second the first time a run meets a game and less after that, and no key counts while it is up. The practice floor has none.
+Every other attack is a mini-game instead of the monster's own attack, and most of them are not "lit squares hurt" at all (#320). A card shows the game before anything comes: its name, its level as five pips, and the game itself being played right, in the box where it will be played, with the four arrow keys (the pad's arrows are the same) lighting up as it presses them. There are no sentences about the rule. The card stands a few seconds the first time a run meets a game and about a second after that, and no key counts while it is up. The first time a run meets a game is its tutorial: level 1, slowed, nothing in it hurts, and the arrow to press is shown, lit among the four, for the first few presses. It is remembered with the first-time tips, so it comes once per game and not at all with the TIPS setting off. The practice floor has none.
 
 | Game | Kind | From | What you do |
 | --- | --- | --- | --- |
@@ -194,7 +194,7 @@ Every other attack is a mini-game instead of the monster's own attack, and most 
 
 **Which one comes.** The run brings the games it has played least first, so a run meets many of them, and never the same one twice running. Among those it leans to how things stand: a monster that likes you, or whose clan does, brings one to play (DRUMS, ECHO, THE LINE...), and one that is angry, or whose clan is, brings a test (SHIELD, VOLLEY, DIG...). `mini=<id>` picks one to try ([Development](DEVELOPMENT.md#a-mini-game)).
 
-**What it asks: a level, 1 to 5.** A level is faster, and it adds something to read: a second lane, a bolt that swaps sides, harder rock. It is the sum of where you are and what you have done (`data/minigames.json`), and the card says every part of it that moved:
+**What it asks: a level, 1 to 5.** A level is faster, and it adds something to read: a second lane, a bolt that swaps sides, harder rock. It is the sum of where you are and what you have done (`data/minigames.json`), and every part of it that moved is below (the card shows only the five pips; the reasons are in the run's log of the game, `dodge: mini-game ... at level N`):
 
 | What | How much |
 | --- | --- |
@@ -247,7 +247,7 @@ A run that ends leaves embers, by what you did in it. On the main menu's Legacy 
 
 ## The test room
 
-TEST ROOM on the main menu is one hall with every monster in it, and every mini-game. Nearest the start stand sixteen gold tokens, one for each mini-game, tagged with its name and level (`DRUMS L3`): walk into one to play that game at once, with its card first, then you are back where you stood. The blue crown beside them is the level post: walk into it and every token plays one level higher, 1 to 5 and round to 1. Beyond them: each floor's five kinds in a row, B1F nearest, then an elite of each clan, then the five champions. Walk into one to fight it as it is on its own floor. A clan's lord stands in a stall of its own, one row up from the level post, with a favour to ask — fetch the thing lying in the stall beyond it, hand it over, and it pays. After every fight everyone is back in their place, the lord and what it wants with them, and you are as you walked in; nothing there is saved or counted. The stairs in the corner behind you lead out.
+TEST ROOM on the main menu is one hall with every monster in it, and every mini-game. Nearest the start stand sixteen gold tokens, one for each mini-game, tagged with its name and level (`DRUMS L3`): walk into one to play that game at once, with its card first, then you are back where you stood. A game the room has not shown yet plays its tutorial first (the tag says TUTORIAL). The blue crown beside them is the level post: walk into it and every token plays one level higher, 1 to 5, then TUTORIAL (every game's tutorial, as often as you like), then round to 1. Beyond them: each floor's five kinds in a row, B1F nearest, then an elite of each clan, then the five champions. Walk into one to fight it as it is on its own floor. A clan's lord stands in a stall of its own, one row up from the level post, with a favour to ask — fetch the thing lying in the stall beyond it, hand it over, and it pays. After every fight everyone is back in their place, the lord and what it wants with them, and you are as you walked in; nothing there is saved or counted. The stairs in the corner behind you lead out.
 
 ## Routes and saves
 

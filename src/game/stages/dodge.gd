@@ -15,6 +15,7 @@ const Content = preload("res://src/rules/content.gd")
 const Feelings = preload("res://src/rules/feelings.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
+const MiniView = preload("res://src/view/mini_view.gd")
 const Trinkets = preload("res://src/rules/trinkets.gd")
 const Pace = preload("res://src/rules/pace.gd")
 const Skills = preload("res://src/rules/skills.gd")
@@ -44,10 +45,22 @@ func enter(flow, args: Dictionary) -> void:
 	if trial:
 		genre = "gates" # the dragon's telegraphed walls trial, even on a mini-game turn
 	_mini = _drill != "" or (not trial and s.rotate_mini_games and Stakes.turn(m) and Stakes.is_mini(genre))
-	var stakes: Dictionary = Stakes.chosen(s.room_level) if _drill != "" else (Stakes.level(s, m, flow.easy_dodge, genre) if _mini else {})
-	if _drill == "" and _mini and s.mini_level_asked > 0:
-		stakes.level = s.mini_level_asked # the flag mini-level=N, to try a game at a level
+	var stakes: Dictionary
+	if _drill != "":
+		var teaches: bool = s.room_level > Stakes.LEVELS or not s.room_seen.has(_drill) # the level post's last setting, or a game the room has not shown yet
+		stakes = Stakes.chosen(s.room_level, teaches, s.room_seen.has(_drill))
+		s.room_seen[_drill] = true
+	else:
+		stakes = Stakes.level(s, m, flow.easy_dodge, genre) if _mini else {}
+		if _mini and s.mini_level_asked > 0:
+			stakes.level = s.mini_level_asked # the flag mini-level=N, to try a game at a level
+		if _mini and flow.coach.active() and not flow.coach.seen.has(Stakes.seen_id(genre)): # the first time this game comes up
+			stakes = Stakes.teach(stakes)
+			flow.coach.seen[Stakes.seen_id(genre)] = true
+			print("dodge: the first %s of this player, taught by doing" % genre)
 	var pace := Pace.of(m, s.depth, s.struggle, s.party_size(), flow.easy_dodge)
+	if bool(stakes.get("tutorial", false)):
+		pace = minf(pace, float(Stakes.table().teach.pace)) # slowed: a first go
 	if flow.coach.active(): # the TIPS setting: someone who knows the game gets no slow start either
 		pace = maxf(Pace.LOWEST, pace * Pace.opening(s.tally.spared + s.tally.slain + s.tally.fled))
 	print("dodge: pace %.2f (B%dF, friendliness %d, struggle %.0f, %d allies%s)" % [pace, s.depth, m.meters.friendliness, s.struggle, s.allies.size(), ", elite" if m.elite else ""])
@@ -90,6 +103,10 @@ func _hint(flow) -> void:
 
 func handle(flow, key: String) -> void:
 	if flow.state.dodge != null and MOVES.has(key):
+		var run = flow.state.dodge
+		if run.tutorial and not flow.repeating and MiniView.prompt(run, flow.clock) == key:
+			run.taught += 1 # as the arrow shown said
+			run.cue_key = ""
 		flow.state.dodge.press(MOVES[key].x, MOVES[key].y, flow.clock, flow.feature("nerve"), flow.repeating)
 
 
@@ -185,6 +202,9 @@ func _learn(flow, run) -> void:
 	if not _mini:
 		return
 	var s = flow.state
+	if run.tutorial: # a first go: it counts as played, and says nothing of your hands
+		s.mini_played.append(run.genre)
+		return
 	var done: bool = run.wins >= run.needs
 	var moved := Stakes.learn(s, run.genre, run.hits, done)
 	print("dodge: mini-game %s over, %d hits, %d of %d done right: hands %+.2f, now %.2f" % [run.genre, run.hits, run.wins, run.needs, moved, s.mini_skill])

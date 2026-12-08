@@ -63,9 +63,14 @@ static func drill_foe():
 	return Monster.make(Rng.new(SEED), line, Vector2i.ZERO, {})
 
 
-## The level after `level` at the level post: one up, and back to 1 after the last.
+## The level after `level` at the level post: one up to the fifth, then the tutorial (one past the fifth), then back to 1.
 static func next_level(level: int) -> int:
-	return level % Stakes.LEVELS + 1
+	return level % (Stakes.LEVELS + 1) + 1
+
+
+## Whether the stand for `id` plays its tutorial now: the post is on the tutorial, or the room has not shown that game yet.
+static func teaches(id: String, level: int, seen: Dictionary) -> bool:
+	return level > Stakes.LEVELS or not seen.has(id)
 
 
 ## The mini-game's name on its stand and in the log: its name in data/encounter.json.
@@ -73,11 +78,14 @@ static func game_name(id: String) -> String:
 	return str(Content.table("encounter").genres[id].name)
 
 
-## What the stand's tag says: its game and the level it is played at, or for the level post, the level.
-static func tag_of(stand: Dictionary, level: int) -> String:
+## What the stand's tag says: its game and what it will be played as (a level, or the tutorial), or for the level post, its setting.
+static func tag_of(stand: Dictionary, level: int, seen := {}) -> String:
+	var t := table()
 	if stand.kind == "level":
-		return str(table().post_tag) % level
-	return str(table().stand_tag) % [game_name(str(stand.game)), level]
+		return str(t.post_tutorial_tag) if level > Stakes.LEVELS else str(t.post_tag) % level
+	if teaches(str(stand.game), level, seen):
+		return str(t.stand_new_tag) % game_name(str(stand.game))
+	return str(t.stand_tag) % [game_name(str(stand.game)), level]
 
 
 ## The colour of the walls beside the monsters of row `band` (0 is B1F's; then each deeper floor, the elites, the champions), so
@@ -181,13 +189,13 @@ static func describe(m) -> String:
 
 ## What the log says standing at `cell` and facing `facing`: who (or which mini-game stand) is right in front of you, or failing
 ## that who stands at your sides, or "" with nobody near. `level` is the level the stands are set to.
-static func ahead(floor_map, cell: Vector2i, facing: int, level := 1) -> String:
+static func ahead(floor_map, cell: Vector2i, facing: int, level := 1, seen := {}) -> String:
 	var front = floor_map.monster_at(cell + FloorMap.DIRS[facing])
 	if front != null:
 		return describe(front)
 	var stand: Dictionary = floor_map.stand_at(cell + FloorMap.DIRS[facing])
 	if not stand.is_empty():
-		return describe_stand(stand, level)
+		return describe_stand(stand, level, seen)
 	var left = _at(floor_map, cell + FloorMap.DIRS[(facing + 3) % 4])
 	var right = _at(floor_map, cell + FloorMap.DIRS[(facing + 1) % 4])
 	if left == null and right == null:
@@ -197,11 +205,14 @@ static func ahead(floor_map, cell: Vector2i, facing: int, level := 1) -> String:
 
 
 ## One line about a stand, for the log: the game and what kind it is and the level it is played at; for the level post, how to set it.
-static func describe_stand(stand: Dictionary, level: int) -> String:
+static func describe_stand(stand: Dictionary, level: int, seen := {}) -> String:
 	var t := table()
 	if stand.kind == "level":
-		return str(t.post) % [level, Stakes.LEVELS]
-	return str(t.stand) % [game_name(str(stand.game)), Stakes.game(str(stand.game)).kind, level]
+		return str(t.post_tutorial) if level > Stakes.LEVELS else str(t.post) % [level, Stakes.LEVELS]
+	var kind: String = Stakes.game(str(stand.game)).kind
+	if teaches(str(stand.game), level, seen):
+		return str(t.stand_new) % [game_name(str(stand.game)), kind]
+	return str(t.stand) % [game_name(str(stand.game)), kind, level]
 
 
 ## A monster or a stand in `cell`, or null.

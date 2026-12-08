@@ -664,7 +664,7 @@ func _show_monsters(state, now: float, dt: float) -> void:
 	for st in _stands:
 		var to_you: Vector3 = _camera.position - st.node.position
 		st.node.rotation.y = atan2(to_you.x, to_you.z)
-		var text := TestRoom.tag_of(st.stand, state.room_level)
+		var text := TestRoom.tag_of(st.stand, state.room_level, state.room_seen)
 		if st.tag.text != text: # the level post was walked into
 			st.tag.text = text
 			_tag_key = []

@@ -123,10 +123,31 @@ static func level(state, m, easy: bool, genre := "") -> Dictionary:
 
 ## What a mini-game picked in the test room (rules/test_room.gd) is played for: the level the player chose, and that is the
 ## whole of why. No floor, hands, deeds or setting reach it, and nothing is learned from it (`learn` is not called), so a
-## stand can be played again and again at the same level. The card stands as long as it does the first time a run meets a game.
-static func chosen(level_picked: int) -> Dictionary:
+## stand can be played again and again at the same level. `tutorial` is the first-time version (see `teach`), played at level 1;
+## `seen` is whether the room has shown this game already, which shortens the card.
+static func chosen(level_picked: int, tutorial := false, seen := false) -> Dictionary:
 	var t: Dictionary = table()
-	return {"level": clampi(level_picked, 1, LEVELS), "why": [str(t.why.chosen)], "prize": 0, "lead": float(t.lead_ms.first), "raw": float(level_picked)}
+	var level_now: int = 1 if tutorial else clampi(level_picked, 1, LEVELS)
+	return {"level": level_now, "why": [], "prize": 0, "lead": float(t.lead_ms.again if seen and not tutorial else t.lead_ms.first), "raw": float(level_now), "tutorial": tutorial}
+
+
+## The first time a player meets a mini-game it is taught by doing: level 1, slowed and with nothing that hurts, with the arrows to
+## press shown (stages/dodge.gd, view/mini_view.gd). `stakes` is what the game was going to be played for; this is what it is
+## instead. The pace the dodge runs at comes down to `table().teach.pace` at most.
+static func teach(stakes: Dictionary) -> Dictionary:
+	var out := stakes.duplicate()
+	out.level = 1
+	out.raw = 1.0
+	out.prize = 0
+	out.why = []
+	out.tutorial = true
+	out.lead = float(table().lead_ms.first)
+	return out
+
+
+## The id a game's tutorial is remembered by, in the same set as the first-time tips (game/coach.gd `seen`).
+static func seen_id(genre: String) -> String:
+	return "mini_" + genre
 
 
 ## A mini-game is over: `hits` landed in it, and `done` is whether what it asked was done (the run's `wins` reached its

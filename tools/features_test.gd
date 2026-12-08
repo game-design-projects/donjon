@@ -121,6 +121,7 @@ func _run() -> void:
 	await _skill_combat()
 	await _test_room()
 	await _test_room_stands()
+	await _mini_tutorial()
 	_close_camera()
 	_finish()
 
@@ -2274,12 +2275,14 @@ func _test_room_stands() -> void:
 	_check(room.stands.all(func(st): return room.reserved().has(st.cell) and room.in_the_way(st.cell)), "and no monster, pad or route takes its cell")
 	var nearest: int = room.stands.map(func(st): return st.cell.y).min()
 	_check(room.monsters.all(func(m): return m.cell.y < nearest - 1), "the stands are nearer the start than the first monster")
-	_check(Stakes.ids().all(func(id): return TestRoom.tag_of({"kind": "game", "game": id}, 5).begins_with(TestRoom.game_name(id)) and TestRoom.tag_of({"kind": "game", "game": id}, 5).ends_with("L5")), "a stand's tag is its game's name and its level")
-	_check(TestRoom.tag_of(posts[0], 3) == "LEVEL 3", "and the post's is the level")
-	_check(range(1, 6).map(func(l): return TestRoom.next_level(l)) == [2, 3, 4, 5, 1], "the level post goes 1 to 5 and round to 1")
+	var tagged := func(id: String, level: int, seen: bool) -> String: return TestRoom.tag_of({"kind": "game", "game": id}, level, {id: true} if seen else {})
+	_check(Stakes.ids().all(func(id): return tagged.call(id, 5, true).begins_with(TestRoom.game_name(id)) and tagged.call(id, 5, true).ends_with("L5")), "a stand's tag is its game's name and its level")
+	_check(Stakes.ids().all(func(id): return tagged.call(id, 2, false).ends_with("TUTORIAL") and tagged.call(id, 6, true).ends_with("TUTORIAL") and not tagged.call(id, 2, true).ends_with("TUTORIAL")), "which says TUTORIAL for a game the room has not shown yet, and while the post is on the tutorial")
+	_check(TestRoom.tag_of(posts[0], 3) == "LEVEL 3" and TestRoom.tag_of(posts[0], 6) == "TUTORIAL", "and the post's is the level, or the tutorial after the fifth")
+	_check(range(1, 7).map(func(l): return TestRoom.next_level(l)) == [2, 3, 4, 5, 6, 1], "the level post goes 1 to 5, then the tutorial, and round to 1")
 	var back: FloorMap = FloorMap.from_dict(JSON.parse_string(JSON.stringify(room.to_dict())), Monster)
 	_check(back.stands.size() == room.stands.size() and back.stands.all(func(st): return not room.stand_at(st.cell).is_empty() and room.stand_at(st.cell).game == st.game), "the stands survive a save and a load")
-	_check(Hud.log_fits([State.sys_line(TestRoom.describe_stand(posts[0], 5))], 760.0) == 1 and games.all(func(st): return Hud.log_fits([State.sys_line(TestRoom.describe_stand(st, 5))], 760.0) == 1), "what the log says of a stand fits a narrow log")
+	_check(Hud.log_fits([State.sys_line(TestRoom.describe_stand(posts[0], 5))], 760.0) == 1 and Hud.log_fits([State.sys_line(TestRoom.describe_stand(posts[0], 6))], 760.0) == 1 and games.all(func(st): return Hud.log_fits([State.sys_line(TestRoom.describe_stand(st, 5, {st.game: true}))], 760.0) == 1 and Hud.log_fits([State.sys_line(TestRoom.describe_stand(st, 5))], 760.0) == 1), "what the log says of a stand fits a narrow log")
 	_check(Overlay.banner_fits(str(words.banner)), "and the banner, which names the stands, fits")
 	# in the flow
 	Flags.set_args(PackedStringArray(["nosave", "nosound"]))
@@ -2297,40 +2300,57 @@ func _test_room_stands() -> void:
 	s.cell = Vector2i(f.start.x, f.stands[1].cell.y) # the aisle beside the nearest row, facing the way you came
 	s.facing = 0
 	await flow.press("left")
-	_check(s.lines.size() == 1 and s.lines[0].text == TestRoom.describe_stand(f.stands[1], 1), "facing a stand, the log says its game and level: %s" % (s.lines[0].text if not s.lines.is_empty() else ""))
+	_check(s.lines.size() == 1 and s.lines[0].text == TestRoom.describe_stand(f.stands[1], 1, s.room_seen), "facing a stand, the log says its game and level: %s" % (s.lines[0].text if not s.lines.is_empty() else ""))
 	# the level post: one up each time, and round to 1; it does not move you
 	placed.call(post)
 	var levels := []
-	for _i in 5:
+	for _i in 6:
 		await flow.press("up")
 		levels.append(s.room_level)
-	_check(levels == [2, 3, 4, 5, 1] and s.stage == "explore" and s.cell == post.cell + FloorMap.DIRS[2], "the level post goes 2 3 4 5 and round to 1, and you stay where you stand (%s)" % str(levels))
+	_check(levels == [2, 3, 4, 5, 6, 1] and s.stage == "explore" and s.cell == post.cell + FloorMap.DIRS[2], "the level post goes 2 3 4 5, the tutorial, and round to 1, and you stay where you stand (%s)" % str(levels))
 	_check(s.lines[0].text == str(words.post_set) % 1, "and the log says the level it is at: %s" % s.lines[0].text)
 	# every game at every level: it starts at once, at that level, and ends back where you stood
 	var heard := []
 	flow.happened.connect(func(n, d): if n == "stage": heard.append(d.to))
 	var wrong := []
 	for st in games:
-		for level in range(1, Stakes.LEVELS + 1):
+		# the first time the room shows a game, it teaches it: level 1, slowed, nothing hurts, and the card stands long
+		s.room_level = 3
+		placed.call(st)
+		var first_at: Vector2i = s.cell
+		await flow.press("up")
+		var lesson = s.dodge
+		if s.stage != "dodge" or lesson == null or lesson.genre != st.game or not lesson.tutorial or lesson.level != 1 or lesson.pace > float(Stakes.table().teach.pace) or lesson.lead < float(Stakes.table().lead_ms.first) or not s.room_seen.has(st.game):
+			wrong.append("%s teaches first: %s" % [st.game, s.stage])
+		var cannot_hurt: bool = lesson != null and not lesson.hurt(flow.clock + 1.0e6) and lesson.hits == 0
+		if not cannot_hurt:
+			wrong.append("%s hurts in its tutorial" % st.game)
+		_end_dodge(flow)
+		await flow.tick(flow.clock + 100.0)
+		await flow.tick(flow.clock + 60000.0)
+		for level in range(1, Stakes.LEVELS + 2):
 			s.room_level = level
 			placed.call(st)
 			var at: Vector2i = s.cell
 			await flow.press("up")
 			var run = s.dodge
-			if s.stage != "dodge" or run == null or run.genre != st.game or run.level != level or run.why != [str(Stakes.table().why.chosen)] or s.foe == null or s.cell != at or run.lead <= 0.0:
+			var taught: bool = level > Stakes.LEVELS
+			var want: int = 1 if taught else level
+			if s.stage != "dodge" or run == null or run.genre != st.game or run.level != want or run.tutorial != taught or (not taught and run.why != []) or s.foe == null or s.cell != at or run.lead <= 0.0:
 				wrong.append("%s L%d: %s" % [st.game, level, s.stage])
 			_end_dodge(flow)
 			await flow.tick(flow.clock + 100.0)
-			if s.stage != "explore" or s.cell != at or s.foe != null or s.dodge != null or s.lines.is_empty() or s.lines[0].text != str(words.drill_over) % [TestRoom.game_name(st.game), level, words.drill_clean]:
+			if s.stage != "explore" or s.cell != at or s.foe != null or s.dodge != null or s.lines.is_empty() or s.lines[0].text != str(words.drill_over) % [TestRoom.game_name(st.game), want, words.drill_clean]:
 				wrong.append("%s L%d ends in %s" % [st.game, level, s.stage])
 			await flow.tick(flow.clock + 60000.0)
-	_check(wrong.is_empty(), "each of the sixteen games starts from its stand at each of the five levels, with the card saying the room picked it, and ends back at the stand's foot (%s)" % str(wrong.slice(0, 3)))
+	_check(wrong.is_empty(), "each of the sixteen games teaches first from its stand, then starts at each of the five levels and as its tutorial, and ends back at the stand's foot (%s)" % str(wrong.slice(0, 3)))
 	_check(s.mini_played.is_empty() and s.mini_skill == 0.0 and s.struggle == 0.0 and s.hp == s.max_hp and f.monsters_left() == TestRoom.count(), "nothing was learned from them, and the room and the party are as they were")
 	_check(not heard.has("intro") and not heard.has("menu") and not heard.has("dead"), "and none of them was a fight (%s)" % str(heard.slice(0, 4)))
 	# a fall ends the game, not the walk
 	s.room_level = 3
 	placed.call(f.stands[3])
 	await flow.press("up")
+	_check(s.dodge.level == 3 and not s.dodge.tutorial, "a game the room has shown is played at the level set, not taught again")
 	s.hp = 1
 	s.dodge.hurt(flow.clock + 1.0e6)
 	await flow.tick(flow.clock + 100.0)
@@ -2343,6 +2363,42 @@ func _test_room_stands() -> void:
 	_check(not run_state.testing and run_state.room_level == 1 and Stakes.is_mini(run_state.genre_of(foe)) and run_state.genre_of(foe) == Stakes.pick(run_state, foe), "a run after the test room brings its mini-games as before (%s)" % run_state.genre_of(foe))
 	foe.turn = 0
 	_check(not Stakes.is_mini(run_state.genre_of(foe)), "and its first attack is still the monster's own")
+
+
+## The first time a run meets a mini-game it is taught by doing: level 1, slowed, nothing hurts, the arrows shown. Once per game, the
+## same set as the first-time tips remembers it (so it is kept across runs), and not with the TIPS setting off (#341).
+func _mini_tutorial() -> void:
+	Flags.set_args(PackedStringArray(["nosave", "nosound", "no-wick"]))
+	var flow = Flow.new(Rng.new(41), LocalMind.new())
+	await flow.new_run()
+	var s = flow.state
+	var m = s.floor_map.monsters.filter(func(x): return not x.boss)[0]
+	m.turn = 1 # its second attack is a mini-game
+	s.mini_asked = "beats"
+	await flow.go("intro", {"foe": m})
+	await _into_dodge(flow)
+	var run = s.dodge
+	_check(run != null and run.genre == "beats" and run.tutorial and run.level == 1 and run.pace <= float(Stakes.table().teach.pace) and run.lead >= float(Stakes.table().lead_ms.first), "the first time a run meets a game it is its tutorial: level 1, slowed, with the long card")
+	_check(flow.coach.seen.has(Stakes.seen_id("beats")) and not run.hurt(flow.clock + 1.0e6) and run.hits == 0, "which is remembered with the tips, and nothing in it hurts")
+	_end_dodge(flow)
+	await flow.tick(flow.clock + 100.0)
+	_check(s.stage == "menu" and s.mini_played.has("beats") and s.mini_skill == 0.0, "it counts as played and says nothing of your hands (%s)" % str(s.mini_skill))
+	m.turn = 3
+	await _into_dodge(flow)
+	_check(s.dodge != null and s.dodge.genre == "beats" and not s.dodge.tutorial and s.dodge.lead < float(Stakes.table().lead_ms.first), "the next time it is the game itself, with the short card")
+	_end_dodge(flow)
+	await flow.tick(flow.clock + 100.0)
+	# with the tips off nothing is taught, and nothing is remembered
+	var quiet = Flow.new(Rng.new(42), LocalMind.new())
+	quiet.coach.enabled = false
+	await quiet.new_run()
+	var q = quiet.state
+	var qm = q.floor_map.monsters.filter(func(x): return not x.boss)[0]
+	qm.turn = 1
+	q.mini_asked = "guard"
+	await quiet.go("intro", {"foe": qm})
+	await _into_dodge(quiet)
+	_check(q.dodge != null and q.dodge.genre == "guard" and not q.dodge.tutorial and quiet.coach.seen.is_empty(), "with the TIPS setting off, the game comes as itself and nothing is remembered")
 
 
 

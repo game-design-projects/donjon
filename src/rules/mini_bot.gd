@@ -1,6 +1,6 @@
 ## Someone who knows every mini-game's rule (#320): the key they would press now, asked every frame. What the tests play the
 ## games with (tools/minigames_test.gd), and what the pilot dodges with (tools/autoplay.gd). A game with keys of its own has a
-## bot of its own in tools/mini_bots/<id>.gd (`static func key(run, t) -> String`: "up", "down", "left", "right" or ""); a
+## bot of its own in src/rules/mini_bots/<id>.gd (`static func key(run, t) -> String`: "up", "down", "left", "right" or ""); a
 ## game of lit squares is played by `grid`. A bot reads the run and answers; it keeps nothing, so asking twice changes nothing,
 ## and it only reads what is on the screen at `t`.
 extends RefCounted
@@ -11,19 +11,19 @@ const DodgeRun = preload("res://src/rules/dodge_run.gd")
 const KEYS := {"up": Vector2i(0, -1), "down": Vector2i(0, 1), "left": Vector2i(-1, 0), "right": Vector2i(1, 0)}
 const SOON_MS := 700.0 # how far ahead a square about to light is worth leaving
 const BOTS := {
-	"beats": preload("res://tools/mini_bots/beats.gd"),
-	"bite": preload("res://tools/mini_bots/bite.gd"),
-	"dash": preload("res://tools/mini_bots/dash.gd"),
-	"dig": preload("res://tools/mini_bots/dig.gd"),
-	"echo": preload("res://tools/mini_bots/echo.gd"),
-	"freeze": preload("res://tools/mini_bots/freeze.gd"),
-	"fuses": preload("res://tools/mini_bots/fuses.gd"),
-	"guard": preload("res://tools/mini_bots/guard.gd"),
-	"leap": preload("res://tools/mini_bots/leap.gd"),
-	"sigils": preload("res://tools/mini_bots/sigils.gd"),
-	"statues": preload("res://tools/mini_bots/statues.gd"),
-	"sway": preload("res://tools/mini_bots/sway.gd"),
-	"volley": preload("res://tools/mini_bots/volley.gd"),
+	"beats": preload("res://src/rules/mini_bots/beats.gd"),
+	"bite": preload("res://src/rules/mini_bots/bite.gd"),
+	"dash": preload("res://src/rules/mini_bots/dash.gd"),
+	"dig": preload("res://src/rules/mini_bots/dig.gd"),
+	"echo": preload("res://src/rules/mini_bots/echo.gd"),
+	"freeze": preload("res://src/rules/mini_bots/freeze.gd"),
+	"fuses": preload("res://src/rules/mini_bots/fuses.gd"),
+	"guard": preload("res://src/rules/mini_bots/guard.gd"),
+	"leap": preload("res://src/rules/mini_bots/leap.gd"),
+	"sigils": preload("res://src/rules/mini_bots/sigils.gd"),
+	"statues": preload("res://src/rules/mini_bots/statues.gd"),
+	"sway": preload("res://src/rules/mini_bots/sway.gd"),
+	"volley": preload("res://src/rules/mini_bots/volley.gd"),
 }
 
 
