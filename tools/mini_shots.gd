@@ -2,6 +2,7 @@
 ## the big key under it), the key sending it (the screen growing into the box), and the game itself being played by the one who
 ## knows its rule (src/rules/mini_bot.gd). It needs a real window:
 ##   godot --path . -s res://tools/mini_shots.gd -- out=/some/dir [only=beats,guard] [reel=beats,guard] [first] [nofocus]
+## The monsters' own games are taken only when `only=` names them.
 ## Each game gives `<id>_watch_<ms>.png` (the card, ms after it came up), two `<id>_play_<ms>.png` (ms after the game started) and,
 ## for the games named in `reel=`, `<id>_reel_<nnn>.png` every REEL_MS from the card coming up to well into the game, for a GIF.
 ## `first` makes each card a first look (no key until its demo has played a whole round). Nothing reaches the player's saves.
@@ -56,8 +57,8 @@ func _initialize() -> void:
 	s.hp = 999
 	await flow.go("intro", {"foe": m})
 	await _until("menu")
-	for id in Stakes.ids():
-		if not only.is_empty() and not only.has(id):
+	for id in Stakes.ids() + Stakes.monster_ids(): # a monster's games too (docs/MONSTER_GAMES.md), with `only=`
+		if (only.is_empty() and Stakes.is_monster_game(id)) or (not only.is_empty() and not only.has(id)):
 			continue
 		await _play(flow, id, reels.has(id), Flags.on("first"))
 	print("mini_shots: written to %s" % _out)

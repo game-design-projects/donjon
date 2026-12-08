@@ -47,7 +47,7 @@ const MOVING_GRACE_MS := 300.0 # a hazard with the rule "moving" spares someone 
 const LEVEL_SPEED := [1.0, 1.0, 1.08, 1.16, 1.24, 1.32]
 ## Mini-games that are not "lit squares hurt, and you can walk off one": the box's own checks of fairness (tools/kinds_test.gd)
 ## don't read them, and each is checked by its own rule (tools/minigames_test.gd).
-const OWN_RULES := ["beats", "bite", "dash", "dig", "echo", "freeze", "guard", "leap", "sigils", "statues", "sway", "volley"]
+const OWN_RULES := ["beats", "bite", "dash", "dig", "echo", "freeze", "guard", "leap", "sigils", "statues", "sway", "volley", "stuck", "merge", "trail", "juggle", "swapthree", "gumballs", "ricochet", "getaway", "shellgame", "home", "charm", "lanternhunt", "heave", "cairn", "lever", "magnet", "icerink", "oddone", "shuffle", "balloon", "splitshot", "roundup", "moreless", "defuse", "hotpotato", "minesweep", "bothheads", "outguess", "midpoint", "epicenter", "brace", "bridge", "pack", "squeeze", "fold", "splatart", "fill", "barricade", "pairs", "keyring", "disguise", "range", "crossing", "watch", "frog", "burrows", "ambush", "stepping", "scales", "mosaic", "nursery", "pileup", "lostone", "highwater", "beachcomb", "currents", "battleship", "jumpchain", "gangplank", "spin", "sleepwalk", "whichisme", "rune", "align", "assemble", "dam", "sponge", "smallest", "safesquare", "footwork", "grandtour", "mirrors", "shadowplay", "focus", "antidote", "tug", "mongoose", "chain", "brake", "switchyard"]
 const AFRAID_DURATION := 0.75 # a frightened monster breaks off early
 const AFRAID_FALTERS := 3 # and one hazard in this many never comes
 const GIFT_FIRST_MS := 900.0 # a friendly monster's first heart
@@ -97,6 +97,88 @@ const MINI_GAMES := {
 	"statues": preload("res://src/rules/minigames/statues.gd"),
 	"sway": preload("res://src/rules/minigames/sway.gd"),
 	"volley": preload("res://src/rules/minigames/volley.gd"),
+	# monster games (docs/MONSTER_GAMES.md)
+	"stuck": preload("res://src/rules/minigames/stuck.gd"),
+	"merge": preload("res://src/rules/minigames/merge.gd"),
+	"trail": preload("res://src/rules/minigames/trail.gd"),
+	"juggle": preload("res://src/rules/minigames/juggle.gd"),
+	"swapthree": preload("res://src/rules/minigames/swapthree.gd"),
+	"gumballs": preload("res://src/rules/minigames/gumballs.gd"),
+	"ricochet": preload("res://src/rules/minigames/ricochet.gd"),
+	"getaway": preload("res://src/rules/minigames/getaway.gd"),
+	"shellgame": preload("res://src/rules/minigames/shellgame.gd"),
+	"home": preload("res://src/rules/minigames/home.gd"),
+	"charm": preload("res://src/rules/minigames/charm.gd"),
+	"lanternhunt": preload("res://src/rules/minigames/lanternhunt.gd"),
+	"heave": preload("res://src/rules/minigames/heave.gd"),
+	"cairn": preload("res://src/rules/minigames/cairn.gd"),
+	"lever": preload("res://src/rules/minigames/lever.gd"),
+	# the mini-games that took the place of WALLS, DANCE, ECHO, SIGILS and HOT AND COLD (docs/MONSTER_GAMES.md)
+	"magnet": preload("res://src/rules/minigames/magnet.gd"),
+	"icerink": preload("res://src/rules/minigames/icerink.gd"),
+	"oddone": preload("res://src/rules/minigames/oddone.gd"),
+	"shuffle": preload("res://src/rules/minigames/shuffle.gd"),
+	"balloon": preload("res://src/rules/minigames/balloon.gd"),
+	"splitshot": preload("res://src/rules/minigames/splitshot.gd"),
+	"roundup": preload("res://src/rules/minigames/roundup.gd"),
+	"moreless": preload("res://src/rules/minigames/moreless.gd"),
+	"defuse": preload("res://src/rules/minigames/defuse.gd"),
+	"hotpotato": preload("res://src/rules/minigames/hotpotato.gd"),
+	"minesweep": preload("res://src/rules/minigames/minesweep.gd"),
+	"bothheads": preload("res://src/rules/minigames/bothheads.gd"),
+	"outguess": preload("res://src/rules/minigames/outguess.gd"),
+	"midpoint": preload("res://src/rules/minigames/midpoint.gd"),
+	"epicenter": preload("res://src/rules/minigames/epicenter.gd"),
+	"brace": preload("res://src/rules/minigames/brace.gd"),
+	"bridge": preload("res://src/rules/minigames/bridge.gd"),
+	"pack": preload("res://src/rules/minigames/pack.gd"),
+	"squeeze": preload("res://src/rules/minigames/squeeze.gd"),
+	"fold": preload("res://src/rules/minigames/fold.gd"),
+	"splatart": preload("res://src/rules/minigames/splatart.gd"),
+	"fill": preload("res://src/rules/minigames/fill.gd"),
+	"barricade": preload("res://src/rules/minigames/barricade.gd"),
+	"pairs": preload("res://src/rules/minigames/pairs.gd"),
+	"keyring": preload("res://src/rules/minigames/keyring.gd"),
+	"disguise": preload("res://src/rules/minigames/disguise.gd"),
+	"range": preload("res://src/rules/minigames/range.gd"),
+	"crossing": preload("res://src/rules/minigames/crossing.gd"),
+	"watch": preload("res://src/rules/minigames/watch.gd"),
+	"frog": preload("res://src/rules/minigames/frog.gd"),
+	"burrows": preload("res://src/rules/minigames/burrows.gd"),
+	"ambush": preload("res://src/rules/minigames/ambush.gd"),
+	"stepping": preload("res://src/rules/minigames/stepping.gd"),
+	"scales": preload("res://src/rules/minigames/scales.gd"),
+	"mosaic": preload("res://src/rules/minigames/mosaic.gd"),
+	"nursery": preload("res://src/rules/minigames/nursery.gd"),
+	"pileup": preload("res://src/rules/minigames/pileup.gd"),
+	"lostone": preload("res://src/rules/minigames/lostone.gd"),
+	"highwater": preload("res://src/rules/minigames/highwater.gd"),
+	"beachcomb": preload("res://src/rules/minigames/beachcomb.gd"),
+	"currents": preload("res://src/rules/minigames/currents.gd"),
+	"battleship": preload("res://src/rules/minigames/battleship.gd"),
+	"jumpchain": preload("res://src/rules/minigames/jumpchain.gd"),
+	"gangplank": preload("res://src/rules/minigames/gangplank.gd"),
+	"spin": preload("res://src/rules/minigames/spin.gd"),
+	"sleepwalk": preload("res://src/rules/minigames/sleepwalk.gd"),
+	"whichisme": preload("res://src/rules/minigames/whichisme.gd"),
+	"rune": preload("res://src/rules/minigames/rune.gd"),
+	"align": preload("res://src/rules/minigames/align.gd"),
+	"assemble": preload("res://src/rules/minigames/assemble.gd"),
+	"dam": preload("res://src/rules/minigames/dam.gd"),
+	"sponge": preload("res://src/rules/minigames/sponge.gd"),
+	"smallest": preload("res://src/rules/minigames/smallest.gd"),
+	"safesquare": preload("res://src/rules/minigames/safesquare.gd"),
+	"footwork": preload("res://src/rules/minigames/footwork.gd"),
+	"grandtour": preload("res://src/rules/minigames/grandtour.gd"),
+	"mirrors": preload("res://src/rules/minigames/mirrors.gd"),
+	"shadowplay": preload("res://src/rules/minigames/shadowplay.gd"),
+	"focus": preload("res://src/rules/minigames/focus.gd"),
+	"antidote": preload("res://src/rules/minigames/antidote.gd"),
+	"tug": preload("res://src/rules/minigames/tug.gd"),
+	"mongoose": preload("res://src/rules/minigames/mongoose.gd"),
+	"chain": preload("res://src/rules/minigames/chain.gd"),
+	"brake": preload("res://src/rules/minigames/brake.gd"),
+	"switchyard": preload("res://src/rules/minigames/switchyard.gd"),
 }
 
 var genre := ""
@@ -138,6 +220,7 @@ var lanterns: Array = [] # each lantern's starting angle on its orbit (Dodge.lan
 var begun := false
 var level := 1 # what a mini-game asks, 1..5 (rules/stakes.gd); an attack of a monster's own is 1
 var why: Array = [] # why the level is what it is, in the card's words (Stakes.level)
+var music := {} # the fight's music, for a game played to it (minigames/beats.gd): {track, now_ms, now_t}, where the player was (ms into its loop, unwrapped) at game time now_t; fed by the dodge stage, {} with no music
 var prize := 0 # what each star is worth over its usual 1: a clan that likes you plays for more
 var tutorial := false # a first-time player's: slowed (stages/dodge.gd) and nothing in it hurts; it looks the same as any other go
 var lead := 0.0 # how long the card's screen takes to grow into the box once a key sends it (the card's last moment); `t0` is when it has

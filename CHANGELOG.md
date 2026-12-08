@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- MAGNET, ICE RINK, ODD ONE, SHUFFLE and BALLOON take the place of WALLS, DANCE, ECHO, SIGILS and HOT AND COLD in the sixteen mini-games (each with its own rule, picture and bot; WALLS stays as the dragon's trial, the others' scripts stay in the code).
+- Every kind of monster fights with four things: its signature attack, as before, and three games of its own (`data/kinds.json` `attacks`, docs/MONSTER_GAMES.md); the first three come in order, the fourth (its trump) the first turn it is at half health, held back by a friendly one and brought out by an elite.
+- B1F's fifteen monster games: SLIME's MERGE, STUCK, SLIME TRAIL; GUMDROP's JUGGLE, SWAP THREE, GUMBALLS; BANDIT's RICOCHET, GETAWAY, SHELL GAME; SNAKE's HOME, CHARM, LANTERN HUNT; ROCK's HEAVE, CAIRN, LEVER — each with its own rule, picture, bot and WATCH card, levels 1 to 5.
+- B4F's fifteen monster games: SPLITTER's SPLIT SHOT, ROUNDUP, MORE OR LESS; SAPPER's DEFUSE, HOT POTATO, MINESWEEP; TWINHEAD's BOTH HEADS, OUTGUESS, MIDPOINT; QUAKESTONE's EPICENTER, BRACE, BRIDGE; CRUSHER's PACK, SQUEEZE, FOLD — each with its own rule, picture, bot and WATCH card, levels 1 to 5.
+- B2F's fifteen monster games: SPITTER's SPLAT ART, FILL, BARRICADE; PICKPOCKET's PAIRS, KEYRING, DISGUISE; LOOKOUT's RANGE, CROSSING, WATCH; ADDER's FROG, BURROWS, AMBUSH; PEBBLES' STEPPING STONES, SCALES, MOSAIC — each with its own rule, picture, bot and WATCH card, levels 1 to 5.
+- B5F's fifteen monster games: BROOD MOTHER's NURSERY, PILE-UP, LOST ONE; TIDE's HIGH WATER, BEACHCOMB, CURRENTS; CAPTAIN's BATTLESHIP, JUMP CHAIN, GANGPLANK; HYPNOCOIL's SPIN, SLEEPWALK, WHICH IS ME; GOLEM's RUNE, ALIGN, ASSEMBLE — each with its own rule, picture, bot and WATCH card, levels 1 to 5.
+- B3F's fifteen games, three for each of its monsters: OOZE's DAM, SPONGE, SMALLEST FIRST; DUELIST's SAFE SQUARE, FOOTWORK, GRAND TOUR; GAZER's MIRRORS, SHADOW PLAY, FOCUS; COBRA's ANTIDOTE, TUG, MONGOOSE; BOULDER's CHAIN, BRAKE, SWITCHYARD — each with its own rule, picture, bot and WATCH card; `src/rules/mini_grid.gd` is the walking they share.
+- A champion fights its floor's trumps after its floor's signatures and its own attack.
+- `attack=N` (or `attack=<id>`) makes every monster fight its Nth attack every turn: `test-room meet=slime attack=2`; in the test room a monster goes round all four.
+- DRUMS plays to the fight's own music: its charts are written from Abdulla's fight themes' MIDI by the music's layers (kettle and bass, the theme's main rhythm, the whole theme, the counter-line, two layers at once), every note within 20 ms of an onset in the shipped audio (`data/charts/`, `tools/music/chart_from_midi.py`, `tools/charts_test.py`), and a press is judged by the music player's clock.
+- ROCK's RHYTHM stomps on the fight music's accents when the music is charted.
+- `tools/monster_games_test.gd` plays every monster game as `minigames_test` plays the mini-games, checks each WATCH card, and checks the turn rule (`floor=N` for one floor's).
+
 ### Changed
 - A mini-game pays one thing, stars, and you can see what they do without reading (#320): a star caught, won or earned by a clean dodge or a close call flies into a five-socket star slot down the picture's right edge, and no longer heals.
 - A hit shakes a star out of the slot (it falls, and health goes); FIGHT sends every star flying into the strike, which lands bigger (number, burst, shake) for each; SPARE sends them to its mercy gauge; a full slot glows, and a sixth star bounces off it.

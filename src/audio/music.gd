@@ -142,6 +142,13 @@ func fight_with(name: String) -> void:
 		_fight = DEFAULT_FIGHT
 
 
+## The fight's music becomes `name` now, from its start (a game played to the music wants a tune it has a chart of).
+func switch_fight(name: String) -> void:
+	fight_with(name)
+	if _mode == "battle" and _battle_name != _fight:
+		_start_battle()
+
+
 ## Load these tunes in the background now (the fights a floor may bring), so a fight's music is ready when it starts.
 func prepare(names: Array) -> void:
 	if not enabled:
@@ -280,6 +287,15 @@ func loop_player(track: String) -> AudioStreamPlayer:
 
 
 ## The theme of the fight on, or of the last one.
+## Where the fight's music is: {track, ms} (ms into its loop, the output's latency taken off, so it is what is being heard),
+## or {} when no fight music plays. What a game played to the music judges by (rules/minigames/beats.gd).
+func battle_clock() -> Dictionary:
+	if _battle == null or not _battle.playing or _battle.stream == null:
+		return {}
+	var at: float = _battle.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
+	return {"track": _battle_name, "ms": maxf(0.0, at) * 1000.0}
+
+
 func battle_name() -> String:
 	return _battle_name
 

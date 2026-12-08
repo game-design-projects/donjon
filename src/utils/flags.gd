@@ -19,6 +19,7 @@ const KNOWN := {
 	"floor": "floor=N: start the run on floor N",
 	"meet": "meet=<species or kind>: start in a fight with that monster (a kind from another floor is tried on one of this floor's; with `test-room`, the one standing in the room)",
 	"mini": "mini=<id>: every mini-game turn brings this one (an id from data/minigames.json: beats, guard, dig...), to try it; with `meet=<species>` it is two keys away",
+	"attack": "attack=N: every monster fights its Nth attack (1 its signature, 2 to 4 its games: data/kinds.json `attacks`) on every turn, and no mini-game comes between; attack=<id> fights that attack, champions too. With `meet=<kind>`, try one monster's game: `test-room meet=slime attack=2`",
 	"mini-level": "mini-level=N: every mini-game is played at this level, 1 to 5, whatever the floor, the run and its deeds would make it",
 	"nofx": "no post-processing shader",
 	"pacifist": "for tools/autoplay.gd: never strike, only ACT and SPARE",

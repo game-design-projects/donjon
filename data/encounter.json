@@ -155,6 +155,31 @@
    "name": "HOT AND COLD",
    "plain": "STAND STILL IN THE BLUE. KEEP STEPPING IN THE RED"
   },
+  "magnet": {
+   "name": "MAGNET",
+   "plain": "YOU ARE A MAGNET. LURE THE IRON BALL ONTO ITS PAD",
+   "keys": "ARROWS STEP, PULL OR PUSH IT"
+  },
+  "icerink": {
+   "name": "ICE RINK",
+   "plain": "EVERY STEP SLIDES. REACH THE STAR BEFORE IT MELTS",
+   "keys": "ARROWS SLIDE"
+  },
+  "oddone": {
+   "name": "ODD ONE",
+   "plain": "STEP ONTO THE SHAPE THAT DIFFERS. A WRONG ONE HURTS",
+   "keys": "ARROWS WALK"
+  },
+  "shuffle": {
+   "name": "SHUFFLE",
+   "plain": "SLIDE THE TILES BACK INTO THE PICTURE",
+   "keys": "ARROWS SLIDE THE TILES"
+  },
+  "balloon": {
+   "name": "BALLOON",
+   "plain": "PUMP PAST THE RING, THEN CASH IN BEFORE IT POPS",
+   "keys": "UP PUMPS, DOWN CASHES IN"
+  },
   "statues": {
    "name": "STATUES",
    "plain": "CROSS TO THE STAR. WHILE THE EYE IS OPEN, TOUCH NOTHING"
@@ -163,6 +188,156 @@
    "name": "VOLLEY",
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
+  },
+  "fold": {
+   "name": "FOLD",
+   "plain": "PICK THE FOLD THAT PUTS THE MARKS ON THE HOLES",
+   "keys": "LEFT / RIGHT PICK, UP FOLDS"
+  },
+  "squeeze": {
+   "name": "SQUEEZE",
+   "plain": "SQUASH OR STRETCH TO FIT THE GAP IN THE WALL",
+   "keys": "LEFT / RIGHT CHANGE SHAPE"
+  },
+  "pack": {
+   "name": "PACK",
+   "plain": "TURN AND SLIDE THE BLOCK TO FILL THE GAP",
+   "keys": "LEFT / RIGHT SLIDE, UP TURNS"
+  },
+  "bridge": {
+   "name": "BRIDGE",
+   "plain": "LAY PLANKS OVER THE CRACKS AND CROSS BEFORE THEY OPEN",
+   "keys": "ARROWS MOVE"
+  },
+  "brace": {
+   "name": "BRACE",
+   "plain": "STAND FOR A SMALL TREMOR, CROUCH FOR A BIG ONE",
+   "keys": "UP STANDS, DOWN CROUCHES"
+  },
+  "epicenter": {
+   "name": "EPICENTER",
+   "plain": "THE STONES SHAKE IN TURN. STAND WHERE IT BEGAN",
+   "keys": "ARROWS MOVE"
+  },
+  "midpoint": {
+   "name": "MIDPOINT",
+   "plain": "STAND HALF WAY BETWEEN ITS TWO HEADS",
+   "keys": "ARROWS MOVE"
+  },
+  "outguess": {
+   "name": "OUTGUESS",
+   "plain": "IT BITES BY HABIT. GUARD THE SIDE IT BITES NEXT",
+   "keys": "LEFT / RIGHT GUARD"
+  },
+  "bothheads": {
+   "name": "BOTH HEADS",
+   "plain": "ONE KEY MOVES BOTH HEADS, MIRRORED. BRING THEM HOME",
+   "keys": "ARROWS MOVE BOTH"
+  },
+  "minesweep": {
+   "name": "MINESWEEP",
+   "plain": "THE DOTS COUNT THE MINES AROUND. CROSS WITHOUT ONE",
+   "keys": "ARROWS MOVE"
+  },
+  "hotpotato": {
+   "name": "HOT POTATO",
+   "plain": "THROW THE BOMB TO A SIDE WHERE NOBODY STANDS",
+   "keys": "ARROWS THROW"
+  },
+  "defuse": {
+   "name": "DEFUSE",
+   "plain": "FOLLOW THE WIRES. CUT THE ONE THAT RUNS TO THE BOMB",
+   "keys": "UP / DOWN PICK, RIGHT CUTS"
+  },
+  "moreless": {
+   "name": "MORE OR LESS",
+   "plain": "THE HEAPS FLASH. STEP TO THE BIGGER ONE",
+   "keys": "LEFT / RIGHT STEP"
+  },
+  "roundup": {
+   "name": "ROUNDUP",
+   "plain": "THE LITTLE ONES RUN FROM YOU. DRIVE THEM INTO THE PEN",
+   "keys": "ARROWS MOVE"
+  },
+  "splitshot": {
+   "name": "SPLIT SHOT",
+   "plain": "PLACE THE BLOB SO ITS FOUR PIECES HIT THE TARGETS",
+   "keys": "ARROWS MOVE THE AIM"
+  },
+  "lever": {
+   "name": "LEVER",
+   "plain": "SET THE STONE SO THE BAR TIPS THE BOULDER ONTO THE LEDGE",
+   "keys": "LEFT / RIGHT SLIDE, UP PUSHES"
+  },
+  "cairn": {
+   "name": "CAIRN",
+   "plain": "DROP IT ON THE PILE. WHAT HANGS OVER FALLS",
+   "keys": "DOWN DROPS"
+  },
+  "heave": {
+   "name": "HEAVE",
+   "plain": "PUSH THE STONES ONTO THE MARKS",
+   "keys": "ARROWS PUSH"
+  },
+  "lanternhunt": {
+   "name": "LANTERN HUNT",
+   "plain": "FIND THE EGGS IN THE DARK",
+   "keys": "ARROWS MOVE"
+  },
+  "charm": {
+   "name": "CHARM",
+   "plain": "KEEP UNDER ITS HEAD",
+   "keys": "LEFT / RIGHT MOVE"
+  },
+  "home": {
+   "name": "HOME",
+   "plain": "YOUR TAIL FOLLOWS YOUR HEAD. GET IN THE BURROW",
+   "keys": "ARROWS CRAWL"
+  },
+  "shellgame": {
+   "name": "SHELL GAME",
+   "plain": "FOLLOW THE CUP WITH THE COIN",
+   "keys": "LEFT / DOWN / RIGHT PICK"
+  },
+  "getaway": {
+   "name": "GETAWAY",
+   "plain": "THEY STEP WHEN YOU STEP. REACH THE DOOR",
+   "keys": "ARROWS STEP"
+  },
+  "ricochet": {
+   "name": "RICOCHET",
+   "plain": "THROW SO IT BOUNCES OFF THE WALL INTO THE TARGET",
+   "keys": "LEFT/RIGHT MOVE, UP/DOWN THROW"
+  },
+  "gumballs": {
+   "name": "GUMBALLS",
+   "plain": "ROUND ONES LEFT, SQUARE ONES RIGHT",
+   "keys": "LEFT / RIGHT FLIP THE CHUTE"
+  },
+  "swapthree": {
+   "name": "SWAP THREE",
+   "plain": "PUSH A SWEET SO THREE OF A SHAPE LINE UP",
+   "keys": "ARROWS MOVE AND PUSH"
+  },
+  "juggle": {
+   "name": "JUGGLE",
+   "plain": "BE UNDER EACH ONE AS IT COMES DOWN",
+   "keys": "LEFT / RIGHT MOVE"
+  },
+  "trail": {
+   "name": "SLIME TRAIL",
+   "plain": "COVER EVERY SQUARE BEFORE THE FIRST ONES DRY",
+   "keys": "ARROWS MOVE"
+  },
+  "merge": {
+   "name": "MERGE",
+   "plain": "TILT: EVERY BLOB SLIDES. TWO THE SAME SIZE JOIN",
+   "keys": "ARROWS TILT"
+  },
+  "stuck": {
+   "name": "STUCK",
+   "plain": "WRIGGLE LEFT, RIGHT, LEFT TO GET OUT BEFORE IT LANDS",
+   "keys": "LEFT / RIGHT WRIGGLE"
   },
   "dig": {
    "name": "DIG",
@@ -177,6 +352,231 @@
   "fire": {
    "name": "FIRE",
    "plain": "HE BREATHES FIRE DOWN 3 LANES, AND THE MIDDLE ONE KEEPS BURNING. GET OUT OF THE WAY"
+  },
+  "mosaic": {
+   "name": "MOSAIC",
+   "plain": "PUT IN THE MISSING PEBBLES TO MAKE THE PATTERN WHOLE",
+   "keys": "LEFT / RIGHT MOVE, UP PLACES"
+  },
+  "scales": {
+   "name": "SCALES",
+   "plain": "ADD PEBBLES UNTIL THE PAN HANGS LEVEL",
+   "keys": "LEFT SMALL, RIGHT BIG, UP UNDO"
+  },
+  "stepping": {
+   "name": "STEPPING STONES",
+   "plain": "SEE WHICH STONES HOLD, THEN CROSS ON THEM",
+   "keys": "ARROWS STEP"
+  },
+  "ambush": {
+   "name": "AMBUSH",
+   "plain": "STRIKE THE MOMENT THE MOUSE REACHES YOU",
+   "keys": "LEFT / RIGHT STRIKE"
+  },
+  "burrows": {
+   "name": "BURROWS",
+   "plain": "A STAMP FLIPS A BURROW AND ITS NEIGHBOURS. SHUT THEM ALL",
+   "keys": "ARROWS STEP"
+  },
+  "frog": {
+   "name": "FROG",
+   "plain": "CATCH THE FROG. IT HOPS AWAY FROM YOU",
+   "keys": "ARROWS MOVE"
+  },
+  "watch": {
+   "name": "WATCH",
+   "plain": "ONE FIGURE IS NEW EACH TIME. POINT AT IT",
+   "keys": "LEFT / RIGHT POINT, UP PICKS"
+  },
+  "crossing": {
+   "name": "CROSSING",
+   "plain": "CROSS THE YARD BETWEEN THE BOLTS",
+   "keys": "ARROWS STEP"
+  },
+  "range": {
+   "name": "RANGE",
+   "plain": "SET THE MARKER TO THE TARGET BEFORE THE BOLT FLIES",
+   "keys": "LEFT / RIGHT SET, UP FIRES"
+  },
+  "disguise": {
+   "name": "DISGUISE",
+   "plain": "MATCH YOUR HAT TO THE CROWD BEFORE THE EYE REACHES YOU",
+   "keys": "UP/DOWN HAT, LEFT/RIGHT MOVE"
+  },
+  "keyring": {
+   "name": "KEYRING",
+   "plain": "PICK THE KEY WHOSE TEETH FIT THE LOCK",
+   "keys": "LEFT / RIGHT POINT, UP PICKS"
+  },
+  "pairs": {
+   "name": "PAIRS",
+   "plain": "STEP ON TWO THINGS TO TURN THEM OVER. FIND THE PAIRS",
+   "keys": "ARROWS STEP"
+  },
+  "barricade": {
+   "name": "BARRICADE",
+   "plain": "PUSH CRATES INTO THE LANES BEFORE THE GLOBS COME",
+   "keys": "ARROWS WALK AND PUSH"
+  },
+  "fill": {
+   "name": "FILL",
+   "plain": "HOLD THE JAR UNDER THE SPIT. PULL AWAY AT THE LINE",
+   "keys": "LEFT / RIGHT MOVE"
+  },
+  "splatart": {
+   "name": "SPLAT ART",
+   "plain": "SPIT ON THE SQUARES TO COPY THE PICTURE",
+   "keys": "ARROWS MOVE, UP SPITS"
+  },
+  "assemble": {
+   "name": "ASSEMBLE",
+   "plain": "CARRY EACH PART TO WHERE IT BELONGS ON THE BODY",
+   "keys": "ARROWS MOVE"
+  },
+  "align": {
+   "name": "ALIGN",
+   "plain": "TURN THE RINGS UNTIL THE GEMS LINE UP AT THE TOP",
+   "keys": "UP/DOWN RING, LEFT/RIGHT TURN"
+  },
+  "rune": {
+   "name": "RUNE",
+   "plain": "WALK THE GLYPH LINE BY LINE. STEP OFF IT AND IT HURTS",
+   "keys": "ARROWS MOVE"
+  },
+  "whichisme": {
+   "name": "WHICH IS ME",
+   "plain": "ONLY ONE OF YOU MOVES WITH THE KEYS. GET IT TO THE DOOR",
+   "keys": "ARROWS MOVE"
+  },
+  "sleepwalk": {
+   "name": "SLEEPWALK",
+   "plain": "EVERY STEP YOU PRESS HAPPENS A MOMENT LATER",
+   "keys": "ARROWS STEP, LATE"
+  },
+  "spin": {
+   "name": "SPIN",
+   "plain": "THE KEYS TURN A QUARTER EVERY SO OFTEN. REACH THE GOAL",
+   "keys": "ARROWS STEP (THEY TURN)"
+  },
+  "gangplank": {
+   "name": "GANGPLANK",
+   "plain": "SHOVE THE CREW OFF THE PLANK BEFORE THEY SHOVE YOU",
+   "keys": "LEFT / RIGHT STEP AND SHOVE"
+  },
+  "jumpchain": {
+   "name": "JUMP CHAIN",
+   "plain": "JUMP THE PAWNS ONE AFTER ANOTHER. NEVER GET STUCK",
+   "keys": "ARROWS JUMP"
+  },
+  "battleship": {
+   "name": "BATTLESHIP",
+   "plain": "FIRE AT SQUARES. HITS AND MISSES SHOW. SINK THEM ALL",
+   "keys": "LEFT/RIGHT/DOWN AIM, UP FIRES"
+  },
+  "currents": {
+   "name": "CURRENTS",
+   "plain": "THE CURRENT PUSHES YOU EACH STEP. REACH THE SHORE",
+   "keys": "ARROWS STEP"
+  },
+  "beachcomb": {
+   "name": "BEACHCOMB",
+   "plain": "GRAB SHELLS WHILE THE SEA IS OUT. BE BACK BEFORE IT COMES",
+   "keys": "ARROWS MOVE"
+  },
+  "highwater": {
+   "name": "HIGH WATER",
+   "plain": "WATCH THE TIDE, THEN MARK WHERE THE NEXT ONE REACHES",
+   "keys": "UP / DOWN SET, RIGHT MARKS"
+  },
+  "lostone": {
+   "name": "LOST ONE",
+   "plain": "FIND THE LOST BABY IN THE MAZE AND BRING IT OUT",
+   "keys": "ARROWS MOVE"
+  },
+  "pileup": {
+   "name": "PILE-UP",
+   "plain": "MOVE THE STACK OVER. NEVER A BIG ONE ON A SMALL ONE",
+   "keys": "LEFT / RIGHT MOVE, DOWN GRABS"
+  },
+  "nursery": {
+   "name": "NURSERY",
+   "plain": "LEAD THE BABIES TO THEIR BEDS. NO FASTER THAN THEY HOP",
+   "keys": "ARROWS MOVE"
+  },
+  "switchyard": {
+   "name": "SWITCHYARD",
+   "plain": "THROW THE SWITCHES: EACH BOULDER INTO ITS OWN HOLE",
+   "keys": "ARROWS MOVE; STEP TO THROW"
+  },
+  "brake": {
+   "name": "BRAKE",
+   "plain": "TAP TO BRAKE: STOP THE BOULDER ON THE FLAG",
+   "keys": "ANY ARROW BRAKES"
+  },
+  "chain": {
+   "name": "CHAIN",
+   "plain": "SET THE STONES SO ONE ROLL KNOCKS THEM ALL DOWN",
+   "keys": "ARROWS MOVE; PUSH TO SET"
+  },
+  "mongoose": {
+   "name": "MONGOOSE",
+   "plain": "BAIT IT TO STRIKE A ROCK, THEN BITE WHILE STUNNED",
+   "keys": "ARROWS MOVE"
+  },
+  "tug": {
+   "name": "TUG",
+   "plain": "PULL ONLY WHEN THE ROPE GOES SLACK",
+   "keys": "ANY ARROW PULLS"
+  },
+  "antidote": {
+   "name": "ANTIDOTE",
+   "plain": "GATHER THE HERBS IN THE ORDER THE RECIPE SHOWS",
+   "keys": "ARROWS MOVE"
+  },
+  "focus": {
+   "name": "FOCUS",
+   "plain": "TURN THE LENS UNTIL THE EYE IS SHARP",
+   "keys": "LEFT / RIGHT TURN THE LENS"
+  },
+  "shadowplay": {
+   "name": "SHADOW PLAY",
+   "plain": "MOVE THE LAMP SO THE SLEEPER IS IN THE SHADOW",
+   "keys": "ARROWS MOVE THE LAMP"
+  },
+  "mirrors": {
+   "name": "MIRRORS",
+   "plain": "TURN THE MIRRORS SO ITS GAZE HITS THE CRYSTAL",
+   "keys": "ARROWS MOVE; STEP TO TURN"
+  },
+  "grandtour": {
+   "name": "GRAND TOUR",
+   "plain": "SLIDE LIKE A QUEEN: TOUCH EVERY FLAG IN FEW MOVES",
+   "keys": "ARROWS SLIDE; TWO = DIAGONAL"
+  },
+  "footwork": {
+   "name": "FOOTWORK",
+   "plain": "STAY AT BLADE'S LENGTH AS SHE STEPS IN AND OUT",
+   "keys": "LEFT / RIGHT STEP"
+  },
+  "safesquare": {
+   "name": "SAFE SQUARE",
+   "plain": "STAND WHERE NO QUEEN REACHES",
+   "keys": "ARROWS MOVE"
+  },
+  "smallest": {
+   "name": "SMALLEST FIRST",
+   "plain": "POP THE BUBBLES FROM SMALLEST TO BIGGEST",
+   "keys": "ARROWS MOVE"
+  },
+  "sponge": {
+   "name": "SPONGE",
+   "plain": "SOAK UP PUDDLES, WRING OUT AT THE DRAIN. FULL IS SLOW",
+   "keys": "ARROWS MOVE"
+  },
+  "dam": {
+   "name": "DAM",
+   "plain": "WALL IN THE OOZE BEFORE IT SPREADS OUT",
+   "keys": "ARROWS WALK, LEAVING WALLS"
   }
  },
  "roster": [

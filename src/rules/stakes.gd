@@ -36,12 +36,28 @@ static func is_mini(genre: String) -> bool:
 	return ids().has(genre)
 
 
-## A game's line in the table: {id, from, tone, kind}, or {}.
+## A game's line in the table: {id, from, tone, kind} (a monster's game has `monster` instead of `from`), or {}.
 static func game(id: String) -> Dictionary:
-	for g in table().games:
+	for g in table().games + table().get("monster_games", []):
 		if g.id == id:
 			return g
 	return {}
+
+
+## The monsters' own games (docs/MONSTER_GAMES.md): three for each kind, the second to fourth of its four attacks (data/kinds.json
+## `attacks`). They are played like the mini-games (a level, a card, a first-time lesson, `learn`), but only by their monster,
+## never picked for a mini-game's turn.
+static func monster_ids() -> Array:
+	return table().get("monster_games", []).map(func(g): return str(g.id))
+
+
+static func is_monster_game(genre: String) -> bool:
+	return monster_ids().has(genre)
+
+
+## A mini-game or a monster's game: anything played for a level.
+static func is_game(genre: String) -> bool:
+	return is_mini(genre) or is_monster_game(genre)
 
 
 ## Whether `m`'s next attack is a mini-game: the second of every `every`.

@@ -63,6 +63,8 @@ func _place_music() -> void:
 func bind(flow) -> void:
 	_flow = flow
 	flow.happened.connect(_on_event)
+	if not _quiet:
+		flow.music_clock = func() -> Dictionary: return _music.battle_clock() # what a game played to the music judges by
 	if not _quiet and flow.state != null and flow.state.floor_map != null: # a run with no floor yet starts its music at its first
 		_place_music()
 		_music.set_mode("explore")
@@ -81,6 +83,8 @@ func _on_event(name: String, data: Dictionary) -> void:
 	if _quiet:
 		return
 	match name:
+		"music_track":
+			_music.switch_fight(str(data.name))
 		"stage":
 			if data.to in ["camp", "trade"]: # the camp and the trader have tunes of their own while you are there
 				_music.set_scene(data.to)

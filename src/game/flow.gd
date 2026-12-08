@@ -150,6 +150,7 @@ var repeating := false # the key being handled is one repeating by itself, not o
 var _held_over := false # a key still held from the fight stays dropped until something is pressed afresh
 ## The gameplay scene's short visual transition when the player steps onto a pad.
 var pad_transition: Callable
+var music_clock: Callable = func() -> Dictionary: return {} # where the fight's music is, {track, ms} (audio/music.gd battle_clock), set by the sound; {} without it
 
 
 func _init(game_rng, game_mind) -> void:
@@ -369,6 +370,7 @@ func _apply_features() -> void:
 		push_warning("flow: mini=%s is not a mini-game (one of %s)" % [asked, ", ".join(Stakes.ids())])
 		asked = ""
 	state.mini_asked = asked
+	state.attack_pick = Flags.value("attack") # attack=N: one of each monster's four (rules/attacks.gd)
 	state.mini_level_asked = clampi(int(Flags.value("mini-level")), 0, Stakes.LEVELS) if Flags.value("mini-level") != "" else 0
 	state.floors_of = Floors.run_floors()
 	for name in VIEW_FEATURES:

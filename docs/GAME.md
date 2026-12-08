@@ -169,30 +169,34 @@ Bot hits is how often a slow bot (it sees a warning 0.38 s after it shows and st
 
 A champion's goo is read with `-- boss=1`: over 40 dodges its splash is the same cross on 0.7 s of warning, and the slow bot is hit 2.8 times by it at intensity 1.2 where the rain's 0.82 s let it be hit 1.1, while the bot that reads every warning is hit at neither (#170). The rain a slime fights in is unchanged.
 
+### A monster's own games
+
+Every kind fights with four things (`data/kinds.json` `attacks`): its signature attack above, and three games of its own that come from what it is — a slime's blobs that run together, a bandit's knife banked off a wall, a rock that won't move by hand (the full list, and why each fits, is [MONSTER_GAMES.md](MONSTER_GAMES.md)). Each is played like a mini-game: a card to watch first, a level from 1 to 5, stars for doing it right. Its own turns (the ones that are not a mini-game's) bring its signature, then its first game, then its second, then round them; the third game is its trump, and it brings it out the first turn it fights at half its health or less. A friendly one holds it back; a clan's elite brings it out on its fourth turn anyway. A champion fights its floor's signatures, then its own, then its floor's trumps. B1F's fifteen are done; the deeper floors' follow.
+
 ### Mini-games
 
 Every other attack is a mini-game instead of the monster's own attack, and most of them are not "lit squares hurt" at all (#320). A card shows the game before anything comes, and the card and the game never look alike. The card is a small screen in a thick frame in the middle of the empty box, the game's name and level (five pips) over it and one big key under it, with nothing of the fight around it; in the screen the game plays itself at half speed, right once or twice and then wrong on purpose until it is hit (the screen flashes and shakes and a life goes), and round again. There are no sentences about the rule. The card waits for a key (an arrow, confirm or the pad's), however long that takes, and ignores one in its first moments; a key sends it, and the screen grows to fill the box and becomes the game, with the fight around it again. The first time a run meets a game the key shows only once the screen has played its whole round, and the game is level 1, slowed, and nothing in it hurts, though it looks the same as ever. That is remembered with the first-time tips, so it comes once per game and not at all with the TIPS setting off. The practice floor has none.
 
 | Game | Kind | From | What you do |
 | --- | --- | --- | --- |
-| WALLS | Dodge | B1F | Walls fly in; be at the gap when one reaches you |
+| MAGNET | Attract and repel | B1F | You are a magnet: a step toward the iron ball pulls it a square toward you, a step away pushes it; get it onto its pad, and don't let it clamp on you |
 | STARS | Catch | B1F | Catch the stars, each one a star for the slot; keep off the red |
-| DANCE | Rhythm | B1F | Be on the light when the beat lands |
+| ICE RINK | Slide to a stop | B1F | Every step slides you until a rock or the edge stops you; reach the star before it melts, and don't stop on thin ice |
 | DRUMS | Rhythm | B1F | Four lanes, one an arrow: press each as its note crosses the line |
 | SHIELD | Block | B1F | You stand still and turn a shield to meet each bolt; a hollow bolt swaps sides on its way in |
 | SNUFF | Chase | B1F | Step on a lit bomb to put it out; one left burning blows along its row and column |
 | THE LINE | Reflex | B1F | Wait for the float to go under, then pull, and not before |
 | LEAP | Jump | B2F | You have weight: jump the rolling stones, stay low under the beams |
-| ECHO | Memory | B2F | Four lights play a sequence; play it back |
+| ODD ONE | Spot the odd one | B2F | Shapes all alike but one (smaller, turned, a notch bitten out): step onto it; a wrong one is a hit |
 | RUNAWAY | Steer | B2F | You can't stop: steer for the stars and off the walls |
-| SIGILS | Command | B2F | Press a row of arrows in order before its fuse burns down |
-| HOT AND COLD | Nerve | B3F | Stand still while a blue bar passes over you; keep stepping through a red one |
+| SHUFFLE | Reorder tiles | B2F | A 3x3 picture with one gap, shuffled: you are the gap, slide the tiles back before time is up |
+| BALLOON | Gamble | B3F | Up pumps the balloon, down cashes in: a bigger one pays more once past the ring, and it pops somewhere above the ring |
 | STATUES | Nerve | B3F | Cross to the star, and touch no key while the eye is open |
 | VOLLEY | Shoot | B3F | Shoot them down before they land |
 | DIG | Dig | B4F | The roof is coming down: chip your way to the bottom |
 | TIGHTROPE | Balance | B4F | The wind pushes; lean against it and stay on |
 
-**Which one comes.** The run brings the games it has played least first, so a run meets many of them, and never the same one twice running. Among those it leans to how things stand: a monster that likes you, or whose clan does, brings one to play (DRUMS, ECHO, THE LINE...), and one that is angry, or whose clan is, brings a test (SHIELD, VOLLEY, DIG...). `mini=<id>` picks one to try ([Development](DEVELOPMENT.md#a-mini-game)).
+**Which one comes.** The run brings the games it has played least first, so a run meets many of them, and never the same one twice running. Among those it leans to how things stand: a monster that likes you, or whose clan does, brings one to play (DRUMS, ODD ONE, THE LINE...), and one that is angry, or whose clan is, brings a test (SHIELD, MAGNET, DIG...). `mini=<id>` picks one to try ([Development](DEVELOPMENT.md#a-mini-game)).
 
 **What it asks: a level, 1 to 5.** A level is faster, and it adds something to read: a second lane, a bolt that swaps sides, harder rock. It is the sum of where you are and what you have done (`data/minigames.json`), and every part of it that moved is below (the card shows only the five pips; the reasons are in the run's log of the game, `dodge: mini-game ... at level N`):
 
