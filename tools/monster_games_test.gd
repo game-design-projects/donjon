@@ -9,7 +9,6 @@ extends "res://tools/minigames_test.gd"
 const Attacks = preload("res://src/rules/attacks.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
 const Kinds = preload("res://src/rules/kinds.gd")
-const MiniView = preload("res://src/view/mini_view.gd")
 
 
 func _name() -> String:
