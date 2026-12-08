@@ -53,6 +53,8 @@ static func build(floor_map, wall_mat: Material, flat_mat: Material) -> ArrayMes
 					1: a = mid + Vector3(half, 0, -half); b = mid + Vector3(half, 0, half)
 					2: a = mid + Vector3(half, 0, half); b = mid + Vector3(-half, 0, half)
 					_: a = mid + Vector3(-half, 0, half); b = mid + Vector3(-half, 0, -half)
+				var tint: Color = floor_map.wall_tints.get(c.y, Color.WHITE)
+				walls.tint = tint if tint == Color.WHITE else Color(tint.r, tint.g, tint.b, 0.5)
 				walls.add(a, b, b + Vector3(0, WALL_H, 0), a + Vector3(0, WALL_H, 0))
 	var mesh := ArrayMesh.new()
 	walls.commit(mesh, wall_mat)
@@ -113,12 +115,18 @@ class _Quads:
 	var uvs := PackedVector2Array()
 	var cell_uv := Vector2.ZERO
 	var cells := PackedVector2Array()
+	var colors := PackedColorArray()
+	var tint := Color.WHITE # a face of another colour than the material's (its alpha marks it so to wire.gdshader); white leaves it
+	var tinted := false
 	var idx := PackedInt32Array()
 
 	func add(a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 		var base := verts.size()
 		verts.append_array([a, b, c, d])
 		cells.append_array([cell_uv, cell_uv, cell_uv, cell_uv])
+		if tint != Color.WHITE:
+			tinted = true
+		colors.append_array([tint, tint, tint, tint])
 		uvs.append_array([Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)])
 		idx.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
 
@@ -131,5 +139,7 @@ class _Quads:
 		arrays[Mesh.ARRAY_TEX_UV] = uvs
 		arrays[Mesh.ARRAY_TEX_UV2] = cells
 		arrays[Mesh.ARRAY_INDEX] = idx
+		if tinted:
+			arrays[Mesh.ARRAY_COLOR] = colors
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_material(mesh.get_surface_count() - 1, material)

@@ -80,6 +80,13 @@ static func tag_of(stand: Dictionary, level: int) -> String:
 	return str(table().stand_tag) % [game_name(str(stand.game)), level]
 
 
+## The colour of the walls beside the monsters of row `band` (0 is B1F's; then each deeper floor, the elites, the champions), so
+## the walls say which floor the monsters before them are from: data/floors.json's `test_room.wall_colors`, round and round.
+static func wall_color(band: int) -> Color:
+	var colors: Array = table().wall_colors
+	return Color(str(colors[band % colors.size()]))
+
+
 ## How many monsters the room holds.
 static func count() -> int:
 	var n := 0
@@ -124,6 +131,10 @@ static func make(rng: Rng):
 			if row[c].get("elite", false):
 				m.become_elite(float(Clans.elite().hp_scale))
 			f.monsters.append(m)
+	for r in all.size(): # the walls beside a row of monsters (its stall's map row and the aisle beyond it) wear that row's colour
+		var stall_y := bottom - 1 - (r + stands.size()) * 2
+		f.wall_tints[stall_y] = wall_color(r)
+		f.wall_tints[stall_y - 1] = wall_color(r)
 	# a clan's lord asking its favour, in a stall of the grid like everyone else (the aisles stay clear to walk): the walk's other half,
 	# so a playtest can try a favour (and the request stage that carries it) without reaching the floor of a run that has one. It
 	# takes the first stall nothing stands in, nearest the start, and the thing it wants lies in the next one. The room puts every

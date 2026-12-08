@@ -71,6 +71,7 @@
   }
  },
  "test_room": {
+  "wall_colors": ["#9ed36b", "#8fd3e8", "#b79cf0", "#ffd27a", "#e07a7a", "#f2f2f2", "#ff2a2a"],
   "header": "TEST ROOM",
   "title": "THE TEST ROOM",
   "banner": "Walk into a monster to fight it, or a stand to play its mini-game. Nothing done here is kept.",

@@ -96,12 +96,14 @@ void vertex() {
 }
 
 void fragment() {
+	bool tinted = COLOR.a < 0.75; // a face the mesh gives its own colour (the test room's floors) has alpha 0.5: it must read from across the hall
+	vec3 lc = tinted ? COLOR.rgb : line_color;
 	vec3 col = vec3(0.0);
 	vec3 ambient_glow = vec3(0.0);
 	float detail = 0.0;
 	if (kind == 0) {
 		float z = max(0.0, length(CAMERA_POSITION_WORLD - world_pos) / cell - 0.43);
-		float fade = clamp(1.15 - z * 0.16, fade_floor, 1.0);
+		float fade = clamp(1.15 - z * 0.16, tinted ? 0.8 : fade_floor, 1.0);
 		float px = fade > 0.67 ? line_px : line_px * 0.75;
 		// a side edge is shared with the next face, which draws the other half; top and bottom are drawn whole
 		float seam = max(edge_line(UV.x, px * 0.5), edge_line(1.0 - UV.x, px * 0.5));
@@ -111,12 +113,15 @@ void fragment() {
 		if (drawn > 0.5) {
 			float drawn_in = smoothstep(0.02, 0.32, warmth);
 			stones = masonry(vec2((world_pos.x + world_pos.z) / 1.0, world_pos.y / 0.4251), px * 0.5, 0.0) * drawn_in * (1.0 - smoothstep(3.0, 7.0, z));
-			glow += line_color * 0.018 * warmth * fade; // the stone itself holds a little light
+			glow += lc * 0.018 * warmth * fade; // the stone itself holds a little light
 			seam *= mix(1.0, 0.6, drawn_in); // among the stones a cell's edge needn't shout
 		}
 		float e = max(max(edge_line(UV.y, px), edge_line(1.0 - UV.y, px)), seam);
 		detail = max(e, stones * 0.65);
-		col = mix(mix(glow, line_color * fade, stones * 0.5), line_color * fade, e);
+		col = mix(mix(glow, lc * fade, stones * 0.5), lc * fade, e);
+		if (tinted) {
+			col = max(col, lc * 0.14);
+		}
 		if (gold > 0.5) {
 			float runs = gold_runs(world_pos.x + world_pos.z, world_pos.y, 1.7, px * 0.75);
 			col = mix(col, vec3(1.0, 0.8, 0.22) * max(fade, 0.35), runs);
@@ -128,7 +133,7 @@ void fragment() {
 		float flags = masonry(world_pos.xz * vec2(0.92, 1.15) + (below ? vec2(0.0) : vec2(0.37, 0.61)), 0.9, below ? 7.0 : 13.0) * smoothstep(0.02, 0.32, warmth) * (1.0 - smoothstep(1.6, 5.0, z));
 		ambient_glow = torch_glow(world_pos);
 		detail = flags;
-		col = mix(ambient_glow * 0.45, line_color * fade, flags * (below ? 0.36 : 0.22));
+		col = mix(ambient_glow * 0.45, lc * fade, flags * (below ? 0.36 : 0.22));
 	}
 	if (reveal_enabled) {
 		float start = texture(reveal_times, UV2).r;
@@ -146,7 +151,7 @@ void fragment() {
 					vec2 inside = smoothstep(vec2(reveal_panel_inset) - aa * 0.5,
 						vec2(reveal_panel_inset) + aa * 0.5, d);
 					float glow = 1.0 - smoothstep(0.04, 1.0, t);
-					vec3 light = mix(torch_color, line_color, 0.25);
+					vec3 light = mix(torch_color, lc, 0.25);
 					vec3 peak = (vec3(1.0) - exp(-light * reveal_intensity)) * 0.68;
 					col += peak * glow * inside.x * inside.y;
 				}
@@ -176,9 +181,9 @@ void fragment() {
 					// A soft face boundary lets neighbouring panels join without painting empty space.
 					vec2 edge_dist = min(UV, vec2(1.0) - UV);
 					float panel = smoothstep(0.012, 0.065, min(edge_dist.x, edge_dist.y));
-					float luma = dot(line_color, vec3(0.299, 0.587, 0.114));
+					float luma = dot(lc, vec3(0.299, 0.587, 0.114));
 					vec3 cold_stone = luma * vec3(0.78, 0.89, 1.06);
-					vec3 stone = mix(cold_stone, line_color, smoothstep(0.0, 0.5, warmth));
+					vec3 stone = mix(cold_stone, lc, smoothstep(0.0, 0.5, warmth));
 					vec3 light = mix(stone, torch_color, (0.18 + 0.20 * warmth)) + ambient_glow * 0.32;
 					float grain = 0.94 + 0.06 * sin(world_pos.x * 2.3 + world_pos.z * 1.7 + world_pos.y * 3.1);
 					vec3 peak = (vec3(1.0) - exp(-light * reveal_intensity * 0.74)) * 0.66;
