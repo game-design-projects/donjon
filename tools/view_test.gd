@@ -25,6 +25,7 @@ const Palette = preload("res://src/view/palette.gd")
 const State = preload("res://src/game/state.gd")
 const Stage = preload("res://src/view/stage.gd")
 const Vision = preload("res://src/rules/vision.gd")
+const WallArt = preload("res://src/view/wall_art.gd")
 
 const FRAME := 1.0 / 60.0
 
@@ -56,6 +57,7 @@ func _run() -> void:
 	_sight_through_a_side_opening()
 	_sight_on_real_floors()
 	_sight_is_cheap_and_shared()
+	_shader_warm_up_draws_what_the_floor_uses()
 	await _stage_wears_the_look()
 	await _camera_keeps_turning()
 	await _camera_glides_in_fixed_time()
@@ -253,6 +255,25 @@ func _sight_is_cheap_and_shared() -> void:
 	_check(is_same(s.sight_cells(Vector2i(1, 1), EAST), s.sight_cells(Vector2i(1, 1), EAST)) and s.sight_cells(Vector2i(1, 1), EAST).has(Vector2i(3, 2)), "the sight `look` worked out is the one asked for again, not worked out twice")
 	s.cell = Vector2i(2, 1)
 	_check(s.sight_cells(Vector2i(2, 1), EAST).has(Vector2i(2, 1)), "and from somewhere else it is worked out fresh")
+
+
+## The shader warm-up draws the floor's own meshes and materials, so what it compiles is what the first step would have: the drawings
+## and flames are made by the code the floor uses (`WallArt._commit`), and it never starts where there is nothing to draw on.
+func _shader_warm_up_draws_what_the_floor_uses() -> void:
+	var Warm = load("res://src/view/shader_warmup.gd")
+	Warm.begin(self)
+	_check(not Warm.finished and not Warm._started, "the warm-up does not start without a window (a headless run has no shaders to compile)")
+	for level in [0, 1]:
+		var art: Node3D = WallArt.sample(Vector2i(2, 1), Color.ORANGE, level)
+		var fire: MeshInstance3D = art.get_node("Flames")
+		var shader: Shader = (fire.material_override as ShaderMaterial).shader
+		_check(art.has_node("Props") and art.has_node("Old marks") and shader.resource_path.ends_with("flame.gdshader" if level == 0 else "flame_drawn.gdshader"),
+			"the warm-up's drawings at warmth level %d are what a floor builds: its wall art, marks and %s flame" % [level, "wire" if level == 0 else "drawn"])
+		art.free()
+	var stage = Stage.new()
+	var f := _floor(["#####", "#...#", "#####"])
+	_check(not stage.is_built_for(f), "a set has not been built from a floor it has not seen")
+	stage.free()
 
 
 ## What the sight was before the rays walked the grid: every 0.1 cell along each line, as the test's own reference.

@@ -168,6 +168,11 @@ func project(world_pos: Vector3, view_size: Vector2) -> Vector2:
 	return p * view_size / Vector2(get_viewport().size)
 
 
+## Whether the set has been built from this floor (and its walls as they are now).
+func is_built_for(floor_map) -> bool:
+	return floor_map == _floor_map and floor_map.changes == _floor_changes
+
+
 ## Bring the set in line with the game: the floor, the camera, the monsters. `now` is seconds.
 func update(state, now: float, dt: float) -> void:
 	if state.floor_map == null:
