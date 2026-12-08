@@ -2,7 +2,7 @@
 ## the big key under it), the key sending it (the screen growing into the box), and the game itself being played by the one who
 ## knows its rule (src/rules/mini_bot.gd). It needs a real window:
 ##   godot --path . -s res://tools/mini_shots.gd -- out=/some/dir [only=beats,guard] [reel=beats,guard] [first] [nofocus]
-## Each game gives `<id>_watch_<ms>.png` (the card, ms after it came up), `<id>_play_<ms>.png` (ms after the game started) and,
+## Each game gives `<id>_watch_<ms>.png` (the card, ms after it came up), two `<id>_play_<ms>.png` (ms after the game started) and,
 ## for the games named in `reel=`, `<id>_reel_<nnn>.png` every REEL_MS from the card coming up to well into the game, for a GIF.
 ## `first` makes each card a first look (no key until its demo has played a whole round). Nothing reaches the player's saves.
 extends SceneTree
@@ -17,6 +17,7 @@ const LEVEL := 2
 const WATCH_AT := [2600.0, 6200.0] # pictures of the card, ms after it came up
 const SEND_AT := 7000.0 # when the key that sends the card is pressed (a first look: once its demo has played a round, too)
 const PLAY_AT := [1600.0, 3400.0] # pictures of the game, ms after it started
+const END_SHOT_MS := 200.0 # a picture of the game still owed this close to its end is taken now
 const REEL_MS := 120.0
 const REEL_AFTER_MS := 2600.0 # how far into the game a reel goes
 
@@ -91,8 +92,9 @@ func _play(flow, id: String, reel: bool, first: bool) -> void:
 				await flow.press("confirm")
 				print("mini_shots: %s sent %.1f s after its card came up" % [id, (now - up) / 1000.0])
 		else:
-			if now >= run.t0 and not play.is_empty() and now - run.t0 >= float(play[0]):
-				await _shot("%s_play_%04d" % [id, int(play.pop_front())])
+			if now >= run.t0 and not play.is_empty() and (now - run.t0 >= float(play[0]) or run.end_t - now <= END_SHOT_MS):
+				play.pop_front()
+				await _shot("%s_play_%04d" % [id, int(now - run.t0)]) # a game over sooner (one dug out early) is taken in its last moments
 			if play.is_empty() and (not reel or now - run.t0 >= REEL_AFTER_MS):
 				break
 			if now >= run.t0 and now - _pressed_at >= PRESS_GAP_MS and not flow.busy:
