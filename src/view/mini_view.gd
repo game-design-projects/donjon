@@ -1,5 +1,5 @@
-## What a mini-game (#320, rules/stakes.gd) adds to the dodge box's picture (view/overlay.gd): the card that names it before
-## anything comes, with its level and why the level is what it is, and the look of the games that are not lit squares, each
+## What a mini-game (#320, rules/stakes.gd) adds to the dodge box's picture (view/overlay.gd): the card that shows it before
+## anything comes (its demo small in a screen, its name and level, one big key to start), and the look of the games that are not lit squares, each
 ## in view/minis/<id>.gd as `static func draw(o, run, accent: Color) -> void`. `o` is the overlay, drawing; the helpers here
 ## give a game the box's own geometry, so none of them knows the overlay's insides.
 ##
@@ -9,7 +9,6 @@ extends RefCounted
 
 const Content = preload("res://src/rules/content.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
-const MiniBot = preload("res://src/rules/mini_bot.gd")
 const Palette = preload("res://src/view/palette.gd")
 
 const COLD := Color("#6fb8ff") # a thing to stand still for
@@ -17,12 +16,19 @@ const HOT := Color("#ff8a3a") # a thing to keep moving through
 const ROCK := Color("#4a443c")
 const ROCK_LINE := Color("#b0a690")
 const CARD_PIP := 9.0 # from one pip of the level to the next
-const PLATE_H := 28.0 # the strip over the demo that holds the name and the level
-const KEY_PX := 15.0 # an arrow key's side
-const KEY_LIT_MS := 220.0 # how long a key stays lit after the demo presses it
-const TEACH_KEYS := 3 # how many presses a first-time player is shown before the game is left to them
-const TEACH_AHEAD_MS := 450.0 # the arrow shows this long before the bot would press it
-const CUE_HOLD_MS := 500.0 # and stays this long after the bot would have, unless it is pressed
+const SCREEN_SHARE := 0.5 # the card's screen against the box's width
+const SCREEN_TOP := 37.0 # from the box's top to the screen's (the name and the level stand over it)
+const NAME_Y := 12.0 # the name's baseline under the box's top
+const BEZEL := 9.0 # the screen's frame
+const KEY_SIZE := Vector2(78.0, 28.0) # the big key under the screen
+const KEY_GAP := 10.0 # from the bezel's foot to the key
+const KEY_PULSE := 0.12 # how much bigger the key beats
+const KEY_BEAT_MS := 900.0
+const HIT_FLASH_MS := 260.0 # the demo's hit, on its own clock
+const HIT_SHAKE_MS := 320.0
+const HIT_SHAKE_PX := 2.5
+const LIFE_GOES_MS := 400.0
+const RIGHT_BURST_MS := 600.0
 const VIEWS := {
 	"beats": preload("res://src/view/minis/beats.gd"),
 	"bite": preload("res://src/view/minis/bite.gd"),
@@ -46,27 +52,146 @@ static func draw(o, run, accent: Color) -> void:
 		VIEWS[run.genre].draw(o, run, accent)
 
 
-## Whether the card is up: the mini-game is named and nothing has come yet.
+# ---------------------------------------------------------------- the card: watching, then playing (#341)
+#
+# The card and the game are told apart by their shapes alone, never by a colour: while the card waits (WATCH) the game plays
+# small, in a screen with a thick bezel in the middle of the empty box, its name over it and one big key under it, and nothing
+# of the fight around the box (the monster, the bars, the party) is drawn; once a key sends it (PLAY) the screen grows into the
+# box, the bezel and the key are gone, and the fight is drawn round it as ever. Blurred past reading, the one is a frame in a
+# frame over a block, the other a full box among the fight's pieces.
+
+## Whether the card is up: waiting, or growing into the box. The fight round the box is not drawn while it is.
 static func card_up(o, run) -> bool:
-	return run.lead > 0.0 and o.clock_ms < run.t0
+	return zoom(o, run) < 1.0
 
 
-## The card over the box: the game's name and its level as five pips, over a demo of the game being played right (the box shows
-## it, `demo` is view/mini_demo.gd), and under the box the four arrows, lighting up as the demo presses them. No words about
-## the rule: it is shown.
-static func card(o, run, accent: Color, demo) -> void:
+## How far the card has grown into the box: 0 while it waits for a key, 1 once the game is on (and for a run with no card).
+static func zoom(o, run) -> float:
+	if run.watching:
+		return 0.0
+	if run.lead <= 0.0 or o.clock_ms >= run.t0:
+		return 1.0
+	var x: float = clampf(1.0 - (run.t0 - o.clock_ms) / run.lead, 0.0, 1.0)
+	return x * x * (3.0 - 2.0 * x)
+
+
+## Whether the card's key is shown: it is the card's only way on, so it shows as soon as a key would be taken but for the
+## first moments (a first look waits for its demo's first whole round).
+static func key_shown(run) -> bool:
+	return run.watching and (not run.first_look or (run.demo != null and run.demo.loops >= 1))
+
+
+## Where the card's parts stand now, in picture pixels: {screen, bezel, key, name_y, fade}; {} once the game is on. `screen` is
+## the game, small; `bezel` the width of its frame; `key` the big key's rect (no size when it is not shown); `fade` how much of
+## the name, level and key is left as the screen grows.
+static func layout(o, run) -> Dictionary:
+	var z := zoom(o, run)
+	if z >= 1.0:
+		return {}
 	var b: Rect2 = box(o)
+	var side: float = b.size.x * SCREEN_SHARE
+	var small := Rect2(Vector2(b.get_center().x - side / 2.0, b.position.y + SCREEN_TOP), Vector2(side, side))
+	var screen := Rect2(small.position.lerp(b.position, z), small.size.lerp(b.size, z))
+	var key := Rect2()
+	if key_shown(run) or z > 0.0:
+		var beat: float = 0.5 + 0.5 * sin(o.clock_ms / KEY_BEAT_MS * TAU)
+		var grow: float = (1.0 + KEY_PULSE * beat) * (1.0 - z)
+		var size := KEY_SIZE * grow
+		var mid := Vector2(b.get_center().x, small.end.y + BEZEL + KEY_GAP + KEY_SIZE.y / 2.0)
+		key = Rect2(mid - size / 2.0, size)
+	return {"screen": screen, "bezel": BEZEL * (1.0 - z), "key": key, "name_y": b.position.y + NAME_Y, "fade": 1.0 - z}
+
+
+## The card: the empty box with the game small in its screen (`demo`, rules/mini_demo.gd, drawn by `draw_game`, which draws a run
+## the box's size and is moved into the screen here), its name and level over it, its key under it.
+static func card(o, run, accent: Color, demo, draw_game: Callable) -> void:
+	var at: Dictionary = layout(o, run)
+	var b: Rect2 = box(o)
+	o.draw_rect(b, Color.BLACK)
+	o.draw_rect(b.grow(3), Palette.INK, false, 2.0) # the box itself, as in the game
+	var screen: Rect2 = at.screen
+	var jolt := Vector2.ZERO
+	if demo.t - demo.hit_at < HIT_SHAKE_MS and run.watching: # the slip's hit shakes the whole screen, as a hit shakes the fight
+		jolt = Vector2(sin(demo.t * 0.37), cos(demo.t * 0.51)) * HIT_SHAKE_PX
+	screen.position += jolt
+	var scale: float = screen.size.x / b.size.x
+	o.scaled_transform(screen.position - b.position * scale, scale)
+	draw_game.call()
+	o.plain_transform()
+	if run.watching:
+		_feedback(o, demo, screen)
+	_bezel(o, screen, float(at.bezel))
+	var fade: float = at.fade
 	var rule: Dictionary = Content.table("encounter").genres[run.genre]
-	var left: float = clampf((run.t0 - o.clock_ms) / maxf(1.0, run.lead), 0.0, 1.0)
-	var fade: float = clampf(left * 5.0, 0.0, 1.0) # it goes in its last fifth
-	var plate := Rect2(b.position, Vector2(b.size.x, PLATE_H))
-	o.draw_rect(plate, Color(0, 0, 0, 0.8 * fade))
-	o._text(o._title, str(rule.name), Vector2(b.position.x, b.position.y + 14.0), 12, Color(Palette.MERCY, fade), HORIZONTAL_ALIGNMENT_CENTER, b.size.x)
-	pips(o, run.level, Vector2(b.get_center().x, b.position.y + 23.0), accent, fade)
-	var lit: float = clampf(1.0 - (demo.t - demo.key_at) / KEY_LIT_MS, 0.0, 1.0)
-	keys(o, keys_at(o), 1.0, demo.key, lit, accent, fade)
-	# the card's own time: a line under the box running out
-	o.draw_rect(Rect2(b.position.x, b.end.y + 4.0, b.size.x * left, 2.0), Color(accent, fade))
+	o._text(o._title, str(rule.name), Vector2(b.position.x, at.name_y), 9, Color(Palette.MERCY, fade * fade), HORIZONTAL_ALIGNMENT_CENTER, b.size.x)
+	pips(o, run.level, Vector2(b.get_center().x, at.name_y + 9.0), accent, fade * fade)
+	var key: Rect2 = at.key
+	if key.size.x > 1.0:
+		keycap(o, key)
+
+
+## What the demo's go shows besides the game's own picture: its lives (one goes with the hit), the screen flashing as it is hit,
+## and a burst over it for each thing done right.
+static func _feedback(o, demo, screen: Rect2) -> void:
+	var since_hit: float = demo.t - demo.hit_at
+	if since_hit < HIT_FLASH_MS:
+		o.draw_rect(screen, Color(Palette.WARN, 0.45 * (1.0 - since_hit / HIT_FLASH_MS)))
+	var lives: int = demo.lives()
+	for i in demo.LIVES:
+		var at := screen.position + Vector2(8.0 + i * 10.0, 8.0)
+		if i < lives:
+			diamond(o, at, 3.5, Palette.YOU)
+		elif since_hit < LIFE_GOES_MS: # the one lost shrinks away
+			diamond(o, at, 3.5 * (1.0 - since_hit / LIFE_GOES_MS) + 0.5, Palette.YOU)
+		else:
+			o.draw_arc(at, 2.6, 0.0, TAU, 12, Palette.DIM, 1.0)
+	var since_right: float = demo.t - demo.right_at
+	if since_right < RIGHT_BURST_MS:
+		var x: float = since_right / RIGHT_BURST_MS
+		var mid := Vector2(screen.end.x - 10.0, screen.position.y + 10.0 - 6.0 * x)
+		diamond(o, mid, 3.0 + 3.0 * (1.0 - x), Palette.MERCY)
+		o.draw_arc(mid, 4.0 + 10.0 * x, 0.0, TAU, 20, Color(Palette.MERCY, 1.0 - x), 1.5)
+
+
+## The screen's frame: a thick band round it with a line at each edge. Nothing at width 0.
+static func _bezel(o, screen: Rect2, width: float) -> void:
+	if width <= 0.2:
+		return
+	var outer := screen.grow(width)
+	for side in [Rect2(outer.position, Vector2(outer.size.x, width)), Rect2(Vector2(outer.position.x, screen.end.y), Vector2(outer.size.x, width)),
+			Rect2(Vector2(outer.position.x, screen.position.y), Vector2(width, screen.size.y)), Rect2(Vector2(screen.end.x, screen.position.y), Vector2(width, screen.size.y))]:
+		o.draw_rect(side, Palette.DIM)
+	o.draw_rect(outer, Palette.INK, false, 2.0)
+	o.draw_rect(screen.grow(1.0), Palette.INK, false, 2.0)
+
+
+## The big key under the card's screen: a key cap on its skirt, rounded, which `rect` sizes (it beats bigger and smaller).
+static func keycap(o, rect: Rect2) -> void:
+	var skirt := Rect2(rect.position + Vector2(0.0, rect.size.y * 0.18), rect.size)
+	var face := Rect2(rect.position + Vector2(rect.size.x * 0.06, 0.0), Vector2(rect.size.x * 0.88, rect.size.y * 0.86))
+	var r: float = rect.size.y * 0.28
+	rounded(o, skirt, r, Palette.DIM)
+	rounded(o, face, r, Palette.INK)
+	o.draw_polyline(_rounded_points(face, r, true), Palette.DIM, 1.0)
+
+
+## A filled rectangle with rounded corners of radius `r`.
+static func rounded(o, rect: Rect2, r: float, col: Color) -> void:
+	o.draw_colored_polygon(_rounded_points(rect, r, false), col)
+
+
+static func _rounded_points(rect: Rect2, r: float, closed: bool) -> PackedVector2Array:
+	r = minf(r, minf(rect.size.x, rect.size.y) / 2.0)
+	var pts := PackedVector2Array()
+	var corners := [[rect.position + Vector2(r, r), PI], [Vector2(rect.end.x - r, rect.position.y + r), PI * 1.5],
+		[rect.end - Vector2(r, r), 0.0], [Vector2(rect.position.x + r, rect.end.y - r), PI * 0.5]]
+	for c in corners:
+		for i in 5:
+			var a: float = float(c[1]) + PI * 0.5 * i / 4.0
+			pts.append(c[0] + Vector2(cos(a), sin(a)) * r)
+	if closed:
+		pts.append(pts[0])
+	return pts
 
 
 ## The level as five pips, filled to `level`.
@@ -77,51 +202,6 @@ static func pips(o, level: int, mid_at: Vector2, accent: Color, fade: float) -> 
 			diamond(o, at, 3.2, Color(accent, fade))
 		else:
 			o.draw_arc(at, 2.6, 0.0, TAU, 12, Color(Palette.DIM, fade * 0.8), 1.0)
-
-
-## Where the arrows stand: beside the box, at its foot.
-static func keys_at(o) -> Vector2:
-	var b: Rect2 = box(o)
-	return Vector2(b.end.x + 36.0, b.end.y - 22.0)
-
-
-## The four arrows, as keys of a keyboard or buttons of the pad: up over down, left and right beside it. `at` is the down key's
-## middle. `lit_key` ("up", "down", "left", "right" or "") is lit by `lit` (0 to 1), and `scale` makes the whole set bigger.
-static func keys(o, at: Vector2, scale: float, lit_key: String, lit: float, accent: Color, fade := 1.0) -> void:
-	var s: float = KEY_PX * scale
-	var gap: float = 2.0 * scale
-	var spots := {"up": Vector2(0, -(s + gap)), "down": Vector2.ZERO, "left": Vector2(-(s + gap), 0), "right": Vector2(s + gap, 0)}
-	var heads := {"up": Vector2(0, -1), "down": Vector2(0, 1), "left": Vector2(-1, 0), "right": Vector2(1, 0)}
-	for k in spots:
-		var cap := Rect2(at + spots[k] - Vector2(s, s) / 2.0, Vector2(s, s))
-		var on: float = lit if k == lit_key else 0.0
-		o.draw_rect(cap, Color(0, 0, 0, 0.85 * fade))
-		o.draw_rect(cap, Color(accent, on * fade * 0.9))
-		o.draw_rect(cap, Color(Palette.INK if on > 0.2 else Palette.DIM, fade), false, 1.0)
-		arrow(o, cap.get_center(), heads[k], s * 0.6, Color(Color.BLACK if on > 0.5 else Palette.INK, fade), on > 0.5)
-
-
-## The arrow a first-time player is asked to press now (the demo's glyphs, lit), or "": the game's bot says what it would press a
-## moment from now, until `taught` presses have done as it said (stages/dodge.gd counts them).
-static func prompt(run, now: float) -> String:
-	if not run.tutorial or run.taught >= TEACH_KEYS or now < run.t0:
-		return ""
-	var asked := MiniBot.key(run, now + TEACH_AHEAD_MS)
-	if asked != "":
-		run.cue_key = asked
-		run.cue_at = now
-	elif now - run.cue_at > CUE_HOLD_MS:
-		run.cue_key = ""
-	return run.cue_key
-
-
-## The tutorial's ask: the arrows, bigger and pulsing, with the one to press lit.
-static func coach(o, run, accent: Color) -> void:
-	var key := prompt(run, o.clock_ms)
-	if key == "":
-		return
-	var pulse: float = 0.55 + 0.45 * absf(sin(o.clock_ms / 180.0))
-	keys(o, keys_at(o) + Vector2(4.0, -6.0), 1.5, key, pulse, accent)
 
 
 # ---------------------------------------------------------------- what a game draws with

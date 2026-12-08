@@ -81,10 +81,9 @@ static func tone(state, m) -> String:
 	return ""
 
 
-## What the mini-game `genre` is played for against `m` now: {level, why, prize, lead}. `why` is the card's words for
-## everything that moved the level or the prize, the strongest first; `lead` is how long the card stands (longer the first
-## time a run meets the game).
-static func level(state, m, easy: bool, genre := "") -> Dictionary:
+## What a mini-game is played for against `m` now: {level, why, prize, raw} and its card's (`card`). `why` is the log's words
+## for everything that moved the level or the prize, the strongest first. (`_genre` is which game; the stakes are the same for all.)
+static func level(state, m, easy: bool, _genre := "") -> Dictionary:
 	var t: Dictionary = table()
 	var k: Dictionary = t.level
 	var depth: int = maxi(1, state.depth)
@@ -117,23 +116,31 @@ static func level(state, m, easy: bool, genre := "") -> Dictionary:
 	var prize := int(t.prize.get(Clans.favour_of(state, m.species), 0))
 	if prize > 0:
 		why.push_front(str(t.why.prize) % [Clans.title(clan), 1 + prize])
-	var lead: float = float(t.lead_ms.again if state.mini_played.has(genre) else t.lead_ms.first)
-	return {"level": clampi(roundi(raw), 1, LEVELS), "why": why.slice(0, WHY_MAX), "prize": prize, "lead": lead, "raw": raw}
+	return card({"level": clampi(roundi(raw), 1, LEVELS), "why": why.slice(0, WHY_MAX), "prize": prize, "raw": raw})
 
 
 ## What a mini-game picked in the test room (rules/test_room.gd) is played for: the level the player chose, and that is the
 ## whole of why. No floor, hands, deeds or setting reach it, and nothing is learned from it (`learn` is not called), so a
-## stand can be played again and again at the same level. `tutorial` is the first-time version (see `teach`), played at level 1;
-## `seen` is whether the room has shown this game already, which shortens the card.
-static func chosen(level_picked: int, tutorial := false, seen := false) -> Dictionary:
-	var t: Dictionary = table()
+## stand can be played again and again at the same level. `tutorial` is the first-time version (see `teach`), played at level 1.
+static func chosen(level_picked: int, tutorial := false) -> Dictionary:
 	var level_now: int = 1 if tutorial else clampi(level_picked, 1, LEVELS)
-	return {"level": level_now, "why": [], "prize": 0, "lead": float(t.lead_ms.again if seen and not tutorial else t.lead_ms.first), "raw": float(level_now), "tutorial": tutorial}
+	return card({"level": level_now, "why": [], "prize": 0, "raw": float(level_now), "tutorial": tutorial})
 
 
-## The first time a player meets a mini-game it is taught by doing: level 1, slowed and with nothing that hurts, with the arrows to
-## press shown (stages/dodge.gd, view/mini_view.gd). `stakes` is what the game was going to be played for; this is what it is
-## instead. The pace the dodge runs at comes down to `table().teach.pace` at most.
+## What every mini-game's stakes carry for its card (#341): it waits for a key (`watch`), takes none in its first `guard` ms, and
+## grows into the box in `lead` ms once one sends it.
+static func card(stakes: Dictionary) -> Dictionary:
+	var c: Dictionary = table().card
+	stakes.watch = true
+	stakes.guard = float(c.guard_ms)
+	stakes.lead = float(c.zoom_ms)
+	return stakes
+
+
+## The first time a player meets a mini-game: its card takes no key before its demo has played one whole round (DodgeRun
+## `first_look`), and the game is level 1, slowed and with nothing that hurts, but looks and plays like any other go: nothing is
+## shown over it (stages/dodge.gd). `stakes` is what the game was going to be played for; this is what it is instead. The pace
+## the dodge runs at comes down to `table().teach.pace` at most.
 static func teach(stakes: Dictionary) -> Dictionary:
 	var out := stakes.duplicate()
 	out.level = 1
@@ -141,8 +148,7 @@ static func teach(stakes: Dictionary) -> Dictionary:
 	out.prize = 0
 	out.why = []
 	out.tutorial = true
-	out.lead = float(table().lead_ms.first)
-	return out
+	return card(out)
 
 
 ## The id a game's tutorial is remembered by, in the same set as the first-time tips (game/coach.gd `seen`).

@@ -1,6 +1,6 @@
 {
  "every": 2,
- "lead_ms": {"first": 3600, "again": 1100},
+ "card": {"guard_ms": 400, "zoom_ms": 500},
  "teach": {"pace": 0.6},
  "level": {
   "per_floor": 0.5,

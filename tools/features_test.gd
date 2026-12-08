@@ -1085,6 +1085,8 @@ func _through_dodge(flow) -> void:
 			return
 		if s.stage == "wait" and s.hint == "ANY KEY CONTINUE":
 			await flow.press("confirm")
+		if s.stage == "dodge" and s.dodge != null and s.dodge.can_go(flow.clock): # a mini-game's card waits for a key
+			await flow.press("confirm")
 		await flow.tick(flow.clock + 100.0)
 
 
@@ -2319,13 +2321,13 @@ func _test_room_stands() -> void:
 	flow.happened.connect(func(n, d): if n == "stage": heard.append(d.to))
 	var wrong := []
 	for st in games:
-		# the first time the room shows a game, it teaches it: level 1, slowed, nothing hurts, and the card stands long
+		# the first time the room shows a game it is its first look: a card that waits out a round of its demo, then level 1, slowed, nothing hurts
 		s.room_level = 3
 		placed.call(st)
 		var first_at: Vector2i = s.cell
 		await flow.press("up")
 		var lesson = s.dodge
-		if s.stage != "dodge" or lesson == null or lesson.genre != st.game or not lesson.tutorial or lesson.level != 1 or lesson.pace > float(Stakes.table().teach.pace) or lesson.lead < float(Stakes.table().lead_ms.first) or not s.room_seen.has(st.game):
+		if s.stage != "dodge" or lesson == null or lesson.genre != st.game or not lesson.tutorial or lesson.level != 1 or lesson.pace > float(Stakes.table().teach.pace) or not lesson.watching or not lesson.first_look or not s.room_seen.has(st.game):
 			wrong.append("%s teaches first: %s" % [st.game, s.stage])
 		var cannot_hurt: bool = lesson != null and not lesson.hurt(flow.clock + 1.0e6) and lesson.hits == 0
 		if not cannot_hurt:
@@ -2341,7 +2343,7 @@ func _test_room_stands() -> void:
 			var run = s.dodge
 			var taught: bool = level > Stakes.LEVELS
 			var want: int = 1 if taught else level
-			if s.stage != "dodge" or run == null or run.genre != st.game or run.level != want or run.tutorial != taught or (not taught and run.why != []) or s.foe == null or s.cell != at or run.lead <= 0.0:
+			if s.stage != "dodge" or run == null or run.genre != st.game or run.level != want or run.tutorial != taught or (not taught and run.why != []) or s.foe == null or s.cell != at or not run.watching or run.first_look != taught:
 				wrong.append("%s L%d: %s" % [st.game, level, s.stage])
 			_end_dodge(flow)
 			await flow.tick(flow.clock + 100.0)
@@ -2383,14 +2385,34 @@ func _mini_tutorial() -> void:
 	await flow.go("intro", {"foe": m})
 	await _into_dodge(flow)
 	var run = s.dodge
-	_check(run != null and run.genre == "beats" and run.tutorial and run.level == 1 and run.pace <= float(Stakes.table().teach.pace) and run.lead >= float(Stakes.table().lead_ms.first), "the first time a run meets a game it is its tutorial: level 1, slowed, with the long card")
+	_check(run != null and run.genre == "beats" and run.tutorial and run.level == 1 and run.pace <= float(Stakes.table().teach.pace) and run.watching and run.first_look, "the first time a run meets a game it is its first look: its card, then level 1, slowed")
 	_check(flow.coach.seen.has(Stakes.seen_id("beats")) and not run.hurt(flow.clock + 1.0e6) and run.hits == 0, "which is remembered with the tips, and nothing in it hurts")
+	# the card waits for a key, takes none in its first moments, and on a first look none before its demo's first whole round
+	await flow.press("confirm")
+	_check(s.dodge == run and run.watching, "a key the moment the card comes up is not taken")
+	var waited := 0
+	while run.demo != null and run.demo.loops == 0 and waited < 800:
+		await flow.tick(flow.clock + 50.0)
+		waited += 1
+		if waited == 20:
+			await flow.press("right")
+			_check(run.watching, "nor one a second in, before the demo has played its round")
+	_check(run.demo != null and run.demo.loops >= 1 and run.watching and s.stage == "dodge" and run.hazards.is_empty(), "the card stood %.1f s with nothing come, until its demo had played a whole round" % (waited * 0.05))
+	await flow.press("right")
+	_check(not run.watching and run.t0 > flow.clock and s.dodge == run, "then a key sends it, and the game starts once the screen has grown into the box")
+	for i in 20:
+		await flow.tick(flow.clock + 50.0)
+	_check(s.dodge == run and run.begun, "and then the game is on")
 	_end_dodge(flow)
 	await flow.tick(flow.clock + 100.0)
 	_check(s.stage == "menu" and s.mini_played.has("beats") and s.mini_skill == 0.0, "it counts as played and says nothing of your hands (%s)" % str(s.mini_skill))
 	m.turn = 3
 	await _into_dodge(flow)
-	_check(s.dodge != null and s.dodge.genre == "beats" and not s.dodge.tutorial and s.dodge.lead < float(Stakes.table().lead_ms.first), "the next time it is the game itself, with the short card")
+	var next = s.dodge
+	_check(next != null and next.genre == "beats" and not next.tutorial and next.watching and not next.first_look, "the next time it is the game itself, with its card")
+	await flow.tick(flow.clock + float(Stakes.table().card.guard_ms) + 20.0)
+	await flow.press("confirm")
+	_check(not next.watching, "which a key sends as soon as its first moments are past")
 	_end_dodge(flow)
 	await flow.tick(flow.clock + 100.0)
 	# with the tips off nothing is taught, and nothing is remembered
@@ -2403,7 +2425,7 @@ func _mini_tutorial() -> void:
 	q.mini_asked = "guard"
 	await quiet.go("intro", {"foe": qm})
 	await _into_dodge(quiet)
-	_check(q.dodge != null and q.dodge.genre == "guard" and not q.dodge.tutorial and quiet.coach.seen.is_empty(), "with the TIPS setting off, the game comes as itself and nothing is remembered")
+	_check(q.dodge != null and q.dodge.genre == "guard" and not q.dodge.tutorial and not q.dodge.first_look and quiet.coach.seen.is_empty(), "with the TIPS setting off, the game comes as itself and nothing is remembered")
 
 
 

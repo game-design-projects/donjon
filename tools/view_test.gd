@@ -16,6 +16,9 @@ const Roaming = preload("res://src/rules/roaming.gd")
 const Rng = preload("res://src/utils/rng.gd")
 const Automap = preload("res://src/view/automap.gd")
 const DodgeRun = preload("res://src/rules/dodge_run.gd")
+const MiniDemo = preload("res://src/rules/mini_demo.gd")
+const MiniView = preload("res://src/view/mini_view.gd")
+const Stakes = preload("res://src/rules/stakes.gd")
 const Hud = preload("res://src/view/hud.gd")
 const Overlay = preload("res://src/view/overlay.gd")
 const PostFx = preload("res://src/view/postfx.gd")
@@ -69,6 +72,7 @@ func _run() -> void:
 	await _held_key_waits_for_the_camera()
 	await _fight_staging()
 	await _every_attack_draws()
+	await _card_and_game_by_shape()
 	await _models_follow_their_monsters()
 	_style()
 	_postfx_decays()
@@ -696,6 +700,61 @@ func _no_name_without_a_body() -> void:
 		stage.update(s, t, FRAME)
 	_check(stage._tags[m].get_meta("wanted"), "and a step on, when it can be seen, it has")
 	stage.free()
+
+
+## A mini-game's card and its game are told apart by their shapes (#341): while the card waits, the game is small in a screen
+## with a thick bezel, about half the box wide, with one big key under it and nothing of the fight drawn; once a key sends it,
+## the screen grows into the box and the game has no bezel and no key. A first look shows no key before its demo's first round.
+func _card_and_game_by_shape() -> void:
+	var flow = await _walk(21)
+	var s = flow.state
+	var overlay = Overlay.new()
+	overlay.state = s
+	overlay.size = Vector2(Overlay.W, Overlay.H)
+	root.add_child(overlay)
+	s.foe = s.floor_map.monsters[0]
+	s.stage = "dodge"
+	var box: Rect2 = overlay.dodge_box_rect()
+	var bad := []
+	for id in Stakes.ids():
+		var run = DodgeRun.start(id, 1.0, false, 0, 1000.0, {}, 1.0, {}, "", Stakes.chosen(2))
+		run.demo = MiniDemo.make(id)
+		s.dodge = run
+		overlay.clock_ms = 1000.0
+		run.update(1000.0, Rng.new(1))
+		run.demo.play(3000.0)
+		overlay.queue_redraw()
+		await process_frame
+		var watch: Dictionary = MiniView.layout(overlay, run)
+		var share: float = watch.screen.size.x / box.size.x if not watch.is_empty() else 0.0
+		if watch.is_empty() or share < 0.45 or share > 0.55 or watch.bezel < 6.0 or watch.key.size.x < 60.0 or watch.key.position.y < watch.screen.end.y or not box.encloses(watch.key) or not overlay.card_up():
+			bad.append("%s watch %s" % [id, str(watch)])
+		run.go(1500.0)
+		overlay.clock_ms = 1500.0 + run.lead * 0.5
+		var growing: Dictionary = MiniView.layout(overlay, run)
+		if growing.is_empty() or growing.screen.size.x <= watch.screen.size.x or growing.bezel >= watch.bezel:
+			bad.append("%s grows %s" % [id, str(growing)])
+		overlay.clock_ms = run.t0 + 600.0
+		run.update(overlay.clock_ms, Rng.new(1))
+		overlay.queue_redraw()
+		await process_frame
+		if not MiniView.layout(overlay, run).is_empty() or overlay.card_up():
+			bad.append("%s play still has a card" % id)
+	_check(bad.is_empty(), "every card is a screen of half the box in a thick bezel over one big key, growing into the box; every game is the box with neither (%s)" % str(bad.slice(0, 2)))
+	var first = DodgeRun.start("beats", 1.0, false, 0, 0.0, {}, 0.6, {}, "", Stakes.teach(Stakes.chosen(1)))
+	first.demo = MiniDemo.make("beats")
+	s.dodge = first
+	overlay.clock_ms = 2000.0
+	first.update(2000.0, Rng.new(1))
+	var before: Dictionary = MiniView.layout(overlay, first)
+	while first.demo.loops == 0:
+		first.demo.play(100.0)
+	var after: Dictionary = MiniView.layout(overlay, first)
+	_check(before.key.size.x == 0.0 and after.key.size.x > 60.0, "a first look shows its key only once its demo has played a whole round")
+	s.dodge = null
+	s.stage = "explore"
+	s.foe = null
+	overlay.queue_free()
 
 
 ## Every attack's box draws while it warns and as it lands: a hazard with nothing on `at` (the puddles' goo) must not stop the picture.

@@ -15,7 +15,7 @@ const Content = preload("res://src/rules/content.gd")
 const Feelings = preload("res://src/rules/feelings.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
-const MiniView = preload("res://src/view/mini_view.gd")
+const MiniDemo = preload("res://src/rules/mini_demo.gd")
 const Trinkets = preload("res://src/rules/trinkets.gd")
 const Pace = preload("res://src/rules/pace.gd")
 const Skills = preload("res://src/rules/skills.gd")
@@ -33,6 +33,7 @@ var _hits := 0 # how many hits this dodge has landed
 var _hearts := 0 # how many hearts were caught
 var _rule := {} # the attack's rule, for the hint
 var _mini := false # this dodge is a mini-game, not the monster's own attack
+var _shown_at := 0.0 # the clock at the last tick, for the card's demo
 var _drill := "" # the mini-game a test room stand started, or "": played at the level the room is set to, from the walk and back to it
 
 
@@ -48,7 +49,7 @@ func enter(flow, args: Dictionary) -> void:
 	var stakes: Dictionary
 	if _drill != "":
 		var teaches: bool = s.room_level > Stakes.LEVELS or not s.room_seen.has(_drill) # the level post's last setting, or a game the room has not shown yet
-		stakes = Stakes.chosen(s.room_level, teaches, s.room_seen.has(_drill))
+		stakes = Stakes.chosen(s.room_level, teaches)
 		s.room_seen[_drill] = true
 	else:
 		stakes = Stakes.level(s, m, flow.easy_dodge, genre) if _mini else {}
@@ -70,6 +71,10 @@ func enter(flow, args: Dictionary) -> void:
 	harder.intensity = float(harder.get("intensity", 1.0)) * float(cold.intensity)
 	harder.damage = int(harder.get("damage", 0)) + int(cold.damage)
 	s.dodge = DodgeRun.start(genre, float(args.get("pressure", 1.0)), m.boss, m.turn, flow.clock, s.charms(), pace, harder, mood, stakes)
+	_shown_at = flow.clock
+	if s.dodge.watching:
+		s.dodge.demo = MiniDemo.make(genre)
+		print("dodge: card of %s up, waiting for a key%s" % [genre, " (a first look: after one whole round of its demo)" if s.dodge.first_look else ""])
 	if _mini:
 		print("dodge: mini-game %s at level %d (%.2f before rounding; hands %.2f, prize +%d)%s" % [genre, stakes.level, stakes.raw, s.mini_skill, stakes.prize, ": " + ", ".join(stakes.why) if not stakes.why.is_empty() else ""])
 		flow.event("sound", {"name": "chime"})
@@ -102,12 +107,15 @@ func _hint(flow) -> void:
 
 
 func handle(flow, key: String) -> void:
-	if flow.state.dodge != null and MOVES.has(key):
-		var run = flow.state.dodge
-		if run.tutorial and not flow.repeating and MiniView.prompt(run, flow.clock) == key:
-			run.taught += 1 # as the arrow shown said
-			run.cue_key = ""
-		flow.state.dodge.press(MOVES[key].x, MOVES[key].y, flow.clock, flow.feature("nerve"), flow.repeating)
+	var run = flow.state.dodge
+	if run != null and run.watching: # the card: a key (an arrow, confirm or the pad's) sends it, once it takes keys
+		if (MOVES.has(key) or key == "confirm") and not flow.repeating and run.can_go(flow.clock):
+			run.go(flow.clock)
+			print("dodge: card of %s sent after %.1f s, the game starts in %.0f ms" % [run.genre, (flow.clock - run.watch_from) / 1000.0, run.lead])
+			flow.event("sound", {"name": "chime"})
+		return
+	if run != null and MOVES.has(key):
+		run.press(MOVES[key].x, MOVES[key].y, flow.clock, flow.feature("nerve"), flow.repeating)
 
 
 func tick(flow, t: float) -> void:
@@ -115,6 +123,11 @@ func tick(flow, t: float) -> void:
 	var run = s.dodge
 	if run == null:
 		return
+	if run.watching: # the card's demo plays on the real clock while the card waits
+		if run.demo == null:
+			run.demo = MiniDemo.make(run.genre)
+		run.demo.play(clampf(t - _shown_at, 0.0, 250.0))
+	_shown_at = t
 	for e in run.update(t, flow.rng):
 		match e.type:
 			"hurt":

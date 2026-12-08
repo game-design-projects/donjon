@@ -10,7 +10,6 @@ const Combat = preload("res://src/rules/combat.gd")
 const Content = preload("res://src/rules/content.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
-const MiniDemo = preload("res://src/view/mini_demo.gd")
 const MiniView = preload("res://src/view/mini_view.gd")
 const Feelings = preload("res://src/rules/feelings.gd")
 const Flags = preload("res://src/utils/flags.gd")
@@ -94,9 +93,6 @@ const TITLE_BLINK_MS := 600.0
 
 var state # State, set by the owner
 var clock_ms := 0.0
-var _demo = null # the demo on a mini-game's card, and the run it was made for (`_card_demo`)
-var _demo_for = null
-var _demo_clock := 0.0
 ## Until when the monster shakes (it was just hit), in clock ms.
 var hurt_until := 0.0
 ## Until when the battle screen shakes, in clock ms.
@@ -372,7 +368,7 @@ func _draw() -> void:
 		var at: Vector2 = c.from.lerp(Vector2(W * 0.5, H), (clock_ms - c.born) / COMET_MS)
 		draw_circle(at, 3.0, Palette.WARN)
 		draw_line(at, at.lerp(c.from, 0.25), Color(Palette.WARN, 0.5), 2.0)
-	if not quiet: # the whole floor's map is up over the picture, and the banner would land on the line the map says its keys in
+	if not quiet and not card_up(): # the whole floor's map is up over the picture, and the banner would land on the line the map says its keys in; a card stands alone
 		_banner()
 
 
@@ -469,21 +465,26 @@ func _battle() -> void:
 	var m = state.foe
 	var color := Palette.monster(m)
 	var small: bool = state.dodge != null
+	var card := card_up()
 	if not drawn_foe():
 		draw_rect(whole_picture(), Color.BLACK)
 		var hurt := 1.0 if clock_ms < hurt_until else 0.0
-		if small:
+		if card:
+			pass # a mini-game's card stands alone in the empty picture: nothing of the fight round it (view/mini_view.gd)
+		elif small:
 			Art.draw(self, m.species, clock_ms, color, W / 2.0, 76.0, 0.27, hurt)
 		else:
 			Art.draw(self, m.species, clock_ms, color, W / 2.0, 270.0, 0.85, hurt)
-	_name_and_health(m)
-	_nerve()
-	_bubble(Vector2(W / 2.0 + 36.0, 28.0) if small else Vector2(W / 2.0 + 74.0, 72.0))
+	if not card:
+		_name_and_health(m)
+		_nerve()
+		_bubble(Vector2(W / 2.0 + 36.0, 28.0) if small else Vector2(W / 2.0 + 74.0, 72.0))
 	_speech_box()
 	_flying_words()
 	if state.dodge != null:
 		_dodge_box(color)
-		_flashes()
+		if not card:
+			_flashes()
 	if state.bar != null:
 		_strike_bar()
 	var flash := intro_flash()
@@ -658,18 +659,19 @@ func _flashes() -> void:
 func _dodge_box(accent: Color) -> void:
 	var run = state.dodge
 	if MiniView.card_up(self, run):
-		# the card: a demo of the game, played by someone who knows it, in the box where it will be played (view/mini_demo.gd)
-		var demo = _card_demo(run)
-		var real_clock := clock_ms
-		clock_ms = demo.t # the demo's picture reads the demo's clock and its run
-		state.dodge = demo.run
-		_dodge_picture(demo.run, accent, true)
-		state.dodge = run
-		clock_ms = real_clock
-		MiniView.card(self, run, accent, demo)
-	else:
-		_dodge_picture(run, accent, false)
-		MiniView.coach(self, run, accent) # a first-time player is shown which arrow to press
+		# the card: the game small in a screen, played on its demo's script (rules/mini_demo.gd), and its key; nothing round it
+		var demo = run.demo
+		if demo == null:
+			return
+		MiniView.card(self, run, accent, demo, func() -> void:
+			var real_clock := clock_ms
+			clock_ms = demo.t # the demo's picture reads the demo's clock and its run
+			state.dodge = demo.run
+			_dodge_picture(demo.run, accent, true)
+			state.dodge = run
+			clock_ms = real_clock)
+		return
+	_dodge_picture(run, accent, false)
 	_charms()
 	_keepsakes()
 	var bar := time_bar()
@@ -678,15 +680,20 @@ func _dodge_box(accent: Color) -> void:
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * left, bar.size.y)), Palette.DIM)
 
 
-## The demo for the card of `run`, made when its card first comes up and played on from the overlay's clock.
-func _card_demo(run):
-	if _demo_for != run or _demo == null:
-		_demo = MiniDemo.make(run.genre)
-		_demo_for = run
-		_demo_clock = clock_ms
-	_demo.play(clock_ms - _demo_clock)
-	_demo_clock = clock_ms
-	return _demo
+## Whether a mini-game's card is up (waiting for a key, or growing into the box): the fight round the box is not drawn.
+func card_up() -> bool:
+	return state != null and state.dodge != null and state.stage == "dodge" and typeof(state.dodge) == TYPE_OBJECT and MiniView.card_up(self, state.dodge)
+
+
+## From here on draw with picture pixels scaled by `scale` and moved to `at` (the card's small screen); `plain_transform` undoes it.
+func scaled_transform(at: Vector2, scale: float) -> void:
+	var k := minf(size.x / W, size.y / H)
+	draw_set_transform(at * k, 0.0, Vector2(k * scale, k * scale))
+
+
+func plain_transform() -> void:
+	var k := minf(size.x / W, size.y / H)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
 
 
 ## The box with its squares, what is lit in them, the game's own picture and you: the game as `run` plays it. For a demo (the
