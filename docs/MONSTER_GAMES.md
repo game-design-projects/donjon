@@ -89,6 +89,22 @@ This work comes after B1F's games, with the mini-game replacements.
 
 ## The 75 monster games
 
+### No numbers, no colours to tell apart, short enough for a turn
+
+- Nothing is read as a number or a word: quantities are piles, lengths, sizes and tilts you see (SCALES weighs pebbles of visible
+  sizes and the pan tips; MORE OR LESS flashes two heaps; LOOT's bag shows how full it is).
+- No game asks you to tell colours apart or mix them: where two things differ, they differ in shape or size (GUMBALLS sorts round
+  from square, SWAP THREE matches shapes, DISGUISE matches hats by shape).
+- Every game fits a fight turn (5 to 15 s) at every level. The planning games are tiny: PILE-UP is 2 babies at level 1 and 3 from
+  level 3; BATTLESHIP a 4x4 sea with one 2-long ship, two from level 3, eight shots; MINESWEEP a strip 3 wide and 5 long, its
+  clues drawn as dots, not digits; GRAND TOUR 3 flags, 5 at level 5; LOOT 5 things, 7 at level 5; HEAVE one stone, two from
+  level 3; KNOT 2 crossings, 4 at level 5.
+- A planning game's bot also has `static func slip(run, t) -> String`, its one scripted mistake for the WATCH demo (the generic
+  slips, idle, opposite, toward and mash, can't make a puzzle go wrong in 4.5 s).
+
+Changed after review: COUNT became LEVER (it counted), PRISM became SHADOW PLAY (it mixed colours), SUM became SPLIT SHOT (it
+added numbers); GUMBALLS, SWAP THREE and DISGUISE tell things apart by shape, not colour.
+
 ### B1F
 
 | Kind (note) | Game | What you do | Verb | Why it fits |
@@ -98,8 +114,8 @@ This work comes after B1F's games, with the mini-game replacements.
 |  | SLIME TRAIL `trail` | Your trail is goo: cover every square before the first ones dry | cover every square | It drifts about, leaving slime |
 | | ★ trump: **SLIME TRAIL** | | | |
 | GUMDROP (Never stops bouncing.) | JUGGLE `juggle` | Gumdrops bounce on your head: get under each before it hits the floor | keep aloft | Never stops bouncing |
-|  | SWAP THREE `swapthree` | Swap two neighbouring sweets; three of a colour in a line pop | match three | Candy |
-|  | GUMBALLS `gumballs` | Flip the chute so each gumball rolls into the jar of its colour | sort | A gumball machine |
+|  | SWAP THREE `swapthree` | Swap two neighbouring sweets; three of a shape in a line pop | match three | Candy |
+|  | GUMBALLS `gumballs` | Flip the chute so each gumball rolls into the jar of its shape (round or square) | sort | A gumball machine |
 | | ★ trump: **GUMBALLS** | | | |
 | BANDIT (Walks a beat and fights like a chess piece.) | LOOT `loot` | Pick up the best things that still fit the bag, then get out before the guard | choose under a limit | A thief's haul |
 |  | GETAWAY `getaway` | Guards take a step each time you do: reach the door without one reaching you | evade step by step | Walks a beat, and gets away |
@@ -111,8 +127,8 @@ This work comes after B1F's games, with the mini-game replacements.
 | | ★ trump: **LANTERN HUNT** | | | |
 | ROCK (Stays put and stomps on the beat.) | HEAVE `heave` | Push the stones onto the marks (they only push, never pull) | push puzzle | Stones to move |
 |  | CAIRN `cairn` | A stone slides back and forth: drop it on the pile; what hangs over falls off | drop to align | Stacked stones |
-|  | COUNT `count` | Count its stomps (some are only shakes), then answer | count | Stomps on the beat |
-| | ★ trump: **COUNT** | | | |
+|  | LEVER `lever` | Slide the stone under the bar until the bar tips the boulder off the hole (changed: was COUNT) | lever | A rock that won't move by hand |
+| | ★ trump: **LEVER** | | | |
 
 ### B2F
 
@@ -124,7 +140,7 @@ This work comes after B1F's games, with the mini-game replacements.
 | | ★ trump: **BARRICADE** | | | |
 | PICKPOCKET (Hides traps, and you have to remember where.) | PAIRS `pairs` | Turn over the stolen things two at a time; find the pairs | pair memory | Remember where things are |
 |  | KEYRING `keyring` | Pick the key whose teeth fit the lock | match a shape | A thief's keys |
-|  | DISGUISE `disguise` | A guard's eye sweeps the crowd: change your hat to the colour of those around you before it reaches you | blend in | A thief in a crowd |
+|  | DISGUISE `disguise` | A guard's eye sweeps the crowd: change your hat to the shape of those around you before it reaches you | blend in | A thief in a crowd |
 | | ★ trump: **DISGUISE** | | | |
 | LOOKOUT (Fires bolts down rows and columns, two at a time.) | RANGE `range` | Set the range marker to where the target stands before the bolt flies | estimate a distance | A lookout judges distance |
 |  | CROSSING `crossing` | Cross the yard: bolts fly along the rows, some each way | cross traffic | Fires along rows |
@@ -135,7 +151,7 @@ This work comes after B1F's games, with the mini-game replacements.
 |  | AMBUSH `ambush` | A mouse runs behind the grass: strike as it reaches you | anticipate | An adder lies in wait |
 | | ★ trump: **AMBUSH** | | | |
 | PEBBLES (Drops stones that stay in your way.) | STEPPING STONES `stepping` | See which stones hold, then cross on them | path memory | Stones that stay |
-|  | SCALES `scales` | Put pebbles on the pan until it balances | balance a sum | Pebbles of different weights |
+|  | SCALES `scales` | Put pebbles (big and small, you see which) on the pan until it hangs level | balance a sum | Pebbles of different weights |
 |  | MOSAIC `mosaic` | Put in the missing pebbles so the pattern is whole | complete a pattern | A pebble mosaic |
 | | ★ trump: **MOSAIC** | | | |
 
@@ -152,7 +168,7 @@ This work comes after B1F's games, with the mini-game replacements.
 |  | GRAND TOUR `grandtour` | Move as a queen (a slide in any of eight ways): touch every flag in the fewest moves | plan a route | Moves like a queen |
 | | ★ trump: **GRAND TOUR** | | | |
 | GAZER (Its gaze sweeps the box like a lighthouse.) | MIRRORS `mirrors` | Turn the mirrors so its gaze lands on the crystal | route a beam | Its gaze is a beam |
-|  | PRISM `prism` | Slide colours into the beam to make its colour | mix colours | Light and eyes |
+|  | SHADOW PLAY `shadowplay` | Move the lamp so the pillar's shadow falls on the sleeping one (changed: was PRISM) | cast a shadow | Light, and what it can't reach |
 |  | FOCUS `focus` | Turn the lens until the eye is sharp; it says nearer or farther only by its blur | tune by feedback | An eye focusing |
 | | ★ trump: **FOCUS** | | | |
 | COBRA (Spits a ring of venom round you.) | ANTIDOTE `antidote` | Gather the herbs in the order the recipe shows | gather in order | Venom needs a cure |
@@ -168,9 +184,9 @@ This work comes after B1F's games, with the mini-game replacements.
 
 | Kind (note) | Game | What you do | Verb | Why it fits |
 | --- | --- | --- | --- | --- |
-| SPLITTER (Lands big, then splits four ways.) | SUM `sum` | Merge blobs whose sizes add up to the number | add up | Splits and joins |
+| SPLITTER (Lands big, then splits four ways.) | SPLIT SHOT `splitshot` | Pick where the big blob lands so its four pieces each hit a target (changed: was SUM) | place for a spread | Lands big, then splits four ways |
 |  | ROUNDUP `roundup` | The little ones run from you: drive them into the pen | herd | It splits into little ones |
-|  | MORE OR LESS `moreless` | Two heaps of blobs flash: which has more? | compare quantities | Splits into heaps |
+|  | MORE OR LESS `moreless` | Two heaps of blobs flash: step to the bigger heap | compare quantities | Splits into heaps |
 | | ★ trump: **MORE OR LESS** | | | |
 | SAPPER (Leaves bombs that tick down.) | DEFUSE `defuse` | Follow the tangled wires: cut the one that runs to the bomb | trace by eye | Bombs |
 |  | HOT POTATO `hotpotato` | A bomb lands on you: throw it to a side where nobody stands | redirect | Bombs that tick |
@@ -225,7 +241,7 @@ the shape of their danger, and no new game is a dodge of lit squares.
 | --- | --- |
 | act under delay | sleepwalk SLEEPWALK (HYPNOCOIL) |
 | adapt to turning controls | spin SPIN (HYPNOCOIL) |
-| add up | sum SUM (SPLITTER) |
+| place for a spread | splitshot SPLIT SHOT (SPLITTER) |
 | anticipate | ambush AMBUSH (ADDER) |
 | assemble | assemble ASSEMBLE (GOLEM) |
 | attract and repel | magnet MAGNET (new mini) |
@@ -245,7 +261,7 @@ the shape of their danger, and no new game is a dodge of lit squares.
 | contain | dam DAM (OOZE) |
 | control momentum | brake BRAKE (BOULDER) |
 | copy a picture | splatart SPLAT ART (SPITTER) |
-| count | count COUNT (ROCK) |
+| lever | lever LEVER (ROCK) |
 | cover every square | trail SLIME TRAIL (SLIME) |
 | cross traffic | crossing CROSSING (LOOKOUT) |
 | deduce | minesweep MINESWEEP (SAPPER) |
@@ -270,7 +286,7 @@ the shape of their danger, and no new game is a dodge of lit squares.
 | manage a load | sponge SPONGE (OOZE) |
 | match a shape | keyring KEYRING (PICKPOCKET) |
 | match three | swapthree SWAP THREE (GUMDROP) |
-| mix colours | prism PRISM (GAZER) |
+| cast a shadow | shadowplay SHADOW PLAY (GAZER) |
 | navigate forces | currents CURRENTS (TIDE) |
 | notice the change | watch WATCH (LOOKOUT) |
 | pack shapes | pack PACK (CRUSHER) |
