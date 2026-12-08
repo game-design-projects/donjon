@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "switchyard": {
+   "name": "SWITCHYARD",
+   "plain": "THROW THE SWITCHES: EACH BOULDER INTO ITS OWN HOLE",
+   "keys": "ARROWS MOVE; STEP TO THROW"
+  },
   "brake": {
    "name": "BRAKE",
    "plain": "TAP TO BRAKE: STOP THE BOULDER ON THE FLAG",
