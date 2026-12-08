@@ -6,7 +6,9 @@
 ##
 ## The script is found, not written by hand: for each game the first seed of the dice and the first way of slipping (`SLIPS`)
 ## that make a clean start and then a hit are found by playing it through (`plan`, kept per game), so a game's demo always
-## shows its real rule and a new game gets one with nothing to write. A demo is a DodgeRun of its own, stepped from the card's
+## shows its real rule and a new game gets one with nothing to write. A game whose mistakes none of those make (a puzzle, where
+## doing nothing or pressing at random is not soon hit) gives its bot `static func slip(run, t: float) -> String`: the key a
+## player getting it wrong presses now ("" for none), tried as the slip "own" before the rest. A demo is a DodgeRun of its own, stepped from the card's
 ## clock by the dodge stage while the card waits (stages/dodge.gd), and drawn small in the card's screen (view/mini_view.gd).
 extends RefCounted
 
@@ -31,6 +33,7 @@ const OPPOSITE := {"up": "down", "down": "up", "left": "right", "right": "left"}
 const MASH := ["up", "right", "down", "left"]
 
 static var _plans := {} # genre -> {seed, slip, right, split}
+static var stand_ins := {} # genre -> a script with `slip(run, t)`, used in its bot's place (tools/minigames_test.gd tries the hook with one)
 
 var genre := ""
 var run = null
@@ -79,9 +82,10 @@ static func plan(genre_id: String) -> Dictionary:
 	if _plans.has(genre_id):
 		return _plans[genre_id]
 	var found := {}
+	var ways: Array = (["own"] if own_slip(genre_id) != null else []) + SLIPS
 	for split_go in [false, true]:
 		for right in [RIGHT, 1]:
-			for way in SLIPS:
+			for way in ways:
 				for s in range(1, SEEDS + 1):
 					var p := {"seed": s, "slip": way, "right": right, "split": split_go}
 					if _scripted(genre_id, p).rehearse():
@@ -99,6 +103,21 @@ static func plan(genre_id: String) -> Dictionary:
 	print_verbose("mini_demo: %s plays %d right from seed %d, then slips by %s" % [genre_id, found.right, found.seed, found.slip])
 	_plans[genre_id] = found
 	return found
+
+
+## The script whose `slip(run, t)` gets `genre_id` wrong on purpose, or null: its bot's, when the bot has one.
+static func own_slip(genre_id: String):
+	if stand_ins.has(genre_id):
+		return stand_ins[genre_id]
+	var bot: Script = MiniBot.BOTS.get(genre_id)
+	if bot != null and bot.get_script_method_list().any(func(m): return m.name == "slip"):
+		return bot
+	return null
+
+
+## Forget the script found for `genre_id` (after a stand-in comes or goes), so the next `plan` looks again.
+static func forget(genre_id: String) -> void:
+	_plans.erase(genre_id)
 
 
 ## Plays one round through, fast, and says whether it went as the script asks: the things done right with no hit, then the slip hit.
@@ -182,6 +201,9 @@ func _key() -> String:
 	if phase == "right":
 		return right
 	match slip:
+		"own":
+			var by = own_slip(genre)
+			return str(by.slip(run, t)) if by != null else ""
 		"opposite":
 			return OPPOSITE.get(right, "")
 		"toward":

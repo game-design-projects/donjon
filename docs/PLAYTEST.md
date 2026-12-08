@@ -36,7 +36,7 @@ The order matters less than the coverage; the numbers are ten-minute blocks.
 The **TEST ROOM** on the main menu is for a question the run cannot ask in thirty minutes: every kind of monster in a row, so
 a tester can fight a deep one without walking there, and say whether it felt different from a first-floor one. A clan's lord
 stands on its aisle with a favour to ask, so the ask, the walk for the thing and the pay can be tried in one room.
-Its nearest rows are the sixteen mini-games, one token each, tagged with the game and its level: walk into one to play it, into the blue crown to change the level (1 to 5). The crown's setting after 5 is each game's first-time tutorial, which a stand also plays the first time it shows a game. That is how to put one game at one level in front of a tester, for "is DRUMS at level 4 fair, and can you read its card?", without a restart or a flag.
+Its nearest rows are the sixteen mini-games, one token each, tagged with the game and its level: walk into one to play it, into the blue crown to change the level (1 to 5). The crown's setting after 5 is each game's first time over again (its card waits out a whole round of its demo, then an easy go), which a stand also plays the first time it shows a game. That is how to put one game at one level in front of a tester, for "is DRUMS at level 4 fair, and can you read its card?", without a restart or a flag.
 
 ## What to watch for
 
@@ -70,9 +70,10 @@ These are the open questions, not the fixed ones. A note is most useful when it 
   killing feel cheaper than it should?
 - **Kindness and cruelty, coming back round.** #290, #291: a clan's standing now does more than soften mercy — FRIENDLY, its own stop hunting you; TRUSTED, one draws the floor onto your map; DEVOTED, its own take mercy readily until you strike one and its faith breaks — and the colder the halls, the faster and harder they hit, the less mercy and company they give, with the log saying what a turn means. Does a tester notice its own monsters leaving them alone, and can they say why; does the drawn floor read as a gift; and does a cold run read as what their kills did rather than as a spike that came from nowhere?
 - **The mini-games.** #320: every other attack is one of sixteen games, most of them not the dodge box at all (drums, a
-  shield, a float to pull, a rope to stay on), each named on a card for a second before it starts. Which ones does a tester
-  understand from the card alone, and which do they lose their first try at without knowing why? Is a second of card enough,
-  or too long the fifth time? Do the keys (turn, jump, shoot, pull) need saying twice?
+  shield, a float to pull, a rope to stay on), each shown first on a card: the game playing itself in a small framed screen,
+  right and then wrong until it is hit, with one big key under it that starts the game. Which ones does a tester understand
+  from the card alone, and which do they lose their first try at without knowing why? Does anyone wait at the card not
+  knowing it wants a key, or press thinking they are already playing? Do the keys (turn, jump, shoot, pull) need saying twice?
 - **A level that follows you.** A mini-game's level rises with clean play and with what was done to the monster's clan, and
   the card says why ("CLEAN HANDS: IT ASKS MORE", "THE COIL IS FURIOUS"). Does a tester read the reason,
   and does a harder game after a kill read as the clan's answer? Does a good player stay stretched and a struggling one get
