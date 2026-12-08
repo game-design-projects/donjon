@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "rune": {
+   "name": "RUNE",
+   "plain": "WALK THE GLYPH LINE BY LINE. STEP OFF IT AND IT HURTS",
+   "keys": "ARROWS MOVE"
+  },
   "whichisme": {
    "name": "WHICH IS ME",
    "plain": "ONLY ONE OF YOU MOVES WITH THE KEYS. GET IT TO THE DOOR",

@@ -68,6 +68,7 @@
   {"id": "gangplank", "monster": "captain", "tone": "play", "kind": "shove"},
   {"id": "spin", "monster": "hypno", "tone": "test", "kind": "adapt to turning controls"},
   {"id": "sleepwalk", "monster": "hypno", "tone": "play", "kind": "act under delay"},
-  {"id": "whichisme", "monster": "hypno", "tone": "test", "kind": "find which one you control"}
+  {"id": "whichisme", "monster": "hypno", "tone": "test", "kind": "find which one you control"},
+  {"id": "rune", "monster": "golem", "tone": "play", "kind": "trace a shape"}
  ]
 }
