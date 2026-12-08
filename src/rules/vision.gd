@@ -7,7 +7,8 @@ extends RefCounted
 const FloorMap = preload("res://src/rules/floor_map.gd")
 
 const RANGE := 12 # the farthest a cell can be seen, along either axis: the classic floor fits inside it, so a big one costs no more
-const STEP := 0.1 # how finely a line of sight is walked, in cells
+const STEP := 0.1 # how finely a line used to be sampled: tools check clear_line against that, cell by cell it is the same line
+const SAMPLE_REACH := 0.57 # a sample point is at most this far from the middle of its cell (0.4 in each axis)
 const BACK := 0.2 # how far behind the middle of your cell the camera stands, in cells (stage.gd stands it there)
 const VIEW_TAN := 1.0493 # the camera's field of view: tan of half its width, for FOV 68 at 448:288 (tools/view_test.gd checks it)
 static var view_tan := VIEW_TAN # how wide the camera sees now (the scene sets it, as wide as the picture is)
@@ -35,18 +36,25 @@ static func sight(floor_map, from: Vector2i, facing: int) -> Array:
 	var side := fwd.orthogonal()
 	var mid := Vector2(from) + Vector2(0.5, 0.5)
 	var eye := mid - fwd * BACK
+	var grid: Array = floor_map.grid
 	var out := [from]
-	for y in range(maxi(0, from.y - RANGE), mini(floor_map.size, from.y + RANGE + 1)):
-		for x in range(maxi(0, from.x - RANGE), mini(floor_map.size, from.x + RANGE + 1)):
-			var c := Vector2i(x, y)
-			if c == from or not floor_map.is_open(c):
+	for y in range(maxi(0, from.y - RANGE), mini(grid.size(), from.y + RANGE + 1)):
+		var row: Array = grid[y]
+		for x in range(maxi(0, from.x - RANGE), mini(row.size(), from.x + RANGE + 1)):
+			if row[x] != 1 or (x == from.x and y == from.y):
 				continue
-			var centre := Vector2(c) + Vector2(0.5, 0.5)
+			var centre := Vector2(x + 0.5, y + 0.5)
+			# the cell's middle decides first: no sample point (at most 0.4 off in each axis) can be in view when the middle is
+			# farther out than that margin allows, so the five samples and their lines are only worked out for cells near the view
+			var rel := centre - eye
+			var zc := rel.dot(fwd)
+			if zc + SAMPLE_REACH <= 0.0 or absf(rel.dot(side)) - SAMPLE_REACH > (zc + SAMPLE_REACH) * view_tan:
+				continue
 			for o in SAMPLES:
 				var p: Vector2 = centre + o
 				var z := (p - eye).dot(fwd)
 				if z > 0.0 and absf((p - eye).dot(side)) <= z * view_tan and clear_line(floor_map, mid, p):
-					out.append(c)
+					out.append(Vector2i(x, y))
 					break
 	return out
 
@@ -73,10 +81,42 @@ static func sees_body(floor_map, from: Vector2, cell: Vector2i) -> bool:
 ## Whether open floor lies all the way between two points of the floor plan, with none of `blocked`'s cells on the way (a
 ## hunter's eye, rules/roaming.gd, cannot see across a pad; the camera's can).
 static func clear_line(floor_map, a: Vector2, b: Vector2, blocked: Dictionary = {}) -> bool:
-	var n := maxi(1, ceili(a.distance_to(b) / STEP))
-	for i in range(1, n):
-		var p := a.lerp(b, float(i) / n)
-		var c := Vector2i(floori(p.x), floori(p.y))
-		if not floor_map.is_open(c) or blocked.has(c):
+	# walks the grid cell by cell (Amanatides-Woo) instead of sampling every STEP: the same answer for a line that crosses a
+	# cell, in a dozen steps instead of a hundred. A line that passes exactly through a corner goes on to the cell across it.
+	var grid: Array = floor_map.grid
+	var cx := floori(a.x)
+	var cy := floori(a.y)
+	var ex := floori(b.x)
+	var ey := floori(b.y)
+	var dx := b.x - a.x
+	var dy := b.y - a.y
+	var step_x := 1 if dx > 0.0 else -1
+	var step_y := 1 if dy > 0.0 else -1
+	var t_dx := absf(1.0 / dx) if dx != 0.0 else INF
+	var t_dy := absf(1.0 / dy) if dy != 0.0 else INF
+	var t_x := ((cx + 1 - a.x) if dx > 0.0 else (a.x - cx)) * t_dx if dx != 0.0 else INF
+	var t_y := ((cy + 1 - a.y) if dy > 0.0 else (a.y - cy)) * t_dy if dy != 0.0 else INF
+	var left := absi(ex - cx) + absi(ey - cy) + 1
+	while true:
+		if cy < 0 or cy >= grid.size():
 			return false
+		var row: Array = grid[cy]
+		if cx < 0 or cx >= row.size() or row[cx] != 1:
+			return false
+		if not blocked.is_empty() and blocked.has(Vector2i(cx, cy)):
+			return false
+		if (cx == ex and cy == ey) or left <= 0:
+			return true
+		left -= 1
+		if absf(t_x - t_y) < 1e-9:
+			cx += step_x
+			cy += step_y
+			t_x += t_dx
+			t_y += t_dy
+		elif t_x < t_y:
+			cx += step_x
+			t_x += t_dx
+		else:
+			cy += step_y
+			t_y += t_dy
 	return true

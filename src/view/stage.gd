@@ -237,14 +237,14 @@ func _update_reveal(state, now: float) -> void:
 				else:
 					_reveal_seen[c] = true
 		if enabled and visible:
-			var exposed := _reveal_exposed(state.floor_map, state.cell, state.facing)
+			var exposed := _reveal_exposed(state.floor_map, state.cell, state.facing, state.sight_cells(state.cell, state.facing))
 			# A wave that left the view before activation remains pending for the next encounter.
 			for c in _reveal_live.keys():
 				if not exposed.has(c) and now < float(_reveal_live[c]) + reveal_seconds + reveal_wall_delay + reveal_ceiling_delay:
 					_reveal_live.erase(c)
 					_reveal_image.set_pixel(c.x, c.y, Color(-1000.0, 0, 0))
 					changed = true
-			var distances := _reveal_distances(state.floor_map, state.cell)
+			var distances := _reveal_distances(state.floor_map, state.cell, exposed)
 			var ready := []
 			for c in _reveal_pending:
 				if exposed.has(c) and not _reveal_live.has(c) and distances.has(c):
@@ -296,13 +296,13 @@ func _update_reveal(state, now: float) -> void:
 
 
 ## A cell's central architecture needs a clear view; a tiny corner sample alone can be hidden by the wall in the real picture.
-func _reveal_exposed(floor_map, from: Vector2i, facing: int) -> Dictionary:
+func _reveal_exposed(floor_map, from: Vector2i, facing: int, sight := []) -> Dictionary:
 	var exposed := {from: true}
 	var forward := Vector2(FloorMap.DIRS[facing])
 	var side := forward.orthogonal()
 	var mid := Vector2(from) + Vector2(0.5, 0.5)
 	var eye := mid - forward * Vision.BACK
-	for c in Vision.sight(floor_map, from, facing):
+	for c in (sight if not sight.is_empty() else Vision.sight(floor_map, from, facing)):
 		if c == from:
 			continue
 		var target := Vector2(c) + Vector2(0.5, 0.5)
@@ -312,19 +312,27 @@ func _reveal_exposed(floor_map, from: Vector2i, facing: int) -> Dictionary:
 	return exposed
 
 
-## Shortest walkable routes from the player. Open doors change this graph with the rebuilt mesh.
-func _reveal_distances(floor_map, from: Vector2i) -> Dictionary:
+## Shortest walkable routes from the player. Open doors change this graph with the rebuilt mesh. With `targets` (the cells whose
+## distance is wanted: what the camera can see) it stops as soon as every one is reached, or at the farthest a line of sight
+## runs, rather than walking the whole floor on every step.
+func _reveal_distances(floor_map, from: Vector2i, targets := {}) -> Dictionary:
 	var distances := {from: 0}
 	var queue := [from]
 	var head := 0
-	while head < queue.size():
+	var wanted := targets.size() - (1 if targets.has(from) else 0)
+	var farthest: int = Vision.RANGE * 2 + 2 if not targets.is_empty() else 1 << 30
+	while head < queue.size() and (targets.is_empty() or wanted > 0):
 		var c: Vector2i = queue[head]
 		head += 1
+		if distances[c] >= farthest:
+			continue
 		for dir in FloorMap.DIRS:
 			var next: Vector2i = c + dir
 			if floor_map.is_open(next) and not distances.has(next):
 				distances[next] = distances[c] + 1
 				queue.append(next)
+				if targets.has(next):
+					wanted -= 1
 	return distances
 
 

@@ -4,6 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+- Faster steps: a step works out what the camera sees once (not twice), rays walk the grid cell by cell and the reveal's walk stops where the view does, so a step frame on a 45x45 floor drops from ~22 ms to a few (`rules/vision.gd`, `state.gd`, `stage.gd`).
 - Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
 
 ### Added

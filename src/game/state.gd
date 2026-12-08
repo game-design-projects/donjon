@@ -51,6 +51,8 @@ var cell := Vector2i(1, 1)
 var facing := 0
 var quarter_turns := 0 # every quarter turn made, right +1 and left -1, adding up: the camera follows this, not `facing`, which is mod 4
 var visited := {} # Vector2i -> true: cells you stood in
+var _sight: Array = [] # what `look` worked out, in order, and the key it was worked out for
+var _sight_key: Array = []
 var in_sight := {} # Vector2i -> true: the cells the camera sees right now; worked out again by `look`
 var seen := {} # Vector2i -> true: cells you saw from where you stood (rules/vision.gd), for the automap
 var reveal_fresh := false # runtime-only: this floor was just generated, rather than restored from a save
@@ -188,11 +190,21 @@ func look() -> void:
 	for c in Vision.ahead(floor_map, cell, facing):
 		seen[c] = true
 	in_sight = {}
-	for c in Vision.sight(floor_map, cell, facing):
+	_sight = Vision.sight(floor_map, cell, facing)
+	_sight_key = [floor_map, floor_map.changes, cell, facing, Vision.view_tan]
+	for c in _sight:
 		seen[c] = true
 		in_sight[c] = true
 	spot()
 	print_verbose("state: sight from %s took %d us, %d cells" % [cell, Time.get_ticks_usec() - t0, in_sight.size()])
+
+
+## The cells the camera sees from `from` facing `heading`, as an array: the ones `look` just worked out when that is where the
+## party stands (one step is one sight, not one for the map and another for the 3D set), or worked out now.
+func sight_cells(from: Vector2i, heading: int) -> Array:
+	if _sight_key == [floor_map, floor_map.changes, from, heading, Vision.view_tan]:
+		return _sight
+	return Vision.sight(floor_map, from, heading)
 
 
 ## The cells that can be walked to from the floor's start, as a set (rules/chart.gd): worked out once, and again when a wall breaks.
