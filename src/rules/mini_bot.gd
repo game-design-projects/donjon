@@ -52,6 +52,7 @@ const BOTS := {
 	"sleepwalk": preload("res://src/rules/mini_bots/sleepwalk.gd"),
 	"whichisme": preload("res://src/rules/mini_bots/whichisme.gd"),
 	"rune": preload("res://src/rules/mini_bots/rune.gd"),
+	"align": preload("res://src/rules/mini_bots/align.gd"),
 }
 
 

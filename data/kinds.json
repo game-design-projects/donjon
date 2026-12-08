@@ -29,6 +29,6 @@
   "tide":       {"species": "slime",  "depth": 5, "title": "TIDE",         "genre": "tide", "attacks": ["tide", "highwater", "beachcomb", "currents"],      "hp": 24, "color": "#5fc8ff", "note": "Floods the box but for one island.", "roam": {"kind": "drift", "every": 1}},
   "captain":    {"species": "bandit", "depth": 5, "title": "CAPTAIN",      "genre": "pawns", "attacks": ["pawns", "battleship", "jumpchain", "gangplank"],     "hp": 30, "color": "#ff5f5f", "note": "Marches a rank of pawns at you."},
   "hypno":      {"species": "snake",  "depth": 5, "title": "HYPNOCOIL",    "genre": "hypno", "attacks": ["hypno", "spin", "sleepwalk", "whichisme"],     "hp": 26, "color": "#b48cff", "note": "Turns left into right.", "roam": {"kind": "stalk", "sense": 5, "keeps_on": 3}},
-  "golem":      {"species": "rock",   "depth": 5, "title": "GOLEM",        "genre": "golem", "attacks": ["golem", "rune"],     "hp": 38, "color": "#e0c46a", "note": "Brings its fists down on the beat.", "roam": {"kind": "still"}}
+  "golem":      {"species": "rock",   "depth": 5, "title": "GOLEM",        "genre": "golem", "attacks": ["golem", "rune", "align"],     "hp": 38, "color": "#e0c46a", "note": "Brings its fists down on the beat.", "roam": {"kind": "still"}}
  }
 }

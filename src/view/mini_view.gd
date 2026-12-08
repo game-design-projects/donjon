@@ -71,6 +71,7 @@ const VIEWS := {
 	"sleepwalk": preload("res://src/view/minis/sleepwalk.gd"),
 	"whichisme": preload("res://src/view/minis/whichisme.gd"),
 	"rune": preload("res://src/view/minis/rune.gd"),
+	"align": preload("res://src/view/minis/align.gd"),
 }
 
 

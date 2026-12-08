@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "align": {
+   "name": "ALIGN",
+   "plain": "TURN THE RINGS UNTIL THE GEMS LINE UP AT THE TOP",
+   "keys": "UP/DOWN RING, LEFT/RIGHT TURN"
+  },
   "rune": {
    "name": "RUNE",
    "plain": "WALK THE GLYPH LINE BY LINE. STEP OFF IT AND IT HURTS",
