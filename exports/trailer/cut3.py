@@ -43,9 +43,9 @@ def fr(beat: float) -> int:
 
 # ---------------------------------------------------------------------------------------------- the lines (his wording)
 CAPS = [
-    (0, 8, "You reached for the gold."),
+    (0, 8, "You succumbed to your greed."),
     (8, 15, "It was a trap."),
-    (16, 24, "Now you're 5 floors down."),
+    (16, 24, "Now you are trapped in a mysterious labyrinth."),
     (24, 32, "Wick is here to help!"),
     (32, 40, "The walls are hiding stuff."),
     (40, 48, "Fight, befriend and even recruit anyone!"),
