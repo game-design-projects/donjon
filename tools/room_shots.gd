@@ -45,6 +45,22 @@ func _initialize() -> void:
 	s.banner = null
 	await _wait(0.3)
 	await _shot("2_down_the_aisle")
+	# the lord, in its stall beside the nearest stands, from the start and from the aisle beside it
+	await _shot("2a_the_aisle_from_the_start")
+	var lord_at: Vector2i = f.quester.cell
+	s.cell = lord_at + FloorMap.DIRS[3]
+	s.facing = 1
+	s.look()
+	await _wait(0.8)
+	await _shot("2b_facing_the_lord")
+	s.cell = Vector2i(f.start.x, lord_at.y + 1)
+	s.facing = 0
+	s.look()
+	await _wait(0.8)
+	await _shot("2c_lord_and_aisle_from_below")
+	s.cell = f.start
+	s.facing = 0
+	s.look()
 	# the mini-game stands: facing one, the level post, a game started from its stand, and the room after it
 	await flow.press("up")
 	await _wait(0.6)

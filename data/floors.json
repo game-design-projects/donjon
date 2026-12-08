@@ -74,7 +74,7 @@
   "header": "TEST ROOM",
   "title": "THE TEST ROOM",
   "banner": "Walk into a monster to fight it, or a stand to play its mini-game. Nothing done here is kept.",
-  "line": "The sixteen mini-games stand nearest, then B1F's kinds and the deeper floors behind, the elites and the champions; the lord on the aisle asks a favour.",
+  "line": "The sixteen mini-games stand nearest, then B1F's kinds and the deeper floors behind, the elites and the champions; the lord in its stall near the start asks a favour.",
   "stand": "%s: a mini-game (%s). Walk in to play it at level %d.",
   "stand_tag": "%s L%d",
   "post": "The level post: walk in to set the level every stand plays at (now %d of %d).",

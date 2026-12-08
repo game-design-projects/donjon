@@ -178,7 +178,9 @@ func _test_room() -> void:
 	# and a lord asking its favour, so the walk's other half can be tried without a run that has one
 	_check(not room.quester.is_empty() and str(room.quester.get("title", "")) != "", "a lord asks its favour in the test room (%s)" % str(room.quester.get("title", "")))
 	_check(str(room.quester.get("kind", "")) == "fetch", "and asks the one favour the room can pay (%s)" % str(room.quester.get("kind", "")))
-	_check(room.is_open(room.quester.cell) and not room.reserved().has(room.stairs), "standing on the aisle, not on the way out")
+	_check(room.is_open(room.quester.cell) and not room.reserved().has(room.stairs), "standing on an open cell, not on the way out")
+	_check(room.quester.cell.x % 2 != room.start.x % 2 and room.quester.cell.y % 2 != room.start.y % 2, "in a stall of the grid (%s), the aisles clear" % str(room.quester.cell))
+	_check(room.monster_at(room.quester.cell) == null and room.stand_at(room.quester.cell).is_empty(), "with nobody else in its stall")
 	_check(Items.known(str(room.quester.get("want", ""))), "for a thing the room knows (%s)" % str(room.quester.get("want", "")))
 	_check(room.pickups.any(func(p): return str(p.item) == str(room.quester.want)), "and what it wants lies there (%s)" % str(room.quester.want))
 	_check(room.pickups.all(func(p): return room.is_open(p.cell) and p.cell != room.stairs and p.cell != room.start and p.cell != room.quester.cell), "on an open cell of its own, off the way out (%s)" % str(room.pickups.map(func(p): return p.cell)))
@@ -260,8 +262,8 @@ func _test_room() -> void:
 	_check(s.stage == "request" and s.menu.size() == 2 and str(s.menu[0].label) == str(Requests.table().kinds.fetch.yes), "walking into the lord opens its favour (%s)" % s.stage)
 	await flow.press("1")
 	_check(s.stage == "explore" and bool(f.quester.taken), "taking it leaves you on the walk")
-	s.cell = thing + FloorMap.DIRS[0]
-	s.facing = 2
+	s.cell = thing + FloorMap.DIRS[3] # from the aisle beside its stall
+	s.facing = 1
 	await flow.press("up")
 	_check(s.cell == thing and s.items.has(str(f.quester.want)) and not f.pickups.any(func(p): return p.cell == thing), "what it wants is picked up where it lies (%s)" % str(f.quester.want))
 	s.cell = asker + FloorMap.DIRS[3]
