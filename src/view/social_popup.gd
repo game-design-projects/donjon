@@ -123,7 +123,7 @@ func _process(_dt: float) -> void:
 	elif not state.social_typing and _typing:
 		_input.release_focus()
 	_typing = state.social_typing
-	_note.text = state.social_note + ("\nENTER %s · ESC back" % ("say it" if said_next() else "preview") if _typing else "\nARROWS choose · ENTER confirm · 1–5 select · ESC ignore")
+	_note.text = state.social_note + ("\nENTER %s · empty ENTER back" % ("say it" if said_next() else "preview") if _typing else "\nARROWS choose · ENTER confirm · 1–5 select · X ignore")
 
 
 ## Whether Enter now says the line (it is the one just previewed) rather than previewing it.

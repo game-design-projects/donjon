@@ -70,8 +70,9 @@ static func dock_width(window_w: float) -> float:
 
 const KEYS := {
 	KEY_UP: "up", KEY_W: "up", KEY_DOWN: "down", KEY_S: "down", KEY_LEFT: "left", KEY_A: "left", KEY_RIGHT: "right", KEY_D: "right",
-	KEY_ENTER: "confirm", KEY_KP_ENTER: "confirm", KEY_SPACE: "confirm", KEY_Z: "confirm", KEY_ESCAPE: "cancel", KEY_X: "cancel",
-}
+	KEY_ENTER: "confirm", KEY_KP_ENTER: "confirm", KEY_SPACE: "confirm", KEY_Z: "confirm", KEY_X: "cancel",
+} # Esc is not here: it (and a pad's Start) is the pause menu whatever else is going on, see `take_pause_key`
+const PauseGate = preload("res://src/gameplay/pause_gate.gd")
 const INFO_KEY := KEY_I # shows the foe's card, then each ally's, then the map's legend (tips.gd); also the pad's INFO
 const MAP_KEY := KEY_M # opens and closes the whole floor's map over the picture (automap.gd drawn `full`); so does a click on the corner map
 const TROPHY_KEY := KEY_K # opens the achievements' panel over the game (view/trophy_panel.gd), which holds still while it is up; so does a click on the header's count
@@ -119,6 +120,11 @@ var _pad
 var _debug := false # the flag `debug`
 var _fresh_floor := false # a new floor has begun and its start is not autosaved yet
 var _on_title := false # the title card is up, waiting for a key
+var _gate: Node # hears Esc and Start before anything under this scene can swallow them (pause_gate.gd)
+var _trophy_over_pause := false # the achievements' panel was opened from the pause menu, so it is the one thing above it
+var _veil_tween: Tween # the teleport veil's, held while paused
+var _rise_tween: Tween # the run's rise out of the opening film, held while paused
+var _held_tweens: Array = [] # the ones of those that the pause stopped, to go on at the resume
 
 
 func _ready() -> void:
@@ -180,6 +186,7 @@ func _rise_from_film() -> void:
 	add_child(veil)
 	var seconds := FILM_RISE_S if request.cg == "whole" else FILM_RISE_SKIPPED_S
 	var rise := create_tween()
+	_rise_tween = rise
 	rise.tween_property(veil, "color:a", 0.0, seconds)
 	rise.finished.connect(veil.queue_free)
 	print("gameplay: the run rises out of black after the film (%s, %.2f s)" % [request.cg, seconds])
@@ -194,11 +201,13 @@ func _pad_transition(gather: bool) -> void:
 		_teleport_veil.color.a = 0.0
 		_teleport_veil.visible = true
 		var close := create_tween()
+		_veil_tween = close
 		close.tween_property(_teleport_veil, "color:a", 0.86, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		await close.finished
 		return
 	await get_tree().process_frame # the camera reads the new cell behind the closed veil
 	var open := create_tween()
+	_veil_tween = open
 	open.tween_property(_teleport_veil, "color:a", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await open.finished
 	_teleport_veil.visible = false
@@ -420,6 +429,9 @@ func _build_screen() -> void:
 	_journal.theory_requested.connect(func(words: String, links: Array): flow.record_theory(words, links))
 	_journal.theory_revised.connect(func(index: int, words: String, links: Array): flow.revise_theory(index, words, links))
 	add_child(_journal)
+	_gate = PauseGate.new()
+	_gate.game = self
+	add_child(_gate) # last child: `_input` goes to the last child first, so it is asked before every layer above
 
 
 func _process(dt: float) -> void:
@@ -458,6 +470,10 @@ func _process(dt: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.keycode == KEY_ESCAPE and not _on_title and flow != null:
+		if take_pause_key(event): # the gate has it first in a running game; this is for an event that came a different way
+			get_viewport().set_input_as_handled()
+		return
 	if _teleporting:
 		get_viewport().set_input_as_handled()
 		return
@@ -478,7 +494,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return # a held arrow repeats once the camera has arrived; acting on every repeat would run ahead of it
 	if event.meta_pressed or event.ctrl_pressed or event.alt_pressed:
 		return
-	if flow.state.stage in ["intro", "wait"] and flow.state.hint == "ANY KEY CONTINUE" and (starts_run(event) or event.keycode == KEY_ESCAPE):
+	if flow.state.stage in ["intro", "wait"] and flow.state.hint == "ANY KEY CONTINUE" and starts_run(event):
 		_press("confirm")
 		get_viewport().set_input_as_handled()
 		return
@@ -836,7 +852,48 @@ func _shake() -> void:
 		_overlay.shake_until = _clock_ms + 250.0
 
 
+## Esc, or a pad's Start, is the pause menu: in every state of a run, with the full map, the journal, the achievements or a story's
+## picture up, with a question out to Jev, mid-warp or mid-game. Once it is up Esc is its own back / resume, and Start resumes.
+## Returns whether the press was used. Press and not repeat only: a held Esc must not open the menu and shut it again.
+func take_pause_key(event: InputEvent) -> bool:
+	if flow == null or _on_title:
+		return false
+	var esc: bool = event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE
+	var start: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START
+	if not esc and not start:
+		return false
+	if event is InputEventKey and event.echo:
+		return true # swallowed: a held Esc does nothing more
+	if _pause.visible:
+		if _trophy.visible and _trophy_over_pause:
+			if start or not _owns_focus(_trophy): # it has the key when it has the focus; otherwise Esc still puts it away
+				_trophy.close()
+				return true
+			return false
+		if start:
+			print("gameplay: Start resumes the pause menu")
+			_resume()
+			return true
+		if _owns_focus(_pause):
+			return false # the menu has the key: back a page, or resume
+		_pause._cancel()
+		if _pause.visible:
+			_pause.grab_focus()
+		return true
+	print("gameplay: %s asks for the pause menu (stage %s%s)" % ["Esc" if esc else "Start", flow.state.stage, ", busy" if flow.busy else ""])
+	_open_pause()
+	return true
+
+
+## Whether the keyboard focus is in `panel` or something inside it.
+func _owns_focus(panel: Control) -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	return focus != null and (focus == panel or panel.is_ancestor_of(focus))
+
+
 func _open_pause() -> void:
+	if _pause.visible:
+		return
 	_dock.set_talking(false)
 	_tips.visible = false
 	var ctx := {"resume": _resume, "to_main_menu": _leave, "load_slot": _load_slot, "achievements": show_trophies}
@@ -851,15 +908,51 @@ func _open_pause() -> void:
 	_pause.open(func(): return Menus.pause(_pause, ctx))
 	_pause.visible = true
 	_social.suspended = true
+	_hold_tweens(true)
+	_sync_layers()
+	_raise(_pause)
 	print("gameplay: paused")
 
 
 func _resume() -> void:
-	_social.suspended = false
 	_pause.visible = false
-	_tips.visible = true
-	_dock.set_talking(flow.state.stage in Transitions.TYPING)
+	_hold_tweens(false)
+	_sync_layers()
+	if not (_story.visible or _journal.visible or _trophy.visible): # one of those was up under the menu, and it still holds the game
+		_social.suspended = false
+		_tips.visible = not _on_title
+		_dock.set_talking(flow.state.stage in Transitions.TYPING)
 	print("gameplay: resumed")
+
+
+## The layers that hold the game still on their own (the story's picture, the journal, the achievements) stop with it while the
+## pause menu is over them: their timers and their keys wait, so nothing under the menu hears a key or moves on. The achievements'
+## panel opened from the menu is the exception: it is the menu's.
+func _sync_layers() -> void:
+	var frozen := _pause.visible
+	_story.process_mode = Node.PROCESS_MODE_DISABLED if frozen else Node.PROCESS_MODE_INHERIT
+	_journal.process_mode = Node.PROCESS_MODE_DISABLED if frozen else Node.PROCESS_MODE_INHERIT
+	_trophy.process_mode = Node.PROCESS_MODE_DISABLED if frozen and not _trophy_over_pause else Node.PROCESS_MODE_INHERIT
+
+
+## The warp's veil and the film's rise are tweens of their own clock: they stop with the game and go on from where they were.
+func _hold_tweens(hold: bool) -> void:
+	if hold:
+		for tween in [_veil_tween, _rise_tween]:
+			if tween != null and tween.is_valid() and tween.is_running():
+				tween.pause()
+				_held_tweens.append(tween)
+		return
+	for tween in _held_tweens:
+		if tween.is_valid():
+			tween.play()
+	_held_tweens.clear()
+
+
+## `layer` goes on top of the others, and the gate stays the last child.
+func _raise(layer: Node) -> void:
+	move_child(layer, get_child_count() - 1)
+	move_child(_gate, get_child_count() - 1)
 
 
 ## What this run has earned so far, as the card that ends it shows them.
@@ -875,10 +968,16 @@ func show_trophies() -> void:
 		_dock.set_talking(false)
 		_tips.visible = false
 		_social.suspended = true
+	_trophy_over_pause = _pause.visible
+	_trophy.back_hint = "ESC BACK" if _trophy_over_pause else "K BACK"
 	_trophy.open(Achievements.board(Progress.earned_at(), Progress.facts()))
+	_sync_layers()
+	_raise(_trophy)
 
 
 func _trophies_closed() -> void:
+	_trophy_over_pause = false
+	_sync_layers()
 	if _pause.visible:
 		_pause.grab_focus() # back to the pause menu it was opened from
 		return

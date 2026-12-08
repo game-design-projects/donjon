@@ -269,7 +269,7 @@ static func controls() -> Dictionary:
 	var gold := "[color=#ffd27a]"
 	var body := gold + "Walking[/color]\nUp / W  forward      Down / S  back\nLeft / A  turn left      Right / D  turn right\n\n"
 	body += gold + "Menus[/color]\nUp / Down  choose      Enter / Space / Z  pick\nEsc / X  back      1-9  pick that one (numpad too)\nPage Up / Page Down  scroll a text page\n\n"
-	body += gold + "In a fight[/color]\nFight: Enter when the line crosses the middle\nDodge: arrows or WASD move your heart\nEsc  pause menu (walking and the fight menu)\n\n"
+	body += gold + "In a fight[/color]\nFight: Enter when the line crosses the middle\nDodge: arrows or WASD move your heart\nEsc / Start  pause menu, at any moment of a run\nX  back, out of a fight menu or a shop\n\n"
 	body += gold + "Info[/color]\nI  the foe's mood and what it answered, then each ally, then the map's legend; I again moves on, any other key closes it\n\n"
 	body += gold + "Mouse and touch[/color]\nHover a command to pick it and read what it does; click it to use it\nClick the picture to strike when the line crosses the middle; on the title card it starts the run\nHover or tap the foe, an ally or the map for details\nRight click  step a setting back      Click beside a menu  back\nOn a touch screen (or with the flag pad) a pad shows arrows, INFO, BACK and OK"
 	return {"title": "CONTROLS", "body": body, "items": [], "hint": "UP / DOWN SCROLL · ESC BACK"}
