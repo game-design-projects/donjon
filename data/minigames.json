@@ -65,6 +65,7 @@
   {"id": "grandtour", "monster": "duelist", "tone": "play", "kind": "plan a route"},
   {"id": "mirrors", "monster": "gazer", "tone": "play", "kind": "route a beam"},
   {"id": "shadowplay", "monster": "gazer", "tone": "play", "kind": "cast a shadow"},
-  {"id": "focus", "monster": "gazer", "tone": "test", "kind": "tune by feedback"}
+  {"id": "focus", "monster": "gazer", "tone": "test", "kind": "tune by feedback"},
+  {"id": "antidote", "monster": "cobra", "tone": "play", "kind": "gather in order"}
  ]
 }

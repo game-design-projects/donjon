@@ -16,7 +16,7 @@
   "ooze":       {"species": "slime",  "depth": 3, "title": "OOZE",         "genre": "puddles", "attacks": ["puddles", "dam", "sponge", "smallest"],   "hp": 22, "color": "#b8d94a", "note": "Leaves puddles that stay.", "roam": {"kind": "drift", "every": 3}},
   "duelist":    {"species": "bandit", "depth": 3, "title": "DUELIST",      "genre": "queen", "attacks": ["queen", "safesquare", "footwork", "grandtour"],     "hp": 26, "color": "#ff4f8b", "note": "Moves like a queen: rows, columns and diagonals."},
   "gazer":      {"species": "snake",  "depth": 3, "title": "GAZER",        "genre": "gaze", "attacks": ["gaze", "mirrors", "shadowplay", "focus"],      "hp": 22, "color": "#4fe3c1", "note": "Its gaze sweeps the box like a lighthouse.", "roam": {"kind": "still"}},
-  "cobra":      {"species": "snake",  "depth": 3, "title": "COBRA",        "genre": "venom",     "hp": 24, "color": "#3fbf7f", "note": "Spits a ring of venom round you.", "roam": {"kind": "still"}},
+  "cobra":      {"species": "snake",  "depth": 3, "title": "COBRA",        "genre": "venom", "attacks": ["venom", "antidote"],     "hp": 24, "color": "#3fbf7f", "note": "Spits a ring of venom round you.", "roam": {"kind": "still"}},
   "boulder":    {"species": "rock",   "depth": 3, "title": "BOULDER",      "genre": "roll",      "hp": 32, "color": "#9a9aaa", "note": "Rolls down the rows.", "roam": {"kind": "patrol"}},
 
   "splitter":   {"species": "slime",  "depth": 4, "title": "SPLITTER",     "genre": "split",     "hp": 22, "color": "#ff6a3d", "note": "Lands big, then splits four ways."},

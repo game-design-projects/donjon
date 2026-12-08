@@ -67,6 +67,7 @@ const VIEWS := {
 	"mirrors": preload("res://src/view/minis/mirrors.gd"),
 	"shadowplay": preload("res://src/view/minis/shadowplay.gd"),
 	"focus": preload("res://src/view/minis/focus.gd"),
+	"antidote": preload("res://src/view/minis/antidote.gd"),
 }
 
 
