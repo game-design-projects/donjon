@@ -164,6 +164,11 @@
    "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
    "keys": "LEFT / RIGHT AIM · UP SHOOTS"
   },
+  "highwater": {
+   "name": "HIGH WATER",
+   "plain": "WATCH THE TIDE, THEN MARK WHERE THE NEXT ONE REACHES",
+   "keys": "UP / DOWN SET, RIGHT MARKS"
+  },
   "lostone": {
    "name": "LOST ONE",
    "plain": "FIND THE LOST BABY IN THE MAZE AND BRING IT OUT",

@@ -59,6 +59,7 @@
   {"id": "lever", "monster": "rock", "tone": "test", "kind": "lever"},
   {"id": "nursery", "monster": "brood", "tone": "play", "kind": "escort"},
   {"id": "pileup", "monster": "brood", "tone": "test", "kind": "rearrange under a rule"},
-  {"id": "lostone", "monster": "brood", "tone": "play", "kind": "find a way"}
+  {"id": "lostone", "monster": "brood", "tone": "play", "kind": "find a way"},
+  {"id": "highwater", "monster": "tide", "tone": "test", "kind": "predict a cycle"}
  ]
 }
