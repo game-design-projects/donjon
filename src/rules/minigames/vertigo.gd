@@ -13,14 +13,19 @@ const UP := Vector2i(0, -1)
 const ROUTE := [
 	Vector2i(3, 3), Vector2i(4, 3), Vector2i(4, 4), Vector2i(3, 4), Vector2i(2, 4), Vector2i(2, 3),
 	Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(4, 3), Vector2i(4, 4), Vector2i(3, 4),
-	Vector2i(2, 4), Vector2i(2, 3), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2),
-	Vector2i(6, 2), Vector2i(6, 3), Vector2i(6, 4), Vector2i(6, 5), Vector2i(6, 6), Vector2i(5, 6),
+	Vector2i(2, 4), Vector2i(2, 3), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(4, 3),
+	Vector2i(4, 4), Vector2i(3, 4), Vector2i(2, 4), Vector2i(2, 3), Vector2i(2, 2), Vector2i(3, 2),
+	Vector2i(4, 2), Vector2i(4, 3), Vector2i(4, 4), Vector2i(3, 4), Vector2i(2, 4), Vector2i(2, 3),
+	Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(4, 3), Vector2i(4, 4), Vector2i(3, 4),
+	Vector2i(2, 4), Vector2i(2, 3), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(4, 3),
+	Vector2i(4, 4), Vector2i(3, 4), Vector2i(2, 4), Vector2i(2, 3),
 ]
-static var spec := "500;4,330,hole;3,160,plus;5,110,plus;3,100,plus;2,330,hole;10,120,hole"
+const SPECS := ["500;2,330,hole;4,120,plus;2,330,hole;3,160,plus;1,330,hole;2,160,plus;1,330,hole;11,120,hole", "500;1,330,hole;2,300,plus;1,330,hole;3,200,plus;1,330,hole;2,100,plus;1,330,hole;11,120,hole", "500;1,330,hole;2,300,plus;1,330,hole;3,200,plus;1,330,hole;2,100,plus;1,330,hole;11,120,hole"] # the chart (rules/beat_chart.gd `play`): one of them a dodge, by the seed
+static var forced := "" # tools try one
 
 
-static func begin(run, _rng: Rng) -> void:
-	run.mem = {"laid": false, "q": 0}
+static func begin(run, rng: Rng) -> void:
+	run.mem = {"laid": false, "q": 0, "spec": forced if forced != "" else str(SPECS[rng.int_range(0, SPECS.size() - 1)])}
 	run.add_hazard(run.t0, [], 100000.0, 1000.0, "compass", {"at": Dodge.index(run.soul.x, run.soul.y), "mark": "compass", "mark_warn": true, "dir": UP})
 	run.mem.compass = run.hazards[-1]
 
@@ -40,7 +45,7 @@ static func _turned(d: Vector2i, q: int) -> Vector2i:
 static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	if not run.mem.laid:
 		run.mem.laid = true
-		Chart.play(run, t, ROUTE, spec, "goo", "")
+		Chart.play(run, t, ROUTE, run.mem.spec, "goo", "")
 	var b := floori((t - run.t0) / _beat(run))
 	if b > run.beat:
 		run.beat = b

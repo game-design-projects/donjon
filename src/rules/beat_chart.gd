@@ -17,6 +17,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const HATE_SPEED := 1.512 # intensity 1.05 times the hate route's pace on B5F (1.44)
 const FAST_MS := 120.0 # the fastest beat, at the hate route's speed: 8.3 steps a second, each with a window of 2 beats less HIT_MS, 200 ms
 const HIT_MS := 40.0 # how long a beat's squares are lit: a few frames, so no frame can miss it
+const BOX := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
 const PLUS := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 
@@ -51,12 +52,14 @@ static func chain(run, t: float, path: Array, first_ms: float, gaps: Array, styl
 ## What lands on beat `b`. A position of the route is a square or a list of squares (a lane, a wedge, a block).
 static func _lit(path: Array, b: int, style: String) -> Array:
 	var cells := []
-	if style == "plus":
+	if style == "box" and b >= 2 and _at(path, b)[0] - _at(path, b - 1)[0] != _at(path, b - 1)[0] - _at(path, b - 2)[0]:
+		style = "plus" # a turn: the square to step into was lit a beat ago by the wide one, so only the four round you
+	if style == "plus" or style == "box":
 		if b == 0:
 			return cells
 		var near := {}
 		for c in _at(path, b - 1):
-			for d in PLUS:
+			for d in (BOX if style == "box" else PLUS):
 				var n: Vector2i = c + d
 				if Dodge.in_box(n.x, n.y):
 					near[Dodge.index(n.x, n.y)] = true
