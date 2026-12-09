@@ -12,6 +12,7 @@ const DodgeRun = preload("res://src/rules/dodge_run.gd")
 const FloorGen = preload("res://src/rules/floor_gen.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Kinds = preload("res://src/rules/kinds.gd")
+const Pace = preload("res://src/rules/pace.gd")
 const Monster = preload("res://src/rules/monster.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
@@ -190,7 +191,8 @@ func _first_goo(boss: bool) -> Dictionary:
 ## Each attack played for a whole dodge at a low and a high pace of intensity, with the soul standing still and with it wandering:
 ## it makes hazards, keeps its cells in the box, warns your square at least REACT_MS before it hurts, leaves a square you can walk
 ## to at STEP_MS a step before it lands, never lights every open square at once, never puts a pillar on you and never shuts you
-## into fewer than four squares. The high pace is a champion's on B5F with the dodge pressed hard. Then the same attack twice on
+## into fewer than four squares. The high pace is a champion's on B5F with the dodge pressed hard (its floor's pace and a
+## champion's more, held to DodgeRun.SPEED_MOST). Then the same attack twice on
 ## SAME_SEED: a run that drifts with the clock, or leans on something left over from the run before it, can't be played again.
 func _every_attack() -> void:
 	var genres: Array = DodgeRun.MINI_GAMES.keys()
@@ -199,7 +201,7 @@ func _every_attack() -> void:
 		var worst := {"hazards": 0, "outside": 0, "blind": 0, "trapped": 0, "full": 0, "pinned": 0, "boxed": 0}
 		for intensity in [1.0, 1.6]:
 			for i in 8:
-				var r := _play(g, intensity, i, i % 2 == 1)
+				var r := _play(g, intensity, i, i % 2 == 1, 1.0 if intensity < 1.5 else _deepest_pace())
 				for key in worst:
 					worst[key] = worst[key] + r[key]
 		_check(worst.hazards > 0, "%s makes hazards (%d)" % [g, worst.hazards])
@@ -233,12 +235,17 @@ func _signature(genre: String) -> Array:
 	return made
 
 
-func _play(genre: String, intensity: float, i: int, wander: bool) -> Dictionary:
+## The pace of a champion on the deepest floor (rules/pace.gd), the fastest an attack is played in a run.
+func _deepest_pace() -> float:
+	return minf(Pace.HIGHEST, Pace.BASE + Pace.PER_FLOOR * (Kinds.deepest() - 1) + Pace.BOSS)
+
+
+func _play(genre: String, intensity: float, i: int, wander: bool, pace := 1.0) -> Dictionary:
 	var out := {"hazards": 0, "outside": 0, "blind": 0, "trapped": 0, "full": 0, "pinned": 0, "boxed": 0}
 	var rng := Rng.new(77 + i)
 	var walk := Rng.new(500 + i)
 	# the last two are a frightened and a friendly foe (DodgeRun mood): hazards that never come, and hearts, must not break it
-	var run = DodgeRun.start(genre, (intensity - 0.8) / 0.25, i == 5, i % 3, 0.0, {}, 1.0, {}, ["", "", "", "", "", "", "afraid", "friendly"][i])
+	var run = DodgeRun.start(genre, (intensity - 0.8) / 0.25, i == 5, i % 3, 0.0, {}, pace, {}, ["", "", "", "", "", "", "afraid", "friendly"][i])
 	var t := 0.0
 	var next_step := 0.0
 	while not run.is_over(t):

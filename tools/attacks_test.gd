@@ -6,7 +6,8 @@
 ##   it is fair   the sharp hands are hardly hit (SHARP_MOST), and the late ones can still play it (LATE_MOST)
 ##   it asks      doing nothing is hit (IDLE_LEAST on average) but never more than IDLE_MOST times a dodge
 ##   it holds     the same seed plays the same dodge twice
-##   it deepens   a floor's new attacks are, for a novice (NOVICE_*), no easier than the floor above's (DEEPER_SLACK)
+##   it deepens   the curve: a floor's attacks, all four of each kind's, hit a novice (NOVICE_*) more than the floor above's do,
+##                B1F's stay gentle (B1F_NOVICE_MOST), and the sharp hands live through a whole fight on B5F (FIGHT_DODGES)
 ##   it teaches   an attack met for the first time lands harmlessly at first, then hurts as ever
 ## It prints a line an attack: hits a dodge for the sharp hands, the late ones, a novice and nobody. The checks of a dodge's
 ## numbers hold for every new attack; a kind's signature is only measured (some, like the traps, never aim at you).
@@ -36,7 +37,8 @@ const NOVICE_DECIDE_MS := 250.0
 const NOVICE_SLOTS := 2
 const IDLE_LEAST := 0.9
 const IDLE_MOST := 5
-const DEEPER_SLACK := 0.15
+const B1F_NOVICE_MOST := 0.5 # B1F is where you learn: a novice is hit less than once every other dodge there
+const FIGHT_DODGES := 8 # the dodges of a long fight (a kind's four attacks twice round): the sharp hands must outlive it on B5F
 
 var _seeds := 6
 var _only: Array = []
@@ -53,7 +55,7 @@ func _run() -> void:
 	if _only.is_empty():
 		_the_turns()
 		_teaching()
-	var late_by_floor := {}
+	var by_floor := {} # depth -> {sharp, late, novice, idle: [a mean hits a dodge per attack]}
 	for depth in range(1, Kinds.deepest() + 1):
 		for line in Kinds.at_depth(depth):
 			var m = Monster.make(Rng.new(1), line, Vector2i.ZERO)
@@ -62,13 +64,14 @@ func _run() -> void:
 				var g := str(list[i])
 				if not _only.is_empty() and not _only.has(g):
 					continue
-				var novice := _an_attack(g, depth, i > 0)
-				if i > 0:
-					if not late_by_floor.has(depth):
-						late_by_floor[depth] = []
-					late_by_floor[depth].append(novice)
+				var played := _an_attack(g, depth, i > 0)
+				if not by_floor.has(depth):
+					by_floor[depth] = {"sharp": [], "late": [], "novice": [], "idle": []}
+				for who in by_floor[depth]:
+					by_floor[depth][who].append(played[who])
+	_curve(by_floor)
 	if _only.is_empty():
-		_deeper(late_by_floor)
+		_survives_b5f()
 	_finish()
 
 
@@ -156,10 +159,10 @@ func _teaching() -> void:
 
 # ---------------------------------------------------------------- each attack, played
 
-## Plays `genre` on floor `depth`'s pace; checks it (`judged`: a new attack, not a kind's signature) and returns a novice's mean
-## hits.
-func _an_attack(genre: String, depth: int, judged: bool) -> float:
-	var pace := Pace.BASE + Pace.PER_FLOOR * (depth - 1)
+## Plays `genre` on floor `depth`'s pace; checks it (`judged`: a new attack, not a kind's signature) and returns the mean hits a
+## dodge of each player ({sharp, late, novice, idle}).
+func _an_attack(genre: String, depth: int, judged: bool) -> Dictionary:
+	var pace := _pace(depth)
 	var sharp := _play_all(genre, pace, SHARP_LATENCY_MS)
 	var late := _play_all(genre, pace, SHARP_LATENCY_MS + SLOW_MS)
 	var novice := _play_all(genre, pace, NOVICE_LATENCY_MS, NOVICE_DECIDE_MS, NOVICE_SLOTS, false)
@@ -167,12 +170,13 @@ func _an_attack(genre: String, depth: int, judged: bool) -> float:
 	var again := _play(genre, pace, SHARP_LATENCY_MS, 0)
 	print("attacks_test: B%dF %-10s sharp %.2f  late %.2f  novice %.2f  idle %.2f (most %d)%s" % [depth, genre, sharp.mean, late.mean, novice.mean, idle.mean, idle.most, "" if judged else "  (signature, measured)"])
 	_check(again == sharp.first, "%s: the same seed plays the same dodge twice (%d, %d hits)" % [genre, again, sharp.first])
+	var means := {"sharp": sharp.mean, "late": late.mean, "novice": novice.mean, "idle": idle.mean}
 	if not judged:
-		return novice.mean
+		return means
 	_check(sharp.mean <= SHARP_MOST[depth], "%s: the sharp hands are hit %.2f a dodge on B%dF (at most %.2f)" % [genre, sharp.mean, depth, SHARP_MOST[depth]])
 	_check(late.mean <= LATE_MOST[depth], "%s: hands %d ms late are hit %.2f a dodge (at most %.2f)" % [genre, int(SLOW_MS), late.mean, LATE_MOST[depth]])
 	_check(idle.mean >= IDLE_LEAST and idle.most <= IDLE_MOST, "%s: standing still is hit %.2f a dodge (at least %.1f), never more than %d (%d)" % [genre, idle.mean, IDLE_LEAST, IDLE_MOST, idle.most])
-	return novice.mean
+	return means
 
 
 ## {mean, most, first}: hits a dodge over the seeds; `latency` < 0 is nobody pressing anything.
@@ -208,16 +212,43 @@ func _play(genre: String, pace: float, latency: float, i: int, decide := SHARP_D
 	return hits
 
 
-## A floor's new attacks, for a novice, are on the whole no easier than the floor above's.
-func _deeper(late_by_floor: Dictionary) -> void:
-	var floors := late_by_floor.keys()
+## The difficulty curve, floor by floor: each player's mean hits a dodge over all of a floor's attacks (every kind's four, its
+## signature too). A novice is hit more on every floor than on the one above, and not much on B1F.
+func _curve(by_floor: Dictionary) -> void:
+	var floors := by_floor.keys()
 	floors.sort()
-	var means := []
+	var novice := []
 	for depth in floors:
-		var list: Array = late_by_floor[depth]
-		var sum := 0.0
-		for v in list:
-			sum += v
-		means.append(sum / list.size())
-	for i in range(1, means.size()):
-		_check(means[i] >= means[i - 1] - DEEPER_SLACK, "B%dF's new attacks are no easier than B%dF's for a novice (%.2f, %.2f hits a dodge)" % [floors[i], floors[i - 1], means[i], means[i - 1]])
+		var row := {}
+		for who in by_floor[depth]:
+			var list: Array = by_floor[depth][who]
+			var sum := 0.0
+			for v in list:
+				sum += v
+			row[who] = sum / maxf(1.0, list.size())
+		novice.append(row.novice)
+		print("attacks_test: curve B%dF  sharp %.2f  late %.2f  novice %.2f  idle %.2f  (%d attacks, pace %.2f)" % [depth, row.sharp, row.late, row.novice, row.idle, by_floor[depth].novice.size(), _pace(depth)])
+	if not _only.is_empty():
+		return
+	_check(floors.has(1) and novice[floors.find(1)] <= B1F_NOVICE_MOST, "B1F stays gentle: a novice is hit %.2f a dodge (at most %.2f)" % [novice[0], B1F_NOVICE_MOST])
+	for i in range(1, novice.size()):
+		_check(novice[i] > novice[i - 1], "B%dF is harder than B%dF: a novice is hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], novice[i], novice[i - 1]])
+
+
+## The sharp hands fight each B5F kind for FIGHT_DODGES dodges, its attacks in the order its turns bring them, and live: what
+## the dodges take is less than a new hero's health.
+func _survives_b5f() -> void:
+	var depth := Kinds.deepest()
+	for line in Kinds.at_depth(depth):
+		var m = Monster.make(Rng.new(1), line, Vector2i.ZERO)
+		var hits := 0
+		for n in FIGHT_DODGES:
+			m.turn = n
+			m.hp = int(ceil(m.max_hp * (1.0 - float(n) / FIGHT_DODGES))) # worn down as the fight goes, so the trump comes out
+			var g := Attacks.pick(m, n, {"known": DodgeRun.MINI_GAMES})
+			hits += _play(g, _pace(depth), SHARP_LATENCY_MS, n)
+		_check(hits * Combat.DODGE_DAMAGE < Combat.START_HP, "the sharp hands live through %d dodges of B%dF's %s (%d hits, %d damage of %d health)" % [FIGHT_DODGES, depth, "%s (%s)" % [line.get("title", ""), line.get("genre", "")], hits, hits * Combat.DODGE_DAMAGE, Combat.START_HP])
+
+
+func _pace(depth: int) -> float:
+	return minf(Pace.HIGHEST, Pace.BASE + Pace.PER_FLOOR * (depth - 1))

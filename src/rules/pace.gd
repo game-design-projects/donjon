@@ -4,7 +4,7 @@
 extends RefCounted
 
 const BASE := 0.72
-const PER_FLOOR := 0.06
+const PER_FLOOR := 0.12
 const FRIENDLY := 0.22 # taken off at full friendliness
 const BOSS := 0.06
 const ELITE := 0.06 # a clan's elite (rules/clans.gd) presses as a champion does
@@ -14,7 +14,7 @@ const PER_ALLY := 0.04
 const EASY_SCALE := 0.75
 const OPENING := [0.85, 0.92] # the first fights of a run, in order (with the tips)
 const LOWEST := 0.4
-const HIGHEST := 1.05
+const HIGHEST := 1.35
 const DURATION_SCALE := 0.85 # a shorter dodge, so a fight isn't mostly waiting
 
 

@@ -51,6 +51,7 @@ const GIFT_FIRST_MS := 900.0 # a friendly monster's first heart
 const GIFT_EVERY_MS := 1300.0
 const GIFT_WARN_MS := 700.0
 const GIFT_STAYS_MS := 1100.0
+const SPEED_MOST := 1.6 # intensity times pace never runs faster than this: the fastest every attack is checked fair at (tools/kinds_test.gd)
 const TEACH_MS := 1800.0 # an attack met for the first time: what lands this soon after it starts is a harmless demonstration
 const TEACH_PACE := 0.8 # and the whole of that first dodge goes this much slower
 const MINI_GAMES := {
@@ -155,6 +156,8 @@ static func start(genre_id: String, pressure: float, boss_fight: bool, foe_turn_
 	run._next_gift = t + GIFT_FIRST_MS
 	run.intensity = Combat.dodge_intensity(pressure, boss_fight) * float(elite.get("intensity", 1.0))
 	run.elite_damage = int(elite.get("damage", 0))
+	if run.intensity * run.pace > SPEED_MOST: # deep floors run faster (rules/pace.gd), but a champion pressed hard there no faster than this
+		run.pace = SPEED_MOST / run.intensity
 	run.t0 = t
 	run.end_t = t + (DURATION_BOSS_MS if boss_fight else DURATION_MS) * (Pace.DURATION_SCALE if dodge_pace < 1.0 else 1.0) * (AFRAID_DURATION if foe_mood == "afraid" else 1.0)
 	run.next_t = t + FIRST_SPAWN_MS
