@@ -203,7 +203,7 @@ A pull request merges itself (squash) once CI passes on its newest commit; nobod
 
 ### CI
 
-`.github/workflows/ci.yml` runs the checks as a matrix of parallel shards, the job `test`, one runner each; the builds follow. One job doing all of it took 9 to 20 minutes of a run (the 15-minute limit cancelled v0.11.0's release); the shards finish together in about 2 minutes and the whole run, the four builds included, in about 3 (a run of this branch's size, with the mini-games, is measured in the pull request that added them). A shard installs Godot (cached), imports the project and fails on a script error there, then runs its own commands, which are `tools/check.sh` on one tool or one of the shell scripts that `tools/run_tests.sh` also runs. `tools/check.sh` ends with `check.sh: <tool> took N s`, and the job log's steps have their own times, which is what to balance the shards by.
+`.github/workflows/ci.yml` runs the checks as a matrix of parallel shards, the job `test`, one runner each; the builds follow. One job doing all of it took 9 to 20 minutes of a run (the 15-minute limit cancelled v0.11.0's release); the shards finish together in about 2 minutes and the whole run, the four builds included, in about 3. A shard installs Godot (cached), imports the project and fails on a script error there, then runs its own commands, which are `tools/check.sh` on one tool or one of the shell scripts that `tools/run_tests.sh` also runs. `tools/check.sh` ends with `check.sh: <tool> took N s`, and the job log's steps have their own times, which is what to balance the shards by.
 
 | Shard | What it runs |
 | --- | --- |
@@ -212,7 +212,7 @@ A pull request merges itself (squash) once CI passes on its newest commit; nobod
 | `play-practice` | whole games from the practice floor; kinds and network suites |
 | `play-skill-combat` | whole games with skill-combat; 3D view and sound suites |
 | `stall-seeds` | the six seeds that used to stall the pilot; experience, foe info, investigation, meta |
-| `minigames-1-2`, `minigames-3-4`, `minigames-5` | `minigames_test` a floor at a time (`floor=N`) |
+| `minigames-2`, `minigames-1-3-4-5` | `minigames_test` a floor at a time (`floor=N`); floor 2 takes about as long as the other four |
 | `charts` | `tools/charts_test.py` (DRUMS' charts against the MIDI and the audio), in a virtualenv with mido, librosa and numpy; no Godot |
 | `favours`, `lords`, `roads`, `features` | `tools/favours_test.sh`, `tools/lords_test.sh` (and the changelog, development doc and credits checks, which need no Godot), `tools/roads_test.sh`, `features_test` |
 

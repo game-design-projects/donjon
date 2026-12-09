@@ -120,16 +120,14 @@ jobs:
             run: tools/roads_test.sh
           # Every mini-game (#320, docs/GAMES.md), shared and every kind's own: which one a turn brings and what it asks, and every
           # game played whole by someone who knows its rule, by late hands and by nobody, a floor's games a step. One run of the
-          # suite plays one floor's games (`floor=N`), and the five floors are spread over three shards.
-          - name: minigames-1-2
+          # suite plays one floor's games (`floor=N`); floor 2 takes about as long as the other four together (85 s against 14
+          # to 21 s each), so it has a shard to itself.
+          - name: minigames-2
             run: |
-              for f in 1 2; do tools/check.sh res://tools/minigames_test.gd -- nosave nosound floor=$f; done
-          - name: minigames-3-4
+              tools/check.sh res://tools/minigames_test.gd -- nosave nosound floor=2
+          - name: minigames-1-3-4-5
             run: |
-              for f in 3 4; do tools/check.sh res://tools/minigames_test.gd -- nosave nosound floor=$f; done
-          - name: minigames-5
-            run: |
-              tools/check.sh res://tools/minigames_test.gd -- nosave nosound floor=5
+              for f in 1 3 4 5; do tools/check.sh res://tools/minigames_test.gd -- nosave nosound floor=$f; done
           # DRUMS' charts against the music: every chart note lies within 20 ms of a note of the tune's MIDI and of an onset
           # measured in the shipped .ogg (tools/charts_test.py). It needs mido, librosa and numpy, which are installed with pip
           # into a virtualenv, at the versions the script's docstring names; no Godot is used here.
