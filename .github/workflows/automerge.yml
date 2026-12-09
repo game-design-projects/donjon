@@ -2,10 +2,15 @@
 # A draft, a pull request from a fork, and one labelled `hold` wait for a person.
 #
 # main stays "up to date before merging" (a pull request is tested on top of the newest main; that caught #316 calling a
-# function #317 had just removed). So when a pull request is green but behind main, this merges main into it and runs CI
-# on the result, and that run's success merges it. After every merge it does the same for the other green pull requests
-# the merge left behind, one CI run each, until the queue is empty. A pull request main won't merge into cleanly waits for
-# its author, and so does one whose update would carry a change to .github/workflows (this token may not push those).
+# function #317 had just removed). So when a pull request is green but behind main, this merges main into it (Update branch)
+# and starts CI on the result. KNOWN LIMIT: that stops there. The commit is the workflow token's, so GitHub starts a
+# `pull_request` run for it as github-actions[bot] and holds it as `action_required` (approval for first-time contributors);
+# it never runs, and the dispatched run below is not counted toward the pull request's required checks (measured on #356,
+# #364, #366 and a probe: green `check` and `build (*)` on the head, the pull request still BLOCKED, with or without the
+# held run, and with the dispatch started by a person). A person pushing to the branch, or approving the held run, lets the
+# pull request go on. A token that is not the workflow's (a PAT or a GitHub App's) would make that push an ordinary one.
+# A pull request main won't merge into cleanly waits for its author, and so does one whose update would carry a change to
+# .github/workflows (this token may not push those).
 #
 # It merges with the workflow's own token, and GitHub starts no workflow for a push made with that token, so it starts by
 # hand what a push to main would have: ci.yml on main, and worker.yml when the pull request changed proxy/.

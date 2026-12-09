@@ -7,8 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 - Attacks are harder: the pace rises 0.12 a floor (was 0.06), a hazard is drawn at most 216/pace ms before it lands (never later than stepping clear takes), and every attack is tuned so a skilled player is hit 0.25–0.8 times a dodge on B1F up to 1.0–1.8 on B5F.
 - The test room goes round a monster's own four attacks with no mini-game between.
-
-### Changed
+- Auto-merge's known limit is written down (`.github/workflows/automerge.yml`, `docs/DEVELOPMENT.md`): a green pull request that is behind `main` is updated, but GitHub holds the bot's `pull_request` run for approval and does not count the dispatched run, so it waits for a person's push (#356, #364, #366).
 - The 3D set no longer searches the floor's monsters once per model every frame (`Stage._drop_the_replaced`: about 0.3 ms a frame on a 21-monster floor).
 - A fight no longer waits long on Jev: a blow's feeling, mercy and pressure are one request (two trips before), the connection is kept between questions (`network.gd`), a question is cut off after 2 s and tried once more (was 8 s, twice), and a blow waits at most 1 s for Jev before the local rules answer it (`mind/jev_mind.gd`, `game/encounter.gd`).
 - No freeze on the stairs: the next floor is made a pass at a time over several frames (`FloorGen.begin`, `Flow._make_floor_over_frames`), its fold seam is found without a walk from every wall (75 -> 15-20 ms on the biggest floor, `rules/architecture.gd`) and its monsters stand up a few a frame, nearest first (`view/stage.gd`): no frame over ~35 ms where the way down used to take 100-350.

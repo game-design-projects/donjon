@@ -8,6 +8,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The merge queue (settings on main) tests each queued pull request on top of main and the ones ahead of it here, and merges it
+  # only if `check` and every `build` pass on that commit.
+  merge_group:
   workflow_call:
   workflow_dispatch:
 permissions:
