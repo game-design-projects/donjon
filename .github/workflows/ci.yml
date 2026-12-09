@@ -142,12 +142,47 @@ jobs:
               MAP_TEST_PART=rest tools/check.sh res://tools/map_test.gd -- nosave nosound
           # Every kind's four attacks (docs/ATTACKS.md) played by sharp, late, novice and idle hands on a friend's run, a neutral
           # one and the hate route: each floor's targets, every floor harder than the one above and never easier as the run
-          # turns hostile. Then the top of the game in a shard of its own: B5F on the hate route, every attack an All Perfect
-          # chart (±80 ms clears it, 120 ms late breaks it, 8 steps a second), and a whole B5F fight survivable.
+          # turns hostile. Then the top of the game: B5F on the hate route, every attack an All Perfect chart (±80 ms clears it,
+          # 120 ms late breaks it, 8 steps a second), and a whole B5F fight survivable. The whole test is over ten minutes of
+          # one core, so ATTACKS_TEST_PART (tools/attacks_test.gd) cuts it into pieces, each check in exactly one, and the runner's
+          # cores play several pieces at once (a headless Godot keeps to one core; a runner has four). The curve's pieces are the
+          # five floors, then `combine` compares them (the cross-floor checks need every floor's means); the top's are the five
+          # B5F kinds and the fight.
           - name: attacks-curve
-            run: tools/check.sh res://tools/attacks_test.gd -- nosave nosound part=curve
-          - name: attacks-top
-            run: tools/check.sh res://tools/attacks_test.gd -- nosave nosound part=top
+            run: |
+              export ATTACKS_TEST_ROWS="$RUNNER_TEMP/attacks"
+              pids=()
+              for part in floor-1 floor-2 floor-3 floor-4 floor-5; do
+                ATTACKS_TEST_PART=$part tools/check.sh res://tools/attacks_test.gd -- nosave nosound > "$RUNNER_TEMP/$part.log" 2>&1 &
+                pids+=($!)
+              done
+              failed=0
+              for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+              cat "$RUNNER_TEMP"/floor-*.log
+              [ "$failed" = 0 ] || { echo '::error::a floor of attacks_test failed'; exit 1; }
+              ATTACKS_TEST_PART=combine tools/check.sh res://tools/attacks_test.gd -- nosave nosound
+          - name: attacks-top-1
+            run: |
+              pids=()
+              for part in top-1 top-2; do
+                ATTACKS_TEST_PART=$part tools/check.sh res://tools/attacks_test.gd -- nosave nosound > "$RUNNER_TEMP/$part.log" 2>&1 &
+                pids+=($!)
+              done
+              failed=0
+              for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+              cat "$RUNNER_TEMP"/top-*.log
+              [ "$failed" = 0 ] || { echo '::error::a piece of attacks_test failed'; exit 1; }
+          - name: attacks-top-2
+            run: |
+              pids=()
+              for part in top-3 top-4 top-5 survive; do
+                ATTACKS_TEST_PART=$part tools/check.sh res://tools/attacks_test.gd -- nosave nosound > "$RUNNER_TEMP/$part.log" 2>&1 &
+                pids+=($!)
+              done
+              failed=0
+              for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+              cat "$RUNNER_TEMP"/top-*.log "$RUNNER_TEMP"/survive.log
+              [ "$failed" = 0 ] || { echo '::error::a piece of attacks_test failed'; exit 1; }
           # What the feature flags add: each feature with its flag on and off (it switches them itself).
           - name: features
             run: tools/check.sh res://tools/features_test.gd -- nosave nosound
