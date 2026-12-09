@@ -9,8 +9,11 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const GAP_MS := 320.0 # from one wave to the next one showing
 const HIT_MS := 380.0
-const WARN_MS := 570.0 # how long before it lands a wave shows, at the least: longer, the further you are from the free lane
+const WARN_MS := 640.0 # how long before it lands a wave shows, at the least: longer, the further you are from the free lane
 const FIERCE := 1.3
+const TRAP := 0.85 # how often a free lane a step from you is shut until a moment before the wave
+const TRAP_MS := 260.0
+const SHUT_GAP_MS := 60.0
 
 
 static func begin(run, rng: Rng) -> void:
@@ -38,6 +41,16 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	# a wave shows long enough to reach its free lane from where you stand, a step at a time, and a little over
 	var warn := Kit.warn(run, WARN_MS, absi(at - mem.free))
 	var hit := t + warn
+	if absi(at - mem.free) == 1 and rng.chance(TRAP):
+		# the free lane is the one way off, a step from you, and it is lit until a moment before the wave
+		var lit := []
+		for lane in size:
+			if lane != mem.free:
+				lit.append_array(Dodge.row_cells(lane) if vertical else Dodge.col_cells(lane))
+		var late := t + Kit.warn(run, 0.0, 1) + TRAP_MS
+		if Kit.shut(run, t, late, run.soul, lit, SHUT_GAP_MS, "rock"):
+			hit = late
+			warn = late - t
 	mem.next = hit + Kit.ms(run, HIT_MS, 280.0) + Kit.ms(run, GAP_MS, 250.0)
 	for lane in size:
 		if lane == mem.free:

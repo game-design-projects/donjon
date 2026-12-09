@@ -8,8 +8,9 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const CELL_MS := 210.0 # a square of rolling
-const SHOWS := 3.2 # squares of a roll shown ahead
-const GAP_MS := 620.0
+const SHOWS := 2.4 # squares of a roll shown ahead
+const GAP_MS := 300.0
+const CHAIN := 4.0 # squares of rolling before the next one starts
 const FIERCE := 1.3
 
 
@@ -31,7 +32,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			continue
 		end = maxf(end, _roll(run, t, step, lead, plan))
 	Kit.flush(run, t)
-	run.mem.next = maxf(end, t) + Kit.ms(run, GAP_MS, 300.0)
+	run.mem.next = t + lead + CHAIN * step + Kit.ms(run, GAP_MS, 150.0) # the next one starts while this one is still rolling
 
 
 ## Where the stone rests, which way the boulder comes from and which way the stone goes: the stone rests two squares or more from
