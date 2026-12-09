@@ -7,10 +7,10 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const AIM_MS := 360.0 # how long the line rests on each ray as it swings
+const AIM_MS := 300.0 # how long the line rests on each ray as it swings
 const FIRE_WARN_MS := 540.0
 const HIT_MS := 260.0
-const REST_MS := 300.0
+const REST_MS := 160.0
 const ALIGNED := 0.75 # how often the hand is lined up with you
 
 
@@ -46,7 +46,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var warn := Kit.warn(run, FIRE_WARN_MS, 1)
 	var fire := hit + warn
 	Kit.land(run, t, fire, Kit.cells_of(rays[lock].cells), HIT_MS, "rock", {"at": at, "mark": "hand", "mark_warn": true, "dir": rays[lock].dir, "shows": warn})
-	run.mem.next = fire + HIT_MS + Kit.ms(run, REST_MS, 200.0)
+	run.mem.next = fire - Kit.ms(run, REST_MS, 100.0)
 	print_verbose("slingshot: pivot %s, swings %d rays to lock on %s" % [pivot, absi(lock - from), rays[lock].dir])
 
 

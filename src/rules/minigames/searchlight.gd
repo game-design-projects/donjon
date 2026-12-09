@@ -9,11 +9,12 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const MOVE_MS := 1000.0 # how long the light rests on a spot
 const SHOWS_MS := 720.0 # a spot shows this long before the light gets there
-const SEEN_MS := 450.0 # in the light this long and you are found
-const BOLT_WARN_MS := 600.0
+const SEEN_MS := 300.0 # in the light this long and you are found
+const BOLT_WARN_MS := 480.0
 const BOLT_HIT_MS := 220.0
-const QUIET_MS := 1700.0 # after it finds you the light finds no one for this long
-const CHASE := 0.45 # how often a move is a step toward you
+const BOLT_GAP_MS := 280.0 # the column comes down this long after the row
+const QUIET_MS := 1000.0 # after it finds you the light finds no one for this long
+const CHASE := 0.6 # how often a move is a step toward you
 
 
 static func begin(run, rng: Rng) -> void:
@@ -44,14 +45,11 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		if l.found or t < l.from + SEEN_MS or t < m.quiet or Kit.reach(run.soul, l.at) > 1:
 			continue
 		l.found = true
-		m.quiet = t + Kit.ms(run, QUIET_MS, 1100.0) # it has found you: a bolt down your row and your column
-		var lit := Dodge.rook_cells(run.soul)
-		for h in run.hazards: # and it counts the light itself in how far you have to go
-			if h.kind == "sight":
-				lit.append_array(h.cells.keys())
-		var steps := Dodge.steps_to_clear(run.soul, lit, run.blocked)
-		var bolt := Kit.warn(run, BOLT_WARN_MS, maxi(2, steps))
+		m.quiet = t + Kit.ms(run, QUIET_MS, 800.0) # it has found you: a bolt down your row and your column
+		var bolt := Kit.warn(run, BOLT_WARN_MS, 1)
 		var at := Dodge.index(run.soul.x, run.soul.y)
-		Kit.land(run, t, t + bolt, Dodge.rook_cells(run.soul), BOLT_HIT_MS, "bolt", {"at": at, "mark": "eye", "mark_warn": true})
+		var gap := Kit.ms(run, BOLT_GAP_MS, 240.0)
+		Kit.land(run, t, t + bolt, Dodge.row_cells(run.soul.y), BOLT_HIT_MS, "bolt", {"at": at, "mark": "eye", "mark_warn": true})
+		Kit.land(run, t, t + bolt + gap, Dodge.col_cells(run.soul.x), BOLT_HIT_MS, "bolt", {"at": at, "mark": "eye", "mark_warn": true})
 		print_verbose("searchlight: found you at %s, bolts in %.0f ms" % [run.soul, bolt])
 	m.lit = keep

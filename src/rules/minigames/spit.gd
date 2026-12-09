@@ -5,10 +5,10 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const VOLLEY_MS := 640.0
+const VOLLEY_MS := 560.0
 const STEP_MS := 215.0 # how long a glob takes over one cell
 const AIMED := 0.8 # how often a volley's first lane is the soul's own row or column
-const DOUBLE := 0.5 # how often a volley fires two lanes side by side
+const DOUBLE := 0.9 # how often a volley fires two lanes side by side
 const SHOWS_STEPS := 3.75
 const SHOWS_MIN_MS := 340.0
 const CLOSE_MS := 400.0 # two globs may not pass the soul's square this close together

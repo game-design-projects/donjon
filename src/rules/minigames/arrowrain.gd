@@ -7,10 +7,10 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const COLUMN_MS := 440.0
-const COLUMN_LEAST_MS := 400.0
+const COLUMN_MS := 360.0
+const COLUMN_LEAST_MS := 290.0
 const WARN_MS := 600.0
-const GAP_MS := 420.0 # between one sweep's last column and the next sweep's first
+const GAP_MS := 120.0 # between one sweep's last column and the next sweep's first
 
 
 static func begin(run, rng: Rng) -> void:
@@ -47,6 +47,6 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		var cells: Array = Dodge.col_cells(n) if columns else Dodge.row_cells(n)
 		cells.erase(Dodge.index(n, holes[n]) if columns else Dodge.index(holes[n], n))
 		Kit.land(run, t, first + i * step, cells, step, "bolt", {"at": cells[0], "mark": "arrow", "dir": Vector2i(0, 1) if columns else Vector2i(1, 0), "mark_warn": true, "shows": shows})
-	run.mem.columns = not columns if rng.chance(0.5) else columns
+	run.mem.columns = not columns
 	run.mem.forward = not forward
 	run.mem.next = first + (Dodge.COLS - 1) * step + Kit.ms(run, GAP_MS, 300.0) - shows # the next sweep shows as this one ends

@@ -7,10 +7,10 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const PREVIEW_MS := 760.0 # the marked square shows this long before you are swapped onto it
-const SPRING_WARN_MS := 520.0
+const PREVIEW_MS := 560.0 # the marked square shows this long before you are swapped onto it
+const SPRING_WARN_MS := 420.0
 const HIT_MS := 300.0
-const REST_MS := 160.0
+const REST_MS := 60.0
 const NEAR := 2 # the least distance (king's steps) it sends you
 const FAR := 4
 
@@ -47,7 +47,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		if Dodge.in_box(to.x + d.x, to.y + d.y):
 			doors.append(d)
 	var door: Vector2i = rng.pick(doors)
-	var preview := Kit.ms(run, PREVIEW_MS, 560.0)
+	var preview := Kit.ms(run, PREVIEW_MS, 420.0)
 	Kit.land(run, t, t, [], preview, "mark", {"at": Dodge.index(to.x, to.y), "mark": "crosshair", "mark_warn": true})
 	Kit.land(run, t, t, [], preview, "mark", {"at": Dodge.index(to.x + door.x, to.y + door.y), "mark": "arrow", "dir": door, "mark_warn": true})
 	m.to = to

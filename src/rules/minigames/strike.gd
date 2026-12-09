@@ -9,10 +9,11 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const SLITHER_MS := 300.0 # a square
 const SLITHER_LEAST_MS := 220.0
-const COIL_MS := 640.0 # from rearing to the strike
+const COIL_MS := 540.0 # from rearing to the strike
 const HIT_MS := 260.0
 const REACH := 3 # squares the strike covers
 const MOST_SLITHER := 3
+const MUST_SLITHER := 2 # it slithers at least this far between strikes
 
 
 static func begin(run, rng: Rng) -> void:
@@ -21,7 +22,7 @@ static func begin(run, rng: Rng) -> void:
 		for r in Dodge.ROWS:
 			if (c == 0 or r == 0 or c == Dodge.COLS - 1 or r == Dodge.ROWS - 1) and Kit.reach(Vector2i(c, r), run.soul) >= 3:
 				edge.append(Vector2i(c, r))
-	run.mem = {"at": rng.pick(edge), "next": run.t0 + 150.0, "slid": 0}
+	run.mem = {"at": rng.pick(edge), "next": run.t0 + 150.0, "slid": 0, "must": 0}
 
 
 static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
@@ -32,7 +33,7 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 	var at: Vector2i = m.at
 	var d: Vector2i = run.soul - at
 	var aligned := d.x == 0 or d.y == 0
-	if m.slid < MOST_SLITHER and not (aligned and absi(d.x) + absi(d.y) <= REACH + 1):
+	if m.must > 0 or (m.slid < MOST_SLITHER and not (aligned and absi(d.x) + absi(d.y) <= REACH + 1)):
 		# slither: shrink the smaller gap first, so it lines up with you, then close in
 		var to := at
 		if d.x != 0 and d.y != 0:
@@ -42,10 +43,12 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 		if to != run.soul:
 			m.at = to
 			m.slid += 1
+			m.must = maxi(0, m.must - 1)
 			Kit.land(run, t, t, [], step, "mark", {"at": Dodge.index(to.x, to.y), "mark": "head", "dir": to - at, "mark_warn": true})
 			m.next = t + step
 			return
 	m.slid = 0
+	m.must = MUST_SLITHER
 	var dir := Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y))
 	if dir == Vector2i.ZERO:
 		dir = Vector2i(1, 0) if at.x < Dodge.COLS - 1 else Vector2i(-1, 0)

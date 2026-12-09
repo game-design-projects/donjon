@@ -1,6 +1,6 @@
 ## Bubbles (the spitter's third): bubbles rise from the bottom of the box, one square at a time, swaying, and drift toward the
-## column you stand in. Where one stops it pops: a ring of light shows round it, then the bubble and the four squares beside it
-## burst. Watch where they rise and don't be under one when it stops.
+## column you stand in. Where one stops it pops: a ring of light shows round it, then the bubble and the four squares
+## diagonally beside it burst. Watch where they rise and don't be under one when it stops.
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
@@ -8,12 +8,12 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const RISE_MS := 330.0 # a square up
-const EVERY_MS := 820.0 # from one bubble to the next
-const POP_WARN_MS := 600.0
+const EVERY_MS := 560.0 # from one bubble to the next
+const POP_WARN_MS := 520.0
 const HIT_MS := 260.0
 const DRIFT := 0.5 # each rise, the chance it drifts a column toward you
 const SWAY := 0.25 # else the chance it sways a column either way
-const MOST := 4 # bubbles at a time
+const MOST := 5 # bubbles at a time
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -51,8 +51,8 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 
 ## Pops the bubble on `at` unless another thing is landing in its squares around then, when it waits a rise longer.
 static func _pop(run, t: float, at: Vector2i) -> bool:
-	var warn := Kit.warn(run, POP_WARN_MS, 2)
-	var cells := Kit.plus(at)
+	var warn := Kit.warn(run, POP_WARN_MS, 1)
+	var cells := Kit.cells_of([at, at + Vector2i(1, 1), at + Vector2i(-1, 1), at + Vector2i(1, -1), at + Vector2i(-1, -1)])
 	for k in cells:
 		if Kit.busy(run, k, t + warn - 300.0, t + warn + HIT_MS + 300.0):
 			return false

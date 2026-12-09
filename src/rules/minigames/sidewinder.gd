@@ -1,4 +1,4 @@
-## Sidewinder (the adder's second): a snake crawls across the box, a band three squares thick with a body two columns long,
+## Sidewinder (the adder's second): a snake crawls across the box, a band two squares thick with a body two columns long,
 ## and as it goes it bends up and down. The squares it is about to cover show a moment ahead. Ride its bends: get out of its
 ## way on the side it is bending away from. After it, another one comes back, or down the rows.
 extends RefCounted
@@ -25,33 +25,33 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var columns: bool = run.mem.columns # it crawls along the columns (left to right or back), else along the rows
 	var forward: bool = run.mem.forward
 	var step := Kit.ms(run, STEP_MS, STEP_LEAST_MS)
-	var shows := Kit.warn(run, SHOWS_MS, 3)
+	var shows := Kit.warn(run, SHOWS_MS, 1)
 	var first := t + shows
 	# its middle in each lane across: it passes by you (within a square of you where you stand along it) and bends away
 	var across: int = run.soul.y if columns else run.soul.x
 	var along: int = run.soul.x if columns else run.soul.y
-	var mid := clampi(across + rng.int_range(-1, 1), 1, Dodge.ROWS - 2)
+	var mid := clampi(across + rng.int_range(-1, 0), 0, Dodge.ROWS - 2)
 	var way := 1 if rng.chance(0.5) else -1
 	var path := {along: mid}
 	var m := mid
 	var w := way
 	for i in range(along + 1, Dodge.COLS):
-		if rng.chance(BEND) or m + w < 1 or m + w > Dodge.ROWS - 2:
+		if rng.chance(BEND) or m + w < 0 or m + w > Dodge.ROWS - 2:
 			w = -w
-		m = clampi(m + w, 1, Dodge.ROWS - 2)
+		m = clampi(m + w, 0, Dodge.ROWS - 2)
 		path[i] = m
 	m = mid
 	w = -way
 	for i in range(along - 1, -1, -1):
-		if rng.chance(BEND) or m + w < 1 or m + w > Dodge.ROWS - 2:
+		if rng.chance(BEND) or m + w < 0 or m + w > Dodge.ROWS - 2:
 			w = -w
-		m = clampi(m + w, 1, Dodge.ROWS - 2)
+		m = clampi(m + w, 0, Dodge.ROWS - 2)
 		path[i] = m
 	for i in Dodge.COLS:
 		var n := i if forward else Dodge.COLS - 1 - i
 		var mid_n: int = path[n]
 		var cells := []
-		for d in [-1, 0, 1]:
+		for d in [0, 1]:
 			cells.append(Dodge.index(n, mid_n + d) if columns else Dodge.index(mid_n + d, n))
 		var head := Dodge.index(n, mid_n) if columns else Dodge.index(mid_n, n)
 		var dir := Vector2i(1 if forward else -1, 0) if columns else Vector2i(0, 1 if forward else -1)

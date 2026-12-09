@@ -1,5 +1,5 @@
 ## Shell game (the pickpocket's second): three cups stand in the box and a ball shows under one of them. Then the cups
-## shuffle, two of them swapping places, and swap again. The cup the ball is under blows up, three squares by three. Follow
+## shuffle, two of them swapping places, and swap again. The cup the ball is under blows up, on its own square and the four diagonal to it. Follow
 ## the ball and be out of its square when it goes.
 extends RefCounted
 
@@ -7,15 +7,15 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const SHOW_MS := 400.0 # the ball under its cup
-const SWAP_MS := 300.0 # a shuffle
+const SHOW_MS := 250.0 # the ball under its cup
+const SWAP_MS := 230.0 # a shuffle
 const SWAPS := 2
 const SWAPS_FIERCE := 3
 const FIERCE := 1.25
-const BOOM_WARN_MS := 560.0
+const BOOM_WARN_MS := 440.0
 const HIT_MS := 300.0
-const REST_MS := 160.0
-const FOLLOWED := 0.5 # how often the ball is under the cup nearest you
+const REST_MS := 100.0
+const FOLLOWED := 0.75 # how often the ball is under the cup nearest you
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -27,13 +27,13 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	if t < m.next:
 		return
 	var cups: Array = m.cups
-	var swap := Kit.ms(run, SWAP_MS, 240.0)
+	var swap := Kit.ms(run, SWAP_MS, 190.0)
 	match m.phase:
 		"rest":
 			m.cups = _cups(run, rng)
 			m.ball = 0 if rng.chance(FOLLOWED) else rng.int_range(1, 2)
 			m.phase = "show"
-			var show := Kit.ms(run, SHOW_MS, 320.0)
+			var show := Kit.ms(run, SHOW_MS, 220.0)
 			_cups_stand(run, t, m.cups, show, m.ball)
 			m.next = t + show
 		"show", "swap":
@@ -55,8 +55,8 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 				m.next = t + swap
 			else:
 				var at: Vector2i = cups[m.ball]
-				var warn := Kit.warn(run, BOOM_WARN_MS, 2)
-				Kit.land(run, t, t + warn, Kit.square(at, 1), HIT_MS, "blast", {"at": Dodge.index(at.x, at.y), "mark": "cup", "mark_warn": true})
+				var warn := Kit.warn(run, BOOM_WARN_MS, 1)
+				Kit.land(run, t, t + warn, Kit.cells_of([at, at + Vector2i(1, 1), at + Vector2i(-1, 1), at + Vector2i(1, -1), at + Vector2i(-1, -1)]), HIT_MS, "blast", {"at": Dodge.index(at.x, at.y), "mark": "cup", "mark_warn": true})
 				for i in 3:
 					if i != m.ball:
 						var c: Vector2i = cups[i]
@@ -65,10 +65,11 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 				m.next = t + warn + HIT_MS + Kit.ms(run, REST_MS, 160.0)
 
 
-## Where the three cups stand: the first (never the ball's by default) within a step of you, so its blast reaches you; the
+## Where the three cups stand: the first on a diagonal from you, so its blast reaches you; the
 ## other two far from you and from each other, so that their blasts miss. All inside the box, so a blast is a whole 3x3.
 static func _cups(run, rng: Rng) -> Array:
-	var near := Vector2i(clampi(run.soul.x + rng.int_range(-1, 1), 1, Dodge.COLS - 2), clampi(run.soul.y + rng.int_range(-1, 1), 1, Dodge.ROWS - 2))
+	var offset: Vector2i = [Vector2i(0, 0), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)][rng.int_range(0, 4)]
+	var near := Vector2i(clampi(run.soul.x + offset.x, 1, Dodge.COLS - 2), clampi(run.soul.y + offset.y, 1, Dodge.ROWS - 2))
 	var out := [near]
 	var tries := 0
 	while out.size() < 3 and tries < 60:

@@ -5,7 +5,7 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const EVERY_MS := 400.0
+const EVERY_MS := 340.0
 const BIG_SHARE := 0.3 # a 2x2 stone
 const AIMED_SHARE := 0.7
 const WARN_MS := 800.0

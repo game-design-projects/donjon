@@ -13,7 +13,7 @@ const FAR_MS := 1.0e7 # an armed wire waits this long to snap, which it never do
 const SNAP_WARN_MS := 560.0
 const SNAP_HIT_MS := 300.0
 const REARM_MS := 500.0
-const GRAB_EVERY_MS := 1500.0
+const GRAB_EVERY_MS := 1300.0
 const GRAB_WARN_MS := 620.0
 const GRAB_HIT_MS := 260.0
 
@@ -81,19 +81,25 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		Kit.land(run, t, t + grab_warn, cells, GRAB_HIT_MS, "chess", {"at": here, "mark": "hand", "mark_warn": true})
 
 
-## The square you stand on and up to two of those beside it, leaving at least one beside it that nothing else is landing on
-## around then (to step to); [] when there is none.
+## The square you stand on and up to two of those beside it, leaving one beside it that nothing else is landing on around then
+## (to step to), a square on a wire if there is one: that is the way off. [] when there is none.
 static func _grab(run, rng: Rng, hit: float) -> Array:
 	var free := []
+	var wired := []
 	for d in Kit.DIRS:
 		var c: Vector2i = run.soul + d
-		if Dodge.in_box(c.x, c.y) and not run.blocked.has(Dodge.index(c.x, c.y)) and not Kit.busy(run, Dodge.index(c.x, c.y), hit - 300.0, hit + GRAB_HIT_MS + 300.0):
+		var k := Dodge.index(c.x, c.y)
+		if Dodge.in_box(c.x, c.y) and not run.blocked.has(k) and not Kit.busy(run, k, hit - 300.0, hit + GRAB_HIT_MS + 300.0):
 			free.append(c)
+			if run.mem.wires.any(func(w): return w.cells.has(k)):
+				wired.append(c)
 	var here := Dodge.index(run.soul.x, run.soul.y)
 	if free.is_empty() or Kit.busy(run, here, hit - 300.0, hit + GRAB_HIT_MS + 300.0):
 		return []
 	rng.shuffle(free)
+	var open: Vector2i = rng.pick(wired) if not wired.is_empty() else free[0]
 	var cells := [here]
-	for c in free.slice(1, 3): # the first of them is the one left open
-		cells.append(Dodge.index(c.x, c.y))
+	for c in free:
+		if c != open and cells.size() < 3:
+			cells.append(Dodge.index(c.x, c.y))
 	return cells

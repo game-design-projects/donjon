@@ -1,4 +1,4 @@
-## Hose (the spitter's trump): a jet of goo sweeps part of the box a lane at a time, from one edge in as far as four lanes, and
+## Hose (the spitter's trump): a jet of goo sweeps part of the box a lane at a time, from one edge in as far as five lanes, and
 ## each lane shows just before it is hit. Then it breaks for a breath and sweeps again from the opposite edge (and after two
 ## sweeps, along the other way across). Wherever the jet is not reaching is dry: stay beyond its end, and when it breaks,
 ## cross to the side it is leaving, before it comes back from the other edge.
@@ -8,13 +8,13 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const LANE_MS := 330.0 # from one lane to the next
+const LANE_MS := 280.0 # from one lane to the next
 const LANE_LEAST_MS := 250.0
-const BREAK_MS := 420.0 # the breath, from the last lane's end to the first of the next sweep
-const BREAK_LEAST_MS := 300.0
+const BREAK_MS := 240.0 # the breath, from the last lane's end to the first of the next sweep
+const BREAK_LEAST_MS := 220.0
 const WARN_MS := 480.0
-const LANES := 4 # how far in it reaches
-const LANES_FIERCE := 5
+const LANES := 5 # how far in it reaches
+const LANES_FIERCE := 6
 const FIERCE := 1.3
 
 

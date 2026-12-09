@@ -1,26 +1,38 @@
 ## Cage (the pebbles' trump): stones fall in a ring round where you stand, five squares across, all but one square of it, and
-## lie there. Then the middle, three squares by three, drops. The one square left open in the ring is the way out: be in it, or
-## past it, before the middle comes down.
+## lie there. Then the middle, three squares by three, drops, and it shows only as long as it takes you to reach the gap from
+## where you are. The one square left open in the ring is the way out: be in it, or past it, when the middle comes down.
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const RING_WARN_MS := 760.0 # the ring shows this long before it falls
-const MIDDLE_WARN_MS := 460.0 # the middle shows this long, at the least, after the ring has fallen
+const RING_WARN_MS := 560.0 # the ring shows this long before it falls
+const MIDDLE_WARN_MS := 280.0 # the middle shows this long at the least, and for the steps you have left to the gap
 const HIT_MS := 260.0
-const REST_MS := 560.0
+const REST_MS := 160.0
 
 
 static func begin(run, _rng: Rng) -> void:
-	run.mem = {"next": run.t0 + 100.0}
+	run.mem = {"next": run.t0 + 100.0, "cage": {}}
 
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var m: Dictionary = run.mem
-	Kit.flush(run, t)
-	if t < m.next:
+	var cage: Dictionary = m.cage
+	if not cage.is_empty() and t >= cage.land:
+		# the ring has fallen: the middle drops once you could get out from where you stand
+		m.cage = {}
+		var middle := Kit.square(cage.c, 1)
+		var lit: Array = Kit.cells_of(cage.open) + middle
+		var steps := Dodge.steps_to_clear(run.soul, lit, run.blocked)
+		var warn := Kit.warn(run, MIDDLE_WARN_MS, maxi(1, steps))
+		Kit.land(run, t, t + warn, middle, HIT_MS, "rock", {"at": Dodge.index(cage.c.x, cage.c.y), "mark": "rock", "mark_warn": true})
+		if cage.h != null:
+			cage.h.end = t + warn + HIT_MS # and the ring is lifted with it
+		m.next = t + warn + Kit.ms(run, REST_MS, 100.0) - 140.0 # the next ring shows as this middle drops
+		return
+	if t < m.next or not cage.is_empty():
 		return
 	var c := Vector2i(clampi(run.soul.x, 2, Dodge.COLS - 3), clampi(run.soul.y, 2, Dodge.ROWS - 3))
 	var ring := []
@@ -34,11 +46,8 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var open := ring.duplicate()
 	open.erase(gap)
 	var warn := Kit.warn(run, RING_WARN_MS, 1)
-	var land := t + warn
-	# the middle drops once you have had time to walk to the gap from anywhere in it
-	var wait := Kit.warn(run, MIDDLE_WARN_MS, 4)
-	var drop := land + wait
-	Kit.land(run, t, land, Kit.cells_of(open), drop + HIT_MS - land, "rock", {"at": Dodge.index(open[0].x, open[0].y), "mark": "rock"})
-	Kit.later(run, land, drop, Kit.square(c, 1), HIT_MS, "rock", {"at": Dodge.index(c.x, c.y), "mark": "rock", "mark_warn": true})
-	m.next = drop + HIT_MS + Kit.ms(run, REST_MS, 240.0)
-	print_verbose("cage: ring round %s, gap %s, middle drops in %.0f ms" % [c, gap, drop - t])
+	# the ring lies there until the middle has dropped, which is not known until it falls: it is long enough for any of that
+	var before: int = run.hazards.size()
+	Kit.land(run, t, t + warn, Kit.cells_of(open), 1900.0, "rock", {"at": Dodge.index(open[0].x, open[0].y), "mark": "rock"})
+	m.cage = {"c": c, "open": open, "land": t + warn, "h": run.hazards.back() if run.hazards.size() > before else null}
+	print_verbose("cage: ring round %s, gap %s" % [c, gap])
