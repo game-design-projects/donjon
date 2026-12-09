@@ -10,14 +10,14 @@ const Rng = preload("res://src/utils/rng.gd")
 const FUSE_MS := 1350.0
 const HIT_MS := 360.0
 const REACH := 4 # Manhattan: the blast takes every square this close
-const EVERY_MS := 900.0 # after one blows, before the next is set down
-const FIERCE := 1.4
+const EVERY_MS := 600.0 # after one blows, before the next is set down
+const FIERCE := 9.0
 const MOST_STEPS := 5
 const SHOWS_AHEAD_MS := 150.0 # the splinters are aimed this long before the blast lands
-const AFTER_MS := 200.0 # and land this long after it has
+const AFTER_MS := 160.0 # and land this long after it has
 const SPLINTER_MS := 200.0
-const EVERY_AFTER := 0 # 1: the next waits for the last to blow
-const EVERY_LEAST_MS := 500.0
+const EVERY_AFTER := 1 # 1: the next waits for the last to blow
+const EVERY_LEAST_MS := 300.0
 
 
 static func begin(run, _rng: Rng) -> void:

@@ -11,6 +11,7 @@ const STEP_MS := 250.0 # a square
 const TAIL := 2.0 # steps a square stays lit
 const SHOWS := 3.0 # steps ahead a square shows
 const SHOWS_MIN_MS := 380.0
+const CREATE_AHEAD_MS := 400.0 # squares are made this much before they show, so what lands beside them is known when they are drawn
 const AIM := 0.5 # how often a lane that has turned moves to your line
 
 
@@ -25,9 +26,9 @@ static func begin(run, rng: Rng) -> void:
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var step := Kit.ms(run, STEP_MS, 140.0)
-	var shows := maxf(SHOWS * step, SHOWS_MIN_MS)
+	var shows := maxf(SHOWS * step, Kit.warn(run, 0.0, 2))
 	for lane in run.mem.lanes:
-		while lane.due - shows <= t:
+		while lane.due - shows - CREATE_AHEAD_MS <= t:
 			var n := Dodge.COLS if lane.rows else Dodge.ROWS
 			var c := Vector2i(lane.pos, lane.line) if lane.rows else Vector2i(lane.line, lane.pos)
 			var k := Dodge.index(c.x, c.y)

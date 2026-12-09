@@ -14,6 +14,7 @@ const SWAY := 1.1 # radians a row
 const AMP := 2.4 # squares each way of the middle
 const WIDTH := 3
 const AIMED := 1 # the weave is about your column
+const TAIL := 0.8 # steps a row stays lit
 const COUNTER := 1
 const PAIRS := 2 # pairs of bodies, each the OFFSET rows further on
 const OFFSET := 0 # squares a body takes
@@ -44,6 +45,6 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 				var cells := []
 				for i in WIDTH:
 					cells.append(Dodge.index(left + i, row))
-				Kit.land(run, t, run.mem.due, cells, step * 1.3, "venom", {"at": cells[0], "mark": "head", "dir": dir, "shows": shows})
+				Kit.land(run, t, run.mem.due, cells, step * TAIL, "venom", {"at": cells[0], "mark": "head", "dir": dir, "shows": shows})
 		run.mem.n += 1
 		run.mem.due += step

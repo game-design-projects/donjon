@@ -59,10 +59,10 @@ static func _lay(run, start: float, t: float, rng: Rng) -> void:
 		var dir: Vector2i = path[i + 1] - p
 		Kit.land(run, t, first + i * step, [k], step * 1.6, "fire", {"at": k, "mark": "ball", "dir": dir, "line": true})
 	var before: int = run.hazards.size()
-	Kit.land(run, t, hit_bomb, cells, HIT_MS, "blast", {"at": Dodge.index(bomb.x, bomb.y), "mark": "bomb", "mark_warn": true, "shows": Kit.warn(run, SHOWS_MS, 2)})
+	Kit.land(run, t, hit_bomb, cells, HIT_MS, "blast", {"at": Dodge.index(bomb.x, bomb.y), "mark": "bomb", "mark_warn": true})
 	if run.hazards.size() > before:
 		var h: Dictionary = run.hazards.back()
-		h["beat"] = float(h.shows) / 3.0
+		h["beat"] = float(h.get("shows", SHOWS_MS)) / 3.0
 	print_verbose("longfuse: fuse of %d squares to a bomb on %s, reach %d" % [path.size(), bomb, reach])
 
 
