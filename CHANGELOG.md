@@ -4,17 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Changed
-- `main` has a merge queue and Auto-merge turns on GitHub's auto-merge for each eligible pull request (`.github/workflows/automerge.yml`, `merge_group` in `ci.yml`): a green pull request is merged into the newest `main`, tested there and squash-merged with nobody touching it, and no branch is updated by a bot (the old update-then-stall path is gone: #356, #364, #366).
-- `attacks_test` takes its pieces from `ATTACKS_TEST_PART` (`floor-N`, `combine`, `top-K`, `survive`), and CI plays them side by side on a runner's four cores: its two shards of 344 and 419 s are three of 83 to 141 s, with the same 535 checks (`tools/attacks_test.gd`, `.github/workflows/ci.yml`).
-- Attacks are harder: the pace rises 0.12 a floor (was 0.06), a hazard is drawn at most 216/pace ms before it lands (never later than stepping clear takes), and every attack is tuned so a skilled player is hit 0.25–0.8 times a dodge on B1F up to 1.0–1.8 on B5F.
-- The test room goes round a monster's own four attacks with no mini-game between.
-- The 3D set no longer searches the floor's monsters once per model every frame (`Stage._drop_the_replaced`: about 0.3 ms a frame on a 21-monster floor).
-- A fight no longer waits long on Jev: a blow's feeling, mercy and pressure are one request (two trips before), the connection is kept between questions (`network.gd`), a question is cut off after 2 s and tried once more (was 8 s, twice), and a blow waits at most 1 s for Jev before the local rules answer it (`mind/jev_mind.gd`, `game/encounter.gd`).
-- No freeze on the stairs: the next floor is made a pass at a time over several frames (`FloorGen.begin`, `Flow._make_floor_over_frames`), its fold seam is found without a walk from every wall (75 -> 15-20 ms on the biggest floor, `rules/architecture.gd`) and its monsters stand up a few a frame, nearest first (`view/stage.gd`): no frame over ~35 ms where the way down used to take 100-350.
-- No freeze on the first floor: the picture's shaders are compiled one a frame once the menu is up (`view/shader_warmup.gd`, ~1 s of freeze at the first step, 1.4-4.7 s on the web) and the floor is built behind the run's first story picture.
-- Faster steps: a step works out what the camera sees once (not twice), rays walk the grid cell by cell and the reveal's walk stops where the view does, so a step frame on a 45x45 floor drops from ~22 ms to a few (`rules/vision.gd`, `state.gd`, `stage.gd`).
-- Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
+## [0.12.0] - 2026-12-09
+
+Back to `main`. v0.11.0, v0.11.1 and v0.11.2 were cut from the mini-game branch (`feat/mini-games-320`, #341), which never went into `main`: I pushed its sixteen mini-games and 75 monster games out to itch.io before I had thought them through, and then decided they weren't worth it (#320). This release is built from `main` again, so if you played 0.11.x, the mini-games are gone and every monster fights with four attacks of its own. Sorry for the back and forth.
+
+— Steven (co-authored with Claude)
 
 ### Added
 - Every monster kind has four square-stepping attacks: its signature, two more and a trump at half health (`attacks` in `data/kinds.json`, `src/rules/attacks.gd`, docs/ATTACKS.md).
@@ -45,7 +39,29 @@ All notable changes to this project are documented here. The format follows [Kee
 - `tools/paths_page.py` writes one page of every playable path with its pictures and every line the game says on it (the five endings, the four clans' paths, the story's moments, the wall writing, the journal, each monster's lines), with a list of what each path still lacks. A line can be typed over on the page, and COPY MY CHANGES lists the old and new words with each one's file and key.
 - `tools/paths_page.py` also writes `exports/paths/game-text.txt`: the same lines as plain numbered text to rewrite in, with `game-text.map.json` saying which file and key each number is.
 - `tools/story_shots.gd` puts each story picture up with the words the game gives it, where every picture carried one stand-in line.
-- Pull requests merge themselves (squash) once CI passes on their newest commit, and a green one left behind `main` gets `main` merged in and CI run again (`.github/workflows/automerge.yml`); drafts, forks and the `hold` label wait for a person.
+
+### Changed
+- `main` has a merge queue (#369): a pull request with auto-merge on is merged into the newest `main` on a temporary branch, tested there (`merge_group` in `ci.yml`) and squash-merged, so no branch is updated by hand or by a bot. Whoever opens the pull request turns auto-merge on (`gh pr merge <n> --auto --squash`); the Auto-merge workflow is removed, because GitHub blocks its `pull_request_target` trigger on public repositories and a queue entry made with a workflow's token starts no CI (docs/DEVELOPMENT.md).
+- `attacks_test` takes its pieces from `ATTACKS_TEST_PART` (`floor-N`, `combine`, `top-K`, `survive`), and CI plays them side by side on a runner's four cores: its two shards of 344 and 419 s are three of 83 to 141 s, with the same 535 checks (`tools/attacks_test.gd`, `.github/workflows/ci.yml`).
+- Attacks are harder: the pace rises 0.12 a floor (was 0.06), a hazard is drawn at most 216/pace ms before it lands (never later than stepping clear takes), and every attack is tuned so a skilled player is hit 0.25–0.8 times a dodge on B1F up to 1.0–1.8 on B5F.
+- The test room goes round a monster's own four attacks with no mini-game between.
+- The 3D set no longer searches the floor's monsters once per model every frame (`Stage._drop_the_replaced`: about 0.3 ms a frame on a 21-monster floor).
+- A fight no longer waits long on Jev: a blow's feeling, mercy and pressure are one request (two trips before), the connection is kept between questions (`network.gd`), a question is cut off after 2 s and tried once more (was 8 s, twice), and a blow waits at most 1 s for Jev before the local rules answer it (`mind/jev_mind.gd`, `game/encounter.gd`).
+- No freeze on the stairs: the next floor is made a pass at a time over several frames (`FloorGen.begin`, `Flow._make_floor_over_frames`), its fold seam is found without a walk from every wall (75 -> 15-20 ms on the biggest floor, `rules/architecture.gd`) and its monsters stand up a few a frame, nearest first (`view/stage.gd`): no frame over ~35 ms where the way down used to take 100-350.
+- No freeze on the first floor: the picture's shaders are compiled one a frame once the menu is up (`view/shader_warmup.gd`, ~1 s of freeze at the first step, 1.4-4.7 s on the web) and the floor is built behind the run's first story picture.
+- Faster steps: a step works out what the camera sees once (not twice), rays walk the grid cell by cell and the reveal's walk stops where the view does, so a step frame on a 45x45 floor drops from ~22 ms to a few (`rules/vision.gd`, `state.gd`, `stage.gd`).
+- Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
+- `social-offer=<species>` starts a fight with that monster already speaking, you and it wounded so a heal shows; `tools/social_panel_shots.gd` takes pictures of the card for every species, from one window.
+- A monster's conversation card (`view/social_popup.gd`, `view/social_icons.gd`) is read without reading: the monster's line in a bubble whose tail reaches the monster is the only prose; your five answers are keys, each with what it does drawn beside it (hearts and numbers for health, a crossed sword for an attack that does not come, a coin, a burst for the opening it leaves, stairs for a route), and your health and its health are two bars with the highlighted answer's change laid over them. The title, mood and clue, goal, cost note, effect sentence and key hints are gone (hover the bubble for mood and goal, a row for its plain words). `Social.preview` reads the pictures off the rules' own numbers, now in `data/social.json` `numbers`.
+- CI runs `art_test` and `map_test` too, in the `roads` shard and three `map-*` shards (`tools/map_test.gd` plays one generator's thousand floors with `MAP_TEST_PART=<biome>`, or `rest`): neither had run there, and the PARTY heading and the layout fixes depend on `art_test`. Both pass headless on the Linux runner, and `map_test`'s sight timing stays advisory.
+- CI's `check` runs as 12 parallel shards of `test` (`.github/workflows/ci.yml`) instead of one job: the whole run, builds included, takes about 3 minutes where `check` alone took 9 to 20, so a release is no longer cancelled by the time limit. `check` stays the one required status (it passes when every shard does), each shard's limit is 10 minutes, a build starts only when every shard has passed, `tools/check.sh` prints how long each tool took, and `tools/roads_test.sh` plays its two roads side by side.
+- Wick was VEXALITH's second and took his gold, so 3 lines that said he never had a second now say he had one once: the Coil's lord (`data/envoys.json`), his claw writing on B5F (`data/lore.json`) and the ending with him in your party (`second` in `data/floors.json`).
+- Two of the lords' questions are worded for Jev after trying all 8 against the real one (`SOUNDS` in `jev_mind.gd`): letting go counts as falling for BEDROCK's, and the Crew's excuse takes any excuse however short and no longer takes "I don't have one".
+- A typed answer is judged by Jev or not at all: when Jev gives no answer, `sounds_like` says so (`Mind.UNHEARD`) where the local word rules used to answer in its place, the asker or lord says nobody could judge it, and the line is typed again (`jev_mind.gd`, `safe_mind.gd`, `stages/envoy_say.gd`, `stages/talk.gd`). The tests and tools still run on the local rules.
+- 78 lines of the game's text are reworded in plain words: the journal records and what monsters say about them, the moments a monster stops a fight to talk, the clan boxes and buttons (HEAR IT OUT is LISTEN), 4 hall descriptions and the clan mood lines.
+
+### Removed
+- The mini-games of 0.11.0-0.11.2: the sixteen shared games, each kind's three games of its own, their WATCH / PLAY cards, levels and stars, and the test room's game tokens (#341, not merged). A fight's dodge is the monster's own four attacks (below).
 
 ### Fixed
 - The window is the player's: starting a game, the test room, a new scene or a load no longer shrinks a maximized or full-screen window back to 1180x820 (`Settings.apply()` put the window mode back every time); the window's mode, size and place are kept a moment after the player changes them and come back at the next start, on a screen that is there, and only the WINDOW setting moves it.
@@ -64,17 +80,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - `banner_rect` and `card_size` now ask one test (`banner_above_cards`) instead of repeating it, and `art_test` checks the banner against the party as the picture draws it: its foot has to stand above the party's own top line, not merely miss the squares drawn short, which left it over the first card with the check green (#321, #328). Where the drawing leaves it no room the check reports the gap instead of claiming the picture is right.
 - A fight's banner no longer takes the top of the party's first card: with a drawn monster the banner stood a card's height short of above them and lay over the first one's face. The cards are now drawn short while it is up (`CARD_S_BANNER`), keeping their bottoms where they were, and `art_test` checks the banner clears the cards drawn as they are in a fight (#321).
 - The party's cards are drawn short only where the banner would actually cover them: they shrank whenever a drawn monster stood in the fight, even with the banner down low out of any fight's way, so the cards jumped size with no banner near. `card_size` now asks the same test `banner_rect` does, and `art_test` checks the cards as the picture draws them (not its own copy of their spacing) with the banner up and with it down (#321).
-
-### Changed
-- `social-offer=<species>` starts a fight with that monster already speaking, you and it wounded so a heal shows; `tools/social_panel_shots.gd` takes pictures of the card for every species, from one window.
-- A monster's conversation card (`view/social_popup.gd`, `view/social_icons.gd`) is read without reading: the monster's line in a bubble whose tail reaches the monster is the only prose; your five answers are keys, each with what it does drawn beside it (hearts and numbers for health, a crossed sword for an attack that does not come, a coin, a burst for the opening it leaves, stairs for a route), and your health and its health are two bars with the highlighted answer's change laid over them. The title, mood and clue, goal, cost note, effect sentence and key hints are gone (hover the bubble for mood and goal, a row for its plain words). `Social.preview` reads the pictures off the rules' own numbers, now in `data/social.json` `numbers`.
-- CI runs `art_test` and `map_test` too, in the `roads` shard and three `map-*` shards (`tools/map_test.gd` plays one generator's thousand floors with `MAP_TEST_PART=<biome>`, or `rest`): neither had run there, and the PARTY heading and the layout fixes depend on `art_test`. Both pass headless on the Linux runner, and `map_test`'s sight timing stays advisory.
-- CI's `check` runs as 12 parallel shards of `test` (`.github/workflows/ci.yml`) instead of one job: the whole run, builds included, takes about 3 minutes where `check` alone took 9 to 20, so a release is no longer cancelled by the time limit. `check` stays the one required status (it passes when every shard does), each shard's limit is 10 minutes, a build starts only when every shard has passed, `tools/check.sh` prints how long each tool took, and `tools/roads_test.sh` plays its two roads side by side.
-- Wick was VEXALITH's second and took his gold, so 3 lines that said he never had a second now say he had one once: the Coil's lord (`data/envoys.json`), his claw writing on B5F (`data/lore.json`) and the ending with him in your party (`second` in `data/floors.json`).
-- Two of the lords' questions are worded for Jev after trying all 8 against the real one (`SOUNDS` in `jev_mind.gd`): letting go counts as falling for BEDROCK's, and the Crew's excuse takes any excuse however short and no longer takes "I don't have one".
-- A typed answer is judged by Jev or not at all: when Jev gives no answer, `sounds_like` says so (`Mind.UNHEARD`) where the local word rules used to answer in its place, the asker or lord says nobody could judge it, and the line is typed again (`jev_mind.gd`, `safe_mind.gd`, `stages/envoy_say.gd`, `stages/talk.gd`). The tests and tools still run on the local rules.
-
-- 78 lines of the game's text are reworded in plain words: the journal records and what monsters say about them, the moments a monster stops a fight to talk, the clan boxes and buttons (HEAR IT OUT is LISTEN), 4 hall descriptions and the clan mood lines.
 
 ## [0.10.0] - 2026-12-01
 
@@ -769,7 +774,8 @@ Donjon moves from the browser to Godot. The web version's last changes, made jus
 - `npm test`: tests for the view geometry (`crawler/test/render.test.js`) and music mood switching (`crawler/test/ambient.test.js`).
 
 <!-- No v0.5.3 tag exists yet, so that version has no compare link; add it when the tag is cut. -->
-[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.10.0...main
+[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.12.0...main
+[0.12.0]: https://github.com/game-design-projects/final-project/compare/v0.10.0...v0.12.0
 [0.10.0]: https://github.com/game-design-projects/final-project/compare/v0.9.7...v0.10.0
 [0.9.7]: https://github.com/game-design-projects/final-project/compare/v0.9.6...v0.9.7
 [0.9.6]: https://github.com/game-design-projects/final-project/compare/v0.9.5...v0.9.6
