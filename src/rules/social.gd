@@ -129,7 +129,90 @@ static func visible_cue(m) -> String:
 	return "%s · %s" % [mood, str(clues[0]) if not clues.is_empty() else str(table().events[m.species].goal)]
 
 static func cost(id: String) -> int:
-	return int(table().cost) if id == "pay" else (2 if id == "proof" else 0)
+	return int(table().cost) if id == "pay" else (num("proof_cost") if id == "proof" else 0)
+
+
+## One of the numbers of data/social.json's `numbers`: what a reply heals, opens, pays or softens.
+static func num(id: String) -> int:
+	return int(table().numbers[id])
+
+
+## What RESTING TOGETHER heals, [you, it]: as much as there is room for.
+static func rest(m, s) -> Array:
+	return [mini(num("rest_you"), maxi(0, s.max_hp - s.hp)), mini(num("rest_foe"), maxi(0, m.max_hp - m.hp))]
+
+
+## What PRAISE heals the monster: as much as there is room for.
+static func praise(m) -> int:
+	return mini(num("praise_foe"), maxi(0, m.max_hp - m.hp))
+
+
+## What a reply would do, as the pictures of the popup (view/social_popup.gd) draw it, read off the same rules and numbers
+## `resolve` plays: an Array of {kind, ...}. Nothing is changed. What hangs on the monster's hidden mood is marked `maybe`
+## (CALL THE BLUFF and CHALLENGE leave it to the monster's nerve), so the picture never says more than the rules do.
+##   foe_attack  {mode: "skip" | "hit" | "hard" | "soft" | "maybe", n}  its attack this turn (soft: the next n are weaker)
+##   you_hp / foe_hp  {n}  health it gives back, as much as there is room for
+##   gold  {n}  gold paid (negative) or earned; `afford` false when you cannot pay it
+##   opening  {n, maybe}  the next hit lands for n more
+##   mercy  its mercy goes up
+##   route  {exact}  it tells you the way down
+##   peace  the fight ends
+static func preview(m, s, id: String) -> Array:
+	var out: Array = []
+	match id:
+		"pay":
+			out.append({"kind": "foe_attack", "mode": "skip"})
+			out.append({"kind": "gold", "n": -cost(id), "afford": s.gold >= cost(id)})
+			if not m.boss:
+				out.append({"kind": "peace"})
+		"bluff":
+			out.append({"kind": "foe_attack", "mode": "maybe"})
+			out.append({"kind": "opening", "n": num("opening_bluff"), "maybe": true})
+		"challenge":
+			out.append({"kind": "foe_attack", "mode": "maybe"})
+			out.append({"kind": "opening", "n": num("opening_challenge")})
+		"comfort":
+			out.append({"kind": "foe_attack", "mode": "soft", "n": num("soft")})
+		"promise":
+			out.append({"kind": "foe_attack", "mode": "hit" if m.social.get("betrayed", false) else "skip"})
+			if not m.social.get("betrayed", false):
+				out.append({"kind": "mercy"})
+		"reject":
+			out.append({"kind": "foe_attack", "mode": "hard"})
+			out.append({"kind": "opening", "n": num("opening_reject")})
+		"truth":
+			out.append({"kind": "foe_attack", "mode": "soft", "n": num("soft")})
+			out.append({"kind": "route", "exact": true})
+			out.append({"kind": "mercy"})
+		"lie":
+			out.append({"kind": "foe_attack", "mode": "hard"})
+			out.append({"kind": "route", "exact": false})
+		"proof":
+			out.append({"kind": "foe_attack", "mode": "soft", "n": num("soft_proof")})
+			out.append({"kind": "gold", "n": -cost(id), "afford": s.gold >= cost(id)})
+			out.append({"kind": "route", "exact": true})
+		"wait":
+			var healed := rest(m, s)
+			out.append({"kind": "foe_attack", "mode": "skip"})
+			out.append({"kind": "you_hp", "n": healed[0]})
+			out.append({"kind": "foe_hp", "n": healed[1]})
+		"respect":
+			out.append({"kind": "foe_attack", "mode": "skip"})
+			out.append({"kind": "mercy"})
+		"exploit":
+			out.append({"kind": "foe_attack", "mode": "hard"})
+			out.append({"kind": "opening", "n": num("opening_exploit")})
+		"accept":
+			out.append({"kind": "foe_attack", "mode": "hard"})
+			out.append({"kind": "gold", "n": num("trial_accept"), "afford": true})
+			out.append({"kind": "opening", "n": num("opening_trial")})
+		"stakes":
+			out.append({"kind": "foe_attack", "mode": "hit"})
+			out.append({"kind": "gold", "n": num("trial_stakes"), "afford": true})
+		"flatter":
+			out.append({"kind": "foe_attack", "mode": "skip"})
+			out.append({"kind": "foe_hp", "n": praise(m)})
+	return out
 
 static func remember(m, choice: String, outcome: String) -> void:
 	var history: Array = m.social.get("history", [])
@@ -163,17 +246,17 @@ static func resolve(m, s, e: Dictionary, id: String) -> Dictionary:
 			out.intent = "threat"
 			out.pacified = nervous and not proud
 			m.social.pressure = 0.9 if not out.pacified else 0.0
-			m.social.opening = 3 if out.pacified else 0
-			out.text = "You saw my hands shake. One free breath; my guard is open (+3 next hit)." if out.pacified else "A bluff? Watch closely. My next attack is stronger."
+			m.social.opening = num("opening_bluff") if out.pacified else 0
+			out.text = "You saw my hands shake. One free breath; my guard is open (+%d next hit)." % num("opening_bluff") if out.pacified else "A bluff? Watch closely. My next attack is stronger."
 		"challenge":
 			out.intent = "threat"
 			out.pacified = nervous and not proud
-			m.social.opening = 4
+			m.social.opening = num("opening_challenge")
 			m.social.pressure = 1.1 if proud else 0.35
-			out.text = "Keep back! My guard slips (+4 next hit); I hesitate this turn." if out.pacified else "Then face me! My guard opens (+4 next hit), but I strike harder."
+			out.text = ("Keep back! My guard slips (+%d next hit); I hesitate this turn." if out.pacified else "Then face me! My guard opens (+%d next hit), but I strike harder.") % num("opening_challenge")
 		"comfort":
 			out.intent = "kindness"
-			m.social.soft_turns = 2
+			m.social.soft_turns = num("soft")
 			out.text = "Stay where I can see you. My next two attacks will be gentler."
 		"promise":
 			out.intent = "peace"
@@ -184,9 +267,9 @@ static func resolve(m, s, e: Dictionary, id: String) -> Dictionary:
 			out.text = "I believe you. I will hold back; you can offer SPARE. Hurt me and I will remember." if out.pacified else "You promised before. Prove it this time. I am still watching your weapon."
 		"reject":
 			out.intent = "insult"
-			m.social.opening = 4
+			m.social.opening = num("opening_reject")
 			m.social.pressure = 0.9
-			out.text = "Oh. You too. My guard slips (+4 next hit), but my panic makes this attack stronger."
+			out.text = "Oh. You too. My guard slips (+%d next hit), but my panic makes this attack stronger." % num("opening_reject")
 		"truth", "lie":
 			var spared: bool = s.floor_map.monsters.any(func(o): return o.gone == "spared")
 			var caught: bool = id == "lie" and spared and e.get("witness", false)
@@ -197,7 +280,7 @@ static func resolve(m, s, e: Dictionary, id: String) -> Dictionary:
 			else:
 				if id == "truth":
 					m.social.confided_mercy = spared
-					m.social.soft_turns = 2
+					m.social.soft_turns = num("soft")
 					var trust: float = float(table().confide_friendliness_curious) if m.has_trait("curious about humans") else float(table().confide_friendliness)
 					m.meters.friendliness = minf(100.0, m.meters.friendliness + trust)
 					out.text = "You told me %s. I will remember; my next two attacks soften. " % ("you spared someone here" if spared else "you spared nobody here") + Hints.answer(s.floor_map, s.cell, m, "where are the stairs").trim_prefix("...")
@@ -205,33 +288,33 @@ static func resolve(m, s, e: Dictionary, id: String) -> Dictionary:
 					out.text = "I cannot verify that. I keep my distance; the stairs are somewhere on this floor."
 		"proof":
 			out.intent = "gold"
-			m.social.soft_turns = 1
+			m.social.soft_turns = num("soft_proof")
 			out.text = "Two gold for a verifiable route. " + Hints.answer(s.floor_map, s.cell, m, "where are the stairs").trim_prefix("...")
 		"wait":
-			var healed: int = mini(3, s.max_hp - s.hp)
-			var rested: int = mini(4, m.max_hp - m.hp)
+			var healed: int = rest(m, s)[0]
+			var rested: int = rest(m, s)[1]
 			s.hp += healed
 			m.hp += rested
 			out.pacified = true
 			out.text = "A quiet breath. You recover %d HP; I recover %d HP. No attack this turn." % [healed, rested]
 		"respect":
-			m.social.soft_turns = 2
+			m.social.soft_turns = num("soft")
 			m.meters.friendliness = minf(100.0, m.meters.friendliness + 20.0)
 			out.pacified = true
 			out.text = "You kept watch. No attack this turn; my next two attacks soften."
 		"exploit":
 			out.intent = "threat"
-			m.social.opening = 5
+			m.social.opening = num("opening_exploit")
 			m.social.pressure = 1.0
-			out.text = "You study a crack (+5 next hit). I wake angry: this attack is stronger."
+			out.text = "You study a crack (+%d next hit). I wake angry: this attack is stronger." % num("opening_exploit")
 		"accept", "stakes":
 			out.intent = "threat"
-			m.social.trial = 8 if id == "accept" else 3
+			m.social.trial = num("trial_accept") if id == "accept" else num("trial_stakes")
 			m.social.pressure = 1.2 if id == "accept" else 0.4
-			out.text = "Find the gaps in my WALLS pattern for %d gold%s. The stairs remain guarded." % [m.social.trial, " and +4 on your next hit" if id == "accept" else ""]
+			out.text = "Find the gaps in my WALLS pattern for %d gold%s. The stairs remain guarded." % [m.social.trial, " and +%d on your next hit" % num("opening_trial") if id == "accept" else ""]
 		"flatter":
 			out.intent = "flattery"
-			var healed: int = mini(6, m.max_hp - m.hp)
+			var healed: int = praise(m)
 			m.hp += healed
 			out.pacified = true
 			out.text = "At last, respect. I rest this turn and recover %d HP. You earn no trial reward." % healed
@@ -277,9 +360,9 @@ static func trial_over(m, s) -> String:
 		return ""
 	m.social.trial = 0
 	s.gold += reward
-	m.social.opening = 4 if reward == 8 else 0
+	m.social.opening = num("opening_trial") if reward == num("trial_accept") else 0
 	remember(m, "trial won", str(reward))
-	return "%s honours the trial: +%d gold%s. The champion still guards the stairs." % [m.name, reward, "; +4 next hit" if reward == 8 else ""]
+	return "%s honours the trial: +%d gold%s. The champion still guards the stairs." % [m.name, reward, "; +%d next hit" % num("opening_trial") if reward == num("trial_accept") else ""]
 
 ## Reuse the mind's existing intents. Contextual phrases refine them into exactly the same paid/limited choices.
 static func classify(e: Dictionary, text: String, words: Dictionary) -> String:

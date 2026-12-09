@@ -131,6 +131,7 @@ var genre := ""
 var _bitten_dirty := false # a hazard came since the undrawn ones were last weighed (`_rebite`)
 var chart: Rng = null # what this attack's randomness comes from in the game: seeded by the attack alone, so it is the same chart each time
 var intensity := 1.0
+var heat := 0.5 # how hostile the run is to this foe (rules/hostility.gd): only the box's frame reads it, the pace has it already
 var t0 := 0.0
 var end_t := 0.0
 var soul := Vector2i(3, 3)
