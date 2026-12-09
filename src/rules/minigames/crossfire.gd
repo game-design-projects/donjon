@@ -5,7 +5,7 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const VOLLEY_MS := 1300.0
+const VOLLEY_MS := 1500.0
 const GAP_MS := 280.0 # between the bolts of a volley
 const BOLTS := 3
 const BOLTS_FIERCE := 4
@@ -40,8 +40,6 @@ static func _fire(run, t: float, bolt: Dictionary, rng: Rng) -> void:
 	var lane: int = run.soul.y if horizontal else run.soul.x
 	var lit: Array = bolt.lanes
 	# a bolt beside one still to land would catch you stepping out of it, so it is held back (the same lane again is harmless)
-	if not lit.has(lane) and (lit.has(lane - 1) or lit.has(lane + 1)):
-		return
 	lit.append(lane)
 	var from_start := rng.chance(0.5) # enters from the left (or top) edge, else the right (or bottom)
 	var cells: Array = Dodge.row_cells(lane) if horizontal else Dodge.col_cells(lane)

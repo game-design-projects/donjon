@@ -1,46 +1,24 @@
-## Golem: it brings its fists down on the beat. One lands where you stood two beats ago, the other where you stood a beat
-## later, then a sweep takes two rows, and it rests a beat. Each is shown two beats before it lands.
+## Golem (the signature): fists come down on the beat and the one place not hit is the square it has just left, marching. A fixed chart (rules/beat_chart.gd).
 extends RefCounted
 
-const Dodge = preload("res://src/rules/dodge.gd")
+const Chart = preload("res://src/rules/beat_chart.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 700.0
-const WARN_BEATS := 2.0
-const HIT_MS := 260.0
+const ROUTE := [
+	Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 4), Vector2i(5, 5), Vector2i(4, 5),
+	Vector2i(3, 5), Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6), Vector2i(6, 6), Vector2i(6, 5),
+	Vector2i(6, 4), Vector2i(6, 3), Vector2i(6, 2), Vector2i(5, 2), Vector2i(4, 2), Vector2i(4, 1),
+	Vector2i(4, 0), Vector2i(3, 0), Vector2i(2, 0), Vector2i(1, 0), Vector2i(0, 0), Vector2i(0, 1),
+]
+static var spec := "500;4,330,hole;3,110,plus;2,330,hole;6,120,plus;11,120,hole"
 
 
 static func begin(run, _rng: Rng) -> void:
-	run.mem = {}
-	print_verbose("golem: beat %.0f ms" % (BEAT_MS / sqrt(run.intensity * run.pace)))
+	run.mem = {"laid": false}
 
 
-## A fist: the 3x3 around `centre`, which is kept far enough in for the fist to fit.
-static func _fist(centre: Vector2i) -> Array:
-	var c := clampi(centre.x, 1, Dodge.COLS - 2)
-	var r := clampi(centre.y, 1, Dodge.ROWS - 2)
-	var cells := []
-	for dr in range(-1, 2):
-		for dc in range(-1, 2):
-			cells.append(Dodge.index(c + dc, r + dr))
-	return [Dodge.index(c, r), cells]
-
-
-static func spawn(run, t: float, rng: Rng, events: Array) -> void:
-	var beat_ms := BEAT_MS / sqrt(run.intensity * run.pace)
-	var b := floori((t - run.t0) / beat_ms)
-	if b <= run.beat:
+static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
+	if run.mem.laid:
 		return
-	run.beat = b
-	run.pulse = t
-	events.append({"type": "beat"})
-	events.append({"type": "sound", "name": "tick"})
-	var warn := beat_ms * WARN_BEATS
-	match b % 4:
-		0, 1:
-			var fist := _fist(run.soul)
-			run.add_hazard(t, fist[1], warn, HIT_MS, "stomp", {"at": fist[0], "mark": "fist", "mark_warn": true})
-		2:
-			var top: int = run.soul.y if rng.chance(0.5) else run.soul.y - 1
-			top = clampi(top, 0, Dodge.ROWS - 2)
-			run.add_hazard(t, Dodge.row_cells(top) + Dodge.row_cells(top + 1), warn, HIT_MS, "stomp")
+	run.mem.laid = true
+	Chart.play(run, t, ROUTE, spec, "rock", "fist")

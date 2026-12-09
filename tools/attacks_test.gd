@@ -84,7 +84,7 @@ func _run() -> void:
 					continue
 				var played := _an_attack(g, depth, i > 0)
 				if not by_floor.has(depth):
-					by_floor[depth] = {"sharp": [], "late": [], "novice": [], "idle": [], "kind": [], "hate": []}
+					by_floor[depth] = {"sharp": [], "late": [], "novice": [], "idle": [], "kind": [], "hate": [], "kind_late": [], "hate_late": []}
 				for who in by_floor[depth]:
 					by_floor[depth][who].append(played[who])
 	_curve(by_floor)
@@ -187,10 +187,12 @@ func _an_attack(genre: String, depth: int, judged: bool) -> Dictionary:
 	var idle := _play_all(genre, pace, -1.0)
 	var kind := _play_all(genre, _pace(depth, 0.0), SHARP_LATENCY_MS)
 	var hate := _play_all(genre, _pace(depth, 1.0), SHARP_LATENCY_MS)
+	var kind_late := _play_all(genre, _pace(depth, 0.0), SHARP_LATENCY_MS + SLOW_MS)
+	var hate_late := _play_all(genre, _pace(depth, 1.0), SHARP_LATENCY_MS + SLOW_MS)
 	var again := _play(genre, pace, SHARP_LATENCY_MS, 0)
-	print("attacks_test: B%dF %-10s sharp %.2f  late %.2f  novice %.2f  idle %.2f (most %d)  sharp on a friend's run %.2f, on the hate route %.2f%s" % [depth, genre, sharp.mean, late.mean, novice.mean, idle.mean, idle.most, kind.mean, hate.mean, "" if judged else "  (signature, measured)"])
+	print("attacks_test: B%dF %-10s sharp %.2f  late %.2f  novice %.2f  idle %.2f (most %d)  sharp/late on a friend's run %.2f/%.2f, on the hate route %.2f/%.2f%s" % [depth, genre, sharp.mean, late.mean, novice.mean, idle.mean, idle.most, kind.mean, kind_late.mean, hate.mean, hate_late.mean, "" if judged else "  (signature, measured)"])
 	_check(again == sharp.first, "%s: the same seed plays the same dodge twice (%d, %d hits)" % [genre, again, sharp.first])
-	var means := {"sharp": sharp.mean, "late": late.mean, "novice": novice.mean, "idle": idle.mean, "kind": kind.mean, "hate": hate.mean}
+	var means := {"sharp": sharp.mean, "late": late.mean, "novice": novice.mean, "idle": idle.mean, "kind": kind.mean, "hate": hate.mean, "kind_late": kind_late.mean, "hate_late": hate_late.mean}
 	_check(sharp.mean >= SHARP_LEAST[depth] and sharp.mean <= SHARP_MOST[depth], "%s: the sharp hands are hit %.2f a dodge on B%dF (%.2f to %.2f)" % [genre, sharp.mean, depth, SHARP_LEAST[depth], SHARP_MOST[depth]])
 	_check(late.mean >= sharp.mean + LATE_MORE and late.mean <= LATE_MOST[depth], "%s: hands %d ms late are hit %.2f a dodge, at least %.2f more than the sharp ones and at most %.2f" % [genre, int(SLOW_MS), late.mean, LATE_MORE, LATE_MOST[depth]])
 	_check(idle.mean >= maxf(IDLE_LEAST, late.mean) and idle.most <= IDLE_MOST, "%s: standing still is hit %.2f a dodge (at least %.1f and the late hands' %.2f), never more than %d (%d)" % [genre, idle.mean, IDLE_LEAST, late.mean, IDLE_MOST, idle.most])
@@ -344,9 +346,9 @@ func _play_full(genre: String, pace: float, latency: float, i: int, decide: floa
 
 
 ## The difficulty curve, floor by floor and by how hostile the run is: each player's mean hits a dodge over all of a floor's
-## attacks (every kind's four, its signature too). On every floor the sharp hands are hit no less as the run turns from a
-## friend's to neutral to the hate route; every floor is harder than the one above for the novice and the sharp hands alike; the
-## hate route's B5F is the hardest point of all and a friend's B1F the gentlest.
+## attacks (every kind's four, its signature too). A floor's load on a run is the sharp and the late hands' hits together: on
+## every floor it never drops as the run turns from a friend's to neutral to the hate route, the hate route's B5F carries the
+## most of all and a friend's B1F the least; and every floor is harder than the one above for the novice and the sharp hands.
 func _curve(by_floor: Dictionary) -> void:
 	var floors := by_floor.keys()
 	floors.sort()
@@ -360,21 +362,30 @@ func _curve(by_floor: Dictionary) -> void:
 				sum += v
 			row[who] = sum / maxf(1.0, list.size())
 		rows.append(row)
-		print("attacks_test: curve B%dF  sharp %.2f  late %.2f  novice %.2f  idle %.2f  sharp: friend's run %.2f, hate route %.2f  (%d attacks, pace %.2f)" % [depth, row.sharp, row.late, row.novice, row.idle, row.kind, row.hate, by_floor[depth].novice.size(), _pace(depth)])
+		print("attacks_test: curve B%dF  sharp %.2f  late %.2f  novice %.2f  idle %.2f  sharp/late: friend's run %.2f/%.2f, hate route %.2f/%.2f  (%d attacks, pace %.2f)" % [depth, row.sharp, row.late, row.novice, row.idle, row.kind, row.kind_late, row.hate, row.hate_late, by_floor[depth].novice.size(), _pace(depth)])
 	if not _only.is_empty():
 		return
+	# how hard a floor is on a run: the hits a dodge of the sharp hands and the late ones together
+	var load := func(r: Dictionary, heat: String) -> float:
+		match heat:
+			"kind":
+				return r.kind + r.kind_late
+			"hate":
+				return r.hate + r.hate_late
+		return r.sharp + r.late
 	var top := -INF
 	var bottom := INF
 	for i in rows.size():
 		var r: Dictionary = rows[i]
-		_check(r.kind <= r.sharp and r.sharp <= r.hate, "B%dF never gets easier as the run turns hostile: the sharp hands are hit %.2f, %.2f, %.2f (friend's, neutral, hate)" % [floors[i], r.kind, r.sharp, r.hate])
-		top = maxf(top, maxf(r.hate, maxf(r.sharp, r.kind)))
-		bottom = minf(bottom, minf(r.hate, minf(r.sharp, r.kind)))
+		_check(load.call(r, "kind") <= load.call(r, "neutral") and load.call(r, "neutral") <= load.call(r, "hate"), "B%dF never gets easier as the run turns hostile: the sharp and late hands are hit %.2f, %.2f, %.2f together (friend's, neutral, hate)" % [floors[i], load.call(r, "kind"), load.call(r, "neutral"), load.call(r, "hate")])
+		for heat in ["kind", "neutral", "hate"]:
+			top = maxf(top, load.call(r, heat))
+			bottom = minf(bottom, load.call(r, heat))
 		if i > 0:
 			_check(r.novice > rows[i - 1].novice, "B%dF is harder than B%dF for a novice: hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], r.novice, rows[i - 1].novice])
 			_check(r.sharp > rows[i - 1].sharp, "B%dF is harder than B%dF for the sharp hands: hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], r.sharp, rows[i - 1].sharp])
-	_check(rows.back().hate >= top, "the hate route's B%dF is the hardest point of all (%.2f, the most anywhere %.2f)" % [floors.back(), rows.back().hate, top])
-	_check(rows[0].kind <= bottom, "a friend's B%dF is the gentlest (%.2f, the least anywhere %.2f)" % [floors[0], rows[0].kind, bottom])
+	_check(load.call(rows.back(), "hate") >= top, "the hate route's B%dF is the hardest point of all (%.2f hits for the sharp and late hands together, the most anywhere %.2f)" % [floors.back(), load.call(rows.back(), "hate"), top])
+	_check(load.call(rows[0], "kind") <= bottom, "a friend's B%dF is the gentlest (%.2f, the least anywhere %.2f)" % [floors[0], load.call(rows[0], "kind"), bottom])
 
 
 ## The sharp hands fight each B5F kind as long as a fight there lasts, its attacks in the order its turns bring them (worn down

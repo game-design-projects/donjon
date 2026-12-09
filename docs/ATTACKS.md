@@ -7,8 +7,8 @@ an old save and anything that only knows one attack still work. Each attack is a
 
 The rule for a new attack: it is a different way of dodging, not the signature redrawn. What you watch (a shape, a moving thing, a
 beat, a memory), where you stand (away, in a gap, close in, still) and when you move (at once, on the beat, after a stop) differ
-from the kind's other three. Its difficulty is its floor's: B1F has one thing to read at a time and long warnings; deeper floors add
-a second threat, a moving safe spot, controls that change, or something to remember.
+from the kind's other three. B1F has one thing to read at a time; deeper floors add a second threat, a moving safe spot, two
+things at once, and at the bottom a chart to learn. How hard each presses is below.
 
 ## Which one it uses (`src/rules/attacks.gd`)
 
@@ -35,7 +35,54 @@ nobody. Then it carries on for real. The hint line keeps the one short rule ever
 
 ## The attacks
 
-★ = trump. Difficulty is the floor's: the shared speed (`intensity × pace`) rises down the floors, and each attack adds its own.
+★ = trump. Every attack is the square-stepping kind: one verb, the arrows, and squares that light before they hurt.
+
+## How hard: the floor and the heat
+
+How hard an attack presses comes from two things.
+
+- **The floor.** The pace rises 0.12 a floor (`src/rules/pace.gd`: B1F 0.72, B5F 1.20), and the tuning targets below rise with it.
+- **The heat** (`src/rules/hostility.gd`): how hostile the run is to this monster, 0 to 1.
+  - It starts at 0.5 (neutral).
+  - The ROUTE adds up to ±0.2 by how many you slew of all you finished, counted fully once six fights are done.
+  - Each rank of its clan's anger (ANGRY, FURIOUS, ENRAGED) adds 0.07; each rank of its favour (FRIENDLY, TRUSTED, DEVOTED) takes 0.07 away.
+  - Cold halls add up to 0.08 and beloved ones take 0.04 away.
+  - An angry monster adds a little; a friendly or frightened one takes a little away.
+  - EASY DODGE takes 0.25 away.
+
+  The heat scales the dodge's pace from ×0.8 (a friend's run) through ×1.0 to ×1.2 (the hate route), so the same attack comes
+  denser and faster as the run turns on you. The box's frame glows from ink toward the warning colour above neutral; nothing says
+  it in words. `route=hate|neutral|kind` sets the heat outright, for the test room.
+
+Three things hold every attack to its difficulty:
+
+- **Read time.** A hazard is drawn at most `216 / pace` ms before it lands, so about 300 ms on B1F and less below. It is never
+  drawn later than stepping clear takes: 300 ms for one step, plus 200 ms for each further step to a square nothing else lands on
+  meanwhile (`DodgeRun._bite`). What it lights still lands when it would; it is only drawn later.
+- **A chart to learn.** In the game an attack's randomness comes from a seed of its own, so it plays the same chart every time
+  you meet it, and practice pays (`DodgeRun.chart`).
+- **The top: the hate route's B5F.** Every B5F attack is a fixed chart (`src/rules/beat_chart.gd`): its squares don't follow
+  you, and its beat stretches with the dodge's speed. On the hate route (pace 1.44) it plays like an All Perfect on a Phigros
+  IN 15 chart:
+  - the best path takes no hit;
+  - every step landing anywhere within ±80 ms of the middle of its safe moment clears it;
+  - 120 ms late is hit;
+  - its busiest second asks for 8 or more steps.
+  A neutral run plays the same chart slower and wider, and a friend's slower still.
+
+The tuning targets are for the sharp hands of `tools/dodge_bot.gd`: they see 200 ms late and decide every 120 ms. Each is the
+mean number of hits a dodge, on a neutral run, for every attack on the floor, signature included.
+
+| Floor | Sharp hands, neutral |
+| --- | --- |
+| B1F | 0.25 to 0.80 |
+| B2F | 0.45 to 1.05 |
+| B3F | 0.65 to 1.30 |
+| B4F | 0.85 to 1.55 |
+| B5F | 1.00 to 1.80 |
+
+The B5F cap is what a whole fight there leaves you alive with. A hero who gets to B5F, after two fights and a champion a floor,
+is level 5 with 28 health and strikes for 12; B5F's toughest kind lasts 5 dodges.
 
 ### B1F — one thing to read at a time
 
@@ -67,25 +114,25 @@ nobody. Then it carries on for real. The hint line keeps the one short rule ever
 | Kind | Attack | How it works | Why it fits |
 | --- | --- | --- | --- |
 | SPITTER | SPIT `spit` | Globs down lanes | (signature) |
-| | SPRINKLER `sprinkler` | Spins in the middle; globs fly out along eight directions in turn | Spitting turned radial; a rotating gap |
-| | BUBBLES `bubbles` | Bubbles rise slowly with a sway and pop in a plus where a ring shows | Slow drifting targets to read |
-| | ★ HOSE `hose` | A stream sweeps lane by lane and breaks for a breath; cross in the break | A wall you cross in time, not in space |
+| | SPRINKLER `sprinkler` | Spins in the box and creeps toward you; three globs fly out down three of its eight lines a little apart each turn; it sometimes turns back | Spitting turned radial; the lines that are safe keep moving |
+| | BUBBLES `bubbles` | Bubbles rise one square at a time, drifting toward your column, and pop in an X (the square and its four diagonals) | Slow drifting targets to read |
+| | ★ HOSE `hose` | A jet sweeps five lanes in from one edge, breaks a moment, then sweeps from the opposite edge (and across the other way after two): cross to the dry side in the break | A wall you cross in time, not in space |
 | PICKPOCKET | TRAPS `traps` | Traps flash then hide | (signature) |
-| | SHELL GAME `shellgame` | Three cups shuffle; the one that flashed first blows a 3x3 | Sleight of hand; follow one |
-| | TRIPWIRE `tripwire` | Wires across rows and columns snap along their length when stepped on; grabs at your square push you to move | Triggered by you |
-| | ★ SWITCH `switch` | Swaps you to a marked square; traps spring around where you land | It moves you; react on arrival |
+| | SHELL GAME `shellgame` | Three cups shuffle; the ball's cup blows an X on its square, then the four squares beside it a beat later | Sleight of hand; follow one |
+| | TRIPWIRE `tripwire` | Short wires across rows and columns snap along their length when stepped on; a hand grabs your square and two beside it, leaving a wire square open, then a second hand falls on that one | Triggered by you |
+| | ★ SWITCH `switch` | Swaps you to a marked square (an arrow beside it shows the way out); the traps round where you land spring, all but that way out | It moves you; react on arrival |
 | LOOKOUT | CROSSFIRE `crossfire` | Bolts down rows and columns | (signature) |
-| | SEARCHLIGHT `searchlight` | A 3x3 light wanders; if it finds you, bolts down your row and column | Being seen is the danger |
-| | ARROW RAIN `arrowrain` | A curtain of arrows sweeps across, holes alternating column to column | Zigzag with a sweep |
-| | ★ SNIPER `sniper` | A crosshair tracks you, stops, fires; two at once later | Juke at the moment it locks |
+| | SEARCHLIGHT `searchlight` | A 3x3 light wanders toward you; if it finds you it goes out and bolts come down your row, then your column | Being seen is the danger |
+| | ARROW RAIN `arrowrain` | A curtain of arrows sweeps across, a hole in every column jumping two rows each time; the next sweep, across the other way, starts before this one ends | Zigzag with a sweep |
+| | ★ SNIPER `sniper` | A crosshair creeps toward you, stops, and fires a burst of three along the way it came; a second one joins soon | Juke at the moment it locks |
 | ADDER | SLITHER `slither` | Chases you | (signature) |
-| | SIDEWINDER `sidewinder` | A zigzag band crawls across; ride its bends up and down | Move with the shape |
+| | SIDEWINDER `sidewinder` | A zigzag band two squares thick crawls across, bending as it goes; a new one follows before it is gone | Move with the shape |
 | | STRIKE `strike` | Coils, strikes three squares at you, slithers on, coils again | Wind-up and lunge from a moving body |
 | | ★ EGGS `eggs` | Eggs count down, hatch into snakelets that dart straight at you | Several timers, then lines |
 | PEBBLES | ROCKFALL `rockfall` | Stones stay in the way | (signature) |
-| | SKIPPING STONES `skipping` | Stones skip across, landing every other square | Stand between the skips |
+| | SKIPPING STONES `skipping` | Two stones skip across opposite ways, landing every other square with a bar three squares tall; the squares between are safe | Stand between the skips |
 | | SLINGSHOT `slingshot` | An aim line swings from an edge, locks, fires down its whole length | Watch the swing, move at the lock |
-| | ★ CAGE `cage` | Stones fall in a ring round you with one gap, then the middle drops | Get out before it closes |
+| | ★ CAGE `cage` | Stones fall in a ring round you with one gap and stay, then the middle drops, then the gap itself: go through it and on | Get out before it closes |
 
 ### B3F — the safe place moves
 
@@ -139,33 +186,65 @@ nobody. Then it carries on for real. The hint line keeps the one short rule ever
 
 ### B5F — everything at once
 
-| Kind | Attack | How it works | Why it fits |
+B5F is played like the hardest chart of a rhythm game. Every B5F attack is a **fixed chart** (`src/rules/beat_chart.gd`): what lands
+is the same whatever you do, the same on every meeting, so it can be learnt. A chart forces one square a beat: each beat lights what
+is near you but for the next square of the route, so you step on the beat. Two lighting styles: **hole** (every square but a pocket
+of two, where you are and where you go next) and **plus** (the four squares round you, and yours, all but the next). A chart's
+rhythm is runs of beats in one style: a few slow, a quick run of plus beats that is only drawn a moment before it lands, a second
+run of them, and the hole run at the end at the fastest beat. The beat is given at the hate route's speed and stretches for a calmer
+run, so a friend's B5F plays the same chart slower. Each attack is its own **route** (the squares the clear one goes through, from
+the middle) and its own mark on the square to step into:
+
+| Kind | Attack | The chart's route | Why it fits |
 | --- | --- | --- | --- |
-| BROOD MOTHER | BROOD `brood` | Babies hop after you | (signature) |
-| | SWARM `swarm` | A flock swoops after you with momentum and overshoots | Inertia to exploit |
-| | FEEDING TIME `feeding` | Food drops; babies dash straight at it; catch it first | A lure, lines to the food |
-| | ★ EMBRACE `embrace` | Mother (3x3) hops after you while her babies circle her | Big chaser with an orbit |
-| TIDE | TIDE `tide` | One island | (signature) |
-| | RIPTIDE `riptide` | A current shoves you a square toward the surf each beat | Walk against a push |
-| | BREAKERS `breakers` | Waves rush up from one side to a foam line, then pull back | Read how far it reaches |
-| | ★ MAELSTROM `maelstrom` | A pinwheel of water turns round the middle | Move with a rotation |
-| CAPTAIN | PAWNS `pawns` | Marching ranks | (signature) |
-| | BROADSIDE `broadside` | Cannons fire down the line, one after another | A ripple of shots |
-| | ORDERS `orders` | An arrow shows; on the beat every square but the one it points you to fires | Obey on the beat |
-| | ★ BOARDING `boarding` | Hooks land, ropes span the box, the crew charges down them | Lines that appear, then fire |
-| HYPNOCOIL | HYPNOSIS `hypno` | Mirrored controls | (signature) |
-| | VERTIGO `vertigo` | The keys turn a quarter each beat (a compass shows) | Controls that change |
-| | PENDULUM `pendulum` | A swinging arc sweeps across | Hypnotic sweep |
-| | ★ DOPPELGANGER `doppel` | Your double moves the opposite way; don't meet it | You steer the hazard |
-| GOLEM | FISTS `golem` | Fists on the beat | (signature) |
-| | CLAP `clap` | Two hands sweep in from both walls and clap in the middle | Pincer on the beat |
-| | TOPPLE `topple` | It falls over: a long body lands, the shadow growing from its feet | Big slow area |
-| | ★ BARRAGE `barrage` | A fist every beat where you are going if you keep going | Change direction |
+| BROOD MOTHER | BROOD `brood` | The clear square goes round the box in blocks, across and down and back, an egg on it | The babies hop; the one place they have left |
+| | SWARM `swarm` | A zig-zag across the box, an arrow on it | The flock swoops back and forth |
+| | FEEDING TIME `feeding` | Out along the arms of a cross, round the edge and back, a morsel on it | The lanes to the food |
+| | ★ EMBRACE `embrace` | Round the ring of sixteen about the middle, quicker every lap | The mother with her babies circling |
+| TIDE | TIDE `tide` | The island hops a block at a time | One island |
+| | RIPTIDE `riptide` | Long runs along the rows, one way and then the other | A current |
+| | BREAKERS `breakers` | Up one column and down the next | Waves up and back |
+| | ★ MAELSTROM `maelstrom` | A spiral out from the middle | A whirlpool |
+| CAPTAIN | PAWNS `pawns` | Down a column and up the next | Marching ranks |
+| | BROADSIDE `broadside` | Along each row in turn, down the box | A ripple of cannon |
+| | ORDERS `orders` | Square turns on the beat | An arrow, obey it |
+| | ★ BOARDING `boarding` | Along the edges, a hook where it turns | Ropes edge to edge |
+| HYPNOCOIL | HYPNOSIS `hypno` | A spiral in, with left and right turned round | Mirrored controls |
+| | VERTIGO `vertigo` | Round the middle while the keys turn a quarter every beat (a compass shows UP) | Controls that change |
+| | PENDULUM `pendulum` | A wide arc from side to side | Hypnotic sweep |
+| | ★ DOPPELGANGER `doppel` | A figure of eight about two centres | Your double does the opposite |
+| GOLEM | FISTS `golem` | A fist stamps, marching | Fists on the beat |
+| | CLAP `clap` | Out to a wall, along it and back across | The hands close in |
+| | TOPPLE `topple` | Down a column and along the floor | The long fall |
+| | ★ BARRAGE `barrage` | A staircase across the box | A fist every beat on the line you are going |
+
+How hard it is (`tools/attacks_test.gd`): on the hate route the best path takes no hit, every step has a window of about 200 ms
+(never under 160) so landing anywhere within 80 ms of its middle is safe, 120 ms late breaks it in most dodges, and its busiest
+second asks for 8 or more steps. A neutral run is hit about once by the sharp hands, and a friend's run less.
 
 ## Fairness and tests
 
-`tools/kinds_test.gd` plays every attack and fails one that warns your square less than 300 ms ahead, leaves no way off it at five
-steps a second, lights the whole box, walls you in or plays differently on the same seed. `tools/attacks_test.gd` checks the turn
-rule above and plays every attack on its floor's pace with `tools/dodge_bot.gd`: sharp hands are hardly hit, hands 170 ms late can
-still play it, standing still is hit at least about once a dodge and never more than five times, and a deeper floor's new attacks
-are no easier for a novice. `tools/attack_shots.gd` takes a picture of each, early (the demonstration) and later.
+`tools/kinds_test.gd` plays every attack, up to a B5F champion's speed (held to `DodgeRun.SPEED_MOST`). It fails an attack that:
+
+- warns your square less than 300 ms ahead;
+- leaves no way off it at five steps a second;
+- lights the whole box;
+- walls you into fewer than four squares;
+- plays differently on the same seed.
+
+`tools/attacks_test.gd` checks the turn rule above, then plays every attack on its floor's pace with `tools/dodge_bot.gd`. It
+checks that:
+
+- the sharp hands are hit within the floor's range above;
+- hands 170 ms late are hit at least 0.3 more;
+- standing still is hit at least 1.5 times and more than the late hands.
+
+It also plays each attack on a friend's run and on the hate route, and checks the curve:
+
+- each floor's load (the sharp and late hands' hits together) never drops as the heat rises;
+- every floor is harder than the one above, for a novice and for the sharp hands;
+- the hate route's B5F carries the most load of the game;
+- a friend's B1F carries the least.
+
+On B5F it adds the All Perfect checks (`_perfect`) and a whole fight's survival (`_survives_b5f`). `pace=`, `shown=`, `only=` and
+`seeds=` try other settings. `tools/attack_shots.gd` takes a picture of each attack, early (the demonstration) and later.

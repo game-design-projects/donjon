@@ -107,6 +107,21 @@ const MINI_GAMES := {
 	"rumble": preload("res://src/rules/minigames/rumble.gd"),
 	"cascade": preload("res://src/rules/minigames/cascade.gd"),
 	# B2F's
+	"sprinkler": preload("res://src/rules/minigames/sprinkler.gd"),
+	"bubbles": preload("res://src/rules/minigames/bubbles.gd"),
+	"hose": preload("res://src/rules/minigames/hose.gd"),
+	"shellgame": preload("res://src/rules/minigames/shellgame.gd"),
+	"tripwire": preload("res://src/rules/minigames/tripwire.gd"),
+	"switch": preload("res://src/rules/minigames/switch.gd"),
+	"searchlight": preload("res://src/rules/minigames/searchlight.gd"),
+	"arrowrain": preload("res://src/rules/minigames/arrowrain.gd"),
+	"sniper": preload("res://src/rules/minigames/sniper.gd"),
+	"sidewinder": preload("res://src/rules/minigames/sidewinder.gd"),
+	"strike": preload("res://src/rules/minigames/strike.gd"),
+	"eggs": preload("res://src/rules/minigames/eggs.gd"),
+	"skipping": preload("res://src/rules/minigames/skipping.gd"),
+	"slingshot": preload("res://src/rules/minigames/slingshot.gd"),
+	"cage": preload("res://src/rules/minigames/cage.gd"),
 	# B3F's
 	"spread": preload("res://src/rules/minigames/spread.gd"),
 	"slick": preload("res://src/rules/minigames/slick.gd"),
@@ -140,6 +155,21 @@ const MINI_GAMES := {
 	"stamp": preload("res://src/rules/minigames/stamp.gd"),
 	"gears": preload("res://src/rules/minigames/gears.gd"),
 	# B5F's
+	"swarm": preload("res://src/rules/minigames/swarm.gd"),
+	"feeding": preload("res://src/rules/minigames/feeding.gd"),
+	"embrace": preload("res://src/rules/minigames/embrace.gd"),
+	"riptide": preload("res://src/rules/minigames/riptide.gd"),
+	"breakers": preload("res://src/rules/minigames/breakers.gd"),
+	"maelstrom": preload("res://src/rules/minigames/maelstrom.gd"),
+	"broadside": preload("res://src/rules/minigames/broadside.gd"),
+	"orders": preload("res://src/rules/minigames/orders.gd"),
+	"boarding": preload("res://src/rules/minigames/boarding.gd"),
+	"vertigo": preload("res://src/rules/minigames/vertigo.gd"),
+	"pendulum": preload("res://src/rules/minigames/pendulum.gd"),
+	"doppel": preload("res://src/rules/minigames/doppel.gd"),
+	"clap": preload("res://src/rules/minigames/clap.gd"),
+	"topple": preload("res://src/rules/minigames/topple.gd"),
+	"barrage": preload("res://src/rules/minigames/barrage.gd"),
 }
 
 var genre := ""
