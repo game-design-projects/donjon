@@ -203,7 +203,7 @@ A pull request merges itself (squash) once CI passes on its newest commit; nobod
 
 ### CI
 
-`.github/workflows/ci.yml` runs the checks as a matrix of parallel shards, the job `test`, one runner each; the builds follow. One job doing all of it took 9 to 20 minutes of a run (the 15-minute limit cancelled v0.11.0's release); the shards finish together in about 2 minutes and the whole run, the four builds included, in about 3. A shard installs Godot (cached), imports the project and fails on a script error there, then runs its own commands, which are `tools/check.sh` on one tool or one of the shell scripts that `tools/run_tests.sh` also runs. `tools/check.sh` ends with `check.sh: <tool> took N s`, and the job log's steps have their own times, which is what to balance the shards by.
+`.github/workflows/ci.yml` runs the checks as a matrix of parallel shards, the job `test`, one runner each; the builds follow. One job doing all of it took 9 to 20 minutes of a run (the 15-minute limit cancelled v0.11.0's release); the shards finish together in about 2 to 3 minutes and the whole run, the four builds included, in 3 to 4. A shard installs Godot (cached), imports the project and fails on a script error there, then runs its own commands, which are `tools/check.sh` on one tool or one of the shell scripts that `tools/run_tests.sh` also runs. `tools/check.sh` ends with `check.sh: <tool> took N s`, and the job log's steps have their own times, which is what to balance the shards by.
 
 | Shard | What it runs |
 | --- | --- |
