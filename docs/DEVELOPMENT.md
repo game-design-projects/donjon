@@ -214,7 +214,8 @@ A pull request merges itself (squash) once CI passes on its newest commit; nobod
 | `stall-seeds` | the six seeds that used to stall the pilot; experience, foe info, investigation, meta |
 | `minigames-1`, `minigames-2-3-4-5` | `minigames_test` a floor at a time (`floor=N`); floor 1 takes about as long as the other four |
 | `charts` | `tools/charts_test.py` (DRUMS' charts against the MIDI and the audio), in a virtualenv with mido, librosa and numpy; no Godot |
-| `favours`, `lords`, `roads`, `features` | `tools/favours_test.sh`, `tools/lords_test.sh` (and the changelog, development doc and credits checks, which need no Godot), `tools/roads_test.sh`, `features_test` |
+| `favours`, `lords`, `roads`, `features` | `tools/favours_test.sh`, `tools/lords_test.sh` (and the changelog, development doc and credits checks, which need no Godot), `tools/roads_test.sh` and `art_test`, `features_test` |
+| `map` | `map_test`: a thousand floors per generator, the longest single run (about 3 minutes), so a shard of its own; its sight timing stays advisory (a `::warning::`, not a failure) |
 
 To add a test, put it in the shard with the least to do (or add a leg to the matrix); keep a shard under about 3 minutes of work on a normal runner, since a slow runner takes twice as long, and the job's `timeout-minutes` (10) must stay at least twice what the shard takes. The job `check` is the status the branch protection asks for under that name: it passes only when every shard did. The four `build` jobs `need` the whole `test` matrix, so none starts unless every shard is green, and `release.yml` publishes only after its `ci` job, which is this whole workflow, has passed: the zips it publishes are the ones built after every shard passed. `tools/run_tests.sh` still runs everything in one go on a laptop.
 
