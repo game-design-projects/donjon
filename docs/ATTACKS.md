@@ -117,25 +117,25 @@ nobody. Then it carries on for real. The hint line keeps the one short rule ever
 | Kind | Attack | How it works | Why it fits |
 | --- | --- | --- | --- |
 | SPLITTER | SPLIT `split` | Lands big, splits four ways | (signature) |
-| | SCATTER `scatter` | Lands, splits into four that land round it, which split again | Fractal landings |
-| | PING-PONG `pingpong` | Two halves bounce back and forth along a row and a column | Two oscillators |
-| | ★ REUNION `reunion` | Blobs rush in from the edges to meet at a point, then burst | Split in reverse |
+| | SCATTER `scatter` | Lands in a plus on you, splits into four plus-shaped landings round it, which each throw four glints at their corners; every landing shows from the one before | Fractal landings |
+| | PING-PONG `pingpong` | Two halves bounce, one along a row and one up a column, a square a step with a short tail; at each end the lane may move over to your line | Two oscillators |
+| | ★ REUNION `reunion` | Four blobs rush in along a row and a column from the walls to a point beside you, all arriving together, then it bursts as a 3x3 and four diagonal rays; the knight's-move squares are never lit. A second meeting follows when it presses | Split in reverse |
 | SAPPER | BOMBS `bombs` | Countdown crosses | (signature) |
-| | LONG FUSE `longfuse` | A spark runs down a drawn fuse to a bomb | Track a path to its end |
-| | STICKY BOMB `sticky` | Sticks a step behind you with a count; outrun it | A hazard you carry |
-| | ★ THE BIG ONE `bigone` | A big bomb counts down; its blast reaches all but the far corners | Distance, not lines |
+| | LONG FUSE `longfuse` | A thin fuse is laid from a wall to a bomb beside you (often on you); a spark burns down it a square at a time, and the bomb is not drawn until its last moments; two fuses when it presses | Track a path to its end |
+| | STICKY BOMB `sticky` | Every beat a bomb sticks where you stood a moment ago, counts down and blows in a plus; what is behind you is never safe | A hazard you carry |
+| | ★ THE BIG ONE `bigone` | A huge bomb is set down near the middle; its blast takes every square within four steps, so only the far corners are safe; a second one follows when it presses | Distance, not lines |
 | TWINHEAD | TWIN LANTERNS `twin` | Two lanterns in turn | (signature) |
-| | MIRRORED `mirrored` | Every drop lands on you and on your reflection through the middle | Two heads, symmetry |
-| | BRAID `braid` | Two bodies weave down the box as crossing waves | Two interleaved paths |
-| | ★ HYDRA `hydra` | Heads grow on the walls, each breathing down its line in turn, one more each wave | More heads |
+| | MIRRORED `mirrored` | Every drop lands on you, in a plus, and on your reflection through the middle of the box | Two heads, symmetry |
+| | BRAID `braid` | Two bodies, three squares wide, weave down the box a row at a time, one swaying left as the other sways right, and back up again | Two interleaved paths |
+| | ★ HYDRA `hydra` | Heads grow on the walls, each breathing down its line in turn, the first aimed down your own; three in the first wave, one more each wave, up to five | More heads |
 | QUAKESTONE | QUAKE `quake` | Rings from a stomp | (signature) |
-| | FAULT `fault` | A jagged crack splits the box; the side that tilts drops | Pick the side |
-| | SINKHOLE `sinkhole` | Pulls you a step toward it each beat and grows | Walk against a pull |
-| | ★ SPLINTER `splinter` | Cracks race out and branch | A tree of lines |
+| | FAULT `fault` | A jagged crack runs beside you and the side of it that tilts drops; as it lands a new crack beside where you now stand shows the next side, three in a run | Pick the side |
+| | SINKHOLE `sinkhole` | A hole opens a few squares off, grows a ring at a time, and pulls you a square toward it every beat (never onto a square already burning) | Walk against a pull |
+| | ★ SPLINTER `splinter` | Cracks race out from a point beside you along three of the four axes and sprout side cracks as they go; two stones one after the other when it presses | A tree of lines |
 | CRUSHER | CRUSH `crush` | Walls close in | (signature) |
-| | PISTONS `pistons` | Pistons punch out from the walls to different lengths | Machinery, per row |
-| | STAMP `stamp` | A shape turns over you, then slams | Read a rotating shape |
-| | ★ GEARS `gears` | Cross-shaped gears turn; stay between the teeth | Rotating machinery |
+| | PISTONS `pistons` | A piston to every row (every column on alternate punches when it presses) punches out from a wall to a different length, fist at its tip; the lines beside you always reach you | Machinery, per row |
+| | STAMP `stamp` | A plank through a point beside you turns an eighth of a turn at a time as faint ghosts that hurt nobody, then slams three squares wide in the next position round | Read a rotating shape |
+| | ★ GEARS `gears` | Two gears turn their teeth between the rows-and-columns and the diagonals every beat, one in the position the other is not; the hubs always burn, and the next position shows as the last lands | Rotating machinery |
 
 ### B5F — everything at once
 

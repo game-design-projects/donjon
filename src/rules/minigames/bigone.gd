@@ -7,7 +7,7 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const FUSE_MS := 1900.0
+const FUSE_MS := 1350.0
 const HIT_MS := 360.0
 const REACH := 4 # Manhattan: the blast takes every square this close
 const EVERY_MS := 1300.0 # after one blows, before the next is set down

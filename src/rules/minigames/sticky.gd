@@ -7,9 +7,9 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 380.0
+const BEAT_MS := 300.0
 const FUSE_BEATS := 3
-const EVERY_MS := 1100.0 # one is left this often
+const EVERY_MS := 1350.0 # one is left this often
 const LAG_MS := 520.0 # it sticks where you stood this long ago
 const HIT_MS := 300.0
 const REACH := 2
@@ -19,7 +19,7 @@ const FIERCE := 1.35
 
 
 static func begin(run, _rng: Rng) -> void:
-	run.mem = {"next": run.t0 + 350.0, "trail": [[run.t0, run.soul]]}
+	run.mem = {"next": run.t0 + 150.0, "trail": [[run.t0, run.soul]]}
 
 
 static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
@@ -46,10 +46,11 @@ static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 		return
 	var beat := maxf(BEAT_MS / sqrt(Kit.speed(run)), 300.0)
 	var before: int = run.hazards.size()
-	Kit.land(run, t, t + Kit.warn(run, FUSE_BEATS * beat, 2), cells, HIT_MS, "blast", {"at": Dodge.index(at.x, at.y), "mark": "bomb", "mark_warn": true})
+	var fuse := Kit.warn(run, FUSE_BEATS * beat, 2)
+	Kit.land(run, t, t + fuse, cells, HIT_MS, "blast", {"at": Dodge.index(at.x, at.y), "mark": "bomb", "mark_warn": true, "shows": fuse})
 	if run.hazards.size() > before:
 		var h: Dictionary = run.hazards.back()
-		h["beat"] = (h.hit - h.warn) / FUSE_BEATS
+		h["beat"] = fuse / FUSE_BEATS
 	events.append({"type": "sound", "name": "tick"})
 	print_verbose("sticky: a bomb stuck on %s (you are on %s), reach %d" % [at, run.soul, reach])
 
