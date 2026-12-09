@@ -216,7 +216,8 @@ func _press_something(flow) -> void:
 			await flow.submit_text(str(SAYS.get(str(asked.get("sounds", "")), _autopilot.pick(PHRASES))))
 		"fightbar":
 			var progress: float = (flow.clock - s.bar.t0) / s.bar.dur if s.bar != null else 0.0
-			if progress > 0.46 and progress < 0.54:
+			var mark: float = s.bar.get("at", 0.5) if s.bar != null else 0.5 # a heavy blow's mark is somewhere new each time
+			if absf(progress - mark) < 0.04:
 				await flow.press("confirm")
 		"dodge":
 			var key := _dodge_key(s, flow.clock)

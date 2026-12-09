@@ -1142,12 +1142,14 @@ func _strike_bar() -> void:
 	var bar = state.bar
 	var rect := strike_bar_rect()
 	draw_rect(rect, Color(0, 0, 0, 0.7))
+	var at: float = bar.get("at", 0.5) # the middle of the mark: a heavy blow's is somewhere new each time
+	var mid: float = rect.position.x + rect.size.x * at
 	if bar.get("heavy", false):
 		var mark := rect.size.x * Combat.HEAVY_MISS_EDGE
-		draw_rect(Rect2(rect.get_center().x - mark / 2.0, rect.position.y, mark, rect.size.y), Color(Palette.WARN, 0.4))
+		draw_rect(Rect2(mid - mark / 2.0, rect.position.y, mark, rect.size.y), Color(Palette.WARN, 0.4))
 	var perfect: float = Combat.CRIT_EDGE * (Keepsakes.STEADY_SCALE if Keepsakes.has(state, "steady_hand") else 1.0) # the perfect mark, as a share of the bar
-	draw_rect(Rect2(rect.position.x + rect.size.x * (0.5 - perfect / 2.0), rect.position.y, rect.size.x * perfect, rect.size.y), Color(Palette.MERCY, 0.35))
-	draw_line(Vector2(rect.get_center().x, rect.position.y), Vector2(rect.get_center().x, rect.end.y), Palette.MERCY, 2.0)
+	draw_rect(Rect2(mid - rect.size.x * perfect / 2.0, rect.position.y, rect.size.x * perfect, rect.size.y), Color(Palette.MERCY, 0.35))
+	draw_line(Vector2(mid, rect.position.y), Vector2(mid, rect.end.y), Palette.MERCY, 2.0)
 	for mark in bar.get("marks", []): # each friend's mark, in its colour: lit once it lands, greyed once it is lost
 		var ink := Color(Content.species(mark.species).color)
 		var zone := Rect2(rect.position.x + rect.size.x * (float(mark.at) - Combat.FOLLOW_EDGE), rect.position.y, rect.size.x * Combat.FOLLOW_EDGE * 2.0, rect.size.y)

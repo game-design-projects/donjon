@@ -644,7 +644,7 @@ func _follow_through() -> void:
 	await _through_dodge(flow)
 	await flow.press("5")
 	_check(s.bar.heavy and s.bar.marks.is_empty(), "a HEAVY blow has no marks")
-	flow.clock = s.bar.t0 + s.bar.dur / 2.0
+	flow.clock = s.bar.t0 + s.bar.dur * s.bar.at
 	await flow.press("confirm")
 	_check(s.stage != "fightbar", "and ends at once (%s)" % s.stage)
 	# a strike that fells it ends at once
@@ -2978,8 +2978,17 @@ func _heavy_strike() -> void:
 	await flow.press("5")
 	_check(s.stage == "fightbar" and s.bar.heavy and is_equal_approx(s.bar.dur, plain_dur * Combat.HEAVY_BAR_SCALE), "the line runs faster (%.0f ms)" % s.bar.dur)
 	_check(s.hint.contains("MARK"), "and the hint points at the mark (%s)" % s.hint)
+	var places := {}
+	for i in 40:
+		var at: float = Combat.heavy_mark()
+		places[snappedf(at, 0.01)] = true
+		if at < Combat.HEAVY_ZONE[0] or at > Combat.HEAVY_ZONE[1] or at + Combat.HEAVY_MISS_EDGE / 2.0 > 1.0:
+			_check(false, "the mark stays in its zone and on the bar (%.2f)" % at)
+	_check(places.size() > 10, "the mark is somewhere new each blow (%d places in 40)" % places.size())
+	_check(s.bar.at >= Combat.HEAVY_ZONE[0] and s.bar.at <= Combat.HEAVY_ZONE[1], "and the bar carries where it is (%.2f)" % s.bar.at)
+	_check(Combat.heavy_strike(s.bar.at, false, "rock", false, 0, s.bar.at).crit and Combat.heavy_strike(s.bar.at - Combat.HEAVY_MISS_EDGE, false, "rock", false, 0, s.bar.at).miss, "the blow is judged against the mark, not the bar's middle")
 	# a landed blow: harder on a rock, and now you know
-	flow.clock = s.bar.t0 + s.bar.dur / 2.0
+	flow.clock = s.bar.t0 + s.bar.dur * s.bar.at
 	await flow.press("confirm")
 	var landed: Dictionary = Combat.heavy_strike(0.5, false, "rock", false)
 	_check(m.hp == 200 - landed.damage and landed.damage > Combat.strike(0.5, false, false).damage, "a heavy blow in the mark hits harder (%d)" % landed.damage)
@@ -3000,7 +3009,7 @@ func _heavy_strike() -> void:
 	# a kind that takes it plainly has nothing to announce
 	var plain = await _heavy_fight(62, "bandit")
 	await plain.press("5")
-	plain.clock = plain.state.bar.t0 + plain.state.bar.dur / 2.0
+	plain.clock = plain.state.bar.t0 + plain.state.bar.dur * plain.state.bar.at
 	await plain.press("confirm")
 	_check(plain.state.heavy_known.has("bandit") and (plain.state.banner == null or not str(plain.state.banner.text).contains("Heavy")), "a bandit takes it plainly, so nothing is announced")
 	# a blow outside the mark misses where FIGHT would have landed, and the next attack presses harder

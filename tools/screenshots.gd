@@ -267,9 +267,11 @@ func _walk_and_fight() -> void:
 	await _wait(0.5)
 	await _shot("06_strike_bar")
 	s.bar.heavy = true # how the same bar looks for HEAVY
+	s.bar.at = 0.7 # its mark is somewhere new each blow
 	await _wait(0.05)
 	await _shot("06b_heavy_bar")
 	s.bar.heavy = false
+	s.bar.at = 0.5
 	await flow.press("confirm")
 	await _wait(0.15)
 	await _shot("07_after_strike")

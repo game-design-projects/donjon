@@ -24,6 +24,7 @@ const HOARD_FIRE_BONUS := 4 # the dragon's charm
 # a snake.
 const HEAVY_BAR_SCALE := 0.5 # 550 ms: at 0.6 an ordinary hand was still about even with a bandit (#163)
 const HEAVY_MISS_EDGE := 0.35
+const HEAVY_ZONE := [0.45, 0.82] # the heavy mark's middle is somewhere in here, a new place every blow (the line reaches it 250 to 450 ms in)
 const HEAVY_DAMAGE := 1.25
 const HEAVY_PLAIN := 1.0 # a species with no number of its own takes a heavy blow as any other
 const HEAVY_MISS_PRESSURE := 0.5 # a miss leaves you off balance: the next attack presses this much harder
@@ -83,8 +84,8 @@ static func strike(x: float, boss: bool, hoard_fire: bool, aid := 0) -> Dictiona
 
 ## How a heavy strike landed: as `strike`, but it misses sooner and is hardest in the middle, falling to `HEAVY_FLOOR` at the far
 ## edge of its own mark, by how `species` takes such a blow.
-static func heavy_strike(x: float, boss: bool, species: String, hoard_fire: bool, aid := 0) -> Dictionary:
-	var off := absf(x - 0.5) * 2.0
+static func heavy_strike(x: float, boss: bool, species: String, hoard_fire: bool, aid := 0, at := 0.5) -> Dictionary:
+	var off := absf(x - at) * 2.0
 	if off > HEAVY_MISS_EDGE:
 		return {"miss": true, "crit": false, "damage": 0}
 	var crit := off < CRIT_EDGE
@@ -99,6 +100,12 @@ static func heavy_strike(x: float, boss: bool, species: String, hoard_fire: bool
 
 ## How much a heavy blow does to this species, against `HEAVY_PLAIN` for one that takes it plainly. Each species carries its
 ## own number (`data/species.json`, "heavy"): a rock takes it and a slime barely does.
+## Where a heavy blow's mark is this time: its middle, as a share of the bar. Never the same place twice running, so the
+## hand can't learn one beat for it.
+static func heavy_mark() -> float:
+	return randf_range(HEAVY_ZONE[0], HEAVY_ZONE[1])
+
+
 static func heavy_weakness(species: String) -> float:
 	return float((Content.table("species").get(species, {}) as Dictionary).get("heavy", HEAVY_PLAIN))
 

@@ -160,7 +160,7 @@ func _act(m, act: String) -> void:
 		if _s.bar == null:
 			return
 		_mark(act)
-		while _s.bar != null and (_flow.clock - float(_s.bar.t0)) / float(_s.bar.dur) < 0.48:
+		while _s.bar != null and (_flow.clock - float(_s.bar.t0)) / float(_s.bar.dur) < float(_s.bar.get("at", 0.5)) - 0.02:
 			await process_frame
 		await _flow.press("confirm")
 		_mark(act + "_lands")
