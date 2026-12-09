@@ -671,7 +671,9 @@ func _the_party_stands_beside_the_box() -> void:
 	var rows := [[Overlay.BOX_Y + 8.0, 7, "PARTY"], [Overlay.BOX_Y + 17.0, 6, "+2 STRIKE -1 HURT"]]
 	for row in rows:
 		var y: float = row[0]
-		var box := Rect2(overlay.card_heading_x(row[2], y, row[1]), y - row[1], 1.0, row[1] + 2.0)
+		## The box is the line's own width, so a banner beside the text (not only over its first pixel) is caught too.
+		var width: float = overlay._title.get_string_size(row[2], HORIZONTAL_ALIGNMENT_LEFT, -1, row[1]).x
+		var box := Rect2(overlay.card_heading_x(row[2], y, row[1]), y - row[1], width, row[1] + 2.0)
 		_check(not walk_banner.intersects(box), "the walk's %s stands clear of the banner (%s vs %s)" % [row[2], box, walk_banner])
 		## And it stands where the row is drawn: the margin, left of the box's column, not shoved aside to dodge a banner that is
 		## nowhere near it (the fix #338 shipped moved it to x 360, over the dodge box, which this catches).
