@@ -5,14 +5,15 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const VOLLEY_MS := 900.0
+const VOLLEY_MS := 280.0
 const STEP_MS := 215.0 # how long a glob takes over one cell
-const AIMED := 0.6 # how often a volley's first lane is the soul's own row or column
-const DOUBLE := 0.35 # how often a volley fires two lanes side by side
+const AIMED := 1.0 # how often a volley's first lane is the soul's own row or column
+const DOUBLE := 0.9 # how often a volley fires two lanes side by side
 const SHOWS_STEPS := 3.75
 const SHOWS_MIN_MS := 340.0
 const CLOSE_MS := 400.0 # two globs may not pass the soul's square this close together
 const TRIES := 6
+const TRIPLE := 1.0 # how often a two-lane volley has a third lane on the other side of the first
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -50,8 +51,16 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			if not _clashes(run, second, t + shows, step, passes):
 				lanes.append(second)
 				break
-	for lane in lanes:
-		_fire(run, t, lane, step, shows, passes)
+	if lanes.size() == 2 and rng.chance(TRIPLE):
+		var first: Dictionary = lanes[0]
+		var idx: int = first.index - (lanes[1].index - first.index)
+		var limit: int = Dodge.ROWS if first.horizontal else Dodge.COLS
+		if idx >= 0 and idx < limit:
+			var third := _lane_at(run, first.horizontal, idx, rng)
+			if not _clashes(run, third, t + shows + 2.0 * step, step, passes):
+				lanes.append(third)
+	for i in lanes.size():
+		_fire(run, t, lanes[i], step, shows + i * step, passes) # the second lane's glob is a cell behind the first's
 	print_verbose("spit: %d lane(s) %s" % [lanes.size(), lanes.map(func(l): return ("row %d" if l.horizontal else "col %d") % l.index)])
 
 

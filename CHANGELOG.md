@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Changed
+- Attacks are harder: the pace rises 0.12 a floor (was 0.06), a hazard is drawn at most 216/pace ms before it lands (never later than stepping clear takes), and every attack is tuned so a skilled player is hit 0.25–0.8 times a dodge on B1F up to 1.0–1.8 on B5F.
+- The test room goes round a monster's own four attacks with no mini-game between.
 - Auto-merge's known limit is written down (`.github/workflows/automerge.yml`, `docs/DEVELOPMENT.md`): a green pull request that is behind `main` is updated, but GitHub holds the bot's `pull_request` run for approval and does not count the dispatched run, so it waits for a person's push (#356, #364, #366).
 - The 3D set no longer searches the floor's monsters once per model every frame (`Stage._drop_the_replaced`: about 0.3 ms a frame on a 21-monster floor).
 - A fight no longer waits long on Jev: a blow's feeling, mercy and pressure are one request (two trips before), the connection is kept between questions (`network.gd`), a question is cut off after 2 s and tried once more (was 8 s, twice), and a blow waits at most 1 s for Jev before the local rules answer it (`mind/jev_mind.gd`, `game/encounter.gd`).
@@ -14,6 +16,11 @@ All notable changes to this project are documented here. The format follows [Kee
 - Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
 
 ### Added
+- Every monster kind has four square-stepping attacks: its signature, two more and a trump at half health (`attacks` in `data/kinds.json`, `src/rules/attacks.gd`, docs/ATTACKS.md).
+- Attacks follow the run's heat (`src/rules/hostility.gd`): the route, clan anger or favour, cold halls, the monster's mood and EASY DODGE. A hostile run's dodges come faster and its box frame glows warmer; `route=hate|neutral|kind` sets it.
+- B5F on the hate route plays as fixed rhythm charts (`src/rules/beat_chart.gd`): clean with ±80 ms timing, broken at 120 ms late, 8+ steps a second at peak.
+- Each attack plays the same chart every time it is met (`DodgeRun.chart`), so practice pays.
+- `tools/attacks_test.gd` and `tools/dodge_bot.gd`: every attack played by sharp, late, novice and idle bots, with per-floor targets, the heat curve, the All Perfect checks and B5F survival.
 - Music for the true ending: the choir loop of Abdulla's music set (`assets/audio/set-choir.ogg`, `Music.TRUE_END`) comes in once the 4 trinkets have brought VEXALITH back and plays without a rest over his question, Wick's gold, the hoard melting and the relic, until the next run starts.
 - VEXALITH'S RELIC (`stages/end.gd`, `stages/envoy_say.gd`, `stages/talk.gd`, `encounter.gd` `decide`, `menu/progress.gd`). After the true ending a screen of words alone says "VEXALITH's soul has crystallized into a relic." (a `text_only` moment in `data/story.json`, `view/story_cg.gd`). The relic is kept on every later run, and everyone believes what you type: a lord's question and a clan's typed request pass whatever you say (nobody is asked to judge it, and the log says the relic glowed), a monster you were sent to say something to hears it, and words typed in a fight never land badly.
 - The true ending (`after` of VEXALITH in `data/floors.json`, `_revive` in `encounter.gd`, `stages/end.gd`, the new stage `stages/last_say.gd`). Kill VEXALITH holding all 4 trinkets and they go into him and bring him back; the trinkets come back cracked and grey, with no buff. The Last Door then opens for the 2 of you, and in front of the hoard he asks "What do you want to do?" with an empty box to type in. Jev judges the answer (`takes_gold` and `any_answer` in `jev_mind.gd` SOUNDS, `words.gd`):

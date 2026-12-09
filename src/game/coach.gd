@@ -35,6 +35,19 @@ func active() -> bool:
 	return enabled and not Flags.on("notips") and not flow.state.testing
 
 
+## Whether `id` is new to the player and should be shown slowly, as a demonstration rather than in words (an attack's first
+## harmless wave, stages/dodge.gd): with the tips on, and in the test room too, the first time only. It is seen from then on,
+## and the scene remembers it with the tips unless this is the test room (which keeps nothing).
+func fresh(id: String) -> bool:
+	if not enabled or Flags.on("notips") or seen.has(id):
+		return false
+	seen[id] = true
+	if not flow.state.testing:
+		flow.event("coach", {"id": id})
+	print("coach: shown slowly, %s" % id)
+	return true
+
+
 ## Show this tip, if it is due. True when it went up.
 func say(id: String) -> bool:
 	if not active() or seen.has(id) or flow.banner_up():

@@ -3,14 +3,19 @@
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
+const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BLOB_MS := 1500.0 # between blobs
-const WARN_MS := 850.0
+const BLOB_MS := 800.0 # between blobs
+const WARN_MS := 560.0
 const HIT_MS := 250.0
-const BREATH_MS := 250.0 # least pause between one blob's hit and the next blob's warning
+const BREATH_MS := 90.0 # least pause between one blob's hit and the next blob's warning
 const MAX_ESCAPE := 2 # steps the soul may need to get out of the blob
 const STEP_MS := 150.0 # how long a small glob takes over one cell
+const HOT := 1.2 # the speed from which it squeezes
+const HOT_WARN_MS := 800.0
+const SQUEEZE_MS := 250.0
+const EIGHT := 1 # globs fly out both straight and diagonal
 const SHOWS_STEPS := 2.0
 const SHOWS_MIN_MS := 340.0
 const ORTHO := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -25,7 +30,8 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	if t < run.next_t:
 		return
 	var ip: float = run.intensity * run.pace
-	var land: float = WARN_MS * (run.WARN_BANDIT_SCALE if run.bandit_charm else 1.0) / run.pace # when it lands, from now
+	var warn_ms := HOT_WARN_MS if Kit.speed(run) >= HOT else WARN_MS
+	var land: float = warn_ms * (run.WARN_BANDIT_SCALE if run.bandit_charm else 1.0) / run.pace # when it lands, from now
 	run.next_t = t + maxf(BLOB_MS / ip, land + HIT_MS + BREATH_MS) # never two blobs warning at once
 	var step := STEP_MS / ip
 	var shows := maxf(SHOWS_STEPS * step, SHOWS_MIN_MS)
@@ -37,8 +43,10 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		for dx in range(-1, 2):
 			blob.append(Dodge.index(cx + dx, cy + dy))
 	var centre := Dodge.index(cx, cy)
-	run.add_hazard(t, blob, WARN_MS, HIT_MS, "goo", {"at": centre, "mark": "ball", "mark_warn": true})
-	var dirs: Array = ORTHO if run.mem.n % 2 == 1 else Dodge.BISHOP_DIRS
+	if Kit.speed(run) >= HOT: # on the hate route the squares beside you clear only a moment before the blob lands, and a shorter moment the faster it runs
+		Kit.hold(run, t, blob, t + land - Kit.squeeze_gap(run, SQUEEZE_MS), "goo", 160.0)
+	run.add_hazard(t, blob, warn_ms, HIT_MS, "goo", {"at": centre, "mark": "ball", "mark_warn": true})
+	var dirs: Array = (ORTHO + Dodge.BISHOP_DIRS) if EIGHT == 1 else (ORTHO if run.mem.n % 2 == 1 else Dodge.BISHOP_DIRS)
 	run.mem.n += 1
 	for d in dirs:
 		var k := 2

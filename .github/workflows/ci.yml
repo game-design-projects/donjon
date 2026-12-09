@@ -140,6 +140,14 @@ jobs:
             run: |
               MAP_TEST_PART=caves tools/check.sh res://tools/map_test.gd -- nosave nosound
               MAP_TEST_PART=rest tools/check.sh res://tools/map_test.gd -- nosave nosound
+          # Every kind's four attacks (docs/ATTACKS.md) played by sharp, late, novice and idle hands on a friend's run, a neutral
+          # one and the hate route: each floor's targets, every floor harder than the one above and never easier as the run
+          # turns hostile. Then the top of the game in a shard of its own: B5F on the hate route, every attack an All Perfect
+          # chart (±80 ms clears it, 120 ms late breaks it, 8 steps a second), and a whole B5F fight survivable.
+          - name: attacks-curve
+            run: tools/check.sh res://tools/attacks_test.gd -- nosave nosound part=curve
+          - name: attacks-top
+            run: tools/check.sh res://tools/attacks_test.gd -- nosave nosound part=top
           # What the feature flags add: each feature with its flag on and off (it switches them itself).
           - name: features
             run: tools/check.sh res://tools/features_test.gd -- nosave nosound

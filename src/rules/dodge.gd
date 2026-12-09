@@ -3,6 +3,8 @@
 ## A cell is `row * COLS + col`.
 extends RefCounted
 
+const Attacks = preload("res://src/rules/attacks.gd")
+
 const COLS := 7
 const ROWS := 7
 
@@ -20,12 +22,24 @@ const SHADOW_STEPS := 40
 
 
 ## The attack a monster on this turn fights with: a champion cycles through its own list (its floor's kinds'), or `boss_genres`
-## when it has none (a save from before kinds). With `mini_games` every third turn is a mini-game instead.
-static func genre_on_turn(m, boss_genres: Array, mini_games: Array) -> String:
+## when it has none (a save from before kinds); anyone else picks among its kind's four (rules/attacks.gd, which `opts` is
+## handed on to: "known", "mood", "testing", "forced"). With `mini_games` every third turn is a mini-game instead, unless the
+## `attack=` flag forces one.
+static func genre_on_turn(m, boss_genres: Array, mini_games: Array, opts := {}) -> String:
+	var forced := str(opts.get("forced", ""))
+	var known: Dictionary = opts.get("known", {})
+	if forced != "" and (not m.boss or known.has(forced)):
+		return Attacks.pick(m, m.turn, opts)
 	if not mini_games.is_empty() and m.turn % 3 == 2:
 		return mini_games[floori(m.turn / 3.0) % mini_games.size()]
 	var cycle: Array = m.genres if m.boss and not m.genres.is_empty() else boss_genres
-	return cycle[m.turn % cycle.size()] if m.boss else m.genre
+	if m.boss:
+		return cycle[m.turn % cycle.size()]
+	if known.is_empty():
+		return m.genre # a caller that knows no scripts: the signature, as before kinds had four
+	var picked := opts.duplicate()
+	picked.minis = not mini_games.is_empty()
+	return Attacks.pick(m, m.turn, picked)
 
 
 static func index(c: int, r: int) -> int:

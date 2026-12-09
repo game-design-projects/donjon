@@ -4,15 +4,18 @@
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
+const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const FLARE_MS := 900.0 # between one lantern's flare and the other's
+const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
+const SQUEEZE_MS := 350.0
+const FLARE_MS := 1000.0 # between one lantern's flare and the other's
 const FIRST_MS := 300.0
-const WARN_MS := 850.0
-const HIT_MS := 300.0
+const WARN_MS := 700.0
+const HIT_MS := 250.0
 const STEP_MS := 200.0 # a person tapping an arrow five times a second
 const WARN_STRETCH := [1.0, 1.25, 1.5] # how much longer a flare may warn when its shade is far from you
-const MIN_SHADE := 6 # squares in shadow at every flare
+const MIN_SHADE := 13 # squares in shadow at every flare
 const TRIES := 12 # layouts drawn at random, then as many tried by moving one pillar of the best
 const FALLBACK := [Vector2i(2, 2), Vector2i(4, 4), Vector2i(5, 1), Vector2i(1, 4)]
 const SPOT := Vector2i(3, 3) # where the soul starts
@@ -152,7 +155,20 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 				if not run.blocked.has(k) and not Dodge.in_shadow(lantern, c, r, run.blocked):
 					cells.append(k)
 		if _steps_to_shade(run, cells) * STEP_MS <= warn / run.pace:
-			run.add_hazard(t, cells, warn, HIT_MS, "light", {"lantern": lantern})
+			var near := [] # the lit squares beside the shadow show only a moment before, so the edge of the shadow is not given away
+			var far := []
+			for k in cells:
+				var edge := false
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var nb: Vector2i = Vector2i(k % Dodge.COLS, k / Dodge.COLS) + d
+					if Dodge.in_box(nb.x, nb.y) and not cells.has(Dodge.index(nb.x, nb.y)) and not run.blocked.has(Dodge.index(nb.x, nb.y)):
+						edge = true
+				(near if edge else far).append(k)
+			run.add_hazard(t, near, warn, HIT_MS, "light", {"lantern": lantern})
+			if Kit.speed(run) >= HOT:
+				Kit.hold(run, t, near, t + warn / run.pace - Kit.squeeze_gap(run, SQUEEZE_MS), "light", 100.0)
+			if not far.is_empty():
+				run.add_hazard(t, far, warn, HIT_MS, "light", {"lantern": lantern, "shows": warn})
 			return
 	print_verbose("twin: flare %d left out, no shade within reach of %s" % [n, run.soul])
 
