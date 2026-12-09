@@ -8,7 +8,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
-const SQUEEZE_MS := 200.0
+const SQUEEZE_MS := 500.0
 const PARENT_MS := 800.0 # the first blob's warning
 const SPLIT_MS := 640.0 # each split's warning, from the landing before
 const HIT_MS := 240.0

@@ -7,6 +7,8 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
+const HOT := 1.2 # the speed of the hate route, which it eases a little for (the other attacks squeeze there)
+const HOT_EASE := 1.35
 const WARN_MS := 900.0
 const HIT_MS := 260.0
 const EVERY_MS := 1400.0
@@ -21,7 +23,7 @@ static func begin(run, _rng: Rng) -> void:
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	if t < run.mem.next:
 		return
-	run.mem.next = t + Kit.ms(run, EVERY_MS, 750.0)
+	run.mem.next = t + Kit.ms(run, EVERY_MS * (HOT_EASE if Kit.speed(run) >= HOT else 1.0), 750.0)
 	var warn := Kit.warn(run, WARN_MS, 2)
 	var fierce := Kit.speed(run) >= FIERCE
 	for i in TRIES:

@@ -8,7 +8,8 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
-const SQUEEZE_MS := 200.0
+const HOT_EASE := 1.3 # one a little less often on the hate route, where it squeezes
+const SQUEEZE_MS := 500.0
 const BEAT_MS := 300.0
 const FUSE_BEATS := 3
 const EVERY_MS := 1100.0 # one is left this often
@@ -34,7 +35,7 @@ static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 		trail.pop_front()
 	if t < run.mem.next:
 		return
-	run.mem.next = t + Kit.ms(run, EVERY_MS, 520.0)
+	run.mem.next = t + Kit.ms(run, EVERY_MS * (HOT_EASE if Kit.speed(run) >= HOT else 1.0), 520.0)
 	for n in TRAILS:
 		var lag := Kit.ms(run, LAG_MS, 300.0) * (1.0 + 1.6 * n)
 		var at: Vector2i = trail[0][1]

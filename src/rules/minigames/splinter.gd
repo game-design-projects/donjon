@@ -8,7 +8,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before a crack lands (Kit.squeeze_gap)
-const SQUEEZE_MS := 200.0
+const SQUEEZE_MS := 320.0
 const LEAD_MS := 560.0
 const STEP_MS := 150.0 # a square of the front
 const STAYS := 1.8 # steps a cracked square stays hot

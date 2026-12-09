@@ -8,7 +8,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before the slam (Kit.squeeze_gap)
-const SQUEEZE_MS := 200.0
+const SQUEEZE_MS := 320.0
 const LEAD_MS := 450.0
 const TURN_MS := 400.0 # an eighth of a turn
 const GHOSTS := 1

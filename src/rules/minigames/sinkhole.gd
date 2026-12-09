@@ -8,7 +8,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before a ring lights (Kit.squeeze_gap)
-const SQUEEZE_MS := 200.0
+const SQUEEZE_MS := 500.0
 const HOT_OPEN_MS := 900.0
 const OPEN_MS := 700.0 # before the hole's middle opens
 const BEAT_MS := 540.0 # a pull, and a ring

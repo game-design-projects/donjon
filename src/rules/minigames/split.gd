@@ -14,7 +14,8 @@ const MAX_ESCAPE := 2 # steps the soul may need to get out of the blob
 const STEP_MS := 150.0 # how long a small glob takes over one cell
 const HOT := 1.2 # the speed from which it squeezes
 const HOT_WARN_MS := 800.0
-const SQUEEZE_MS := 220.0
+const HOT_EASE := 2.0 # a longer breath between blobs on the hate route, where it squeezes
+const SQUEEZE_MS := 180.0
 const EIGHT := 1 # globs fly out both straight and diagonal
 const SHOWS_STEPS := 2.0
 const SHOWS_MIN_MS := 340.0
@@ -32,7 +33,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var ip: float = run.intensity * run.pace
 	var warn_ms := HOT_WARN_MS if Kit.speed(run) >= HOT else WARN_MS
 	var land: float = warn_ms * (run.WARN_BANDIT_SCALE if run.bandit_charm else 1.0) / run.pace # when it lands, from now
-	run.next_t = t + maxf(BLOB_MS / ip, land + HIT_MS + BREATH_MS) # never two blobs warning at once
+	run.next_t = t + maxf(BLOB_MS / ip, land + HIT_MS + BREATH_MS * (HOT_EASE if Kit.speed(run) >= HOT else 1.0)) # never two blobs warning at once
 	var step := STEP_MS / ip
 	var shows := maxf(SHOWS_STEPS * step, SHOWS_MIN_MS)
 	var at := _centre(run, rng)
