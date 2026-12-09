@@ -95,6 +95,9 @@ func _run() -> void:
 	await _batch_failure_falls_back()
 	await _malformed_numbers_fall_back()
 	await _asked_ahead_goes_out_once()
+	await _a_blow_is_one_trip()
+	await _a_slow_jev_does_not_hold_the_fight()
+	await _connections_are_kept()
 	_local_minds_ask_one_then_the_other()
 	await _a_mind_gone_wrong_cannot_stop_a_fight()
 	_default_proxy_is_for_the_game_only()
@@ -128,9 +131,13 @@ func _no_key_is_not_retried() -> void:
 
 
 func _outages_are_retried() -> void:
-	_begin([{"status": 503, "text": "upstream busy"}, {"status": 429, "text": "slow down"}, {"status": 200, "text": '{"answers": {}}'}])
+	_begin([{"status": 503, "text": "upstream busy"}, {"status": 200, "text": '{"answers": {}}'}])
 	var r: Dictionary = await Network.post_json(URL, {"state": {}, "questions": {"q": {}}})
-	_check(r.ok and _requests.size() == 3, "a busy 503 and a 429 are retried, and the third try is what counts (%d requests)" % _requests.size())
+	_check(r.ok and _requests.size() == 2, "a busy 503 is retried, and the second try is what counts (%d requests)" % _requests.size())
+	_begin([{"status": 429, "text": "slow down"}, {"status": 429, "text": "slow down"}, {"status": 200, "text": '{"answers": {}}'}])
+	r = await Network.post_json(URL, {"state": {}, "questions": {"q": {}}})
+	_check(not r.ok and _requests.size() == Network.RETRIES + 1, "a 429 is retried once; a question is out for about %d s at the most, never 25 (%d requests)" % [int(Network.TIMEOUT_S * (Network.RETRIES + 1) + Network.BACKOFF_S), _requests.size()])
+	_check(Network.TIMEOUT_S <= 2.0 and Network.RETRIES == 1, "a question is cut off after 2 s and tried once more, then the local rules answer")
 	_begin([{"error": "can't connect (result 2)"}])
 	r = await Network.post_json(URL, {"state": {}, "questions": {"q": {}}})
 	_check(not r.ok and _requests.size() == Network.RETRIES + 1 and not Network.is_down(), "a connection that fails is tried %d times, and one failed question is not an outage" % (Network.RETRIES + 1))
@@ -175,6 +182,108 @@ func _answers(body: Dictionary) -> Dictionary:
 			_:
 				out[k] = {"probabilities": {"sad": 1.0}}
 	return out
+
+
+## A blow's feeling, mercy and pressure go out as one request: what took two trips, one after the other, takes one.
+func _a_blow_is_one_trip() -> void:
+	var mind := JevMind.new("https://proxy.invalid", LocalMind.new())
+	var m = _monster()
+	_begin([])
+	Network.transport = func(_u, payload, _h, _t):
+		var body = JSON.parse_string(payload)
+		_requests.append(body)
+		return {"status": 200, "text": JSON.stringify({"answers": _answers(body)})}
+	var got: Dictionary = await mind.feeling_and_odds(m, "fight")
+	_check(_requests.size() == 1 and _requests[0].questions.keys() == ["feeling", "mercy", "pressure"], "a blow asks the feeling, the mercy and the pressure in one request (%d requests)" % _requests.size())
+	_check(is_equal_approx(got.mercy, 0.7) and is_equal_approx(got.pressure, 2.5) and got.feelings.has("sad"), "and all three come back (%s)" % [got])
+	_check(_requests[0].state.has("just_happened"), "about the monster and what just happened to it")
+	var said: Dictionary = await mind.feeling_and_odds(m, [{"intent": "joke", "w": 1.0}])
+	_check(_requests.size() == 2 and is_equal_approx(said.mercy, 0.7), "words and acts take one trip too (%d requests)" % _requests.size())
+	mind.settle(m, got.mercy, got.pressure) # the feeling has landed: the menu after it asks nothing
+	var before := _requests.size()
+	var shown: float = await mind.mercy(m)
+	var shown_press: float = await mind.pressure(m)
+	_check(_requests.size() == before and is_equal_approx(shown, 0.7) and is_equal_approx(shown_press, 2.5), "and what came with the feeling is the answer to the menu that follows (no request: %d)" % (_requests.size() - before))
+	var local := LocalMind.new()
+	var plain: Dictionary = await local.feeling_and_odds(m, "fight")
+	_check(plain.mercy == -1.0 and plain.pressure == -1.0 and not plain.feelings.is_empty(), "a mind with only rules gives the feeling and says it has no odds with it: the game asks them after")
+
+
+## A fight does not wait for a slow Jev: after FIGHT_BUDGET_S the local rules answer the blow, and the late answer is kept.
+func _a_slow_jev_does_not_hold_the_fight() -> void:
+	var mind := JevMind.new("https://proxy.invalid", LocalMind.new())
+	var m = _monster()
+	_begin([])
+	Network.transport = func(_u, payload, _h, _t):
+		var body = JSON.parse_string(payload)
+		_requests.append(body)
+		await create_timer(JevMind.FIGHT_BUDGET_S + 0.6).timeout
+		return {"status": 200, "text": JSON.stringify({"answers": _answers(body)})}
+	var t0 := Time.get_ticks_msec()
+	var got: Dictionary = await mind.feeling_and_odds(m, "fight")
+	var waited := Time.get_ticks_msec() - t0
+	_check(waited < JevMind.FIGHT_BUDGET_S * 1000.0 + 300.0 and got.mercy >= 0.0 and got.pressure >= 0.0 and not got.feelings.is_empty(), "a blow Jev has not answered in %.1f s is answered by the rules, whole (%d ms)" % [JevMind.FIGHT_BUDGET_S, waited])
+	t0 = Time.get_ticks_msec()
+	var pressure: float = await mind.pressure(_monster(10.0))
+	_check(Time.get_ticks_msec() - t0 < JevMind.FIGHT_BUDGET_S * 1000.0 + 300.0 and pressure >= 0.0, "and so is a pressure (%d ms)" % (Time.get_ticks_msec() - t0))
+	await create_timer(1.0).timeout # the slow one lands in the meantime
+	_check(_requests.size() == 2, "the slow question went out once")
+
+
+## The connection is kept between questions: a second one does not open another (a local server stands in for the proxy).
+func _connections_are_kept() -> void:
+	var server := TCPServer.new()
+	server.listen(0, "127.0.0.1")
+	var url := "http://127.0.0.1:%d/api/jev" % server.get_local_port()
+	var accepted := {"n": 0, "served": 0}
+	var peers: Array = []
+	var running := {"on": true}
+	var serve := func():
+		while running.on:
+			if server.is_connection_available():
+				peers.append({"peer": server.take_connection(), "buf": PackedByteArray()})
+				accepted.n += 1
+			for p in peers:
+				var peer: StreamPeerTCP = p.peer
+				peer.poll()
+				if peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+					continue
+				var avail := peer.get_available_bytes()
+				if avail > 0:
+					p.buf.append_array(peer.get_data(avail)[1])
+				var text: String = p.buf.get_string_from_ascii()
+				var head_end := text.find("\r\n\r\n")
+				if head_end >= 0:
+					var length := 0
+					for line in text.left(head_end).split("\r\n"):
+						if line.to_lower().begins_with("content-length:"):
+							length = int(line.substr(15).strip_edges())
+					if p.buf.size() >= head_end + 4 + length:
+						var body := '{"answers": {}}'
+						peer.put_data(("HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: %d\r\nserver-timing: upstream;dur=1\r\n\r\n%s" % [body.length(), body]).to_ascii_buffer())
+						accepted.served += 1
+						p.buf = PackedByteArray()
+			await process_frame
+	serve.call()
+	Network.transport = Callable()
+	var opened_before := Network._opened
+	var reused_before := Network._reused
+	var results := []
+	for i in 3:
+		var r: Dictionary = await Network._send_kept(url, '{"questions": {}}', {}, 3.0)
+		results.append(r)
+	_check(results.all(func(r): return r.get("status", 0) == 200 and str(r.get("timing", "")).begins_with("upstream")), "three questions over a kept connection are answered, with the server's own timing (%s)" % [results.map(func(r): return r.get("status", r.get("error")))])
+	_check(accepted.n == 1 and accepted.served == 3 and Network._opened - opened_before == 1 and Network._reused - reused_before == 2, "over one connection, not three (%d opened, %d served)" % [accepted.n, accepted.served])
+	for p in peers: # the server closes it while it sits idle: the next question opens another, once, and is answered
+		(p.peer as StreamPeerTCP).disconnect_from_host()
+	await create_timer(0.1).timeout
+	var after: Dictionary = await Network._send_kept(url, '{"questions": {}}', {}, 3.0)
+	_check(after.get("status", 0) == 200 and accepted.n == 2, "a connection the server closed is replaced without the question failing (%s, %d connections)" % [after.get("status", after.get("error")), accepted.n])
+	running.on = false
+	await process_frame
+	Network._idle.clear()
+	server.stop()
+	Network.transport = _transport
 
 
 func _batched_questions() -> void:
