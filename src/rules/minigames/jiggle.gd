@@ -1,21 +1,21 @@
 ## Jiggle (the slime's third): it wobbles from side to side on a beat and each wobble slams four columns, the left four or the
 ## right four, so the middle column is never safe. The next wobble shows a beat ahead; it mostly goes the other way, now and then
-## the same way twice. After a few it turns and wobbles up and down instead. Every wobble is a beat after the last, and each
-## now and then flings a drop at you, the squares you would step to wet until the last moment before it lands.
+## the same way twice. After a few it turns and wobbles up and down instead. Now and then it flings a drop at you, and the squares you
+## would step to are wet until the last moment before it lands.
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 440.0
-const AHEAD := 1 # beats of warning
-const EVERY := 1 # a wobble every this many beats (every beat when fierce)
+const BEAT_MS := 620.0
+const AHEAD := 2 # beats of warning
+const EVERY := 2 # a wobble every this many beats (every beat when fierce)
 const FIERCE := 1.3
 const TURN_AFTER := 4 # wobbles before it turns the other way
 const SAME_CHANCE := 0.25
-const HIT_MS := 200.0
-const DROP_EVERY_MS := 1900.0
+const HIT_MS := 260.0
+const DROP_EVERY_MS := 1500.0
 const DROP_GAP_MS := Vector2(30.0, 85.0)
 const DROP_HIT_MS := 240.0
 
@@ -25,7 +25,7 @@ static func begin(run, rng: Rng) -> void:
 
 
 static func spawn(run, t: float, rng: Rng, events: Array) -> void:
-	var beat := maxf(BEAT_MS / sqrt(Kit.speed(run)), 300.0)
+	var beat := maxf(BEAT_MS / sqrt(Kit.speed(run)), 380.0)
 	if t >= run.mem.drop:
 		run.mem.drop = t + Kit.ms(run, DROP_EVERY_MS, 700.0) * (0.8 + 0.5 * rng.real())
 		_drop(run, t, rng)
@@ -45,7 +45,7 @@ static func spawn(run, t: float, rng: Rng, events: Array) -> void:
 	var cells := []
 	for i in lines:
 		cells.append_array(Dodge.row_cells(i) if run.mem.rows else Dodge.col_cells(i))
-	Kit.land(run, t, t + maxf(beat * AHEAD, Kit.warn(run, 0.0, 3)), cells, HIT_MS, "stomp", {"beat_hit": true})
+	Kit.land(run, t, t + maxf(beat * AHEAD, Kit.warn(run, 0.0, 4)), cells, HIT_MS, "stomp", {"beat_hit": true})
 
 
 ## A drop on your square and the one beside it, along the way the wobble goes.

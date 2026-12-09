@@ -138,8 +138,43 @@ static func squeeze_at(t: float, gap: float, hold_ms := 160.0) -> float:
 ## sharp one steps in time most of the time. The clear squares are still a step away when it is drawn, so it stays fair
 ## (tools/kinds_test.gd). It does nothing special if you aren't on its squares or have no clear square to step to.
 static func squeeze(run, t: float, hit: float, cells: Array, hit_ms: float, kind: String, gap: float, hold_ms := 160.0, extra := {}) -> void:
+	if cells.has(Dodge.index(run.soul.x, run.soul.y)):
+		# left out when whatever else lands round the same time leaves no square within two steps (it would be drawn too late)
+		var crowd := cells + _landing(run, hit - STEP_MS, hit + hit_ms + STEP_MS)
+		if _steps_to_clear(run, crowd) > 2:
+			print_verbose("squeeze: left out at %d, no clear square within two steps" % int(hit))
+			return
 	land(run, t, hit, cells, hit_ms, kind, extra)
 	hold(run, t, cells, hit - gap, kind, hold_ms)
+
+
+## The squares anything already on its way (a hazard, or one queued by `later`) lights at some moment in [from, to).
+static func _landing(run, from: float, to: float) -> Array:
+	var out := []
+	for h in run.hazards:
+		if not h.kind in run.CATCHES and h.hit < to and h.end > from:
+			out.append_array(h.cells.keys())
+	for q in run.mem.get("queue", []):
+		if q.hit < to and q.hit + q.hit_ms > from:
+			out.append_array(q.cells)
+	return out
+
+
+## How many steps from the soul to the nearest square that is not in `cells`, or 99.
+static func _steps_to_clear(run, cells: Array) -> int:
+	var seen := {run.soul: 0}
+	var queue := [run.soul]
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		for d in DIRS:
+			var n: Vector2i = c + d
+			if not Dodge.in_box(n.x, n.y) or seen.has(n) or run.blocked.has(Dodge.index(n.x, n.y)):
+				continue
+			seen[n] = seen[c] + 1
+			if not cells.has(Dodge.index(n.x, n.y)):
+				return seen[n]
+			queue.append(n)
+	return 99
 
 
 ## Lights the squares nearest to where you stand that `cells` leave clear (one step away, or two), for `hold_ms` up to `until`,
