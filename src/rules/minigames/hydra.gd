@@ -7,11 +7,11 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const GROW_MS := 800.0 # from the heads growing to the first breath
-const GAP_MS := 330.0 # between one head's breath and the next
+const GROW_MS := 700.0 # from the heads growing to the first breath
+const GAP_MS := 300.0 # between one head's breath and the next
 const HIT_MS := 230.0
 const REST_MS := 450.0
-const FIRST_HEADS := 2
+const FIRST_HEADS := 3
 const MOST_HEADS := 5
 
 

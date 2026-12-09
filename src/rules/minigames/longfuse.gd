@@ -7,13 +7,14 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const LEAD_MS := 900.0 # before the spark sets off
-const STEP_MS := 210.0 # a square of the fuse
+const LEAD_MS := 560.0 # before the spark sets off
+const STEP_MS := 140.0 # a square of the fuse
 const HIT_MS := 300.0
+const SHOWS_MS := 780.0 # the bomb shows this long before it blows: the fuse leads to it, but it is not drawn before
 const REACH := 2
 const REACH_HARD := 3
-const EVERY_MS := 1600.0
-const FIERCE := 1.35
+const EVERY_MS := 1250.0
+const FIERCE := 1.05
 const TRIES := 12
 
 
@@ -27,7 +28,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	run.mem.next = t + Kit.ms(run, EVERY_MS, 1100.0)
 	var fuses := 2 if Kit.speed(run) >= FIERCE else 1
 	for n in fuses:
-		_lay(run, t + n * 350.0, t, rng)
+		_lay(run, t + n * 250.0, t, rng)
 
 
 static func _lay(run, start: float, t: float, rng: Rng) -> void:
@@ -38,7 +39,7 @@ static func _lay(run, start: float, t: float, rng: Rng) -> void:
 	var bomb := soul
 	var path := []
 	for i in TRIES:
-		bomb = Vector2i(clampi(soul.x + rng.int_range(-2, 2), 0, Dodge.COLS - 1), clampi(soul.y + rng.int_range(-2, 2), 0, Dodge.ROWS - 1))
+		bomb = soul if rng.chance(0.5) else Vector2i(clampi(soul.x + rng.int_range(-2, 2), 0, Dodge.COLS - 1), clampi(soul.y + rng.int_range(-2, 2), 0, Dodge.ROWS - 1))
 		var from := _edge(bomb, rng)
 		path = _route(from, bomb, rng.chance(0.5))
 		if path.size() >= 4:
@@ -55,10 +56,10 @@ static func _lay(run, start: float, t: float, rng: Rng) -> void:
 		var dir: Vector2i = path[i + 1] - p
 		Kit.land(run, t, first + i * step, [k], step * 1.6, "fire", {"at": k, "mark": "ball", "dir": dir, "line": true})
 	var before: int = run.hazards.size()
-	Kit.land(run, t, hit_bomb, cells, HIT_MS, "blast", {"at": Dodge.index(bomb.x, bomb.y), "mark": "bomb", "mark_warn": true})
+	Kit.land(run, t, hit_bomb, cells, HIT_MS, "blast", {"at": Dodge.index(bomb.x, bomb.y), "mark": "bomb", "mark_warn": true, "shows": Kit.warn(run, SHOWS_MS, 2)})
 	if run.hazards.size() > before:
 		var h: Dictionary = run.hazards.back()
-		h["beat"] = (h.hit - h.warn) / 3.0
+		h["beat"] = float(h.shows) / 3.0
 	print_verbose("longfuse: fuse of %d squares to a bomb on %s, reach %d" % [path.size(), bomb, reach])
 
 

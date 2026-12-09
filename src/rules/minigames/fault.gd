@@ -1,33 +1,32 @@
-## Fault (the quakestone's second): a jagged crack runs down the box beside you and the ground on one side of it drops. It shows
-## first, the whole side, for a moment; then, as it lands, the other side tilts down in its turn and shows as well. Be across the
-## crack by the time the first drops and back again in the pause before the second, so stand beside the crack, never far from it.
+## Fault (the quakestone's second): a jagged crack runs down the box beside you and the ground on one side of it drops. When it
+## has dropped the floor tilts the other way: a new crack beside where you stand, and the side that dropped is the safe one now,
+## or is it? Each crack shows the side that will go. Stand beside the crack, ready to cross it.
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const WARN_MS := 1250.0
-const HIT_MS := 240.0
-const PAUSE_MS := 420.0 # from the first side's drop to the second's
-const EVERY_MS := 700.0 # after the second, before the next crack
-const FIERCE := 1.35
-const FIRST_SHOWS_MS := 900.0
+const WARN_MS := 800.0 # the first crack's
+const TILT_MS := 760.0 # the cracks after it, which come as the last one lands
+const HIT_MS := 260.0
+const CRACKS := 3 # in a run before it rests
+const REST_MS := 700.0
 
 
 static func begin(run, _rng: Rng) -> void:
-	run.mem = {"next": run.t0 + 150.0, "flip": 0}
+	run.mem = {"next": run.t0 + 150.0, "n": 0}
 
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	if t < run.mem.next:
 		return
-	var warn := Kit.warn(run, WARN_MS, 2)
-	var pause := Kit.warn(run, PAUSE_MS, 1)
-	# the crack: for each row, the last column of the left side
+	var n: int = run.mem.n
+	var warn := Kit.warn(run, WARN_MS if n == 0 else TILT_MS, 2)
+	# the crack: for each row, the last column of the left side; it passes beside the soul
 	var crack := []
-	var here: int = clampi(run.soul.x - 1 + rng.int_range(0, 1), 1, Dodge.COLS - 3)
 	crack.resize(Dodge.ROWS)
+	var here: int = clampi(run.soul.x - 1 + rng.int_range(0, 1), 1, Dodge.COLS - 3)
 	var c: int = here
 	for r in range(run.soul.y, -1, -1):
 		crack[r] = c
@@ -41,13 +40,10 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	for r in Dodge.ROWS:
 		for col in Dodge.COLS:
 			(left if col <= crack[r] else right).append(Dodge.index(col, r))
-	var first_left := rng.chance(0.5)
-	run.mem.flip += 1
-	var first: Array = left if first_left else right
-	var second: Array = right if first_left else left
-	var hit1 := t + warn
-	var hit2 := hit1 + HIT_MS + pause
-	Kit.land(run, t, hit1, first, HIT_MS, "stomp", {"shows": warn})
-	Kit.land(run, t, hit2, second, HIT_MS, "stomp", {"shows": HIT_MS + pause})
-	run.mem.next = hit2 + HIT_MS + Kit.ms(run, EVERY_MS, 400.0)
-	print_verbose("fault: crack %s, the %s drops first at %.0f ms, the other at %.0f" % [str(crack), "left" if first_left else "right", hit1 - t, hit2 - t])
+	var drops_left := rng.chance(0.5)
+	var hit := t + warn
+	Kit.land(run, t, hit, left if drops_left else right, HIT_MS, "stomp", {"shows": warn})
+	run.mem.n = (n + 1) % CRACKS
+	# the next crack is laid as this one lands; after the last one it rests
+	run.mem.next = hit + (0.0 if run.mem.n != 0 else HIT_MS + Kit.ms(run, REST_MS, 400.0))
+	print_verbose("fault: crack %d %s, the %s drops in %.0f ms" % [n, str(crack), "left" if drops_left else "right", warn])

@@ -11,7 +11,6 @@ const PARENT_MS := 950.0 # the first blob's warning
 const SPLIT_MS := 640.0 # each split's warning, from the landing before
 const HIT_MS := 240.0
 const REST_MS := 450.0 # after the last glints, before the next blob
-const FIERCE := 1.35 # from this speed a second blob lands as the daughters do
 const ORTHO := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const DIAG := [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
 
@@ -28,12 +27,10 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var w0 := Kit.warn(run, PARENT_MS, 2)
 	var w1 := Kit.warn(run, SPLIT_MS, 2)
 	var spots := [_spot(run, rng)]
-	if Kit.speed(run) >= FIERCE:
-		spots.append(_spot(run, rng))
 	var last := t
 	for n in spots.size():
 		var p: Vector2i = spots[n]
-		var hit0 := t + w0 + n * w1 * 0.6
+		var hit0 := t + w0
 		var hit1 := hit0 + w1
 		var hit2 := hit1 + w1
 		last = maxf(last, hit2)

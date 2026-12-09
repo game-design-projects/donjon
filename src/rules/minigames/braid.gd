@@ -7,12 +7,12 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const STEP_MS := 300.0 # a row
-const SHOWS := 3.0
-const SHOWS_MIN_MS := 400.0
-const SWAY := 0.9 # radians a row
+const STEP_MS := 230.0 # a row
+const SHOWS := 2.0
+const SHOWS_MIN_MS := 420.0
+const SWAY := 1.1 # radians a row
 const AMP := 2.4 # squares each way of the middle
-const WIDTH := 2 # squares a body takes
+const WIDTH := 3 # squares a body takes
 
 
 static func begin(run, rng: Rng) -> void:

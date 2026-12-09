@@ -12,7 +12,6 @@ const LEAD_MS := 520.0 # the point shows this long before the first blob sets of
 const RUSH_MS := 760.0 # the blobs' whole run to the point
 const BURST_MS := 280.0
 const EVERY_MS := 1500.0
-const SHOWS_MIN_MS := 380.0
 const FIERCE := 1.3
 const AXES := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
@@ -36,7 +35,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			if span <= 0:
 				continue
 			var each := rush / span
-			var shows := maxf(3.0 * each, SHOWS_MIN_MS)
+			var shows := maxf(3.0 * each, Kit.warn(run, 0.0, 2))
 			for i in span: # the blob's i-th square, `span - i` from the point
 				var c: Vector2i = m + d * (span - i)
 				var k := Dodge.index(c.x, c.y)

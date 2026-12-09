@@ -7,8 +7,8 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const OPEN_MS := 800.0 # before the hole's middle opens
-const BEAT_MS := 640.0 # a pull, and a ring
+const OPEN_MS := 700.0 # before the hole's middle opens
+const BEAT_MS := 540.0 # a pull, and a ring
 const RINGS := 3
 const HOLD_BEATS := 1.0
 const REST_MS := 500.0

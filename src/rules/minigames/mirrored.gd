@@ -7,9 +7,9 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const WARN_MS := 900.0
+const WARN_MS := 1050.0
 const HIT_MS := 260.0
-const EVERY_MS := 1050.0
+const EVERY_MS := 1300.0
 const FIERCE := 1.35
 const TRIES := 6
 

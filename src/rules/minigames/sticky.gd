@@ -7,9 +7,9 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 420.0
+const BEAT_MS := 380.0
 const FUSE_BEATS := 3
-const EVERY_MS := 760.0 # one is left this often
+const EVERY_MS := 1100.0 # one is left this often
 const LAG_MS := 520.0 # it sticks where you stood this long ago
 const HIT_MS := 300.0
 const REACH := 2

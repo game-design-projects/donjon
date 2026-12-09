@@ -7,10 +7,10 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const WARN_MS := 900.0
+const WARN_MS := 700.0
 const HIT_MS := 340.0
-const REST_MS := 450.0
-const MOST := 5 # the longest a piston goes
+const REST_MS := 350.0
+const MOST := 6 # the longest a piston goes
 const TRIES := 12
 const FIERCE := 1.3
 
@@ -34,6 +34,10 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		for lane in lanes:
 			var length := rng.int_range(1, MOST)
 			var from_low := rng.chance(0.5)
+			var along: int = run.soul.x if not by_columns else run.soul.y
+			var across: int = run.soul.y if not by_columns else run.soul.x
+			if absi(lane - across) <= 1: # the lines beside you reach you
+				length = maxi(length, (along + 1) if from_low else (span - along))
 			shots.append({"lane": lane, "length": length, "low": from_low})
 			for j in length:
 				var s := j if from_low else span - 1 - j

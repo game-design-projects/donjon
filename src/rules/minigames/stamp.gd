@@ -8,11 +8,11 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const LEAD_MS := 450.0
-const TURN_MS := 470.0 # an eighth of a turn
+const TURN_MS := 400.0 # an eighth of a turn
 const GHOSTS := 2
 const SLAM_WARN_MS := 800.0
 const HIT_MS := 320.0
-const REST_MS := 400.0
+const REST_MS := 300.0
 ## the plank's four positions, an eighth of a turn apart
 const ANGLES := [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1)]
 
@@ -28,7 +28,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var turn := Kit.ms(run, TURN_MS, 300.0)
 	var lead := Kit.warn(run, LEAD_MS, 1)
 	var first: int = rng.int_range(0, 3)
-	var slam_warn := Kit.warn(run, SLAM_WARN_MS, 2)
+	var slam_warn := Kit.warn(run, SLAM_WARN_MS, 3)
 	var slam := t + lead + GHOSTS * turn
 	slam = maxf(slam, t + slam_warn)
 	var shows := maxf(turn * 0.55, 360.0)
