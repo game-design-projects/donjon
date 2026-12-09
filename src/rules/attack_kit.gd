@@ -118,3 +118,20 @@ static func busy(run, k: int, from: float, to: float) -> bool:
 		if h.cells.has(k) and h.hit < to and h.end > from:
 			return true
 	return false
+
+
+## A narrow moment: lights the squares beside `from` that `taken` does not take, from their own warning until `gap` ms before `hit`
+## (when `taken` lands), so the one way off is shut until almost too late. Nothing is lit if there is not room for the warning and
+## a moment of it. Returns whether it did.
+static func shut(run, t: float, hit: float, from: Vector2i, taken: Array, gap: float, kind: String) -> bool:
+	var exits := []
+	for d in DIRS:
+		var n: Vector2i = from + d
+		if Dodge.in_box(n.x, n.y) and not taken.has(Dodge.index(n.x, n.y)) and not run.blocked.has(Dodge.index(n.x, n.y)):
+			exits.append(Dodge.index(n.x, n.y))
+	var lit_from := t + warn(run, 0.0, 1)
+	var lit_to := hit - gap
+	if exits.is_empty() or lit_to - lit_from < 120.0:
+		return false
+	land(run, t, lit_from, exits, lit_to - lit_from, kind)
+	return true

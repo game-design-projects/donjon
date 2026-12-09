@@ -3,14 +3,18 @@
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
+const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const EVERY_MS := 950.0
+const EVERY_MS := 750.0
 const WARN_MS := 660.0
 const HIT_MS := 300.0
 const FOLLOW_MS := 450.0 # the second queen comes this long after the first
 const FOLLOW_FROM := 1.3 # intensity
 const NEAR_SAFE := 4 # squares within two steps of the soul that no queen, old or new, takes
+const TRAP := 0.4 # how often a queen on your line shuts the squares beside you first
+const TRAP_MS := 260.0
+const SHUT_GAP_MS := 60.0
 const MAX_LIT := 33 # two queens together light no more squares than this
 
 
@@ -72,7 +76,14 @@ static func _land(run, t: float, rng: Rng, taken: Array) -> Array:
 			break
 	if cells.is_empty() or (not taken.is_empty() and most < NEAR_SAFE):
 		return []
-	run.add_hazard(t, cells, WARN_MS, HIT_MS, "chess", {"glyph": "Q", "at": Dodge.index(at.x, at.y)})
+	var extra := {"glyph": "Q", "at": Dodge.index(at.x, at.y)}
+	if taken.is_empty() and cells.has(Dodge.index(run.soul.x, run.soul.y)) and rng.chance(TRAP):
+		# a queen on your line: the squares beside you that she does not take are lit until a moment before she lands
+		var hit := t + Kit.warn(run, 0.0, 1) + TRAP_MS
+		if Kit.shut(run, t, hit, run.soul, cells, SHUT_GAP_MS, "chess"):
+			Kit.land(run, t, hit, cells, HIT_MS, "chess", extra)
+			return cells
+	run.add_hazard(t, cells, WARN_MS, HIT_MS, "chess", extra)
 	return cells
 
 
