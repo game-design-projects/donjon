@@ -7,7 +7,7 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const STEP_MS := 400.0 # between one line of the gaze and the next
+const STEP_MS := 520.0 # between one line of the gaze and the next
 const HIT_MS := 280.0
 const WARN_MS := 620.0 # how long a line shows before it lands
 const STONE_MS := 2300.0 # how long a stone stays

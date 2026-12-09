@@ -7,9 +7,9 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const ROW_MS := 290.0 # between one row of the cone and the next
+const ROW_MS := 360.0 # between one row of the cone and the next
 const SHOWS := 3
-const OVERLAP := 3 # rows of one cone still to land when the next starts
+const OVERLAP := 5 # rows of one cone still to land when the next starts
 const SIDES := [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)] # the way the cone runs: down from the top, up, and across
 
 

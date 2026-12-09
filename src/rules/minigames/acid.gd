@@ -11,6 +11,9 @@ const RINGS := 3 # the pool is a diamond of this many rings, the middle one firs
 const SWELL_MS := 260.0 # between one ring and the next
 const WARN_MS := 520.0
 const GAP_MS := 450.0
+const TRAP := 0.7 # how often a pool that opens on you shuts the squares beside you first
+const TRAP_MS := 260.0
+const SHUT_GAP_MS := 60.0
 const FIERCE := 1.3
 
 
@@ -36,6 +39,11 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			c += Kit.DIRS[rng.int_range(0, 3)]
 			c = Vector2i(clampi(c.x, 0, Dodge.COLS - 1), clampi(c.y, 0, Dodge.ROWS - 1))
 		centres.append(c)
+		if c == run.soul and rng.chance(TRAP):
+			# the pool opens on you, and the squares beside you are lit until a moment before
+			var late := t + Kit.warn(run, 0.0, 1) + TRAP_MS
+			if Kit.shut(run, t, late, c, [Dodge.index(c.x, c.y)], SHUT_GAP_MS, "venom"):
+				open = late
 		for r in RINGS:
 			var cells := []
 			for k in Dodge.COLS * Dodge.ROWS:

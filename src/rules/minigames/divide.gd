@@ -14,7 +14,7 @@ const SPLASH_MS := 300.0
 const GAP_MS := 300.0
 const FIERCE := 1.3
 const PHASE_MS := 80.0 # a half's square shows this much longer than the least
-const TRAP := 0.5 # how often a half on your square shuts the squares beside you first
+const TRAP := 0.3 # how often a half on your square shuts the squares beside you first
 const TRAP_MS := 260.0
 const SHUT_GAP_MS := 60.0
 
