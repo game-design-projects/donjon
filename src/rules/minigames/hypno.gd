@@ -1,37 +1,30 @@
-## Hypno: the controls are turned round (left goes right, up goes down) and goo lands where you stand, so you have to steer
-## the wrong way out of it. Every fourth drop is your whole row or column.
+## Hypnosis (the signature): left is right and up is down, and the clear square winds in and out in a spiral. A fixed chart (rules/beat_chart.gd).
 extends RefCounted
 
-const Dodge = preload("res://src/rules/dodge.gd")
+const Chart = preload("res://src/rules/beat_chart.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const DROP_MS := 400.0
-const WARN_MS := 650.0
-const LINE_WARN_MS := 800.0
-const HIT_MS := 250.0
+const ROUTE := [
+	Vector2i(3, 3), Vector2i(3, 2), Vector2i(3, 1), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
+	Vector2i(6, 0), Vector2i(6, 1), Vector2i(6, 2), Vector2i(6, 3), Vector2i(6, 4), Vector2i(6, 5),
+	Vector2i(6, 6), Vector2i(5, 6), Vector2i(4, 6), Vector2i(3, 6), Vector2i(2, 6), Vector2i(1, 6),
+	Vector2i(0, 6), Vector2i(0, 5), Vector2i(0, 4), Vector2i(0, 3), Vector2i(0, 2), Vector2i(1, 2),
+	Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4),
+	Vector2i(4, 4), Vector2i(3, 4), Vector2i(2, 4), Vector2i(2, 3), Vector2i(2, 2), Vector2i(2, 1),
+	Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0), Vector2i(6, 1),
+	Vector2i(6, 2), Vector2i(6, 3), Vector2i(6, 4), Vector2i(6, 5),
+]
+const SPECS := ["500;1,330,hole;2,200,box;2,330,hole;3,300,box;1,330,hole;2,100,box;1,330,hole;10,120,hole", "500;1,330,hole;4,200,plus;1,330,hole;4,100,plus;1,330,hole;2,300,plus;1,330,hole;11,120,hole", "500;1,330,hole;4,200,plus;1,330,hole;4,100,plus;1,330,hole;2,300,plus;1,330,hole;11,120,hole"] # the chart (rules/beat_chart.gd `play`): one of them a dodge, by the seed
+static var forced := "" # tools try one
 
 
-static func begin(run, _rng: Rng) -> void:
+static func begin(run, rng: Rng) -> void:
 	run.mirror = true
-	run.mem = {"drops": 0}
-	print_verbose("hypno: controls mirrored, a drop every %.0f ms" % (DROP_MS / (run.intensity * run.pace)))
+	run.mem = {"laid": false, "spec": forced if forced != "" else str(SPECS[rng.int_range(0, SPECS.size() - 1)])}
 
 
-static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
-	if t < run.next_t:
+static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
+	if run.mem.laid:
 		return
-	run.next_t = t + DROP_MS / (run.intensity * run.pace)
-	run.mem.drops += 1
-	var soul: Vector2i = run.soul
-	if run.mem.drops % 4 == 0:
-		var cells := Dodge.row_cells(soul.y) if rng.chance(0.5) else Dodge.col_cells(soul.x)
-		run.add_hazard(t, cells, LINE_WARN_MS, HIT_MS, "goo")
-		return
-	# a 2x2 blob with the soul in one of its four squares
-	var left := clampi(soul.x - rng.int_range(0, 1), 0, Dodge.COLS - 2)
-	var top := clampi(soul.y - rng.int_range(0, 1), 0, Dodge.ROWS - 2)
-	var cells := []
-	for dr in 2:
-		for dc in 2:
-			cells.append(Dodge.index(left + dc, top + dr))
-	run.add_hazard(t, cells, WARN_MS, HIT_MS, "goo", {"at": Dodge.index(left, top)})
+	run.mem.laid = true
+	Chart.play(run, t, ROUTE, run.mem.spec, "goo", "eye")

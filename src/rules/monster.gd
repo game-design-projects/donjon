@@ -38,6 +38,7 @@ var spoke := false # it only hears one line per fight
 var strikes := {} # {"light": n, "heavy": n}: the strikes you tried on it this fight (rules/envoys.gd asks whether it was won heavy); not saved
 var threshold := 0.0 # how friendly it must be before it will join
 var turn := 0
+var cornered := -1 # the own turn it first brought out its trump, its fourth attack (rules/attacks.gd); -1 while it holds it back
 var gone := "" # "", "spared" or "slain"
 var lurking := false # you can see that something is there, not what, until you walk into it
 var purse := 0 # gold it leaves when it is out of the fight
@@ -210,7 +211,7 @@ func to_dict() -> Dictionary:
 	return {
 		"species": species, "kind": kind, "genre": genre, "genres": genres.duplicate(), "boss": boss, "elite": elite, "name": name, "cell": [cell.x, cell.y], "hp": hp, "maxHp": max_hp,
 		"meters": meters.duplicate(), "traits": traits.duplicate(), "taste": taste.duplicate(), "lastIntent": last_intent,
-		"social": social.duplicate(true), "living": living.duplicate(true), "mood": mood.duplicate(true), "spoke": spoke, "threshold": threshold, "turn": turn, "gone": gone,
+		"social": social.duplicate(true), "living": living.duplicate(true), "mood": mood.duplicate(true), "spoke": spoke, "threshold": threshold, "turn": turn, "cornered": cornered, "gone": gone,
 		"checks": checks, "tried": tried.duplicate(), "knownTraits": known_traits.duplicate(), "heard": heard.duplicate(),
 		"lurking": lurking, "purse": purse,
 		"hold": hold, "patrol": patrol.map(func(c): return [c.x, c.y]), "leg": leg, "hunting": hunting, "lastSeen": [last_seen.x, last_seen.y],
@@ -245,6 +246,7 @@ static func from_dict(d: Dictionary):
 	m.spoke = bool(d.get("spoke", false))
 	m.threshold = float(d.get("threshold", 0.0))
 	m.turn = maxi(0, int(d.get("turn", 0)))
+	m.cornered = maxi(-1, int(d.get("cornered", -1))) # a save from before kinds had four attacks: not yet
 	m.gone = str(d.get("gone", "")) if str(d.get("gone", "")) in ["spared", "slain"] else ""
 	m.checks = maxi(0, int(d.get("checks", 0)))
 	m.tried = d.get("tried", {}).duplicate()

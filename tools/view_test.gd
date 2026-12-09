@@ -25,6 +25,7 @@ const Palette = preload("res://src/view/palette.gd")
 const State = preload("res://src/game/state.gd")
 const Stage = preload("res://src/view/stage.gd")
 const Vision = preload("res://src/rules/vision.gd")
+const WallArt = preload("res://src/view/wall_art.gd")
 
 const FRAME := 1.0 / 60.0
 
@@ -55,6 +56,8 @@ func _run() -> void:
 	_sight_across_a_hall()
 	_sight_through_a_side_opening()
 	_sight_on_real_floors()
+	_sight_is_cheap_and_shared()
+	_shader_warm_up_draws_what_the_floor_uses()
 	await _stage_wears_the_look()
 	await _camera_keeps_turning()
 	await _camera_glides_in_fixed_time()
@@ -209,6 +212,112 @@ func _sight_on_real_floors() -> void:
 				hidden_far += 1
 	_check(tried > 0 and misses == 0, "from every cell of the hall, the champion in the field of view is seen (%d cases, %d missed)" % [tried, misses])
 	_check(hidden_far == 0, "a champion more than six cells down a straight line is seen from its far end (%d unseen)" % hidden_far)
+
+
+## A step is one sight and one short walk, not three long ones (the step frame was 13-22 ms, over the 16.7 ms a frame has at 60 fps):
+## the rays walk the grid cell by cell and see what the 0.1-cell sampling saw, bar a corner they used to leak through; `look`'s sight
+## is the one the 3D set uses; and the reveal's distances stop where the camera's view does.
+func _sight_is_cheap_and_shared() -> void:
+	var Floors = load("res://src/rules/floors.gd")
+	var worse := 0
+	var more := 0
+	var cells_old := 0
+	var cells_new := 0
+	var farther := 0
+	var compared := 0
+	for depth in [1, 2, 4]: # halls, caves and the big caves floor
+		var plan: Dictionary = Floors.plan(depth)
+		plan.biome = Floors.biome(11, depth)
+		var f = FloorGen.generate(Rng.new(300 + depth), plan)
+		var open := []
+		for y in f.size:
+			for x in f.size:
+				if f.is_open(Vector2i(x, y)):
+					open.append(Vector2i(x, y))
+		for i in range(0, open.size(), maxi(1, open.size() / 25)):
+			var got: Array = Vision.sight(f, open[i], i % 4)
+			var want := _sight_by_sampling(f, open[i], i % 4)
+			compared += 1
+			cells_old += want.size()
+			cells_new += got.size()
+			for c in got:
+				if not want.has(c):
+					more += 1 # seeing what the sampling did not would be a leak the other way
+			for c in want:
+				if not got.has(c):
+					worse += 1
+			# the same distances to what the camera sees, with the walk stopped there as on the whole floor
+			var exposed := {}
+			for c in got:
+				exposed[c] = true
+			var stage = Stage.new()
+			var short: Dictionary = stage._reveal_distances(f, open[i], exposed)
+			var full: Dictionary = stage._reveal_distances(f, open[i])
+			stage.free()
+			for c in exposed:
+				if short.has(c) and short[c] != full[c]:
+					farther += 1
+	_check(compared > 0 and more == 0, "the grid walk never sees a cell the sampled line did not (%d extra over %d sights)" % [more, compared])
+	_check(cells_new >= cells_old * 0.97, "and loses almost nothing: %d of the %d cells the sampled lines saw (corners only)" % [cells_new, cells_old])
+	_check(farther == 0, "the reveal's walk to the visible cells gives the same distances as the whole floor's")
+	var f2 := _floor(["#######", "#.....#", "###.###", "###.###", "#######"])
+	var s = State.new()
+	s.floor_map = f2
+	s.cell = Vector2i(1, 1)
+	s.facing = EAST
+	s.look()
+	_check(is_same(s.sight_cells(Vector2i(1, 1), EAST), s.sight_cells(Vector2i(1, 1), EAST)) and s.sight_cells(Vector2i(1, 1), EAST).has(Vector2i(3, 2)), "the sight `look` worked out is the one asked for again, not worked out twice")
+	s.cell = Vector2i(2, 1)
+	_check(s.sight_cells(Vector2i(2, 1), EAST).has(Vector2i(2, 1)), "and from somewhere else it is worked out fresh")
+
+
+## The shader warm-up draws the floor's own meshes and materials, so what it compiles is what the first step would have: the drawings
+## and flames are made by the code the floor uses (`WallArt._commit`), and it never starts where there is nothing to draw on.
+func _shader_warm_up_draws_what_the_floor_uses() -> void:
+	var Warm = load("res://src/view/shader_warmup.gd")
+	Warm.begin(self)
+	_check(not Warm.finished and not Warm._started, "the warm-up does not start without a window (a headless run has no shaders to compile)")
+	for level in [0, 1]:
+		var art: Node3D = WallArt.sample(Vector2i(2, 1), Color.ORANGE, level)
+		var fire: MeshInstance3D = art.get_node("Flames")
+		var shader: Shader = (fire.material_override as ShaderMaterial).shader
+		_check(art.has_node("Props") and art.has_node("Old marks") and shader.resource_path.ends_with("flame.gdshader" if level == 0 else "flame_drawn.gdshader"),
+			"the warm-up's drawings at warmth level %d are what a floor builds: its wall art, marks and %s flame" % [level, "wire" if level == 0 else "drawn"])
+		art.free()
+	var stage = Stage.new()
+	var f := _floor(["#####", "#...#", "#####"])
+	_check(not stage.is_built_for(f), "a set has not been built from a floor it has not seen")
+	stage.free()
+
+
+## What the sight was before the rays walked the grid: every 0.1 cell along each line, as the test's own reference.
+func _sight_by_sampling(f, from: Vector2i, facing: int) -> Array:
+	var fwd := Vector2(FloorMap.DIRS[facing])
+	var side := fwd.orthogonal()
+	var mid := Vector2(from) + Vector2(0.5, 0.5)
+	var eye := mid - fwd * Vision.BACK
+	var out := [from]
+	for y in range(maxi(0, from.y - Vision.RANGE), mini(f.size, from.y + Vision.RANGE + 1)):
+		for x in range(maxi(0, from.x - Vision.RANGE), mini(f.size, from.x + Vision.RANGE + 1)):
+			var c := Vector2i(x, y)
+			if c == from or not f.is_open(c):
+				continue
+			for o in Vision.SAMPLES:
+				var p: Vector2 = Vector2(c) + Vector2(0.5, 0.5) + o
+				var z := (p - eye).dot(fwd)
+				if z > 0.0 and absf((p - eye).dot(side)) <= z * Vision.view_tan and _sampled_line_is_clear(f, mid, p):
+					out.append(c)
+					break
+	return out
+
+
+func _sampled_line_is_clear(f, a: Vector2, b: Vector2) -> bool:
+	var n := maxi(1, ceili(a.distance_to(b) / Vision.STEP))
+	for i in range(1, n):
+		var p := a.lerp(b, float(i) / n)
+		if not f.is_open(Vector2i(floori(p.x), floori(p.y))):
+			return false
+	return true
 
 
 ## The set builds what the game says to show.
@@ -390,6 +499,11 @@ func _every_monster_stands_on_the_set() -> void:
 	var stage = _stage_for(s)
 	var all: Array = s.floor_map.monsters
 	var boss = all.back()
+	_check(stage._models.is_empty(), "the frame that builds a floor makes none of its monsters (%d)" % stage._models.size())
+	stage.update(s, 0.0, FRAME)
+	_check(not stage._models.is_empty() and stage._models.size() <= Stage.MONSTERS_BUILT_PER_FRAME and stage._models.size() < all.filter(func(m): return not m.lurking and not m.is_gone()).size(), "and the next makes some, not all of them (%d of %d)" % [stage._models.size(), all.size()])
+	for frame in 30: # the rest stand up in the next few
+		stage.update(s, 0.0, FRAME)
 	for facing in 4:
 		s.facing = facing
 		stage.update(s, 0.0, FRAME)

@@ -147,7 +147,7 @@ static func _monster_problem(m, f: Dictionary) -> String:
 		return "a monster fights in no known genre"
 	if not is_cell(m.get("cell")) or not is_open(f, cell(m.cell)):
 		return "a monster is not on an open cell"
-	for key in ["hp", "maxHp", "threshold", "turn"]:
+	for key in ["hp", "maxHp", "threshold", "turn", "cornered"]:
 		if m.has(key) and not is_num(m[key]):
 			return "a monster's '%s' is not a number" % key
 	if m.has("meters") and (not m.meters is Dictionary or m.meters.values().any(func(v): return not is_num(v))):

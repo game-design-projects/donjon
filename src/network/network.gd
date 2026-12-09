@@ -7,8 +7,8 @@
 ##   if r.ok: use(r.json) else: fall_back(r.error)
 extends RefCounted
 
-const TIMEOUT_S := 8.0
-const RETRIES := 2 # after the first try, only for 429 / 5xx / a connection that failed
+const TIMEOUT_S := 2.0 # a question is cut off here: Jev answers in 0.2-1 s, and the game's local rules stand in for a slower one
+const RETRIES := 1 # after the first try, only for 429 / 5xx / a connection that failed: the longest a question is out is about 4.5 s
 const BACKOFF_S := 0.4 # doubles each retry
 const GIVE_UP_AFTER := 3 # failures in a row before the network is called down...
 const DOWN_FOR_S := 30.0 # ...for this long
@@ -113,6 +113,13 @@ static func _post(url: String, body: Dictionary, headers: Dictionary, timeout_s:
 
 
 static func _send(url: String, payload: String, headers: Dictionary, timeout_s: float) -> Dictionary:
+	if OS.has_feature("web") or not url.begins_with("http"):
+		return await _send_node(url, payload, headers, timeout_s) # the browser keeps its own connections open
+	return await _send_kept(url, payload, headers, timeout_s)
+
+
+## One request through an HTTPRequest node: a new connection (and a new TLS handshake) for each.
+static func _send_node(url: String, payload: String, headers: Dictionary, timeout_s: float) -> Dictionary:
 	var tree := Engine.get_main_loop() as SceneTree
 	var req := HTTPRequest.new()
 	req.timeout = timeout_s
@@ -152,3 +159,112 @@ static func _fail(error: String, status: int, t0: int) -> Dictionary:
 
 static func _now() -> float:
 	return Time.get_ticks_msec() / 1000.0
+
+
+## Connections kept open between questions (not in a browser, which does that itself): a question used to open its own, with
+## a DNS lookup and a TLS handshake that were a third of its time. [{client, host, port}], newest last.
+static var _idle: Array = []
+static var _opened := 0 # how many connections were opened, for the checks and the log
+static var _reused := 0
+const IDLE_MAX := 2 # more would only be a connection the server closes unused
+
+
+static func _send_kept(url: String, payload: String, headers: Dictionary, timeout_s: float) -> Dictionary:
+	var where := _split(url)
+	if where.is_empty():
+		return {"error": "not a url: %s" % url.left(80)}
+	var list := PackedStringArray(["content-type: application/json"])
+	for k in headers:
+		list.append("%s: %s" % [k, headers[k]])
+	for attempt in 2:
+		var client: HTTPClient = null
+		var reused := false
+		if attempt == 0:
+			for i in range(_idle.size() - 1, -1, -1):
+				var c: Dictionary = _idle[i]
+				if c.host == where.host and c.port == where.port and c.tls == where.tls and (c.client as HTTPClient).get_status() == HTTPClient.STATUS_CONNECTED:
+					client = c.client
+					reused = true
+					_idle.remove_at(i)
+					break
+		if client == null:
+			client = HTTPClient.new()
+		var res := await _exchange(client, where, list, payload, timeout_s, reused)
+		if res.get("stale", false):
+			client.close()
+			continue # a connection the server closed while it sat idle: once more, on a new one
+		if res.has("error"):
+			client.close()
+			return res
+		if client.get_status() == HTTPClient.STATUS_CONNECTED: # the server keeps it open
+			_idle.append({"client": client, "host": where.host, "port": where.port, "tls": where.tls})
+			while _idle.size() > IDLE_MAX:
+				(_idle.pop_front().client as HTTPClient).close()
+		else:
+			client.close()
+		return res
+	return {"error": "could not connect"}
+
+
+## `{host, port, tls, path}` of an http(s) url, or {}.
+static func _split(url: String) -> Dictionary:
+	var tls := url.begins_with("https://")
+	var rest := url.substr(8 if tls else 7)
+	var slash := rest.find("/")
+	var hostport := rest if slash < 0 else rest.left(slash)
+	var path := "/" if slash < 0 else rest.substr(slash)
+	var colon := hostport.rfind(":")
+	var host := hostport if colon < 0 else hostport.left(colon)
+	var port := (443 if tls else 80) if colon < 0 else int(hostport.substr(colon + 1))
+	return {} if host == "" else {"host": host, "port": port, "tls": tls, "path": path}
+
+
+## One request and its whole answer over `client` (connecting first when it is not): {status, text, timing}, or {error} and
+## `stale` when a reused connection died before any answer came, which is the server's doing and worth one more try.
+static func _exchange(client: HTTPClient, where: Dictionary, list: PackedStringArray, payload: String, timeout_s: float, reused: bool) -> Dictionary:
+	var tree := Engine.get_main_loop() as SceneTree
+	var until := Time.get_ticks_msec() + int(timeout_s * 1000.0)
+	if client.get_status() != HTTPClient.STATUS_CONNECTED:
+		var err := client.connect_to_host(where.host, where.port, TLSOptions.client() if where.tls else null)
+		if err != OK:
+			return {"error": "can't connect (%s)" % error_string(err)}
+		_opened += 1
+		while true:
+			client.poll()
+			var status := client.get_status()
+			if status == HTTPClient.STATUS_CONNECTED:
+				break
+			if status != HTTPClient.STATUS_CONNECTING and status != HTTPClient.STATUS_RESOLVING:
+				return {"error": "can't connect (status %d)" % status}
+			if Time.get_ticks_msec() > until:
+				return {"error": "timed out after %.0f s" % timeout_s}
+			await tree.process_frame
+	else:
+		_reused += 1
+	var err := client.request(HTTPClient.METHOD_POST, where.path, list, payload)
+	if err != OK:
+		return {"error": "request failed to start (%s)" % error_string(err), "stale": reused}
+	while client.get_status() == HTTPClient.STATUS_REQUESTING:
+		client.poll()
+		if Time.get_ticks_msec() > until:
+			return {"error": "timed out after %.0f s" % timeout_s}
+		await tree.process_frame
+	if client.get_status() != HTTPClient.STATUS_BODY and client.get_status() != HTTPClient.STATUS_CONNECTED or not client.has_response():
+		return {"error": "no response (status %d)" % client.get_status(), "stale": reused}
+	var code := client.get_response_code()
+	var timing := ""
+	var received := client.get_response_headers_as_dictionary()
+	for k in received:
+		if str(k).to_lower() == "server-timing":
+			timing = str(received[k]).strip_edges()
+	var body := PackedByteArray()
+	while client.get_status() == HTTPClient.STATUS_BODY:
+		client.poll()
+		var chunk := client.read_response_body_chunk()
+		if chunk.size() > 0:
+			body.append_array(chunk)
+		elif Time.get_ticks_msec() > until:
+			return {"error": "timed out after %.0f s" % timeout_s}
+		else:
+			await tree.process_frame
+	return {"status": code, "text": body.get_string_from_utf8(), "timing": timing}

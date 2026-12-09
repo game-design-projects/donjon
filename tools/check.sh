@@ -11,7 +11,10 @@ GODOT=${GODOT:-godot}
 script=${1:?usage: tools/check.sh res://tools/<tool>.gd [-- flags]}
 shift
 log=$(mktemp)
-trap 'rm -f "$log"' EXIT
+started=$SECONDS
+# One line per tool with its wall time, whether it passed or not: it is how a CI shard's steps are balanced against each other
+# (docs/DEVELOPMENT.md, "CI"), and it sits in the job log where the tool's output ends.
+trap 'rm -f "$log"; echo "check.sh: $script took $((SECONDS - started)) s"' EXIT
 "$GODOT" --headless --path . -s "$script" "$@" 2>&1 | tee "$log"
 if ! grep -qE '(: all checks passed$|^autoplay: [0-9]+ of [0-9]+ games reached the stairs$)' "$log"; then
   echo "::error::$script exited with 0 but never said it passed (did it load?)"

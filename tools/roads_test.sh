@@ -35,9 +35,17 @@ health() {
 	grep -E '^autoplay: seed' "$1" 2>/dev/null | sed -E 's/.* HP ([0-9]+)\/[0-9]+ .*/\1/' | awk '{s += $1} END {print s + 0}' || true
 }
 
+# The two roads are independent games, so they are played side by side (a headless Godot keeps to one core; CI's runner has
+# four): the peaceful one in the background, the attack-only one in front. This halves the time of CI's `roads` shard, the
+# longest one. The checks below read the finished logs exactly as before.
 peace_log="$OUT/on-pacifist.log"
+fight_log="$OUT/on-fight-only.log"
 code=0
-limit 170 "$GODOT" --headless --path . -s res://tools/autoplay.gd -- nosave nosound pacifist >"$peace_log" 2>&1 || code=$?
+fight_code=0
+limit 170 "$GODOT" --headless --path . -s res://tools/autoplay.gd -- nosave nosound pacifist >"$peace_log" 2>&1 &
+peace_pid=$!
+limit 200 "$GODOT" --headless --path . -s res://tools/autoplay.gd -- nosave nosound fight-only >"$fight_log" 2>&1 || fight_code=$?
+wait "$peace_pid" || code=$?
 if ! grep -qE '^autoplay: 5 of 5' "$peace_log" || grep -E '^autoplay: seed' "$peace_log" | grep -qvE ' slain 0 '; then
 	code=1
 fi
@@ -47,9 +55,7 @@ if [ "$code" != 0 ]; then
 	grep -E 'DID NOT FINISH|SCRIPT ERROR|Parse Error' "$peace_log" | cut -c1-220 | head -10 || true
 fi
 
-fight_log="$OUT/on-fight-only.log"
-code=0
-limit 200 "$GODOT" --headless --path . -s res://tools/autoplay.gd -- nosave nosound fight-only >"$fight_log" 2>&1 || code=$?
+code=$fight_code
 fight_hp=$(health "$fight_log")
 peace_hp=$(health "$peace_log")
 # Each game must have taken the fight menu on this road: the usual mix also ends with less health than the peaceful one,

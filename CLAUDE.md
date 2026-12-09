@@ -20,7 +20,8 @@
 
 ## 提交与推送
 
-- 修改本文件或仓库里的其他文件后，直接 commit 并 push，**不用先征求许可**。
+- 修改本文件或仓库里的其他文件后，直接 commit、push 分支、开 PR，**不用先征求许可**。
+- `main` 只收合并队列：开 PR 后马上用自己的账号 `gh pr merge <n> --auto --squash`，CI 过了队列会在最新 `main` 上再测一遍并合并。workflow 的 `GITHUB_TOKEN` 排进队列不会触发 CI，所以这一步不交给 workflow。
 - push 前先 `git pull --rebase`；冲突自己解决后继续 rebase 并 push，不停下来问。不 force push。
 
 ## GitHub issues

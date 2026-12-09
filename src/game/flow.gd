@@ -39,6 +39,7 @@ const Warmth = preload("res://src/rules/warmth.gd")
 const VIEW_FEATURES := ["dungeon-reveal", "roaming", "wick", "nerve"]
 const BANNER_MS := 3000.0
 const WICK_LOYALTY := 75.0
+const FLOOR_SLICE_US := 12000 # the most work a frame is given to the next floor on the way down (a pass of it is up to ~20 ms); the floor itself is the same either way
 const DOOR_THEN_WICK_MS := 3000.0 # the words about the door, with a friend on her way
 const WICK_BANNER_MS := 4500.0
 const WARMTH_TITLE := "THE HALLS"
@@ -270,7 +271,7 @@ func _in_test_room(from: String, to: String, args: Dictionary) -> void:
 func practice_allowed() -> bool:
 	if Flags.on("notips"):
 		return false
-	if Flags.value("floor") != "" or Flags.value("meet") != "" or Flags.on("social-demo"):
+	if Flags.value("floor") != "" or Flags.meeting() != "" or Flags.on("social-demo"):
 		print("flow: no practice floor, the flags ask for another start")
 		return false
 	return true
@@ -318,7 +319,7 @@ func next_floor(way := {}) -> void:
 	state.hp = mini(state.max_hp, state.hp + Floors.rest_heal() + int(way.get("rest", 0)))
 	state.gold += int(way.get("gold", 0))
 	Survival.rest(state)
-	_make_floor(way)
+	await _make_floor_over_frames(way)
 	encounter.pending_notes = []
 	encounter.pending_rows = []
 	print("flow: down to B%dF (%s)" % [state.depth, state.summary()])
@@ -362,7 +363,9 @@ func close_run(cleared: bool) -> int:
 
 ## What the views read from the state rather than ask the flags.
 func _apply_features() -> void:
-	state.rotate_mini_games = true
+	state.rotate_mini_games = not state.testing # the test room goes round a monster's own four attacks, one a turn
+	state.route_pick = Flags.value("route") # route=hate: try the attacks as the hate route meets them (rules/hostility.gd)
+	state.attack_pick = Flags.value("attack") # attack=N: try one of each monster's four (rules/attacks.gd)
 	state.floors_of = Floors.run_floors()
 	for name in VIEW_FEATURES:
 		state.views[name] = feature(name)
@@ -456,6 +459,40 @@ func _first_floor_of_its_biome(state, biome: Dictionary) -> bool:
 
 ## The floor for `state.depth`, with the party at its start.
 func _make_floor(way := {}) -> void:
+	var maker = _floor_maker(way)
+	if maker != null:
+		while maker.step():
+			pass
+		_floor_made(maker.map)
+	_settle_floor()
+
+
+## The same floor, made a pass at a time with a frame between whenever a slice of the work is spent (`FLOOR_SLICE_US`), for the way
+## down the stairs: the old floor stays on the screen while the next is made, and no frame has the whole of it to do.
+func _make_floor_over_frames(way := {}) -> void:
+	var maker = _floor_maker(way)
+	var main_loop = Engine.get_main_loop()
+	if maker != null:
+		var slice_from := Time.get_ticks_usec()
+		var frames := 0
+		while maker.step():
+			if main_loop != null and Time.get_ticks_usec() - slice_from >= FLOOR_SLICE_US:
+				await main_loop.process_frame
+				slice_from = Time.get_ticks_usec()
+				frames += 1
+		print_verbose("flow: B%dF made in %d passes over %d frames, %d ms of work" % [state.depth, maker.passes, frames + 1, maker.spent_us / 1000])
+		_floor_made(maker.map)
+	_settle_floor()
+
+
+func _floor_made(made) -> void:
+	state.floor_map = made
+	_send_elites()
+
+
+## What makes the floor a pass at a time (rules/floor_gen.gd), or null for one that is made at once: the practice floor, the test
+## room and a clan's hall are set on the state here.
+func _floor_maker(way := {}):
 	if state.practice:
 		state.floor_map = Practice.make(Rng.new(Floors.floor_seed(state.run_seed, 0, Practice.SEED)))
 	elif state.testing:
@@ -485,8 +522,12 @@ func _make_floor(way := {}) -> void:
 			plan.envoys = Envoys.due(state, state.depth)
 		plan.lore = true
 		plan.names_taken = state.names_met()
-		state.floor_map = FloorGen.generate(floor_rng, plan)
-		_send_elites()
+		return FloorGen.begin(floor_rng, plan)
+	return null
+
+
+## The party at the start of the floor just made.
+func _settle_floor() -> void:
 	state.palette_id = Floors.palette(state.floor_map.biome, state.floor_map.seed_value)
 	state.cell = state.floor_map.start
 	state.facing = state.floor_map.start_facing()

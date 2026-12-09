@@ -3,13 +3,23 @@
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
+const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 500.0
+const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
+const SQUEEZE_EVERY := 1 # one press in this many is squeezed
+const SQUEEZE_MS := 350.0
+const BEAT_MS := 440.0
+const STAMPS := 1 # in a press, each with its gap a step along from the last
+const STAMP_GAP_MS := 90.0
+const NOT_YOU := 1
+const GAP_SPREAD := 2 # how far along the line from you the gap may be
+const STAMP_SHOWS_MS := 600.0 # how long before it lands the stamp shows
+const BEAT_LEAST_MS := 340.0 # a wall is drawn a beat before it closes
 const STAMP_MS := 300.0
 const PRESS_BEATS := 5 # the press runs four beats, the fifth is its rest
 const START_BEAT := 1
-const ONE_CELL_GAP := 1.3 # from this intensity the gap is one square, not two
+const ONE_CELL_GAP := 1.0 # from this intensity the gap is one square, not two
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -26,7 +36,7 @@ static func _wall(cols: bool, d: int) -> Array:
 
 
 static func spawn(run, t: float, rng: Rng, events: Array) -> void:
-	var beat_ms := BEAT_MS / sqrt(run.intensity * run.pace)
+	var beat_ms := maxf(BEAT_MS / sqrt(run.intensity * run.pace), BEAT_LEAST_MS)
 	var b := floori((t - run.t0) / beat_ms)
 	while run.beat < b:
 		run.beat += 1
@@ -47,7 +57,7 @@ static func _on_beat(run, t: float, n: int, beat_ms: float, rng: Rng) -> void:
 	var cols := press % 2 == 0
 	var start_ms: float = run.t0 + float(n - local) * beat_ms # the press began here
 	var stamp_ms := start_ms + beat_ms * 4.0 # the middle line lands
-	var release := stamp_ms + STAMP_MS
+	var release := stamp_ms + STAMP_MS + (STAMPS - 1) * (STAMP_MS + STAMP_GAP_MS)
 	# the wall at depth `local` closes one beat after it is drawn and stays lit until the press ends
 	var land: float = run.t0 + float(n + 1) * beat_ms
 	run.add_hazard(t, _wall(cols, local), (land - t) * run.pace, release - land, "wall")
@@ -56,11 +66,20 @@ static func _on_beat(run, t: float, n: int, beat_ms: float, rng: Rng) -> void:
 	# the stamp is drawn two beats ahead; the gap goes within a step of the soul, along the line
 	var size := 1 if run.intensity >= ONE_CELL_GAP else 2
 	var along: int = run.soul.y if cols else run.soul.x
-	var first := clampi(along + rng.int_range(-2 - (size - 1), 2), 0, Dodge.COLS - size)
-	var cells := []
-	for k in Dodge.COLS:
-		if k < first or k >= first + size:
-			cells.append(Dodge.index(3, k) if cols else Dodge.index(k, 3))
-	run.mem.gap = first
-	print_verbose("crush: press %d (%s), gap at %d" % [press, "columns" if cols else "rows", first])
-	run.add_hazard(t, cells, stamp_ms - t, STAMP_MS, "stomp")
+	var off := rng.int_range(-GAP_SPREAD - (size - 1), GAP_SPREAD)
+	if NOT_YOU == 1 and off == 0: # the gap is never right where you stand
+		off = 1 if rng.chance(0.5) else -1
+	var first := clampi(along + off, 0, Dodge.COLS - size)
+	var gap := first
+	for q in STAMPS:
+		var cells := []
+		for k in Dodge.COLS:
+			if k < gap or k >= gap + size:
+				cells.append(Dodge.index(3, k) if cols else Dodge.index(k, 3))
+		run.mem.gap = gap
+		print_verbose("crush: press %d (%s), stamp %d, gap at %d" % [press, "columns" if cols else "rows", q, gap])
+		var hit := stamp_ms + q * (STAMP_MS + STAMP_GAP_MS)
+		Kit.land(run, t, hit, cells, STAMP_MS, "wall", {"shows": STAMP_SHOWS_MS if q == 0 else Kit.warn(run, 0.0, 1)})
+		if Kit.speed(run) >= HOT and press % SQUEEZE_EVERY == 0:
+			Kit.hold(run, t, cells, hit - Kit.squeeze_gap(run, SQUEEZE_MS), "wall", 100.0)
+		gap = clampi(gap + (1 if rng.chance(0.5) else -1), 0, Dodge.COLS - size) # the next stamp's gap is a step along

@@ -30,5 +30,6 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). No `class_name`: modules are u
 ## Conventions
 
 - Commits: `<type>: <description>` (feat, fix, refactor, docs, test, chore, perf, ci). Keep a Changelog format in `CHANGELOG.md` (version-grouped, one-liners); a change made after a release goes under `## [Unreleased]`. Cutting a release — the version bump, the section move, the tag and the link block — is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#cutting-a-release).
+- `main` takes changes only through a pull request and its merge queue: open the pull request, then turn auto-merge on with your own account (`gh pr merge <number> --auto --squash`); the queue tests it on top of the newest `main` and merges it ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#merging-pull-requests)). A workflow's `GITHUB_TOKEN` can't do this step: its queue entries start no CI.
 - CI (`ci.yml`) uses no secrets. Workflow actions are pinned to commit SHAs.
 - GitHub issues: close an issue once the code does what it asks, and close one that only waits on a playtest answer or a teammate. Playtest questions go in `docs/PLAYTEST.md` (What to watch for), asked in the weekly round; an issue stays open only for code still to write. Ignore the `playtest` label.

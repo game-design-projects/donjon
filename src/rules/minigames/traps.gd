@@ -1,22 +1,40 @@
 ## Traps: squares around you light for a moment, then go dark, and spring a while later. Remember where they were. Never
-## your own square, and never all of your neighbours at once, so there is always somewhere to stand.
+## your own square, and never all of your neighbours at once, so there is always somewhere to stand. And now and then
+## a plain trap shows under your feet only a moment before it springs.
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
+const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const EVERY_MS := 1700.0
+const EVERY_MS := 1400.0
 const COUNT := 7
 const COUNT_HARD := 9 # from intensity 1.3
 const NEAR := 3 # Chebyshev distance of "close to you"
 const NEAR_SHARE := 0.7
 const WARN_MS := 1100.0
 const HIT_MS := 300.0
+const UNDER_WARN_MS := 460.0 # a trap with no flash: it shows under your feet only this long
+const UNDER_EVERY_MS := 1100.0 # from one to the next
 const SHOWN_MS := 450.0 # how long the traps show before they hide
 const NEIGHBOURS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 
+static func begin(run, rng: Rng) -> void:
+	run.mem = {"under": run.t0 + 700.0 + rng.int_range(0, 700)}
+
+
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
+	if t >= run.mem.under:
+		run.mem.under = t + UNDER_EVERY_MS / (run.intensity * run.pace) * (0.8 + 0.4 * rng.real())
+		var warn := Kit.warn(run, UNDER_WARN_MS, 1)
+		var here := Dodge.index(run.soul.x, run.soul.y)
+		var free := false
+		for d in NEIGHBOURS: # there must be somewhere to step that nothing else is landing on
+			var c: Vector2i = run.soul + d
+			free = free or (Dodge.in_box(c.x, c.y) and not Kit.busy(run, Dodge.index(c.x, c.y), t + warn - 300.0, t + warn + HIT_MS + 300.0))
+		if free and not Kit.busy(run, here, t + warn - 300.0, t + warn + HIT_MS + 300.0):
+			Kit.land(run, t, t + warn, [here], HIT_MS, "chess", {})
 	if t < run.next_t:
 		return
 	run.next_t = t + EVERY_MS / (run.intensity * run.pace)
