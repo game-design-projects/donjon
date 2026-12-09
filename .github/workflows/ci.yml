@@ -164,7 +164,7 @@ jobs:
           - name: attacks-top-1
             run: |
               pids=()
-              for part in top-1 top-2 top-3; do
+              for part in top-1 top-2; do
                 ATTACKS_TEST_PART=$part tools/check.sh res://tools/attacks_test.gd -- nosave nosound > "$RUNNER_TEMP/$part.log" 2>&1 &
                 pids+=($!)
               done
@@ -175,7 +175,7 @@ jobs:
           - name: attacks-top-2
             run: |
               pids=()
-              for part in top-4 top-5 survive; do
+              for part in top-3 top-4 top-5 survive; do
                 ATTACKS_TEST_PART=$part tools/check.sh res://tools/attacks_test.gd -- nosave nosound > "$RUNNER_TEMP/$part.log" 2>&1 &
                 pids+=($!)
               done

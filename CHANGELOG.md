@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Changed
+- `attacks_test` takes its pieces from `ATTACKS_TEST_PART` (`floor-N`, `combine`, `top-K`, `survive`), and CI plays them side by side on a runner's four cores: its two shards of 344 and 419 s are three of 83 to 141 s, with the same 535 checks (`tools/attacks_test.gd`, `.github/workflows/ci.yml`).
 - Attacks are harder: the pace rises 0.12 a floor (was 0.06), a hazard is drawn at most 216/pace ms before it lands (never later than stepping clear takes), and every attack is tuned so a skilled player is hit 0.25–0.8 times a dodge on B1F up to 1.0–1.8 on B5F.
 - The test room goes round a monster's own four attacks with no mini-game between.
 - Auto-merge's known limit is written down (`.github/workflows/automerge.yml`, `docs/DEVELOPMENT.md`): a green pull request that is behind `main` is updated, but GitHub holds the bot's `pull_request` run for approval and does not count the dispatched run, so it waits for a person's push (#356, #364, #366).
