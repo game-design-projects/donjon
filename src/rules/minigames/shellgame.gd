@@ -1,5 +1,5 @@
 ## Shell game (the pickpocket's second): three cups stand in the box and a ball shows under one of them. Then the cups
-## shuffle, two of them swapping places, and swap again. The cup the ball is under blows up, on its own square and the four diagonal to it. Follow
+## shuffle, two of them swapping places, and swap again. The cup the ball is under blows up, on its own square and the four diagonal to it, and again a moment later on the four beside it. Follow
 ## the ball and be out of its square when it goes.
 extends RefCounted
 
@@ -15,6 +15,7 @@ const FIERCE := 1.25
 const BOOM_WARN_MS := 440.0
 const HIT_MS := 300.0
 const REST_MS := 50.0
+const TWICE_MS := 270.0 # and it blows again, as a plus, this long after
 const FOLLOWED := 0.9 # how often the ball is under the cup nearest you
 
 
@@ -61,8 +62,9 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 					if i != m.ball:
 						var c: Vector2i = cups[i]
 						Kit.land(run, t, t, [], warn + HIT_MS, "mark", {"at": Dodge.index(c.x, c.y), "mark": "cup", "mark_warn": true})
+				Kit.land(run, t, t + warn + Kit.ms(run, TWICE_MS, 240.0), Kit.plus(at), HIT_MS, "blast", {"at": Dodge.index(at.x, at.y), "mark": "cup", "mark_warn": true})
 				m.phase = "rest"
-				m.next = t + warn + HIT_MS + Kit.ms(run, REST_MS, 160.0)
+				m.next = t + warn + Kit.ms(run, TWICE_MS, 240.0) + HIT_MS + Kit.ms(run, REST_MS, 100.0)
 
 
 ## Where the three cups stand: the first on a diagonal from you, so its blast reaches you; the

@@ -48,4 +48,4 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		Kit.land(run, t, first + i * step, cells, step, "bolt", {"at": cells[0], "mark": "arrow", "dir": Vector2i(0, 1) if columns else Vector2i(1, 0), "mark_warn": true, "shows": shows})
 	run.mem.columns = not columns
 	run.mem.forward = not forward
-	run.mem.next = first + (Dodge.COLS - 3) * step - shows # the next sweep, across the other way, shows as this one ends
+	run.mem.next = first + (Dodge.COLS - 4) * step - shows # the next sweep, across the other way, shows as this one ends

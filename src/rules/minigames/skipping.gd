@@ -14,6 +14,7 @@ const HIT_MS := 260.0
 const AIMED := 0.7 # how often the stone skips along your row or column, and onto your square
 const GAP_MS := 120.0
 const FIERCE := 1.3
+const SECOND := 0.6 # how often a second stone skips the other way on another lane
 
 
 static func begin(run, rng: Rng) -> void:
@@ -33,7 +34,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var forward := rng.chance(0.5)
 	var last := t
 	var lanes := [lane]
-	if Kit.speed(run) >= FIERCE:
+	if Kit.speed(run) >= FIERCE or rng.chance(SECOND):
 		var other := (lane + rng.int_range(2, 4)) % Dodge.ROWS # a second stone on another lane, skipping the other way
 		lanes.append(other)
 	for li in lanes.size():
