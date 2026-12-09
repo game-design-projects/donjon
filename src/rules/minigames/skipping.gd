@@ -53,4 +53,4 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			var at := Vector2i(n, l) if rows else Vector2i(l, n)
 			Kit.land(run, t, land, Kit.cells_of(bar), HIT_MS, "rock", {"at": Dodge.index(at.x, at.y), "mark": "rock", "shows": warn})
 			last = maxf(last, land)
-	run.mem.next = last + HIT_MS + Kit.ms(run, GAP_MS, 200.0) - warn
+	run.mem.next = last - 2.0 * skip - warn + Kit.ms(run, GAP_MS, 100.0)

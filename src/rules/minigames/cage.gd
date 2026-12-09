@@ -10,7 +10,7 @@ const Rng = preload("res://src/utils/rng.gd")
 const RING_WARN_MS := 560.0 # the ring shows this long before it falls
 const MIDDLE_WARN_MS := 280.0 # the middle shows this long at the least, and for the steps you have left to the gap
 const HIT_MS := 260.0
-const GAP_AFTER_MS := 260.0 # the gap square falls this long after the middle
+const GAP_AFTER_MS := 320.0 # the gap square falls this long after the middle
 const REST_MS := 160.0
 
 

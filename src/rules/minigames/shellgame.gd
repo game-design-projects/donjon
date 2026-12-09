@@ -9,8 +9,8 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const SHOW_MS := 200.0 # the ball under its cup
 const SWAP_MS := 230.0 # a shuffle
-const SWAPS := 2
-const SWAPS_FIERCE := 3
+const SWAPS := 1
+const SWAPS_FIERCE := 2
 const FIERCE := 1.25
 const BOOM_WARN_MS := 440.0
 const HIT_MS := 300.0

@@ -14,13 +14,13 @@ const NEAR_SHARE := 0.7
 const WARN_MS := 1100.0
 const HIT_MS := 300.0
 const UNDER_WARN_MS := 460.0 # a trap with no flash: it shows under your feet only this long
-const UNDER_EVERY_MS := 3200.0 # from one to the next
+const UNDER_EVERY_MS := 1100.0 # from one to the next
 const SHOWN_MS := 450.0 # how long the traps show before they hide
 const NEIGHBOURS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 
-static func begin(run, _rng: Rng) -> void:
-	run.mem = {"under": run.t0 + 900.0}
+static func begin(run, rng: Rng) -> void:
+	run.mem = {"under": run.t0 + 700.0 + rng.int_range(0, 700)}
 
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:

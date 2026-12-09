@@ -7,7 +7,7 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const COLUMN_MS := 330.0
+const COLUMN_MS := 370.0
 const COLUMN_LEAST_MS := 290.0
 const WARN_MS := 600.0
 

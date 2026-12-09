@@ -5,7 +5,7 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const VOLLEY_MS := 1100.0
+const VOLLEY_MS := 1200.0
 const GAP_MS := 280.0 # between the bolts of a volley
 const BOLTS := 3
 const BOLTS_FIERCE := 4

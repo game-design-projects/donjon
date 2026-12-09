@@ -10,6 +10,7 @@ const Rng = preload("res://src/utils/rng.gd")
 const STEP_MS := 270.0 # one turn of the spinner
 const WARN_MS := 520.0 # how long a line shows before the glob flies
 const HIT_MS := 250.0
+const ARM_GAP_MS := 120.0 # between the three spouts of one turn
 const REVERSE := 0.12 # each turn, the chance it reverses
 const EIGHT := [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]
 
@@ -30,11 +31,11 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var step := Kit.ms(run, STEP_MS, 240.0)
 	var at: Vector2i = m.at
 	while m.due - warn <= t:
-		for arm in [0, 3, 5]:
-			var d: Vector2i = EIGHT[posmod(m.i + arm, 8)]
+		for k in 3:
+			var d: Vector2i = EIGHT[posmod(m.i + [0, 3, 5][k], 8)]
 			var lane := Kit.cells_of(Kit.ray(at + d, d))
-			if not lane.is_empty():
-				Kit.land(run, t, m.due, lane, minf(step, HIT_MS), "goo", {"at": lane[0], "mark": "ball", "dir": d})
+			if not lane.is_empty(): # the three come a little apart, not together
+				Kit.land(run, t, m.due + k * Kit.ms(run, ARM_GAP_MS, 110.0), lane, minf(step, HIT_MS), "goo", {"at": lane[0], "mark": "ball", "dir": d})
 		Kit.land(run, t, m.due, [], step, "mark", {"at": Dodge.index(at.x, at.y), "mark": "gear", "mark_warn": true})
 		if rng.chance(REVERSE):
 			m.way = -m.way

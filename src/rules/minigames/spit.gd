@@ -7,13 +7,13 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const VOLLEY_MS := 320.0
 const STEP_MS := 215.0 # how long a glob takes over one cell
-const AIMED := 0.9 # how often a volley's first lane is the soul's own row or column
+const AIMED := 1.0 # how often a volley's first lane is the soul's own row or column
 const DOUBLE := 0.9 # how often a volley fires two lanes side by side
 const SHOWS_STEPS := 3.75
 const SHOWS_MIN_MS := 340.0
 const CLOSE_MS := 400.0 # two globs may not pass the soul's square this close together
 const TRIES := 6
-const TRIPLE := 0.6 # how often a two-lane volley has a third lane on the other side of the first
+const TRIPLE := 1.0 # how often a two-lane volley has a third lane on the other side of the first
 
 
 static func begin(run, _rng: Rng) -> void:

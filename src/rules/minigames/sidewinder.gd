@@ -58,4 +58,4 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		Kit.land(run, t, first + i * step, cells, BODY * step, "venom", {"at": head, "mark": "head", "dir": dir, "shows": shows})
 	run.mem.columns = not columns if rng.chance(0.4) else columns
 	run.mem.forward = not forward
-	run.mem.next = first + (Dodge.COLS - 1) * step + BODY * step + Kit.ms(run, GAP_MS, 200.0) - shows
+	run.mem.next = first + (Dodge.COLS - 2) * step + BODY * step + Kit.ms(run, GAP_MS, 200.0) - shows
