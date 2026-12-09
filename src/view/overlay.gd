@@ -783,6 +783,12 @@ func _mark(h: Dictionary, live: bool) -> void:
 			pts.append(pts[0])
 			draw_polyline(pts, LANTERN, 1.5)
 			draw_circle(at + Vector2(0, 3), 2.2, LANTERN)
+		"compass": # a small arrow at the edge of your square, on the side the UP key goes just now
+			var base := at + dir * 12.0
+			var pts := PackedVector2Array([base + dir * 5.0, base + side * 4.0 - dir * 3.0, base - side * 4.0 - dir * 3.0])
+			draw_colored_polygon(pts, Color.BLACK)
+			pts.append(pts[0])
+			draw_polyline(pts, ink, 1.5)
 		"crosshair":
 			draw_arc(at, 8.0, 0.0, TAU, 20, Color.BLACK, 3.5)
 			draw_arc(at, 8.0, 0.0, TAU, 20, ink, 1.5)

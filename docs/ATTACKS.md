@@ -143,24 +143,24 @@ nobody. Then it carries on for real. The hint line keeps the one short rule ever
 | --- | --- | --- | --- |
 | BROOD MOTHER | BROOD `brood` | Babies hop after you | (signature) |
 | | SWARM `swarm` | A flock swoops after you with momentum and overshoots | Inertia to exploit |
-| | FEEDING TIME `feeding` | Food drops; babies dash straight at it; catch it first | A lure, lines to the food |
+| | FEEDING TIME `feeding` | Food drops right beside you; babies dash straight at it down its row and column from three sides, then crowd round it | A lure, lines to the food |
 | | ★ EMBRACE `embrace` | Mother (3x3) hops after you while her babies circle her | Big chaser with an orbit |
 | TIDE | TIDE `tide` | One island | (signature) |
-| | RIPTIDE `riptide` | A current shoves you a square toward the surf each beat | Walk against a push |
-| | BREAKERS `breakers` | Waves rush up from one side to a foam line, then pull back | Read how far it reaches |
+| | RIPTIDE `riptide` | A current shoves you a square toward the surf each beat (arrows mark the edge); a drop lands where the next shove takes you, the surf breaks just after a shove has brought you to it | Walk against a push |
+| | BREAKERS `breakers` | A wave rushes up from one side a line at a time, past you, with one dry line left, then pulls back the way it came | Read how far it reaches |
 | | ★ MAELSTROM `maelstrom` | A pinwheel of water turns round the middle | Move with a rotation |
 | CAPTAIN | PAWNS `pawns` | Marching ranks | (signature) |
-| | BROADSIDE `broadside` | Cannons fire down the line, one after another | A ripple of shots |
+| | BROADSIDE `broadside` | Cannons fire down their lines one after another, two lines left silent | A ripple of shots |
 | | ORDERS `orders` | An arrow shows; on the beat every square but the one it points you to fires | Obey on the beat |
-| | ★ BOARDING `boarding` | Hooks land, ropes span the box, the crew charges down them | Lines that appear, then fire |
+| | ★ BOARDING `boarding` | Hooks land, ropes span the box (the first two through your square), the crew charges down them in turn | Lines that appear, then fire |
 | HYPNOCOIL | HYPNOSIS `hypno` | Mirrored controls | (signature) |
 | | VERTIGO `vertigo` | The keys turn a quarter each beat (a compass shows) | Controls that change |
-| | PENDULUM `pendulum` | A swinging arc sweeps across | Hypnotic sweep |
+| | PENDULUM `pendulum` | A rod swings from the top, its hook sliding along it, so the safe corners change sides | Hypnotic sweep |
 | | ★ DOPPELGANGER `doppel` | Your double moves the opposite way; don't meet it | You steer the hazard |
 | GOLEM | FISTS `golem` | Fists on the beat | (signature) |
-| | CLAP `clap` | Two hands sweep in from both walls and clap in the middle | Pincer on the beat |
+| | CLAP `clap` | Two hands sweep in from both walls and clap in the middle, across the box and then down it | Pincer on the beat |
 | | TOPPLE `topple` | It falls over: a long body lands, the shadow growing from its feet | Big slow area |
-| | ★ BARRAGE `barrage` | A fist every beat where you are going if you keep going | Change direction |
+| | ★ BARRAGE `barrage` | A fist every beat where you are going if you keep going (every other beat on you when you stand still) | Change direction |
 
 ## Fairness and tests
 

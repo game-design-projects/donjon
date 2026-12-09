@@ -104,6 +104,21 @@ const MINI_GAMES := {
 	# B3F's
 	# B4F's
 	# B5F's
+	"swarm": preload("res://src/rules/minigames/swarm.gd"),
+	"feeding": preload("res://src/rules/minigames/feeding.gd"),
+	"embrace": preload("res://src/rules/minigames/embrace.gd"),
+	"riptide": preload("res://src/rules/minigames/riptide.gd"),
+	"breakers": preload("res://src/rules/minigames/breakers.gd"),
+	"maelstrom": preload("res://src/rules/minigames/maelstrom.gd"),
+	"broadside": preload("res://src/rules/minigames/broadside.gd"),
+	"orders": preload("res://src/rules/minigames/orders.gd"),
+	"boarding": preload("res://src/rules/minigames/boarding.gd"),
+	"vertigo": preload("res://src/rules/minigames/vertigo.gd"),
+	"pendulum": preload("res://src/rules/minigames/pendulum.gd"),
+	"doppel": preload("res://src/rules/minigames/doppel.gd"),
+	"clap": preload("res://src/rules/minigames/clap.gd"),
+	"topple": preload("res://src/rules/minigames/topple.gd"),
+	"barrage": preload("res://src/rules/minigames/barrage.gd"),
 }
 
 var genre := ""
