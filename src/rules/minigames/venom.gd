@@ -5,12 +5,12 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const EVERY_MS := 1600.0
+const EVERY_MS := 900.0
 const RING_WARN_MS := 700.0
 const RING_HIT_MS := 900.0
 const INSIDE_WARN_MS := 1050.0
 const INSIDE_HIT_MS := 300.0
-const MIN_EVERY_MS := 1250.0 # a ring never follows the last faster than this, or there is no time to reach its gap
+const MIN_EVERY_MS := 600.0 # a ring never follows the last faster than this, or there is no time to reach its gap
 const RADIUS := 2
 const AXES := [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]
 

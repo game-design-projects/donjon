@@ -7,16 +7,19 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 600.0
+const BEAT_MS := 500.0
 const SHOWN := 0.8 # of a beat, how long a stomp stays lit when it is shown
 const HIT_MS := 240.0
 const PATTERNS := [0, 1, 2, 3, 4, 5, 6, 7] # Dodge.stomp_cells', but the one that aims at you
 const FIRST := [1, 3, 5, 6] # the first of a round is one through the middle, where a newcomer stands
 const FIERCE := 1.25
+const SHOCK_EVERY_MS := 2000.0 # from one shock down onto your square to the next
+const SHOCK_HIT_MS := 240.0
+const GAP_MS := Vector2(95.0, 135.0) # how long before a shock lands the squares beside yours clear (Kit.squeeze)
 
 
-static func begin(run, _rng: Rng) -> void:
-	run.mem = {"next": run.t0 + 150.0}
+static func begin(run, rng: Rng) -> void:
+	run.mem = {"next": run.t0 + 150.0, "shock": run.t0 + 1100.0 + 600.0 * rng.real()}
 
 
 static func spawn(run, t: float, rng: Rng, events: Array) -> void:
@@ -28,6 +31,11 @@ static func spawn(run, t: float, rng: Rng, events: Array) -> void:
 		events.append({"type": "beat"})
 		events.append({"type": "sound", "name": "tick"})
 	Kit.flush(run, t)
+	if t >= run.mem.shock:
+		run.mem.shock = t + Kit.ms(run, SHOCK_EVERY_MS, 800.0) * (0.8 + 0.5 * rng.real())
+		var gap := Kit.squeeze_gap(run, GAP_MS.x + (GAP_MS.y - GAP_MS.x) * rng.real())
+		var k := Dodge.index(run.soul.x, run.soul.y)
+		Kit.squeeze(run, t, Kit.squeeze_at(t, gap), [k], SHOCK_HIT_MS, "goo", gap, 160.0, {"at": k})
 	if t < run.mem.next:
 		return
 	var count := 3 if Kit.speed(run) >= FIERCE else 2

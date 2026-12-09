@@ -11,6 +11,7 @@ const STEP_MS := 340.0
 const SIGHT := 4 # squares it sees in from the edge, its own included
 const TURN_CHANCE := 0.1 # each step, that it turns round
 const FIERCE := 1.35
+const GAP_MS := Vector2(50.0, 110.0) # how long before a look lands the squares beside yours clear (Kit.hold)
 
 
 static func begin(run, rng: Rng) -> void:
@@ -36,7 +37,9 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			var seen := []
 			for d in SIGHT:
 				seen.append(at + look * d)
-			Kit.land(run, t, run.mem.due, Kit.cells_of(seen), step, "chess", {"at": Dodge.index(at.x, at.y), "mark": "eye", "dir": look, "mark_warn": true, "shows": warn})
+			var cells := Kit.cells_of(seen)
+			Kit.land(run, t, run.mem.due, cells, step, "chess", {"at": Dodge.index(at.x, at.y), "mark": "eye", "dir": look, "mark_warn": true, "shows": warn})
+			Kit.hold(run, t, cells, run.mem.due - Kit.squeeze_gap(run, GAP_MS.x + (GAP_MS.y - GAP_MS.x) * rng.real()), "chess", 160.0)
 		run.mem.due += step
 
 

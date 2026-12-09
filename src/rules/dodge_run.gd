@@ -108,6 +108,21 @@ const MINI_GAMES := {
 	"cascade": preload("res://src/rules/minigames/cascade.gd"),
 	# B2F's
 	# B3F's
+	"spread": preload("res://src/rules/minigames/spread.gd"),
+	"slick": preload("res://src/rules/minigames/slick.gd"),
+	"divide": preload("res://src/rules/minigames/divide.gd"),
+	"feint": preload("res://src/rules/minigames/feint.gd"),
+	"whirl": preload("res://src/rules/minigames/whirl.gd"),
+	"checkmate": preload("res://src/rules/minigames/checkmate.gd"),
+	"mirrors": preload("res://src/rules/minigames/mirrors.gd"),
+	"blindspot": preload("res://src/rules/minigames/blindspot.gd"),
+	"medusa": preload("res://src/rules/minigames/medusa.gd"),
+	"hood": preload("res://src/rules/minigames/hood.gd"),
+	"acid": preload("res://src/rules/minigames/acid.gd"),
+	"constrict": preload("res://src/rules/minigames/constrict.gd"),
+	"slam": preload("res://src/rules/minigames/slam.gd"),
+	"carom": preload("res://src/rules/minigames/carom.gd"),
+	"stampede": preload("res://src/rules/minigames/stampede.gd"),
 	# B4F's
 	"scatter": preload("res://src/rules/minigames/scatter.gd"),
 	"pingpong": preload("res://src/rules/minigames/pingpong.gd"),

@@ -118,3 +118,114 @@ static func busy(run, k: int, from: float, to: float) -> bool:
 		if h.cells.has(k) and h.hit < to and h.end > from:
 			return true
 	return false
+
+
+## A narrow moment: lights the squares beside `from` that `taken` does not take, from their own warning until `gap` ms before `hit`
+## (when `taken` lands), so the one way off is shut until almost too late. Nothing is lit if there is not room for the warning and
+## a moment of it. Returns whether it did.
+static func shut(run, t: float, hit: float, from: Vector2i, taken: Array, gap: float, kind: String) -> bool:
+	var exits := []
+	for d in DIRS:
+		var n: Vector2i = from + d
+		if Dodge.in_box(n.x, n.y) and not taken.has(Dodge.index(n.x, n.y)) and not run.blocked.has(Dodge.index(n.x, n.y)):
+			exits.append(Dodge.index(n.x, n.y))
+	var lit_from := t + warn(run, 0.0, 1)
+	var lit_to := hit - gap
+	if exits.is_empty() or lit_to - lit_from < 120.0:
+		return false
+	land(run, t, lit_from, exits, lit_to - lit_from, kind)
+	return true
+
+
+## A squeeze's gap at this dodge's speed: `base` ms at B1F's neutral pace, and the faster the dodge (the hate route's heat, a deeper
+## floor) the narrower the moment to step, the slower (a friend's run) the wider, so the same squeeze is hit more as the heat
+## rises. A hand that sees it sooner is not helped by a wider gap: it is hit when it decides in the last `120 - gap` ms.
+static func squeeze_gap(run, base: float) -> float:
+	return clampf(base * pow(0.72 / speed(run), 2.5), 15.0, 160.0)
+
+
+## When a squeeze begun at `t` with this `gap` lands: its held squares are warned REACT_MS and lit for `hold_ms`, then it comes.
+static func squeeze_at(t: float, gap: float, hold_ms := 160.0) -> float:
+	return t + REACT_MS + 20.0 + hold_ms + gap
+
+
+## A squeeze on whoever stands on one of `cells`: it lands at `hit` as `land` does, but the squares one step from your square that
+## it leaves clear are lit by something of their own (`hold_ms` long) until `gap` ms before it lands, so the one moment to step is
+## the last `gap` ms (of the ~100 ms it is drawn for at B1F's pace): a hand that sees it late or presses a beat late is hit, a
+## sharp one steps in time most of the time. The clear squares are still a step away when it is drawn, so it stays fair
+## (tools/kinds_test.gd). It does nothing special if you aren't on its squares or have no clear square to step to.
+static func squeeze(run, t: float, hit: float, cells: Array, hit_ms: float, kind: String, gap: float, hold_ms := 160.0, extra := {}) -> void:
+	if cells.has(Dodge.index(run.soul.x, run.soul.y)):
+		# left out when whatever else lands round the same time leaves no square within two steps (it would be drawn too late)
+		var crowd := cells + _landing(run, hit - STEP_MS, hit + hit_ms + STEP_MS)
+		if _steps_to_clear(run, crowd) > 2:
+			print_verbose("squeeze: left out at %d, no clear square within two steps" % int(hit))
+			return
+	land(run, t, hit, cells, hit_ms, kind, extra)
+	hold(run, t, cells, hit - gap, kind, hold_ms)
+
+
+## The squares anything already on its way (a hazard, or one queued by `later`) lights at some moment in [from, to).
+static func _landing(run, from: float, to: float) -> Array:
+	var out := []
+	for h in run.hazards:
+		if not h.kind in run.CATCHES and h.hit < to and h.end > from:
+			out.append_array(h.cells.keys())
+	for q in run.mem.get("queue", []):
+		if q.hit < to and q.hit + q.hit_ms > from:
+			out.append_array(q.cells)
+	return out
+
+
+## How many steps from the soul to the nearest square that is not in `cells`, or 99.
+static func _steps_to_clear(run, cells: Array) -> int:
+	var seen := {run.soul: 0}
+	var queue := [run.soul]
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		for d in DIRS:
+			var n: Vector2i = c + d
+			if not Dodge.in_box(n.x, n.y) or seen.has(n) or run.blocked.has(Dodge.index(n.x, n.y)):
+				continue
+			seen[n] = seen[c] + 1
+			if not cells.has(Dodge.index(n.x, n.y)):
+				return seen[n]
+			queue.append(n)
+	return 99
+
+
+## Lights the squares nearest to where you stand that `cells` leave clear (one step away, or two), for `hold_ms` up to `until`,
+## when you are standing on `cells`: what a squeeze holds back. It needs REACT_MS to be shown first, or it is left out.
+static func hold(run, t: float, cells: Array, until: float, kind: String, hold_ms := 160.0) -> void:
+	if not cells.has(Dodge.index(run.soul.x, run.soul.y)):
+		return
+	var exits := _nearest_clear(run, cells)
+	if exits.is_empty() or until - hold_ms - t < REACT_MS:
+		return # nowhere near, or no room for it to be shown and gone before the hit
+	print_verbose("squeeze: %d square(s) held until %d" % [exits.size(), int(until)])
+	land(run, t, until - hold_ms, exits, hold_ms, kind, {})
+
+
+## The squares not in `cells` the fewest steps from the soul, when that is one step or two (none when it is further: it is
+## drawn long enough ahead that a squeeze would only make it unfair).
+static func _nearest_clear(run, cells: Array) -> Array:
+	var seen := {run.soul: 0}
+	var queue := [run.soul]
+	var found := []
+	var found_at := 0
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		if found_at > 0 and seen[c] >= found_at:
+			continue
+		for d in DIRS:
+			var n: Vector2i = c + d
+			var k := Dodge.index(n.x, n.y) if Dodge.in_box(n.x, n.y) else -1
+			if k < 0 or seen.has(n) or run.blocked.has(k):
+				continue
+			seen[n] = seen[c] + 1
+			if not cells.has(k):
+				found_at = seen[n]
+				found.append(k)
+			else:
+				queue.append(n)
+	return found if found_at <= 2 else []

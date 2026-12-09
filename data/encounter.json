@@ -235,6 +235,66 @@
   "gears": {
    "name": "GEARS",
    "plain": "GEARS TURN THEIR TEETH. STAY IN THE GAPS BETWEEN THEM"
+  },
+  "spread": {
+   "name": "MOULD",
+   "plain": "MOULD GROWS TOWARD YOU. STAY AHEAD OF ITS EDGE"
+  },
+  "slick": {
+   "name": "SLICK",
+   "plain": "SHINY SQUARES SLIDE YOU. DROPS FALL WHERE YOU STAND"
+  },
+  "divide": {
+   "name": "DIVIDE",
+   "plain": "IT SPLITS AND CLOSES IN FROM BOTH SIDES. LEAVE WHERE THEY MEET"
+  },
+  "feint": {
+   "name": "FEINT",
+   "plain": "THE THIN FLICKERING LINE IS A FEINT. STAY ON IT"
+  },
+  "whirl": {
+   "name": "WHIRL",
+   "plain": "A BLADE SPINS ROUND IT AS IT STEPS TOWARD YOU"
+  },
+  "checkmate": {
+   "name": "CHECKMATE",
+   "plain": "ITS LINES STAY LIT. KEEP NEAR THE LAST FREE SQUARE"
+  },
+  "mirrors": {
+   "name": "MIRRORS",
+   "plain": "THE BEAM BOUNCES OFF MIRRORS. READ ITS PATH"
+  },
+  "blindspot": {
+   "name": "BLINDSPOT",
+   "plain": "IT BURNS EVERYTHING BUT THE SQUARES BESIDE THE EYE"
+  },
+  "medusa": {
+   "name": "MEDUSA",
+   "plain": "SQUARES YOU LEAVE TURN TO STONE. PLAN YOUR PATH"
+  },
+  "hood": {
+   "name": "HOOD",
+   "plain": "THE SPIT FANS OUT WIDER AND WIDER. SLIP OUT OF THE CONE"
+  },
+  "acid": {
+   "name": "ACID",
+   "plain": "THE POOL SWELLS AND SHRINKS. RUN OUT WITH IT"
+  },
+  "constrict": {
+   "name": "CONSTRICT",
+   "plain": "ITS COIL CLOSES IN. GET TO THE SQUARE AT ITS HEART"
+  },
+  "slam": {
+   "name": "SLAM",
+   "plain": "A BOULDER LANDS ON YOU, THEN A RING. STEP OUT, THEN BACK IN"
+  },
+  "carom": {
+   "name": "CAROM",
+   "plain": "THE STONE ROLLS OFF AT A RIGHT ANGLE. STAY OUT OF ITS LINE"
+  },
+  "stampede": {
+   "name": "STAMPEDE",
+   "plain": "EVERY LANE BUT ONE IS HIT. FOLLOW THE FREE LANE"
   }
  },
  "roster": [

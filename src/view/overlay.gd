@@ -813,6 +813,15 @@ func _mark(h: Dictionary, live: bool) -> void:
 			draw_colored_polygon(pts, Color.BLACK)
 			pts.append(pts[0])
 			draw_polyline(pts, ink, 1.5)
+		"slick": # a shiny patch of floor: two glints
+			draw_line(at + Vector2(-7, 5), at + Vector2(-1, -5), Color(ink, 0.55), 2.0)
+			draw_line(at + Vector2(0, 7), at + Vector2(7, -4), Color(ink, 0.55), 2.0)
+		"mirror": # a slash one way or the other along `dir`, in a black frame so it reads on a lit square
+			var a := at - dir * 9.0
+			var b := at + dir * 9.0
+			draw_line(a, b, Color.BLACK, 5.0)
+			draw_line(a, b, ink, 2.0)
+			draw_line(a + side * 2.5, b + side * 2.5, Color(ink, 0.5), 1.0)
 		"gear":
 			draw_circle(at, 6.0, Color.BLACK)
 			draw_arc(at, 6.0, 0.0, TAU, 16, ink, 1.5)
