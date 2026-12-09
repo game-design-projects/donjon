@@ -9,7 +9,7 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const LEAD_MS := 450.0
 const TURN_MS := 400.0 # an eighth of a turn
-const GHOSTS := 2
+const GHOSTS := 1
 const SLAM_WARN_MS := 800.0
 const HIT_MS := 320.0
 const REST_MS := 300.0
@@ -36,7 +36,11 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		var cells := _plank(pivot, ANGLES[(first + i) % 4], 0)
 		var k := Dodge.index(pivot.x, pivot.y)
 		Kit.land(run, t, t + lead + i * turn, cells, turn * 0.55, "wall", {"demo": true, "shows": shows, "at": k, "mark": "gear", "mark_warn": true})
-	Kit.land(run, t, slam, _plank(pivot, ANGLES[(first + GHOSTS) % 4], 1), HIT_MS, "wall", {"shows": slam_warn})
+	var along: Vector2i = ANGLES[(first + GHOSTS) % 4]
+	var core := _plank(pivot, along, 0)
+	var edges := _plank(pivot, along, 1).filter(func(k): return not core.has(k))
+	Kit.land(run, t, slam, core, HIT_MS, "wall", {"shows": slam_warn})
+	Kit.land(run, t, slam, edges, HIT_MS, "wall") # the plank's edges show only a moment before: the middle line is no guide to how wide it is
 	run.mem.next = slam + HIT_MS + Kit.ms(run, REST_MS, 300.0)
 	print_verbose("stamp: pivot %s, turning from %s, slams in %.0f ms" % [pivot, ANGLES[first], slam - t])
 
