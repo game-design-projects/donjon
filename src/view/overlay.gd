@@ -1195,8 +1195,8 @@ func star_spend(count: int, to: Vector2, for_what: String) -> float:
 		_slot_lit[i] = -1e9
 	for k in count:
 		var i := count - 1 - k # the top one goes first
-		_flyers.append({"kind": "star", "from": slot_pip(i), "to": to, "born": clock_ms + k * 15.0, "dur": STAR_FLY_MS, "size": 1.0 + 0.1 * count})
-	var lands := clock_ms + STAR_FLY_MS + maxi(0, count - 1) * 15.0
+		_flyers.append({"kind": "star", "from": slot_pip(i), "to": to, "born": clock_ms + k * Combat.STAR_SPEND_STAGGER_MS, "dur": STAR_FLY_MS, "size": 1.0 + 0.1 * count})
+	var lands := clock_ms + STAR_FLY_MS + maxi(0, count - 1) * Combat.STAR_SPEND_STAGGER_MS
 	_laters.append({"at": lands, "call": func(): star_burst(to, count, for_what)})
 	return lands - clock_ms
 

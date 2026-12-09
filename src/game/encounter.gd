@@ -250,7 +250,7 @@ func decide(m, act, act_label: String, words = null) -> Dictionary:
 	flow.state.mind_rows = rows + pending_rows
 	pending_rows = []
 	var decision := {"id": id, "feeling": feeling, "pressure": pressure, "pacified": Feelings.pacifies(id), "note": note, "told": not act is String}
-	if float(odds_with.mercy) >= 0.0 and float(odds_with.pressure) >= 0.0:
+	if float(odds_with.mercy) >= 0.0 and float(odds_with.pressure) >= 0.0 and not odds_with.get("local", false):
 		decision["raw"] = after # what Jev said with the feeling: `after_player` hands it to the menu that follows
 	return decision
 

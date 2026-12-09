@@ -327,19 +327,16 @@ func _reveal_exposed(floor_map, from: Vector2i, facing: int, sight := []) -> Dic
 
 
 ## Shortest walkable routes from the player. Open doors change this graph with the rebuilt mesh. With `targets` (the cells whose
-## distance is wanted: what the camera can see) it stops as soon as every one is reached, or at the farthest a line of sight
-## runs, rather than walking the whole floor on every step.
+## distance is wanted: what the camera can see) it stops as soon as every one is reached, rather than walking the whole floor on
+## every step (a cell seen across a corner can be a long walk away, so there is no cut-off by distance).
 func _reveal_distances(floor_map, from: Vector2i, targets := {}) -> Dictionary:
 	var distances := {from: 0}
 	var queue := [from]
 	var head := 0
 	var wanted := targets.size() - (1 if targets.has(from) else 0)
-	var farthest: int = Vision.RANGE * 2 + 2 if not targets.is_empty() else 1 << 30
 	while head < queue.size() and (targets.is_empty() or wanted > 0):
 		var c: Vector2i = queue[head]
 		head += 1
-		if distances[c] >= farthest:
-			continue
 		for dir in FloorMap.DIRS:
 			var next: Vector2i = c + dir
 			if floor_map.is_open(next) and not distances.has(next):

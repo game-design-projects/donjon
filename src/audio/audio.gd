@@ -106,7 +106,8 @@ func _on_event(name: String, data: Dictionary) -> void:
 			_music.set_mode("battle")
 		"strike":
 			if int(data.get("nerve", 0)) > 0 and is_inside_tree(): # the slot's stars fly into it first (view/overlay.gd): the blow sounds when they land
-				await get_tree().create_timer(Combat.STAR_FLIGHT_MS / 1000.0).timeout
+				var stars: int = maxi(1, int(data.nerve) / Combat.NERVE_DAMAGE)
+				await get_tree().create_timer((Combat.STAR_FLIGHT_MS + (stars - 1) * Combat.STAR_SPEND_STAGGER_MS) / 1000.0).timeout
 			_sfx.play("crit" if data.crit else "strike")
 		"spared": # the fanfare is for a mercy: a kill has its own sound and no triumph over it (#168)
 			_sfx.play(name)

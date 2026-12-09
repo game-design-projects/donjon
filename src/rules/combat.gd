@@ -50,6 +50,7 @@ const DODGE_DAMAGE_BOSS := 4
 # hit shakes one out. A strike that lands or a SPARE spends them all. A star is only that: it heals nothing.
 const NERVE_MAX := 5
 const STAR_FLIGHT_MS := 280.0 # how long a star takes to fly into the slot, or out of it into a strike: the strike's picture and sound wait this long
+const STAR_SPEND_STAGGER_MS := 15.0 # between one spent star leaving the slot and the next: the strike lands with the last of them
 const NERVE_WINDOW_MS := 300.0 # stepping off a square this close to its landing is a close call
 const NERVE_DAMAGE := 2 # what each point adds to a strike that lands
 const NERVE_MERCY := 0.08 # and to the odds of a SPARE

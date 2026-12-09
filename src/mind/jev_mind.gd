@@ -96,8 +96,8 @@ func feeling_when_told(m, intents: Array) -> Dictionary:
 	return a if a != null else await _fallback.feeling_when_told(m, intents)
 
 
-## What `ask` (a coroutine) answers, or null if `seconds` pass first. The question stays out: what it learns is kept (`_known`) for
-## the next time the same is asked.
+## What `ask` (a coroutine) answers, or null if `seconds` pass first. The question stays out: what it learns through `_once` is kept
+## (`_known`) for the next time the same is asked; a late answer to `_feeling_and_odds` is dropped.
 func _within(seconds: float, ask: Callable):
 	var race := Race.new()
 	var run := func():
@@ -122,7 +122,8 @@ func feeling_and_odds(m, act) -> Dictionary:
 		return asked
 	print("jev: no answer for a blow in %.1f s, the local rules for it" % FIGHT_BUDGET_S)
 	var feelings: Dictionary = await (_fallback.feeling_when_hit(m) if act is String else _fallback.feeling_when_told(m, act))
-	return {"feelings": feelings, "mercy": await _fallback.mercy(m), "pressure": await _fallback.pressure(m)}
+	# `local`: these are the rules' numbers, not Jev's, so the game does not keep them as Jev's answer for the monster (`settle`)
+	return {"feelings": feelings, "mercy": await _fallback.mercy(m), "pressure": await _fallback.pressure(m), "local": true}
 
 
 ## The feeling, mercy and pressure questions in one request: one trip for what took two, one after the other.

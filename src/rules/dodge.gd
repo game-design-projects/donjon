@@ -30,8 +30,8 @@ static func genre_on_turn(m, boss_genres: Array, opts := {}) -> String:
 	if forced != "" and (not m.boss or known.has(forced)):
 		return Attacks.pick(m, m.turn, opts)
 	var cycle: Array = m.genres if m.boss and not m.genres.is_empty() else boss_genres
-	if m.boss:
-		return cycle[m.turn % cycle.size()]
+	if m.boss: # by its own turns: counted with the mini-games' turns, every other one, it would only ever show half its list
+		return cycle[Attacks.own_turn(int(m.turn), int(opts.get("every", 0))) % cycle.size()]
 	if known.is_empty():
 		return m.genre # a caller that knows no scripts: the signature
 	return Attacks.pick(m, m.turn, opts)

@@ -50,7 +50,7 @@ func enter(flow, args: Dictionary) -> void:
 	if trial:
 		genre = "gates" # the dragon's telegraphed walls trial, even on a mini-game turn
 	_mini = _drill != "" or (not trial and Stakes.is_mini(genre)) # a game, shared or a kind's own: a card, a level, stars
-	if not trial and not m.boss and int(m.cornered) < 0: # its trump, the first time it brings it out (rules/attacks.gd)
+	if not trial and not m.boss and int(m.cornered) < 0 and s.attack_pick == "": # its trump, the first time it brings it out (rules/attacks.gd); `attack=` forcing it is no bringing out
 		var own: Array = Attacks.list_of(m, DodgeRun.MINI_GAMES)
 		if own.size() > Attacks.TRUMP and genre == own[Attacks.TRUMP]:
 			m.cornered = Attacks.own_turn(int(m.turn), int(Stakes.table().every) if s.rotate_mini_games and not s.practice else 0)
@@ -237,6 +237,8 @@ func _learn(flow, run) -> void:
 	var s = flow.state
 	if run.tutorial: # a first go: it counts as played, and says nothing of your hands
 		s.mini_played.append(run.genre)
+		if s.mini_played.size() > Stakes.PLAYED_MAX:
+			s.mini_played = s.mini_played.slice(-Stakes.PLAYED_MAX)
 		return
 	var done: bool = run.wins >= run.needs
 	var moved := Stakes.learn(s, run.genre, run.hits, done)
