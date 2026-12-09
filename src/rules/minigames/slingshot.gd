@@ -8,7 +8,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const AIM_MS := 300.0 # how long the line rests on each ray as it swings
-const FIRE_WARN_MS := 540.0
+const FIRE_WARN_MS := 440.0
 const HIT_MS := 260.0
 const REST_MS := 160.0
 const ALIGNED := 0.9 # how often the hand is lined up with you

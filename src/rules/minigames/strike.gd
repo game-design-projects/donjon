@@ -9,7 +9,7 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const SLITHER_MS := 250.0 # a square
 const SLITHER_LEAST_MS := 200.0
-const COIL_MS := 600.0 # from rearing to the strike
+const COIL_MS := 560.0 # from rearing to the strike
 const HIT_MS := 260.0
 const REACH := 3 # squares the strike covers
 const MOST_SLITHER := 5
