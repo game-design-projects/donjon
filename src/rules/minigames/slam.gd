@@ -7,12 +7,16 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const WARN_MS := 820.0
+const WARN_MS := 560.0
 const HIT_MS := 220.0
-const RING_AFTER_MS := 640.0 # from the boulder landing to the ring
+const RING_AFTER_MS := 360.0 # from the boulder landing to the ring
 const RING_HIT_MS := 240.0
-const GAP_MS := 520.0
+const JITTER_MS := 60 # the ring never comes on quite the same beat twice
+const GAP_MS := 150.0
 const FIERCE := 1.3
+const TRAP := 0.0 # how often it lands a square off you, with the way out shut until a moment before
+const TRAP_MS := 260.0
+const SHUT_GAP_MS := 60.0
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -24,8 +28,16 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	if t < run.mem.next:
 		return
 	var at := Vector2i(clampi(run.soul.x, 1, Dodge.COLS - 2), clampi(run.soul.y, 1, Dodge.ROWS - 2))
+	var trap := rng.chance(TRAP)
+	if trap: # it lands a square off you, so you stand at its edge, one step from out
+		var off: Vector2i = Kit.DIRS[rng.int_range(0, 3)]
+		at = Vector2i(clampi(run.soul.x + off.x, 1, Dodge.COLS - 2), clampi(run.soul.y + off.y, 1, Dodge.ROWS - 2))
 	var warn := Kit.warn(run, WARN_MS, _steps_out(run.soul, Kit.square(at, 1))) # out of a 3x3 is two steps from its middle, three from a corner
-	var after := Kit.ms(run, RING_AFTER_MS, 340.0)
+	if trap and _steps_out(run.soul, Kit.square(at, 1)) == 1:
+		var late := t + Kit.warn(run, 0.0, 1) + TRAP_MS
+		if Kit.shut(run, t, late, run.soul, Kit.square(at, 1), SHUT_GAP_MS, "rock"):
+			warn = late - t
+	var after := Kit.ms(run, RING_AFTER_MS + rng.int_range(-JITTER_MS, JITTER_MS), 300.0)
 	var landed := t + warn
 	_slam(run, t, at, landed, after)
 	var done := landed + after + RING_HIT_MS
