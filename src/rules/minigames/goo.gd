@@ -12,8 +12,8 @@ const WARN_MS := 820.0
 const BOSS_WARN_MS := 700.0
 const HIT_MS := 260.0
 const EVERY_MS := 330.0
-const SPLASH_EVERY_MS := 1500.0 # from one splash beside you to the next
-const SPLASH_GAP_MS := Vector2(40.0, 90.0) # how long before it lands the squares to step to clear
+const SPLASH_EVERY_MS := 1700.0 # from one splash beside you to the next
+const SPLASH_GAP_MS := Vector2(50.0, 100.0) # how long before it lands the squares to step to clear
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -47,5 +47,5 @@ static func _splash(run, t: float, rng: Rng) -> void:
 	for o in CROSS:
 		if Dodge.in_box(c.x + o.x, c.y + o.y):
 			cells.append(Dodge.index(c.x + o.x, c.y + o.y))
-	var gap := SPLASH_GAP_MS.x + (SPLASH_GAP_MS.y - SPLASH_GAP_MS.x) * rng.real()
+	var gap := Kit.squeeze_gap(run, SPLASH_GAP_MS.x + (SPLASH_GAP_MS.y - SPLASH_GAP_MS.x) * rng.real())
 	Kit.squeeze(run, t, Kit.squeeze_at(t, gap), cells, HIT_MS, "goo", gap, 160.0, {"at": Dodge.index(c.x, c.y)})

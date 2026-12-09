@@ -120,6 +120,13 @@ static func busy(run, k: int, from: float, to: float) -> bool:
 	return false
 
 
+## A squeeze's gap at this dodge's speed: `base` ms at B1F's neutral pace, and the faster the dodge (the hate route's heat, a deeper
+## floor) the narrower the moment to step, the slower (a friend's run) the wider, so the same squeeze is hit more as the heat
+## rises. A hand that sees it sooner is not helped by a wider gap: it is hit when it decides in the last `120 - gap` ms.
+static func squeeze_gap(run, base: float) -> float:
+	return clampf(base * pow(0.72 / speed(run), 2.5), 15.0, 160.0)
+
+
 ## When a squeeze begun at `t` with this `gap` lands: its held squares are warned REACT_MS and lit for `hold_ms`, then it comes.
 static func squeeze_at(t: float, gap: float, hold_ms := 160.0) -> float:
 	return t + REACT_MS + 20.0 + hold_ms + gap
