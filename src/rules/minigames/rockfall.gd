@@ -6,7 +6,7 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const EVERY_MS := 760.0
-const FOLLOW_SHARE := 0.5 # of the single stones, how many have another beside them
+const FOLLOW_SHARE := 0.3 # of the single stones, how many have another beside them
 const FOLLOW_MS := 240.0
 const BIG_SHARE := 0.3 # a 2x2 stone
 const AIMED_SHARE := 0.85
