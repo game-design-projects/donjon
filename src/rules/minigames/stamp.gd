@@ -8,13 +8,13 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before the slam (Kit.squeeze_gap)
-const SQUEEZE_MS := 320.0
+const SQUEEZE_MS := 350.0
 const LEAD_MS := 450.0
 const TURN_MS := 400.0 # an eighth of a turn
 const GHOSTS := 1
 const SLAM_WARN_MS := 800.0
 const HIT_MS := 320.0
-const REST_MS := 300.0
+const REST_MS := 500.0
 ## the plank's four positions, an eighth of a turn apart
 const ANGLES := [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1)]
 

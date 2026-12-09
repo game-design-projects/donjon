@@ -9,7 +9,7 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const WARN_MS := 900.0
 const HIT_MS := 260.0
-const EVERY_MS := 1400.0
+const EVERY_MS := 2200.0
 const FIERCE := 1.35
 const TRIES := 6
 

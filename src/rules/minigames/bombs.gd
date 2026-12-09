@@ -7,7 +7,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which it squeezes
-const SQUEEZE_MS := 600.0
+const SQUEEZE_MS := 700.0
 const BEAT_MS := 410.0
 const EVERY_BEATS := 1
 const FUSE_BEATS := 3

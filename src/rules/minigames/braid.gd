@@ -10,6 +10,7 @@ const Rng = preload("res://src/utils/rng.gd")
 const STEP_MS := 165.0 # a row
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
 const SQUEEZE_MS := 200.0
+const SQUEEZE_EVERY := 2 # one row in this many is squeezed
 const HOT_AHEAD_MS := 600.0
 const SHOWS := 1.0
 const SHOWS_MIN_MS := 300.0
@@ -50,7 +51,7 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 				for i in WIDTH:
 					cells.append(Dodge.index(left + i, row))
 				Kit.land(run, t, run.mem.due, cells, step * TAIL, "venom", {"at": cells[0], "mark": "head", "dir": dir, "shows": shows})
-				if ahead > 0.0:
+				if ahead > 0.0 and (n + pair) % SQUEEZE_EVERY == 0:
 					Kit.hold(run, t, cells, run.mem.due - Kit.squeeze_gap(run, SQUEEZE_MS), "venom", 100.0)
 		run.mem.n += 1
 		run.mem.due += step

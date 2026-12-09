@@ -7,7 +7,8 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
-const SQUEEZE_MS := 320.0
+const SQUEEZE_EVERY := 1 # one press in this many is squeezed
+const SQUEEZE_MS := 350.0
 const BEAT_MS := 440.0
 const STAMPS := 1 # in a press, each with its gap a step along from the last
 const STAMP_GAP_MS := 90.0
@@ -79,6 +80,6 @@ static func _on_beat(run, t: float, n: int, beat_ms: float, rng: Rng) -> void:
 		print_verbose("crush: press %d (%s), stamp %d, gap at %d" % [press, "columns" if cols else "rows", q, gap])
 		var hit := stamp_ms + q * (STAMP_MS + STAMP_GAP_MS)
 		Kit.land(run, t, hit, cells, STAMP_MS, "wall", {"shows": STAMP_SHOWS_MS if q == 0 else Kit.warn(run, 0.0, 1)})
-		if Kit.speed(run) >= HOT:
+		if Kit.speed(run) >= HOT and press % SQUEEZE_EVERY == 0:
 			Kit.hold(run, t, cells, hit - Kit.squeeze_gap(run, SQUEEZE_MS), "wall", 100.0)
 		gap = clampi(gap + (1 if rng.chance(0.5) else -1), 0, Dodge.COLS - size) # the next stamp's gap is a step along

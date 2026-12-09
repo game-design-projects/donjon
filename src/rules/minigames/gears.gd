@@ -9,7 +9,8 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before the teeth turn on them (Kit.squeeze_gap)
-const SQUEEZE_MS := 350.0
+const SQUEEZE_EVERY := 3 # one turn in this many is squeezed
+const SQUEEZE_MS := 700.0
 const OPEN_MS := 800.0
 const BEAT_MS := 560.0
 const TURNS := 4
@@ -42,7 +43,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 				for j in range(1, TEETH + 1):
 					cells.append_array(Kit.cells_of([at + d * j]))
 			Kit.land(run, t, t + open + n * beat, cells, beat, "wall", {"shows": maxf(beat, 400.0)})
-			if Kit.speed(run) >= HOT:
+			if Kit.speed(run) >= HOT and (n + g) % SQUEEZE_EVERY == 0:
 				Kit.hold(run, t, cells, t + open + n * beat - Kit.squeeze_gap(run, SQUEEZE_MS), "wall", 160.0)
 	run.mem.next = end + Kit.ms(run, REST_MS, 200.0)
 	print_verbose("gears: gears at %s, %d turns of %.0f ms" % [str(gears), turns, beat])

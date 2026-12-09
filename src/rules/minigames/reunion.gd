@@ -9,9 +9,9 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const LEAD_MS := 520.0 # the point shows this long before the first blob sets off
-const RUSH_MS := 760.0 # the blobs' whole run to the point
+const RUSH_MS := 900.0 # the blobs' whole run to the point
 const BURST_MS := 280.0
-const EVERY_MS := 1800.0
+const EVERY_MS := 2100.0
 const FIERCE := 1.3
 const AXES := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 

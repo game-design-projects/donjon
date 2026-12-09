@@ -6,8 +6,8 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 520.0
-const RING_MS := 170.0 # how long each ring takes to follow the last, and how long it hurts
+const BEAT_MS := 560.0
+const RING_MS := 140.0 # how long each ring takes to follow the last, and how long it hurts
 const EVERY_N := 3 # a stomp every this many beats
 const RINGS := 4 # Chebyshev radius 0 to 3
 const WARN_BEATS := 2.0
