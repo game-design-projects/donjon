@@ -116,8 +116,18 @@ jobs:
               python3 tools/credits_test.py
           # The two ways through, side by side: a whole run with no strike in it, and one that never takes ACT or SPARE from
           # the fight menu. Both reach the stairs, and the attack-only games end with less health (#163).
+          # The drawn look with no window (#340's heading band among it): art_test takes two seconds and rides along here, the
+          # shortest of the shards that have room.
           - name: roads
-            run: tools/roads_test.sh
+            run: |
+              tools/roads_test.sh
+              tools/check.sh res://tools/art_test.gd -- nosave nosound
+          # The floors the map generators make: a thousand per generator where every monster and the stairs can be walked to,
+          # the secrets, the chunk library, what a big floor costs. One run of Godot, about 3 minutes of its own, so a shard to
+          # itself. What sight costs is advisory: over 16 ms prints a `::warning::` and does not fail the run, as it always has.
+          - name: map
+            run: |
+              tools/check.sh res://tools/map_test.gd -- nosave nosound
           # What the feature flags add: each feature with its flag on and off (it switches them itself).
           - name: features
             run: tools/check.sh res://tools/features_test.gd -- nosave nosound
