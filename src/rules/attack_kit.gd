@@ -142,13 +142,7 @@ static func squeeze(run, t: float, hit: float, cells: Array, hit_ms: float, kind
 	var here := Dodge.index(run.soul.x, run.soul.y)
 	if not cells.has(here):
 		return
-	var exits := []
-	for d in DIRS:
-		var n: Vector2i = run.soul + d
-		if Dodge.in_box(n.x, n.y):
-			var k := Dodge.index(n.x, n.y)
-			if not cells.has(k) and not run.blocked.has(k):
-				exits.append(k)
+	var exits := _nearest_clear(run, cells)
 	if exits.is_empty():
 		return
 	var off := hit - gap
@@ -156,3 +150,28 @@ static func squeeze(run, t: float, hit: float, cells: Array, hit_ms: float, kind
 		return # no room for it to be shown and gone before the hit
 	print_verbose("squeeze: %d square(s) held until %d ms before the hit at %d" % [exits.size(), int(gap), int(hit)])
 	land(run, t, off - hold_ms, exits, hold_ms, kind, {})
+
+
+## The squares not in `cells` the fewest steps from the soul, when that is one step or two (none when it is further: it is
+## drawn long enough ahead that a squeeze would only make it unfair).
+static func _nearest_clear(run, cells: Array) -> Array:
+	var seen := {run.soul: 0}
+	var queue := [run.soul]
+	var found := []
+	var found_at := 0
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		if found_at > 0 and seen[c] >= found_at:
+			continue
+		for d in DIRS:
+			var n: Vector2i = c + d
+			var k := Dodge.index(n.x, n.y) if Dodge.in_box(n.x, n.y) else -1
+			if k < 0 or seen.has(n) or run.blocked.has(k):
+				continue
+			seen[n] = seen[c] + 1
+			if not cells.has(k):
+				found_at = seen[n]
+				found.append(k)
+			else:
+				queue.append(n)
+	return found if found_at <= 2 else []
