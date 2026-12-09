@@ -12,6 +12,7 @@
 ## It prints a line an attack: hits a dodge for the sharp hands, the late ones, a novice and nobody. The checks of a dodge's
 ## numbers hold for every new attack; a kind's signature is only measured (some, like the traps, never aim at you).
 ##   godot --headless --path . -s res://tools/attacks_test.gd -- nosave nosound [only=engulf,lunge] [seeds=6] [pace=1.3] [part=curve|top]
+##   ATTACKS_TEST_PART=floor-1..floor-5|combine|top-1..top-5|survive godot ...   (one piece of it, for CI's parallel runners)
 extends "res://tools/test_base.gd"
 
 const Attacks = preload("res://src/rules/attacks.gd")
@@ -72,11 +73,13 @@ func _run() -> void:
 	_seeds = int(Flags.value("seeds")) if Flags.value("seeds") != "" else 6
 	_only = Array(Flags.value("only").split(",", false)) if Flags.value("only") != "" else []
 	_part = Flags.value("part")
+	var env_part := OS.get_environment("ATTACKS_TEST_PART")
+	if env_part != "":
+		_run_env_part(env_part)
+		return
 	if _part == "top":
 		for line in Kinds.at_depth(Kinds.deepest()):
-			for g in Attacks.list_of(Monster.make(Rng.new(1), line, Vector2i.ZERO), DodgeRun.MINI_GAMES):
-				if _only.is_empty() or _only.has(str(g)):
-					_perfect(str(g), _pace(Kinds.deepest(), 1.0))
+			_perfect_line(line)
 		if _only.is_empty():
 			_survives_b5f()
 		_finish()
@@ -86,22 +89,88 @@ func _run() -> void:
 		_teaching()
 	var by_floor := {} # depth -> {sharp, late, novice, idle: [a mean hits a dodge per attack]}
 	for depth in range(1, Kinds.deepest() + 1):
-		for line in Kinds.at_depth(depth):
-			var m = Monster.make(Rng.new(1), line, Vector2i.ZERO)
-			var list := Attacks.list_of(m, DodgeRun.MINI_GAMES)
-			for i in list.size():
-				var g := str(list[i])
-				if not _only.is_empty() and not _only.has(g):
-					continue
-				var played := _an_attack(g, depth, i > 0)
-				if not by_floor.has(depth):
-					by_floor[depth] = {"sharp": [], "late": [], "novice": [], "idle": [], "kind": [], "hate": [], "kind_late": [], "hate_late": []}
-				for who in by_floor[depth]:
-					by_floor[depth][who].append(played[who])
+		var rows := _floor_rows(depth)
+		if not rows.is_empty():
+			by_floor[depth] = rows
 	_curve(by_floor)
 	if _only.is_empty() and _part != "curve":
 		_survives_b5f()
 	_finish()
+
+
+## ATTACKS_TEST_PART in the environment plays one piece of the test and nothing else (unset: the whole test, as tools/run_tests.sh
+## runs it). CI plays the pieces on its runners at the same time, since the whole is over ten minutes:
+##   floor-N     floor N's attacks (N = 1 to the deepest floor), without B5F's All Perfect charts; the means that floor's curve is
+##               made of go to a file in ATTACKS_TEST_ROWS (default: the run_tests.sh log folder)
+##   combine     the turns, the teaching, and the curve over every floor's file (it fails if one is missing)
+##   top-K       B5F's K-th kind (1 to its number of kinds): each of its attacks as an All Perfect chart
+##   survive     a whole B5F fight, survived by the sharp hands
+## An unknown name fails the run. Each check is in exactly one piece, so the pieces together make the whole.
+func _run_env_part(part: String) -> void:
+	var deepest := Kinds.deepest()
+	var lines := Kinds.at_depth(deepest)
+	if part.begins_with("floor-") and part.substr(6).is_valid_int() and int(part.substr(6)) >= 1 and int(part.substr(6)) <= deepest:
+		var depth := int(part.substr(6))
+		_part = "curve" # no All Perfect charts here: the top pieces play them
+		var rows := _floor_rows(depth)
+		var file := FileAccess.open(_rows_path(depth), FileAccess.WRITE)
+		_check(file != null, "floor %d's means are written to %s" % [depth, _rows_path(depth)])
+		if file != null:
+			file.store_var(rows) # binary: the means come back to the last bit, so the curve's comparisons are the whole run's
+			file.close()
+	elif part == "combine":
+		_the_turns()
+		_teaching()
+		var by_floor := {}
+		for depth in range(1, deepest + 1):
+			var file := FileAccess.open(_rows_path(depth), FileAccess.READ)
+			var rows = file.get_var() if file != null else null
+			_check(rows is Dictionary and not rows.is_empty(), "floor %d's means are in %s (play it first: ATTACKS_TEST_PART=floor-%d)" % [depth, _rows_path(depth), depth])
+			if rows is Dictionary and not rows.is_empty():
+				by_floor[depth] = rows
+		if by_floor.size() == deepest:
+			_curve(by_floor)
+	elif part.begins_with("top-") and part.substr(4).is_valid_int() and int(part.substr(4)) >= 1 and int(part.substr(4)) <= lines.size():
+		_perfect_line(lines[int(part.substr(4)) - 1])
+	elif part == "survive":
+		_survives_b5f()
+	else:
+		_check(false, "ATTACKS_TEST_PART names a piece of this test (floor-1 to floor-%d, combine, top-1 to top-%d, survive) or nothing: %s" % [deepest, lines.size(), part])
+	_finish()
+
+
+func _rows_path(depth: int) -> String:
+	var dir := OS.get_environment("ATTACKS_TEST_ROWS")
+	if dir == "":
+		dir = "%s/donjon-tests" % (OS.get_environment("TMPDIR") if OS.get_environment("TMPDIR") != "" else "/tmp")
+	DirAccess.make_dir_recursive_absolute(dir)
+	return "%s/attacks-floor-%d.bin" % [dir, depth]
+
+
+## Floor `depth`'s attacks, every kind's four, played: {sharp, late, novice, idle, ...: [a mean hits a dodge per attack]}, or {}
+## when `only=` leaves none of them.
+func _floor_rows(depth: int) -> Dictionary:
+	var rows := {}
+	for line in Kinds.at_depth(depth):
+		var m = Monster.make(Rng.new(1), line, Vector2i.ZERO)
+		var list := Attacks.list_of(m, DodgeRun.MINI_GAMES)
+		for i in list.size():
+			var g := str(list[i])
+			if not _only.is_empty() and not _only.has(g):
+				continue
+			var played := _an_attack(g, depth, i > 0)
+			if rows.is_empty():
+				rows = {"sharp": [], "late": [], "novice": [], "idle": [], "kind": [], "hate": [], "kind_late": [], "hate_late": []}
+			for who in rows:
+				rows[who].append(played[who])
+	return rows
+
+
+## One B5F kind's attacks as All Perfect charts (the top of the curve).
+func _perfect_line(line: Dictionary) -> void:
+	for g in Attacks.list_of(Monster.make(Rng.new(1), line, Vector2i.ZERO), DodgeRun.MINI_GAMES):
+		if _only.is_empty() or _only.has(str(g)):
+			_perfect(str(g), _pace(Kinds.deepest(), 1.0))
 
 
 # ---------------------------------------------------------------- which attack, which turn
