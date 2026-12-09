@@ -8,7 +8,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const STEP_MS := 340.0 # one turn of the spinner
-const WARN_MS := 640.0 # how long a line shows before the glob flies
+const WARN_MS := 520.0 # how long a line shows before the glob flies
 const HIT_MS := 250.0
 const REVERSE := 0.12 # each turn, the chance it reverses
 const FIERCE := 1.25

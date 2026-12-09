@@ -10,7 +10,7 @@ const Rng = preload("res://src/utils/rng.gd")
 const RING_WARN_MS := 760.0 # the ring shows this long before it falls
 const MIDDLE_WARN_MS := 460.0 # the middle shows this long, at the least, after the ring has fallen
 const HIT_MS := 260.0
-const REST_MS := 380.0
+const REST_MS := 560.0
 
 
 static func begin(run, _rng: Rng) -> void:

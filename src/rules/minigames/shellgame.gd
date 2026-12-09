@@ -7,13 +7,15 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const SHOW_MS := 520.0 # the ball under its cup
-const SWAP_MS := 330.0 # a shuffle
-const SWAPS := 3
+const SHOW_MS := 400.0 # the ball under its cup
+const SWAP_MS := 300.0 # a shuffle
+const SWAPS := 2
+const SWAPS_FIERCE := 3
+const FIERCE := 1.25
 const BOOM_WARN_MS := 560.0
 const HIT_MS := 300.0
-const REST_MS := 260.0
-const FOLLOWED := 0.6 # how often the ball is under the cup nearest you
+const REST_MS := 160.0
+const FOLLOWED := 0.5 # how often the ball is under the cup nearest you
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -25,19 +27,19 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	if t < m.next:
 		return
 	var cups: Array = m.cups
-	var swap := Kit.ms(run, SWAP_MS, 260.0)
+	var swap := Kit.ms(run, SWAP_MS, 240.0)
 	match m.phase:
 		"rest":
 			m.cups = _cups(run, rng)
 			m.ball = 0 if rng.chance(FOLLOWED) else rng.int_range(1, 2)
 			m.phase = "show"
-			var show := Kit.ms(run, SHOW_MS, 380.0)
+			var show := Kit.ms(run, SHOW_MS, 320.0)
 			_cups_stand(run, t, m.cups, show, m.ball)
 			m.next = t + show
 		"show", "swap":
 			if m.phase == "show":
 				m.swaps = 0
-			if m.swaps < SWAPS:
+			if m.swaps < (SWAPS_FIERCE if Kit.speed(run) >= FIERCE else SWAPS):
 				var a := rng.int_range(0, 2)
 				var b := (a + rng.int_range(1, 2)) % 3
 				var tmp: Vector2i = cups[a]

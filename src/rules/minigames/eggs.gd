@@ -9,10 +9,10 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const LAY_MS := 760.0 # from one egg to the next
 const HATCH_MS := 1500.0 # laid to hatched
-const WARN_MS := 620.0 # the dart's way shows this long before it runs
+const WARN_MS := 440.0 # the dart's way shows this long before it runs
 const DART_MS := 80.0 # a square of the run
 const HIT_MS := 240.0
-const MOST := 3 # eggs at a time
+const MOST := 4 # eggs at a time
 const NEAR := 2 # an egg is laid at least this far from you
 
 
@@ -42,8 +42,18 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		keep.append(e)
 		if e.fired or t < e.hatch - warn:
 			continue
-		e.fired = true
 		var path := _way(e.at, run.soul)
+		var lit := []
+		for p in path:
+			lit.append(Dodge.index(p.x, p.y))
+		for k in Dodge.COLS * Dodge.ROWS: # and what else is landing there, in the way out
+			if Kit.busy(run, k, e.hatch - 250.0, e.hatch + path.size() * Kit.ms(run, DART_MS, 60.0) + 450.0):
+				lit.append(k)
+		var out := Dodge.steps_to_clear(run.soul, lit, run.blocked)
+		if out < 0 or out * Kit.STEP_MS + 120.0 > e.hatch - t:
+			e.hatch += 100.0 # not yet: you would have no way out in time
+			continue
+		e.fired = true
 		var dart := Kit.ms(run, DART_MS, 60.0)
 		for i in path.size():
 			var p: Vector2i = path[i]

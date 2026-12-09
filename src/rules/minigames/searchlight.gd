@@ -7,17 +7,18 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const MOVE_MS := 760.0 # how long the light rests on a spot
+const MOVE_MS := 1000.0 # how long the light rests on a spot
 const SHOWS_MS := 720.0 # a spot shows this long before the light gets there
-const SEEN_MS := 160.0 # in the light this long and you are found
+const SEEN_MS := 450.0 # in the light this long and you are found
 const BOLT_WARN_MS := 600.0
 const BOLT_HIT_MS := 220.0
-const CHASE := 0.7 # how often a move is a step toward you
+const QUIET_MS := 1700.0 # after it finds you the light finds no one for this long
+const CHASE := 0.45 # how often a move is a step toward you
 
 
 static func begin(run, rng: Rng) -> void:
 	var at := Vector2i(clampi(run.soul.x + rng.int_range(-2, 2), 1, Dodge.COLS - 2), clampi(run.soul.y + rng.int_range(-2, 2), 1, Dodge.ROWS - 2))
-	run.mem = {"at": at, "due": run.t0 + Kit.warn(run, SHOWS_MS, 3), "lit": []} # lit: {at, from, to, found}
+	run.mem = {"at": at, "due": run.t0 + Kit.warn(run, SHOWS_MS, 3), "lit": [], "quiet": 0.0} # lit: {at, from, to, found}
 
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
@@ -40,9 +41,10 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		if t >= l.to:
 			continue
 		keep.append(l)
-		if l.found or t < l.from + SEEN_MS or Kit.reach(run.soul, l.at) > 1:
+		if l.found or t < l.from + SEEN_MS or t < m.quiet or Kit.reach(run.soul, l.at) > 1:
 			continue
-		l.found = true # it has found you: a bolt down your row and your column
+		l.found = true
+		m.quiet = t + Kit.ms(run, QUIET_MS, 1100.0) # it has found you: a bolt down your row and your column
 		var lit := Dodge.rook_cells(run.soul)
 		for h in run.hazards: # and it counts the light itself in how far you have to go
 			if h.kind == "sight":

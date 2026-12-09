@@ -1,6 +1,6 @@
 ## Tripwire (the pickpocket's third): wires lie across the box, short ones along rows and columns, shown as thin lines. Step on
 ## a wire and all of it snaps, from end to end, a moment later; it sets itself again after. And now and then a hand grabs at the
-## square you stand on, so you can't stay put: the way off it may be across a wire.
+## square you stand on and two of those beside it, so you can't stay put: the way off it may be across a wire.
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
@@ -13,8 +13,8 @@ const FAR_MS := 1.0e7 # an armed wire waits this long to snap, which it never do
 const SNAP_WARN_MS := 560.0
 const SNAP_HIT_MS := 300.0
 const REARM_MS := 500.0
-const GRAB_EVERY_MS := 1250.0
-const GRAB_WARN_MS := 600.0
+const GRAB_EVERY_MS := 1500.0
+const GRAB_WARN_MS := 620.0
 const GRAB_HIT_MS := 260.0
 
 
@@ -35,6 +35,8 @@ static func begin(run, rng: Rng) -> void:
 			for other in taken: # wires keep a square between them, and off your own
 				if Kit.reach(p, other) <= 1:
 					clear = false
+		if clear and wires.is_empty(): # the first lies where you will step: within two or three squares of you
+			clear = pts.any(func(p): return Kit.reach(p, run.soul) <= 3)
 		if clear:
 			for p in pts:
 				taken[p] = true
@@ -70,5 +72,28 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			print_verbose("tripwire: a wire snaps in %.0f ms" % warn)
 	m.last = here
 	if t >= m.grab:
+		var grab_warn := Kit.warn(run, GRAB_WARN_MS, 1)
+		var cells := _grab(run, rng, t + grab_warn)
+		if cells.is_empty():
+			m.grab = t + 100.0 # something else is landing beside you: it waits
+			return
 		m.grab = t + Kit.ms(run, GRAB_EVERY_MS, 800.0) * (0.85 + 0.3 * rng.real())
-		Kit.land(run, t, t + Kit.warn(run, GRAB_WARN_MS, 1), [here], GRAB_HIT_MS, "chess", {"at": here, "mark": "hand", "mark_warn": true})
+		Kit.land(run, t, t + grab_warn, cells, GRAB_HIT_MS, "chess", {"at": here, "mark": "hand", "mark_warn": true})
+
+
+## The square you stand on and up to two of those beside it, leaving at least one beside it that nothing else is landing on
+## around then (to step to); [] when there is none.
+static func _grab(run, rng: Rng, hit: float) -> Array:
+	var free := []
+	for d in Kit.DIRS:
+		var c: Vector2i = run.soul + d
+		if Dodge.in_box(c.x, c.y) and not run.blocked.has(Dodge.index(c.x, c.y)) and not Kit.busy(run, Dodge.index(c.x, c.y), hit - 300.0, hit + GRAB_HIT_MS + 300.0):
+			free.append(c)
+	var here := Dodge.index(run.soul.x, run.soul.y)
+	if free.is_empty() or Kit.busy(run, here, hit - 300.0, hit + GRAB_HIT_MS + 300.0):
+		return []
+	rng.shuffle(free)
+	var cells := [here]
+	for c in free.slice(1, 3): # the first of them is the one left open
+		cells.append(Dodge.index(c.x, c.y))
+	return cells
