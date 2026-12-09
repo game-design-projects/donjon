@@ -10,7 +10,7 @@ const Rng = preload("res://src/utils/rng.gd")
 const WARN_MS := 800.0 # the first crack's
 const TILT_MS := 760.0 # the cracks after it, which come as the last one lands
 const HIT_MS := 260.0
-const CRACKS := 3 # in a run before it rests
+const CRACKS := 4 # in a run before it rests
 const REST_MS := 700.0
 
 
@@ -42,7 +42,20 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			(left if col <= crack[r] else right).append(Dodge.index(col, r))
 	var drops_left := rng.chance(0.5)
 	var hit := t + warn
-	Kit.land(run, t, hit, left if drops_left else right, HIT_MS, "stomp", {"shows": warn})
+	var side: Array = left if drops_left else right
+	var other: Array = right if drops_left else left
+	var near := [] # the squares along the crack show only a moment before, so the crack itself is not given away
+	var deep := []
+	for k in side:
+		var edge := false
+		for d in Kit.DIRS:
+			var nb: Vector2i = Kit.cell(k) + d
+			if Dodge.in_box(nb.x, nb.y) and other.has(Dodge.index(nb.x, nb.y)):
+				edge = true
+		(near if edge else deep).append(k)
+	Kit.land(run, t, hit, near, HIT_MS, "rock")
+	if not deep.is_empty():
+		Kit.land(run, t, hit, deep, HIT_MS, "rock", {"shows": warn})
 	run.mem.n = (n + 1) % CRACKS
 	# the next crack is laid as this one lands; after the last one it rests
 	run.mem.next = hit + (0.0 if run.mem.n != 0 else HIT_MS + Kit.ms(run, REST_MS, 400.0))

@@ -11,8 +11,10 @@ const OPEN_MS := 700.0 # before the hole's middle opens
 const BEAT_MS := 540.0 # a pull, and a ring
 const RINGS := 3
 const HOLD_BEATS := 1.0
-const REST_MS := 500.0
-const NEAREST := 3 # Manhattan, from you
+const REST_MS := 200.0
+const SHOWS_MS := 300.0 # a ring shows this long before it lights
+const GUARD_MS := 380.0 # the pull will not take you onto a square that burns this soon
+const NEAREST := 2 # Manhattan, from you
 const FARTHEST := 5
 
 
@@ -27,7 +29,7 @@ static func spawn(run, t: float, rng: Rng, events: Array) -> void:
 		var beat := Kit.ms(run, BEAT_MS, 430.0)
 		run.mem.pull = t + beat
 		var to: Vector2i = Kit.toward(run.soul, run.mem.hole)
-		if to != run.soul and not run.blocked.has(Dodge.index(to.x, to.y)) and not Kit.busy(run, Dodge.index(to.x, to.y), t, t + 380.0):
+		if to != run.soul and not run.blocked.has(Dodge.index(to.x, to.y)) and not Kit.busy(run, Dodge.index(to.x, to.y), t, t + GUARD_MS):
 			run.soul = to
 			run.pulse = t
 			events.append({"type": "beat"})
@@ -55,10 +57,10 @@ static func _open(run, t: float, rng: Rng) -> void:
 			if absi(c.x - hole.x) + absi(c.y - hole.y) == ring:
 				cells.append(k)
 		var hit := t + open + beat * ring
-		var extra := {"shows": maxf(beat, 400.0)}
+		var extra := {"shows": SHOWS_MS}
 		if ring == 0:
 			extra = {"at": Dodge.index(hole.x, hole.y), "mark": "eye", "mark_warn": true}
-		Kit.land(run, t, hit, cells, last - hit, "stomp", extra)
+		Kit.land(run, t, hit, cells, last - hit, "rock", extra)
 	run.mem.hole = hole
 	run.mem.pull = t + beat
 	run.mem.until = last

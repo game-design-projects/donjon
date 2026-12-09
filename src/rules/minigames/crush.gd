@@ -3,13 +3,14 @@
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
+const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 400.0
+const BEAT_MS := 330.0
 const STAMP_MS := 300.0
-const PRESS_BEATS := 5 # the press runs four beats, the fifth is its rest
+const PRESS_BEATS := 4 # the press runs four beats, the fifth is its rest
 const START_BEAT := 1
-const ONE_CELL_GAP := 1.3 # from this intensity the gap is one square, not two
+const ONE_CELL_GAP := 1.0 # from this intensity the gap is one square, not two
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -63,4 +64,4 @@ static func _on_beat(run, t: float, n: int, beat_ms: float, rng: Rng) -> void:
 			cells.append(Dodge.index(3, k) if cols else Dodge.index(k, 3))
 	run.mem.gap = first
 	print_verbose("crush: press %d (%s), gap at %d" % [press, "columns" if cols else "rows", first])
-	run.add_hazard(t, cells, stamp_ms - t, STAMP_MS, "stomp")
+	Kit.land(run, t, stamp_ms, cells, STAMP_MS, "wall")

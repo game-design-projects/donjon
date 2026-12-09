@@ -7,8 +7,8 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const LEAD_MS := 750.0
-const STEP_MS := 190.0 # a square of the front
+const LEAD_MS := 560.0
+const STEP_MS := 150.0 # a square of the front
 const STAYS := 1.8 # steps a cracked square stays hot
 const SHOWS := 3.0
 const SHOWS_MIN_MS := 400.0
@@ -39,7 +39,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			var extra := {"shows": shows}
 			if q.dist == 0:
 				extra = {"at": k, "mark": "rock", "mark_warn": true}
-			Kit.land(run, t, start + q.dist * step, [k], step * STAYS, "stomp", extra)
+			Kit.land(run, t, start + q.dist * step, [k], step * STAYS, "rock", extra)
 		print_verbose("splinter: stone at %s, %d squares" % [e, tree.size()])
 
 
