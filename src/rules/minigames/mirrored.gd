@@ -9,7 +9,7 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const WARN_MS := 1050.0
 const HIT_MS := 260.0
-const EVERY_MS := 1300.0
+const EVERY_MS := 1100.0
 const FIERCE := 1.35
 const TRIES := 6
 
@@ -40,9 +40,12 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		var steps := Dodge.steps_to_clear(run.soul, lit, run.blocked)
 		if steps < 0 or steps > 2 or lit.size() > 26:
 			continue
-		Kit.land(run, t, t + warn, Kit.plus(spot), HIT_MS, "goo", {"at": Dodge.index(spot.x, spot.y), "mark": "drop", "mark_warn": true})
-		if twin != spot:
-			Kit.land(run, t, t + warn, Kit.plus(twin), HIT_MS, "goo", {"at": Dodge.index(twin.x, twin.y), "mark": "drop", "mark_warn": true})
+		for c in ([spot] if twin == spot else [spot, twin]):
+			var hub := Dodge.index(c.x, c.y)
+			var arms := Kit.plus(c)
+			arms.erase(hub)
+			Kit.land(run, t, t + warn, arms, HIT_MS, "goo") # the arms show only a moment before
+			Kit.land(run, t, t + warn, [hub], HIT_MS, "goo", {"at": hub, "mark": "drop", "mark_warn": true, "shows": warn})
 		if fierce:
 			for d in Kit.DIRS:
 				for c in [spot, twin]:
