@@ -11,13 +11,22 @@ const STEP_MS := 260.0 # a square underground
 const BURST_MS := 720.0 # from its stop to the burst
 const HIT_MS := 300.0
 const REST_MS := 300.0 # after a burst, before it moves again
-const MOST_STEPS := 6 # it stops after this many even if it hasn't reached you
+const MOST_STEPS := 4 # it stops after this many even if it hasn't reached you
 const LEAST_STEPS := 2
+const START_DISTANCE := 4 # squares of earth between its first mound and you
+const GAP_MS := Vector2(40.0, 105.0) # how long before a burst the squares two steps from you clear (Kit.hold)
 
 
 static func begin(run, rng: Rng) -> void:
-	var corners := [Vector2i(0, 0), Vector2i(6, 0), Vector2i(0, 6), Vector2i(6, 6)].filter(func(c): return Kit.reach(c, run.soul) >= 3)
-	run.mem = {"at": rng.pick(corners), "next": run.t0 + 100.0, "steps": 0, "goal": rng.int_range(LEAST_STEPS + 1, MOST_STEPS)}
+	var starts := []
+	for c in Dodge.COLS:
+		for r in Dodge.ROWS:
+			var p := Vector2i(c, r)
+			if absi(p.x - run.soul.x) + absi(p.y - run.soul.y) == START_DISTANCE and Kit.reach(p, run.soul) >= 3:
+				starts.append(p)
+	if starts.is_empty():
+		starts = [Vector2i(0, 0)]
+	run.mem = {"at": rng.pick(starts), "next": run.t0 + 100.0 + 280.0 * rng.real(), "steps": 0, "goal": START_DISTANCE}
 
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
@@ -34,7 +43,9 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		return
 	# it stops, and bursts up round where it stopped
 	var burst := Kit.warn(run, BURST_MS, 2)
-	Kit.land(run, t, t + burst, Kit.square(at, 1), HIT_MS, "rock", {"at": Dodge.index(at.x, at.y), "mark": "head", "mark_warn": true, "dir": Vector2i(0, -1)})
+	var cells := Kit.square(at, 1)
+	Kit.hold(run, t, cells, t + burst - Kit.squeeze_gap(run, GAP_MS.x + (GAP_MS.y - GAP_MS.x) * rng.real()), "rock", 160.0)
+	Kit.land(run, t, t + burst, cells, HIT_MS, "rock", {"at": Dodge.index(at.x, at.y), "mark": "head", "mark_warn": true, "dir": Vector2i(0, -1)})
 	run.mem.steps = 0
 	run.mem.goal = rng.int_range(LEAST_STEPS, MOST_STEPS)
-	run.mem.next = t + burst + HIT_MS + Kit.ms(run, REST_MS, 150.0)
+	run.mem.next = t + burst + HIT_MS + Kit.ms(run, REST_MS, 150.0) * (0.5 + 1.0 * rng.real())
