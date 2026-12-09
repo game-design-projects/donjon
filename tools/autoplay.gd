@@ -43,6 +43,7 @@ var _stage_counts := {}
 var _event_counts := {}
 var _retries := 0
 var _next_dodge := 0.0 # when the dodging hands next decide (BOT_DECIDE_MS apart)
+var _dodging = null # the dodge they are deciding in: a new one (and a new game's clock) starts them afresh
 var _met_floor := 1 # the floor the two fights are counted on
 var _goal_monster = null # the monster this floor's walk is committed to; null walks to the stairs
 var _met_before := 0 # how many it had met before that floor
@@ -260,7 +261,12 @@ func _kindest_act(flow) -> int:
 ## who can play it.
 func _dodge_key(s, t: float) -> String:
 	var run = s.dodge
-	if run == null or t < _next_dodge:
+	if run == null:
+		return ""
+	if run != _dodging:
+		_dodging = run
+		_next_dodge = t
+	if t < _next_dodge:
 		return ""
 	_next_dodge = t + BOT_DECIDE_MS
 	var press := Bot.key(run, t, BOT_LATENCY_MS, BOT_DECIDE_MS)
