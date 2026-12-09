@@ -11,7 +11,7 @@ const Texts = preload("res://src/game/texts.gd")
 func enter(flow, _args: Dictionary) -> void:
 	var s = flow.state
 	s.menu = s.items.map(func(id): return {"label": Items.label(id), "sub": str(Items.info(id).sub)})
-	s.hint = "ENTER USE · ESC BACK · I INFO"
+	s.hint = "ENTER USE · X BACK · I INFO"
 
 
 func pick(flow, index: int) -> void:

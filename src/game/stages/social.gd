@@ -22,7 +22,7 @@ func enter(flow, _args: Dictionary) -> void:
 	s.menu.append({"label": "IGNORE", "sub": "Keep your action. The offer expires."})
 	flow.event("social_offer", {"who": s.foe.name, "species": s.foe.species, "turn": int(s.foe.social.rounds), "goal": s.social_offer.goal})
 	print("social: %s initiates at turn %d: %s" % [s.foe.name, int(s.foe.social.rounds), s.social_offer.goal])
-	s.hint = "ARROWS CHOOSE · ENTER ANSWER · ESC IGNORE"
+	s.hint = "ARROWS CHOOSE · ENTER ANSWER · X IGNORE"
 	s.say([]) # one speech surface: the popup, with a permanent transcript in chat
 	s.add_chat(s.foe.name, s.social_offer.speech)
 	flow.event("shout", {"text": s.social_offer.speech, "species": s.foe.species, "boss": s.foe.boss})

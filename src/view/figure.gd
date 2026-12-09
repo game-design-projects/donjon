@@ -51,7 +51,7 @@ func _build_prop(sheet_name: String, drawing: String, tint: Color, world_size: f
 	_per_px = world_size / ink.size.y
 	var mid := ink.get_center()
 	_add_quad(cell * _per_px, Vector3((cell.x / 2.0 - mid.x) * _per_px, (ink.end.y - cell.y / 2.0) * _per_px, 0.0), sheet_name, tint)
-	_material.set_shader_parameter("cell", Sprites.uv_rect(sheet_name, Sprites.drawing_rect(sheet_name, drawing)))
+	_param("cell", Sprites.uv_rect(sheet_name, Sprites.drawing_rect(sheet_name, drawing)))
 
 
 func _add_quad(size: Vector2, at: Vector3, sheet_name: String, tint: Color) -> void:
@@ -71,12 +71,18 @@ func _add_quad(size: Vector2, at: Vector3, sheet_name: String, tint: Color) -> v
 	_rig.add_child(part)
 
 
+## A parameter of the picture and of its silhouette in the depth buffer, which is the material's next pass.
+func _param(param: String, value) -> void:
+	_material.set_shader_parameter(param, value)
+	(_material.next_pass as ShaderMaterial).set_shader_parameter(param, value)
+
+
 func _show(act: String, frame: int) -> void:
 	var key := [act, frame]
 	if key == _shown:
 		return
 	_shown = key
-	_material.set_shader_parameter("cell", Sprites.uv_rect(sheet, Sprites.frame_rect(sheet, act, frame)))
+	_param("cell", Sprites.uv_rect(sheet, Sprites.frame_rect(sheet, act, frame)))
 
 
 ## Bring it up to time `now` (seconds).
@@ -95,7 +101,7 @@ func flash(amount: float) -> void:
 
 
 func set_fade(amount: float) -> void:
-	_material.set_shader_parameter("fade_out", amount)
+	_param("fade_out", amount)
 
 
 ## How high a name over it should float: over what the drawing may raise above its head, and never lower than the head of one

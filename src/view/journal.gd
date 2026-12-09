@@ -121,7 +121,7 @@ func _init() -> void:
 	_conversation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right.add_child(_conversation)
 	var close_button := Button.new()
-	close_button.text = "CLOSE  ·  J / ESC"
+	close_button.text = "CLOSE  ·  J"
 	close_button.pressed.connect(close)
 	column.add_child(close_button)
 
@@ -185,6 +185,6 @@ func _refresh_history() -> void:
 	_conversation.text = "CONVERSATIONS THIS RUN\n" + ("\n".join(talk) if not talk.is_empty() else "No conversation recorded yet.")
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event is InputEventKey and event.pressed and event.keycode in [KEY_ESCAPE, KEY_J]:
+	if visible and event is InputEventKey and event.pressed and event.keycode == KEY_J:
 		close()
 		get_viewport().set_input_as_handled()

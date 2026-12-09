@@ -494,6 +494,7 @@ func _make_floor(way := {}) -> void:
 	state.visited = {state.cell: true}
 	state.seen = {}
 	state.charted = {}
+	state.reveal_fresh = true
 	state.look()
 
 

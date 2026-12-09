@@ -26,6 +26,7 @@ const GUILTY_FROM := 2
 static func build(floor_map, wall_color: Color, accent: Color, torches: Array, level: int) -> Node3D:
 	var root := Node3D.new()
 	var art := MeshKit.Builder.new()
+	var marks := MeshKit.Builder.new()
 	var flames := MeshKit.Builder.new()
 	var half := Materials.CELL / 2.0
 	var ink := MeshKit.color(wall_color)
@@ -46,6 +47,13 @@ static func build(floor_map, wall_color: Color, accent: Color, torches: Array, l
 					_draw_on(art, face, "skull", ink, p.roll, "skull_nod" if level >= SKULL_NODS_FROM else "")
 			"fissure":
 				_draw_on(art, face, "guilty" if level >= GUILTY_FROM else "fissure", MeshKit.color(accent), p.roll)
+			"fold_seam":
+				_draw_on(art, face, "chains", ink, p.roll, "", 1.12, 0.42)
+				_draw_on(art, face, "skull" if level >= SKULL_HOLLOW_BELOW else "skull_hollow", MeshKit.color(accent.darkened(0.45)), p.roll, "", 0.48, 0.67)
+				for i in 3:
+					var f: Transform3D = face.frame(0.39 + 0.11 * i, 0.85, LIFT * 1.5)
+					var shade: Color = MeshKit.color(accent.darkened(0.55), true)
+					marks.quad(f * Vector3(-0.035, 0.045, 0), f * Vector3(0.035, 0.045, 0), f * Vector3(0.035, -0.045, 0), f * Vector3(-0.035, -0.045, 0), shade)
 			"lore":
 				_draw_on(art, face, "banner", MeshKit.color(accent), p.roll, "", LORE_SIZE, LORE_DOWN)
 	if not art.is_empty():
@@ -55,6 +63,13 @@ static func build(floor_map, wall_color: Color, accent: Color, torches: Array, l
 		shapes.material_override = Materials.wall_art()
 		shapes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(shapes)
+	if not marks.is_empty():
+		var cuts := MeshInstance3D.new()
+		cuts.name = "Old marks"
+		cuts.mesh = marks.commit()
+		cuts.material_override = Materials.prop()
+		cuts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(cuts)
 	if not flames.is_empty():
 		var fire := MeshInstance3D.new()
 		fire.name = "Flames"

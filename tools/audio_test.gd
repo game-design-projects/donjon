@@ -662,9 +662,9 @@ func _every_place_and_foe_has_its_tune() -> void:
 		_check(ResourceLoader.exists("res://assets/audio/music/sting-%s.ogg" % n), "the %s sting is there" % n)
 	var old := []
 	for f in DirAccess.get_files_at("res://assets/audio"):
-		if f.ends_with(".ogg") and f != Music.CAMP.get_file() and not Music.SET.values().has(f.get_basename()):
+		if f.ends_with(".ogg") and f != Music.CAMP.get_file() and not Music.SET.values().has(f.get_basename()) and f.get_basename() != Music.TRUE_END:
 			old.append(f)
-	_check(old.is_empty() and Music.track_path("camp") == Music.CAMP, "of the old music only Abdulla's is left: the hum theme, which is the camp's, and his three fight themes (%s)" % [old])
+	_check(old.is_empty() and Music.track_path("camp") == Music.CAMP, "of the old music only Abdulla's is left: the hum theme, which is the camp's, his three fight themes and his choir loop (%s)" % [old])
 	var set_missing: Array = Music.SET.values().filter(func(n): return not ResourceLoader.exists(Music.track_path(n)) or paths.has(Music.track_path(n)))
 	_check(Music.SET.size() == 3 and set_missing.is_empty(), "the music set's three fight themes are there, files of their own beside the hum theme (%s)" % [set_missing])
 	var credits := FileAccess.get_file_as_string("res://assets/CREDITS.txt")
@@ -695,6 +695,10 @@ func _music_places() -> void:
 	s.testing = true
 	_check(Music.scene_of(s) == "test-room", "and the test room")
 	_check(Music.scene_of(null) == Music.DEFAULT_SCENE, "no game yet: the halls' tune")
+	s.testing = false
+	s.revived = true
+	_check(Music.scene_of(s) == Music.TRUE_END and Music.STAY.has(Music.TRUE_END) and ResourceLoader.exists(Music.track_path(Music.TRUE_END)), "once the trinkets have brought him back, the choir plays without a rest (%s)" % Music.track_path(Music.TRUE_END))
+	s.revived = false
 	# the camp takes the floor's music over and gives it back where it was, and plays for as long as you sit
 	var m = _music()
 	await process_frame
