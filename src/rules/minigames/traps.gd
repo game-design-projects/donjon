@@ -1,5 +1,6 @@
 ## Traps: squares around you light for a moment, then go dark, and spring a while later. Remember where they were. Never
-## your own square, and never all of your neighbours at once, so there is always somewhere to stand.
+## your own square, and never all of your neighbours at once, so there is always somewhere to stand. And now and then
+## a plain trap shows under your feet only a moment before it springs.
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")

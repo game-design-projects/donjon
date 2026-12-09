@@ -67,25 +67,25 @@ nobody. Then it carries on for real. The hint line keeps the one short rule ever
 | Kind | Attack | How it works | Why it fits |
 | --- | --- | --- | --- |
 | SPITTER | SPIT `spit` | Globs down lanes | (signature) |
-| | SPRINKLER `sprinkler` | Spins in the middle; globs fly out along eight directions in turn | Spitting turned radial; a rotating gap |
-| | BUBBLES `bubbles` | Bubbles rise slowly with a sway and pop in a plus where a ring shows | Slow drifting targets to read |
-| | ★ HOSE `hose` | A stream sweeps lane by lane and breaks for a breath; cross in the break | A wall you cross in time, not in space |
+| | SPRINKLER `sprinkler` | Spins in the box and creeps toward you; three globs fly out down three of its eight lines a little apart each turn; it sometimes turns back | Spitting turned radial; the lines that are safe keep moving |
+| | BUBBLES `bubbles` | Bubbles rise one square at a time, drifting toward your column, and pop in an X (the square and its four diagonals) | Slow drifting targets to read |
+| | ★ HOSE `hose` | A jet sweeps five lanes in from one edge, breaks a moment, then sweeps from the opposite edge (and across the other way after two): cross to the dry side in the break | A wall you cross in time, not in space |
 | PICKPOCKET | TRAPS `traps` | Traps flash then hide | (signature) |
-| | SHELL GAME `shellgame` | Three cups shuffle; the one that flashed first blows a 3x3 | Sleight of hand; follow one |
-| | TRIPWIRE `tripwire` | Wires across rows and columns snap along their length when stepped on; grabs at your square push you to move | Triggered by you |
-| | ★ SWITCH `switch` | Swaps you to a marked square; traps spring around where you land | It moves you; react on arrival |
+| | SHELL GAME `shellgame` | Three cups shuffle; the ball's cup blows an X on its square, then the four squares beside it a beat later | Sleight of hand; follow one |
+| | TRIPWIRE `tripwire` | Short wires across rows and columns snap along their length when stepped on; a hand grabs your square and two beside it, leaving a wire square open, then a second hand falls on that one | Triggered by you |
+| | ★ SWITCH `switch` | Swaps you to a marked square (an arrow beside it shows the way out); the traps round where you land spring, all but that way out | It moves you; react on arrival |
 | LOOKOUT | CROSSFIRE `crossfire` | Bolts down rows and columns | (signature) |
-| | SEARCHLIGHT `searchlight` | A 3x3 light wanders; if it finds you, bolts down your row and column | Being seen is the danger |
-| | ARROW RAIN `arrowrain` | A curtain of arrows sweeps across, holes alternating column to column | Zigzag with a sweep |
-| | ★ SNIPER `sniper` | A crosshair tracks you, stops, fires; two at once later | Juke at the moment it locks |
+| | SEARCHLIGHT `searchlight` | A 3x3 light wanders toward you; if it finds you it goes out and bolts come down your row, then your column | Being seen is the danger |
+| | ARROW RAIN `arrowrain` | A curtain of arrows sweeps across, a hole in every column jumping two rows each time; the next sweep, across the other way, starts before this one ends | Zigzag with a sweep |
+| | ★ SNIPER `sniper` | A crosshair creeps toward you, stops, and fires a burst of three along the way it came; a second one joins soon | Juke at the moment it locks |
 | ADDER | SLITHER `slither` | Chases you | (signature) |
-| | SIDEWINDER `sidewinder` | A zigzag band crawls across; ride its bends up and down | Move with the shape |
+| | SIDEWINDER `sidewinder` | A zigzag band two squares thick crawls across, bending as it goes; a new one follows before it is gone | Move with the shape |
 | | STRIKE `strike` | Coils, strikes three squares at you, slithers on, coils again | Wind-up and lunge from a moving body |
 | | ★ EGGS `eggs` | Eggs count down, hatch into snakelets that dart straight at you | Several timers, then lines |
 | PEBBLES | ROCKFALL `rockfall` | Stones stay in the way | (signature) |
-| | SKIPPING STONES `skipping` | Stones skip across, landing every other square | Stand between the skips |
+| | SKIPPING STONES `skipping` | Two stones skip across opposite ways, landing every other square with a bar three squares tall; the squares between are safe | Stand between the skips |
 | | SLINGSHOT `slingshot` | An aim line swings from an edge, locks, fires down its whole length | Watch the swing, move at the lock |
-| | ★ CAGE `cage` | Stones fall in a ring round you with one gap, then the middle drops | Get out before it closes |
+| | ★ CAGE `cage` | Stones fall in a ring round you with one gap and stay, then the middle drops, then the gap itself: go through it and on | Get out before it closes |
 
 ### B3F — the safe place moves
 
