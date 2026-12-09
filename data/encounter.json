@@ -235,6 +235,66 @@
   "stampede": {
    "name": "STAMPEDE",
    "plain": "EVERY LANE BUT ONE IS HIT. FOLLOW THE FREE LANE"
+  },
+  "swarm": {
+   "name": "SWARM",
+   "plain": "THE FLOCK SWOOPS AFTER YOU AND OVERSHOOTS. SLIP ASIDE"
+  },
+  "feeding": {
+   "name": "FEEDING TIME",
+   "plain": "BABIES DASH AT THE FOOD. STAY OUT OF THEIR LINES"
+  },
+  "embrace": {
+   "name": "EMBRACE",
+   "plain": "SHE HOPS AFTER YOU, HER BABIES CIRCLING. KEEP CLEAR"
+  },
+  "riptide": {
+   "name": "RIPTIDE",
+   "plain": "THE CURRENT SHOVES YOU TO THE SURF. STEP ACROSS IT"
+  },
+  "breakers": {
+   "name": "BREAKERS",
+   "plain": "THE WAVE RUSHES UP AND PULLS BACK. USE THE DRY LINE"
+  },
+  "maelstrom": {
+   "name": "MAELSTROM",
+   "plain": "THE WHIRLPOOL TURNS. GO ROUND WITH IT"
+  },
+  "broadside": {
+   "name": "BROADSIDE",
+   "plain": "CANNONS FIRE ONE AFTER ANOTHER. STAND IN A SILENT LINE"
+  },
+  "orders": {
+   "name": "ORDERS",
+   "plain": "STEP WHERE THE ARROW POINTS. ALL ELSE FIRES"
+  },
+  "boarding": {
+   "name": "BOARDING",
+   "plain": "ROPES DRAW TIGHT, THEN THE CREW CHARGES. OFF THE ROPES"
+  },
+  "vertigo": {
+   "name": "VERTIGO",
+   "plain": "THE KEYS TURN EVERY BEAT. READ THE ARROW"
+  },
+  "pendulum": {
+   "name": "PENDULUM",
+   "plain": "THE ROD SWINGS ACROSS. STEP OUT OF ITS WAY"
+  },
+  "doppel": {
+   "name": "DOUBLE",
+   "plain": "YOUR DOUBLE MOVES THE OTHER WAY. DON'T MEET IT"
+  },
+  "clap": {
+   "name": "CLAP",
+   "plain": "TWO HANDS CLOSE IN. STEP INTO THE LINE THEY LEFT"
+  },
+  "topple": {
+   "name": "TOPPLE",
+   "plain": "IT FALLS ALONG THE SHADOW. GET OUT SIDEWAYS"
+  },
+  "barrage": {
+   "name": "BARRAGE",
+   "plain": "FISTS LAND WHERE YOU ARE HEADING. CHANGE WAY"
   }
  },
  "roster": [
