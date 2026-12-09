@@ -41,7 +41,7 @@ Back to `main`. v0.11.0, v0.11.1 and v0.11.2 were cut from the mini-game branch 
 - `tools/story_shots.gd` puts each story picture up with the words the game gives it, where every picture carried one stand-in line.
 
 ### Changed
-- `main` has a merge queue and Auto-merge turns on GitHub's auto-merge for each eligible pull request (`.github/workflows/automerge.yml`, `merge_group` in `ci.yml`): a green pull request is merged into the newest `main`, tested there and squash-merged with nobody touching it, and no branch is updated by a bot (the old update-then-stall path is gone: #356, #364, #366).
+- `main` has a merge queue (#369): a pull request with auto-merge on is merged into the newest `main` on a temporary branch, tested there (`merge_group` in `ci.yml`) and squash-merged, so no branch is updated by hand or by a bot. Whoever opens the pull request turns auto-merge on (`gh pr merge <n> --auto --squash`); the Auto-merge workflow is removed, because GitHub blocks its `pull_request_target` trigger on public repositories and a queue entry made with a workflow's token starts no CI (docs/DEVELOPMENT.md).
 - `attacks_test` takes its pieces from `ATTACKS_TEST_PART` (`floor-N`, `combine`, `top-K`, `survive`), and CI plays them side by side on a runner's four cores: its two shards of 344 and 419 s are three of 83 to 141 s, with the same 535 checks (`tools/attacks_test.gd`, `.github/workflows/ci.yml`).
 - Attacks are harder: the pace rises 0.12 a floor (was 0.06), a hazard is drawn at most 216/pace ms before it lands (never later than stepping clear takes), and every attack is tuned so a skilled player is hit 0.25–0.8 times a dodge on B1F up to 1.0–1.8 on B5F.
 - The test room goes round a monster's own four attacks with no mini-game between.
