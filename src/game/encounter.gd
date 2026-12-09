@@ -208,11 +208,9 @@ func decide(m, act, act_label: String, words = null) -> Dictionary:
 		m.last_intent = act
 	elif not act.is_empty():
 		m.last_intent = act[0].intent
-	var feelings: Dictionary
-	if act is String:
-		feelings = await flow.mind.feeling_when_hit(m)
-	else:
-		feelings = await flow.mind.feeling_when_told(m, act)
+	var odds_with: Dictionary = await flow.mind.feeling_and_odds(m, act) # one trip to Jev for the feeling and what follows it
+	var feelings: Dictionary = odds_with.feelings
+	if not act is String:
 		if words != null and flow.state.relic: # VEXALITH'S RELIC: what you type is believed, so it never lands badly
 			var kind := {}
 			for f in feelings:
@@ -225,7 +223,11 @@ func decide(m, act, act_label: String, words = null) -> Dictionary:
 	if not act is String:
 		Feelings.warm_up(m, feeling)
 	Living.remember(m, m.last_intent)
-	var after: Dictionary = await flow.mind.mercy_and_pressure(m) # one request for Jev: both are about the monster as it is now
+	var after: Dictionary
+	if float(odds_with.mercy) >= 0.0 and float(odds_with.pressure) >= 0.0:
+		after = {"mercy": float(odds_with.mercy), "pressure": float(odds_with.pressure)} # they came with the feeling
+	else:
+		after = await flow.mind.mercy_and_pressure(m) # one request for Jev: both are about the monster as it is now
 	var mercy: float = 0.0 if Clans.enraged(flow.state, m) else _spare_odds(m, after.mercy)
 	var pressure: float = after.pressure
 	if not act is String:
@@ -247,7 +249,10 @@ func decide(m, act, act_label: String, words = null) -> Dictionary:
 	rows.append({"id": "pressure", "label": "HOW HARD DOES IT ATTACK?", "answer": pressure})
 	flow.state.mind_rows = rows + pending_rows
 	pending_rows = []
-	return {"id": id, "feeling": feeling, "pressure": pressure, "pacified": Feelings.pacifies(id), "note": note, "told": not act is String}
+	var decision := {"id": id, "feeling": feeling, "pressure": pressure, "pacified": Feelings.pacifies(id), "note": note, "told": not act is String}
+	if float(odds_with.mercy) >= 0.0 and float(odds_with.pressure) >= 0.0 and not odds_with.get("local", false):
+		decision["raw"] = after # what Jev said with the feeling: `after_player` hands it to the menu that follows
+	return decision
 
 
 ## Says that the mercy odds moved, and returns the words for it for the log ("" when they stayed).
@@ -308,6 +313,8 @@ func after_player(lines: Array, decision: Dictionary, show_attack_line := true) 
 	if decision.pacified:
 		lines.append(State.sys_line(Texts.NOT_ATTACKING))
 		flow.state.say(lines)
+		if decision.has("raw"): # the monster stands as the answers were about (its mood has moved on since the feeling): the menu asks nothing
+			flow.mind.settle(flow.state.foe, float(decision.raw.mercy), float(decision.raw.pressure))
 		await flow.go("menu")
 		return
 	if show_attack_line:

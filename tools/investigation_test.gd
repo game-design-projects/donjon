@@ -18,6 +18,65 @@ const Talk = preload("res://src/game/stages/talk.gd")
 func _name() -> String:
 	return "investigation_test"
 
+## The fold as it was placed before the candidates were bounded: every wall with a safe walk on both sides, each one's walk counted
+## in full, the first of the best in reading order.
+func _every_candidate_counted(f) -> Variant:
+	var reach := {f.start: true}
+	var queue: Array[Vector2i] = [f.start]
+	var index := 0
+	while index < queue.size():
+		var at: Vector2i = queue[index]
+		index += 1
+		for d in FloorMap.DIRS:
+			var next: Vector2i = at + d
+			if f.is_open(next) and not f.in_the_way(next) and not reach.has(next):
+				reach[next] = true
+				queue.append(next)
+	var best := -1
+	var chosen: Variant = null
+	for y in range(2, f.size - 2):
+		for x in range(2, f.size - 2):
+			if f.grid[y][x] != 0:
+				continue
+			for axis in [0, 1]:
+				var a: Vector2i = Vector2i(x, y) + FloorMap.DIRS[axis]
+				var b: Vector2i = Vector2i(x, y) + FloorMap.DIRS[axis + 2]
+				if not reach.has(a) or not reach.has(b) or a == f.stairs or b == f.stairs or a == f.start or b == f.start:
+					continue
+				if f.in_the_way(a) or f.in_the_way(b) or f.monster_at(a) != null or f.monster_at(b) != null:
+					continue
+				var distance: int = Architecture._distance(f, a, b)
+				if distance < 8:
+					continue
+				var score: int = distance * 100 + posmod(x * 47 + y * 31 + f.seed_value, 97)
+				if score > best:
+					best = score
+					chosen = Vector2i(x, y)
+	return chosen
+
+
+## A floor made a pass at a time is the floor made at once, and no pass is a freeze (the whole took 25-130 ms on the way down; the
+## game gives the passes a frame between them, `Flow._make_floor_over_frames`).
+func _floor_made_in_passes(seed: int, depth: int, plan: Dictionary, whole) -> void:
+	var longest := 0.0
+	var maker = FloorGen.begin(Rng.new(Floors.floor_seed(seed, depth)), plan)
+	var passes := 0
+	while true:
+		var t0 := Time.get_ticks_usec()
+		var more: bool = maker.step()
+		longest = maxf(longest, (Time.get_ticks_usec() - t0) / 1000.0)
+		passes += 1
+		if not more:
+			break
+	var made = maker.map
+	var same: bool = made.grid == whole.grid and made.stairs == whole.stairs and made.start == whole.start and made.seam == whole.seam \
+		and made.pickups == whole.pickups and made.evidence == whole.evidence and made.lore == whole.lore and made.treasure == whole.treasure \
+		and made.teleports == whole.teleports and made.merchant == whole.merchant and made.quester == whole.quester and made.envoys == whole.envoys \
+		and made.monsters.map(func(m): return [m.cell, m.species, m.name]) == whole.monsters.map(func(m): return [m.cell, m.species, m.name])
+	_check(same and passes > 3, "seed %d B%d: the floor made in %d passes is the floor made at once" % [seed, depth, passes])
+	_check(longest < 50.0, "seed %d B%d: its longest pass is no freeze (%.1f ms of %dx%d)" % [seed, depth, longest, made.size, made.size])
+
+
 func _run() -> void:
 	var ids := {}
 	var valid := true
@@ -50,6 +109,18 @@ func _run() -> void:
 				_check(repeated.evidence == f.evidence, "the same seed places the same records")
 			if first == null:
 				first = f
+			if seed == 7042:
+				_floor_made_in_passes(seed, depth, plan, f)
+			if depth in [2, 4, 5]:
+				var want: Variant = _every_candidate_counted(f)
+				_check((f.seam.cell if not f.seam.is_empty() else null) == want, "seed %d B%d: the fold is where counting every candidate's walk puts it (%s)" % [seed, depth, str(want)])
+				if depth == 5 and f.size >= 50:
+					var best_ms := 1e9
+					for i in 3:
+						var t0 := Time.get_ticks_usec()
+						Architecture.place(f, depth)
+						best_ms = minf(best_ms, (Time.get_ticks_usec() - t0) / 1000.0)
+					_check(best_ms < 40.0, "placing the fold on a %dx%d floor is not a freeze (%.1f ms; it was 75 ms counting every walk)" % [f.size, f.size, best_ms])
 			if not f.seam.is_empty():
 				seam_count += 1
 				if seam_floor == null and depth == 2:

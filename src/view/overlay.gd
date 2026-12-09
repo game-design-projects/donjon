@@ -661,7 +661,8 @@ func _dodge_box(accent: Color) -> void:
 	if run.mirror:
 		_text(_title, "MIRRORED: LEFT IS RIGHT", Vector2(0, BOX_NOTICE_Y), 7, Palette.YOU, HORIZONTAL_ALIGNMENT_CENTER, W)
 	var pulse: float = maxf(0.0, 1.0 - (clock_ms - run.pulse) / 180.0) if run.pulse > 0.0 else 0.0
-	draw_rect(box.grow(3), Palette.INK, false, 2.0 + pulse * 3.0)
+	var hot := clampf((float(run.heat) - 0.5) * 2.0, 0.0, 1.0) # a hostile run's box glows warmer (rules/hostility.gd)
+	draw_rect(box.grow(3), Palette.INK.lerp(Palette.WARN, hot), false, 2.0 + pulse * 3.0 + hot)
 	_soul(run)
 	_charms()
 	_keepsakes()
