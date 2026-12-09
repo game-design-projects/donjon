@@ -11,7 +11,7 @@
 ##   it teaches   an attack met for the first time lands harmlessly at first, then hurts as ever
 ## It prints a line an attack: hits a dodge for the sharp hands, the late ones, a novice and nobody. The checks of a dodge's
 ## numbers hold for every new attack; a kind's signature is only measured (some, like the traps, never aim at you).
-##   godot --headless --path . -s res://tools/attacks_test.gd -- nosave nosound [only=engulf,lunge] [seeds=6]
+##   godot --headless --path . -s res://tools/attacks_test.gd -- nosave nosound [only=engulf,lunge] [seeds=6] [pace=1.3]
 extends "res://tools/test_base.gd"
 
 const Attacks = preload("res://src/rules/attacks.gd")
@@ -23,6 +23,8 @@ const Flags = preload("res://src/utils/flags.gd")
 const Kinds = preload("res://src/rules/kinds.gd")
 const Monster = preload("res://src/rules/monster.gd")
 const Pace = preload("res://src/rules/pace.gd")
+const Experience = preload("res://src/rules/experience.gd")
+const Floors = preload("res://src/rules/floors.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const TICK_MS := 16.0
@@ -30,16 +32,29 @@ const SHARP_LATENCY_MS := 200.0 # sees a warning this long after it is drawn
 const SHARP_DECIDE_MS := 120.0
 const SLOW_MS := 170.0 # the late hands see everything this much later still
 const PRESSURE := 1.0 # an ordinary turn's (Combat.dodge_intensity)
-const SHARP_MOST := [0.0, 0.35, 0.45, 0.55, 0.65, 0.75] # by floor (index = depth): mean hits a dodge for the sharp hands
-const LATE_MOST := [0.0, 1.3, 1.5, 1.7, 1.9, 2.1]
+const SHARP_LEAST := [0.0, 0.25, 0.45, 0.65, 0.85, 1.0] # by floor (index = depth): every attack hits the sharp hands at least this
+const SHARP_MOST := [0.0, 0.8, 1.05, 1.3, 1.55, 1.8] # and at most this (B5F's is what a whole fight there leaves you alive with)
+const LATE_MORE := 0.3 # the hands SLOW_MS late are hit at least this much more a dodge than the sharp ones
+const LATE_MOST := [0.0, 2.5, 3.0, 3.5, 4.0, 4.5]
 const NOVICE_LATENCY_MS := 500.0 # someone new to it: sees late, presses slowly, only reacts to what is about to land, and forgets what hides
 const NOVICE_DECIDE_MS := 250.0
 const NOVICE_SLOTS := 2
-const IDLE_LEAST := 0.9
-const IDLE_MOST := 5
-const B1F_NOVICE_MOST := 0.5 # B1F is where you learn: a novice is hit less than once every other dodge there
-const FIGHT_DODGES := 8 # the dodges of a long fight (a kind's four attacks twice round): the sharp hands must outlive it on B5F
-
+const IDLE_LEAST := 1.5 # doing nothing loses clearly: hit at least this much a dodge, and more than the late hands
+const IDLE_MOST := 8 # (a hit is followed by DodgeRun.SAFE_MS of grace, so a dodge holds about eight at most)
+# The top of the curve, B5F, is played like the hardest chart of a rhythm game (Phigros, level 15, All Perfect): the hazards are
+# a fixed chart (the same whatever you do), the best path through it is open to hands whose every step lands anywhere inside
+# the Perfect window (AP_WINDOW_MS either side of its time), and closed to hands AP_BREAK_MS late. The best path is the one a
+# player with perfect sight finds (latency 0, a decision every frame, planning AP_SLOTS ahead); each of its steps is timed at
+# the middle of the moments it is safe to take, then played again with the timing off.
+const AP_SLOTS := 40
+const AP_WINDOW_MS := 80.0 # Phigros's Perfect window, either side
+const AP_BREAK_MS := 120.0 # between its Perfect and its Good: hands this late are hit in most of a B5F attack's dodges
+const AP_MOVES_LEAST := 8.0 # a B5F attack asks for this many moves a second at its busiest second
+# What a whole B5F fight costs the sharp hands, from the game's own numbers: the hero who gets there has had two fights and a
+# champion on each floor above (data/experience.json), and fights the B5F kind with the most health (scaled for its floor) with
+# a fair strike (Combat.strike 3/8 off the middle) and the edge of that level.
+const FIGHTS_A_FLOOR := 2
+const FAIR_STRIKE_X := 0.375
 var _seeds := 6
 var _only: Array = []
 
@@ -50,6 +65,8 @@ func _name() -> String:
 
 func _run() -> void:
 	Flags.set_args(OS.get_cmdline_user_args() as PackedStringArray + PackedStringArray(["nosave", "nosound"]))
+	if Flags.value("shown") != "":
+		DodgeRun.shown_scale = float(Flags.value("shown"))
 	_seeds = int(Flags.value("seeds")) if Flags.value("seeds") != "" else 6
 	_only = Array(Flags.value("only").split(",", false)) if Flags.value("only") != "" else []
 	if _only.is_empty():
@@ -171,12 +188,94 @@ func _an_attack(genre: String, depth: int, judged: bool) -> Dictionary:
 	print("attacks_test: B%dF %-10s sharp %.2f  late %.2f  novice %.2f  idle %.2f (most %d)%s" % [depth, genre, sharp.mean, late.mean, novice.mean, idle.mean, idle.most, "" if judged else "  (signature, measured)"])
 	_check(again == sharp.first, "%s: the same seed plays the same dodge twice (%d, %d hits)" % [genre, again, sharp.first])
 	var means := {"sharp": sharp.mean, "late": late.mean, "novice": novice.mean, "idle": idle.mean}
-	if not judged:
-		return means
-	_check(sharp.mean <= SHARP_MOST[depth], "%s: the sharp hands are hit %.2f a dodge on B%dF (at most %.2f)" % [genre, sharp.mean, depth, SHARP_MOST[depth]])
-	_check(late.mean <= LATE_MOST[depth], "%s: hands %d ms late are hit %.2f a dodge (at most %.2f)" % [genre, int(SLOW_MS), late.mean, LATE_MOST[depth]])
-	_check(idle.mean >= IDLE_LEAST and idle.most <= IDLE_MOST, "%s: standing still is hit %.2f a dodge (at least %.1f), never more than %d (%d)" % [genre, idle.mean, IDLE_LEAST, IDLE_MOST, idle.most])
+	_check(sharp.mean >= SHARP_LEAST[depth] and sharp.mean <= SHARP_MOST[depth], "%s: the sharp hands are hit %.2f a dodge on B%dF (%.2f to %.2f)" % [genre, sharp.mean, depth, SHARP_LEAST[depth], SHARP_MOST[depth]])
+	_check(late.mean >= sharp.mean + LATE_MORE and late.mean <= LATE_MOST[depth], "%s: hands %d ms late are hit %.2f a dodge, at least %.2f more than the sharp ones and at most %.2f" % [genre, int(SLOW_MS), late.mean, LATE_MORE, LATE_MOST[depth]])
+	_check(idle.mean >= maxf(IDLE_LEAST, late.mean) and idle.most <= IDLE_MOST, "%s: standing still is hit %.2f a dodge (at least %.1f and the late hands' %.2f), never more than %d (%d)" % [genre, idle.mean, IDLE_LEAST, late.mean, IDLE_MOST, idle.most])
+	if depth == Kinds.deepest():
+		_perfect(genre, pace)
 	return means
+
+
+## B5F's attacks as a rhythm game's hardest chart. On each seed: its hazards are the same whether you move or not (a chart to
+## learn); the best path takes no hit; every step of it, timed at the middle of its safe moments, takes no hit landing
+## AP_WINDOW_MS late, or anywhere within AP_WINDOW_MS either way; AP_BREAK_MS late it is hit in most dodges; and its busiest
+## second takes AP_MOVES_LEAST steps or more. Prints the steps a second and the narrowest step.
+func _perfect(genre: String, pace: float) -> void:
+	var hit := 0
+	var fixed := 0
+	var late_safe := 0
+	var jitter_safe := 0
+	var broken := 0
+	var peak := 0.0
+	var moves := 0.0
+	var narrowest := INF
+	for i in _seeds:
+		var best := _play_full(genre, pace, 0.0, i, TICK_MS, AP_SLOTS, true, 0.0)
+		var idle := _play_full(genre, pace, -1.0, i, TICK_MS, AP_SLOTS, true, 0.0)
+		hit += best.hits
+		if best.chart == idle.chart:
+			fixed += 1
+		peak = maxf(peak, best.peak)
+		moves += best.per_second
+		var steps := _timed(best.steps, best.chart, best.end)
+		for st in steps:
+			narrowest = minf(narrowest, st.to - st.from)
+		var jitter := Rng.new(9000 + i)
+		if _replay(steps, best.chart, best.end, func(_k): return AP_WINDOW_MS) == 0:
+			late_safe += 1
+		if _replay(steps, best.chart, best.end, func(_k): return (jitter.real() * 2.0 - 1.0) * AP_WINDOW_MS) == 0:
+			jitter_safe += 1
+		if _replay(steps, best.chart, best.end, func(_k): return AP_BREAK_MS) > 0:
+			broken += 1
+	print("attacks_test: B%dF %-10s perfect %d hits  +%d ms clear %d/%d  ±%d ms clear %d/%d  +%d ms hit %d/%d  narrowest step %d ms  steps a second: peak %.1f, mean %.1f" % [Kinds.deepest(), genre, hit, int(AP_WINDOW_MS), late_safe, _seeds, int(AP_WINDOW_MS), jitter_safe, _seeds, int(AP_BREAK_MS), broken, _seeds, int(narrowest) if narrowest < INF else -1, peak, moves / _seeds])
+	_check(fixed == _seeds, "%s: its hazards are a fixed chart, the same whatever you do (%d of %d seeds)" % [genre, fixed, _seeds])
+	_check(hit == 0, "%s: the best path takes no hit (%d hits)" % [genre, hit])
+	_check(late_safe == _seeds and jitter_safe == _seeds, "%s: every step landing %d ms late, or anywhere within %d ms, clears it (%d and %d of %d)" % [genre, int(AP_WINDOW_MS), int(AP_WINDOW_MS), late_safe, jitter_safe, _seeds])
+	_check(broken * 2 > _seeds, "%s: hands %d ms late are hit in most dodges (%d of %d)" % [genre, int(AP_BREAK_MS), broken, _seeds])
+	_check(peak >= AP_MOVES_LEAST, "%s: its busiest second asks for %.1f steps (at least %.1f)" % [genre, peak, AP_MOVES_LEAST])
+
+
+## The best path's steps, each with the moments it is safe to take: [{at, from, to, cell}] where `cell` is where it goes, and a
+## step anywhere in [from, to) keeps you off every hazard (the square left is safe until `to`, the one taken from `from` until
+## the next step). `at` is the middle of that.
+func _timed(path: Array, chart: Array, end: float) -> Array:
+	var out := []
+	for k in path.size():
+		var before: float = path[k - 1].t if k > 0 else 0.0
+		var after: float = path[k + 1].t if k + 1 < path.size() else end
+		var left: int = path[k].from
+		var went: int = path[k].to
+		var to := end
+		var from := before
+		for h in chart:
+			if h.cells.has(left) and h.end > before:
+				to = minf(to, maxf(before, h.hit))
+			if h.cells.has(went) and h.hit < after:
+				from = maxf(from, h.end)
+		out.append({"at": (from + to) / 2.0, "from": from, "to": to, "cell": went, "start": path[k].from})
+	return out
+
+
+## Hits taken walking `steps` with each one's time moved by `off.call(k)` (kept in order), against a fixed `chart`.
+func _replay(steps: Array, chart: Array, end: float, off: Callable) -> int:
+	var times := []
+	var last := -INF
+	for k in steps.size():
+		var at := maxf(last + 1.0, float(steps[k].at) + float(off.call(k)))
+		times.append(at)
+		last = at
+	var hits := 0
+	for h in chart:
+		for k in steps.size() + 1:
+			var cell: int = steps[k].start if k < steps.size() else (steps[k - 1].cell if k > 0 else -1)
+			var from: float = times[k - 1] if k > 0 else 0.0
+			var to: float = times[k] if k < steps.size() else end
+			if cell < 0:
+				continue
+			if h.cells.has(cell) and h.hit < to and h.end > from:
+				hits += 1
+				break
+	return hits
 
 
 ## {mean, most, first}: hits a dodge over the seeds; `latency` < 0 is nobody pressing anything.
@@ -194,30 +293,60 @@ func _play_all(genre: String, pace: float, latency: float, decide := SHARP_DECID
 
 
 func _play(genre: String, pace: float, latency: float, i: int, decide := SHARP_DECIDE_MS, slots := Bot.PLAN_SLOTS, remembers := true) -> int:
+	return _play_full(genre, pace, latency, i, decide, slots, remembers, 0.0).hits
+
+
+## One dodge: {hits, peak, per_second, steps, chart, end}: the most steps in any second and the steps a second over the dodge,
+## each step [{t, from, to}] (squares), every hazard that could hurt [{cells, hit, end}] in the order it came, and when it ended.
+## `lag` ms pass between a decision and its key landing.
+func _play_full(genre: String, pace: float, latency: float, i: int, decide: float, slots: int, remembers: bool, lag: float) -> Dictionary:
 	var rng := Rng.new(2000 + i)
 	var run = DodgeRun.start(genre, PRESSURE, false, i % 3, 0.0, {}, pace)
 	var t := 0.0
 	var next_decide := 0.0
 	var hits := 0
+	var pressed: Array = [] # [when, key] still to land
+	var steps: Array = []
+	var chart: Array = []
 	while not run.is_over(t):
 		for e in run.update(t, rng):
 			if e.type == "hurt":
 				hits += 1
+		for h in run.hazards:
+			if not h.has("_charted") and not DodgeRun.CATCHES.has(h.kind) and not h.get("demo", false):
+				h._charted = true
+				var cells: Array = h.cells.keys()
+				cells.sort()
+				chart.append({"cells": cells, "hit": float(h.hit), "end": float(h.end)})
 		if latency >= 0.0 and t >= next_decide:
 			next_decide += decide
 			var k := Bot.key(run, t, latency, decide, slots, remembers)
 			if k != Vector2i.ZERO:
-				run.move(k.x, k.y, t)
+				pressed.append([t + lag, k])
+		while not pressed.is_empty() and pressed[0][0] <= t:
+			var k: Vector2i = pressed.pop_front()[1]
+			var was := Dodge.index(run.soul.x, run.soul.y)
+			run.move(k.x, k.y, t)
+			var now := Dodge.index(run.soul.x, run.soul.y)
+			if now != was:
+				steps.append({"t": t, "from": was, "to": now})
 		t += TICK_MS
-	return hits
+	var peak := 0
+	var first := 0
+	for j in steps.size():
+		while steps[j].t - steps[first].t >= 1000.0:
+			first += 1
+		peak = maxi(peak, j - first + 1)
+	return {"hits": hits, "peak": float(peak), "per_second": steps.size() / maxf(0.001, t / 1000.0), "steps": steps, "chart": chart, "end": t}
 
 
 ## The difficulty curve, floor by floor: each player's mean hits a dodge over all of a floor's attacks (every kind's four, its
-## signature too). A novice is hit more on every floor than on the one above, and not much on B1F.
+## signature too). Both the novice and the sharp hands are hit more on every floor than on the one above.
 func _curve(by_floor: Dictionary) -> void:
 	var floors := by_floor.keys()
 	floors.sort()
 	var novice := []
+	var sharp := []
 	for depth in floors:
 		var row := {}
 		for who in by_floor[depth]:
@@ -227,28 +356,44 @@ func _curve(by_floor: Dictionary) -> void:
 				sum += v
 			row[who] = sum / maxf(1.0, list.size())
 		novice.append(row.novice)
+		sharp.append(row.sharp)
 		print("attacks_test: curve B%dF  sharp %.2f  late %.2f  novice %.2f  idle %.2f  (%d attacks, pace %.2f)" % [depth, row.sharp, row.late, row.novice, row.idle, by_floor[depth].novice.size(), _pace(depth)])
 	if not _only.is_empty():
 		return
-	_check(floors.has(1) and novice[floors.find(1)] <= B1F_NOVICE_MOST, "B1F stays gentle: a novice is hit %.2f a dodge (at most %.2f)" % [novice[0], B1F_NOVICE_MOST])
 	for i in range(1, novice.size()):
-		_check(novice[i] > novice[i - 1], "B%dF is harder than B%dF: a novice is hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], novice[i], novice[i - 1]])
+		_check(novice[i] > novice[i - 1], "B%dF is harder than B%dF for a novice: hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], novice[i], novice[i - 1]])
+		_check(sharp[i] > sharp[i - 1], "B%dF is harder than B%dF for the sharp hands: hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], sharp[i], sharp[i - 1]])
 
 
-## The sharp hands fight each B5F kind for FIGHT_DODGES dodges, its attacks in the order its turns bring them, and live: what
-## the dodges take is less than a new hero's health.
+## The sharp hands fight each B5F kind as long as a fight there lasts, its attacks in the order its turns bring them (worn down
+## as it goes, so its trump comes out), and live: what the dodges take is less than the health of a hero who got that deep.
 func _survives_b5f() -> void:
 	var depth := Kinds.deepest()
+	var xp := (depth - 1) * (FIGHTS_A_FLOOR * Experience.xp_for("slain", false) + Experience.xp_for("slain", true))
+	var level := Experience.level_at(xp)
+	var health := Combat.START_HP
+	var edge := 0
+	for l in range(2, level + 1):
+		health += int(Experience.gain(l).max_hp)
+		edge += int(Experience.gain(l).edge)
+	var most_hp := 0.0
+	for line in Kinds.at_depth(depth):
+		most_hp = maxf(most_hp, float(line.hp) * float(Floors.plan(depth).hp_scale))
+	var strike := int(Combat.strike(FAIR_STRIKE_X, false, false).damage) + edge
+	var dodges := ceili(most_hp / strike)
+	print("attacks_test: a hero on B%dF: level %d, %d health, strikes for %d; its longest fight there is %d dodges" % [depth, level, health, strike, dodges])
 	for line in Kinds.at_depth(depth):
 		var m = Monster.make(Rng.new(1), line, Vector2i.ZERO)
 		var hits := 0
-		for n in FIGHT_DODGES:
+		for n in dodges:
 			m.turn = n
-			m.hp = int(ceil(m.max_hp * (1.0 - float(n) / FIGHT_DODGES))) # worn down as the fight goes, so the trump comes out
+			m.hp = int(ceil(m.max_hp * (1.0 - float(n) / dodges)))
 			var g := Attacks.pick(m, n, {"known": DodgeRun.MINI_GAMES})
 			hits += _play(g, _pace(depth), SHARP_LATENCY_MS, n)
-		_check(hits * Combat.DODGE_DAMAGE < Combat.START_HP, "the sharp hands live through %d dodges of B%dF's %s (%d hits, %d damage of %d health)" % [FIGHT_DODGES, depth, "%s (%s)" % [line.get("title", ""), line.get("genre", "")], hits, hits * Combat.DODGE_DAMAGE, Combat.START_HP])
+		_check(hits * Combat.DODGE_DAMAGE < health, "the sharp hands live through %d dodges of B%dF's %s (%d hits, %d damage of %d health)" % [dodges, depth, "%s (%s)" % [line.get("title", ""), line.get("genre", "")], hits, hits * Combat.DODGE_DAMAGE, health])
 
 
 func _pace(depth: int) -> float:
+	if Flags.value("pace") != "": # pace=1.3: every floor at this pace, to try a curve (the checks still use each floor's caps)
+		return float(Flags.value("pace"))
 	return minf(Pace.HIGHEST, Pace.BASE + Pace.PER_FLOOR * (depth - 1))
