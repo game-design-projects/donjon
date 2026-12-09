@@ -51,6 +51,12 @@ const GIFT_FIRST_MS := 900.0 # a friendly monster's first heart
 const GIFT_EVERY_MS := 1300.0
 const GIFT_WARN_MS := 700.0
 const GIFT_STAYS_MS := 1100.0
+const SHOWN_AT_PACE_1 := 216.0 # the most any hazard is drawn before it lands, at pace 1: SHOWN_AT_PACE_1 / pace (rules/pace.gd), so a
+# deeper floor (a faster pace) gives less time to read it and a friend or a struggling player more. It keeps an attack's rhythm:
+# what lands still lands when it would, it is only drawn later. Never under what reaching a safe square takes (`_least_shown`).
+const SHOWN_LEAST := 300.0 # the least, on the square that is a step from safety
+const SHOWN_PER_STEP := 200.0 # and this much more for each further step to the nearest square it doesn't light (STEP_MS)
+static var shown_scale := 1.0 # tools/attacks_test.gd's `shown=` tries another (1.0 in the game)
 const SPEED_MOST := 1.6 # intensity times pace never runs faster than this: the fastest every attack is checked fair at (tools/kinds_test.gd)
 const TEACH_MS := 1800.0 # an attack met for the first time: what lands this soon after it starts is a harmless demonstration
 const TEACH_PACE := 0.8 # and the whole of that first dodge goes this much slower
@@ -122,6 +128,8 @@ const MINI_GAMES := {
 }
 
 var genre := ""
+var _bitten_dirty := false # a hazard came since the undrawn ones were last weighed (`_rebite`)
+var chart: Rng = null # what this attack's randomness comes from in the game: seeded by the attack alone, so it is the same chart each time
 var intensity := 1.0
 var t0 := 0.0
 var end_t := 0.0
@@ -167,6 +175,7 @@ static func start(genre_id: String, pressure: float, boss_fight: bool, foe_turn_
 	var run = new()
 	run.pace = dodge_pace
 	run.genre = genre_id
+	run.chart = Rng.new(absi(hash("chart:" + genre_id))) # met again, it plays the same: practice can learn it (docs/ATTACKS.md)
 	run.mood = foe_mood
 	run._next_gift = t + GIFT_FIRST_MS
 	run.intensity = Combat.dodge_intensity(pressure, boss_fight) * float(elite.get("intensity", 1.0))
@@ -244,6 +253,9 @@ func update(t: float, rng: Rng) -> Array:
 	var events: Array = _pending
 	_pending = []
 	_spawn(t, rng, events)
+	if _bitten_dirty:
+		_bitten_dirty = false
+		_rebite(t)
 	var here := Dodge.index(soul.x, soul.y)
 	for h in hazards:
 		if t >= h.hit and not h.sounded:
@@ -293,7 +305,64 @@ func add_hazard(t: float, cells: Array, warn_ms: float, hit_ms: float, kind: Str
 	h.merge(extra, true)
 	if _spawning and h.hit < demo_until and not kind in CATCHES:
 		h.demo = true
+	_bite(h, t)
 	hazards.append(h)
+	_bitten_dirty = true
+
+
+## Draws a hazard no sooner than SHOWN_AT_PACE_1 / pace before it lands (what it lights still lands when it would), but never
+## later than the time to step from the worst of its squares to one that nothing lands on while it does. Something to catch, a
+## demonstration and a trap that flashes and is remembered are left as they are, and so is a stomp on the beat. What lands with
+## it can come later, so until it is drawn it is weighed again each time another hazard comes (`_rebite`).
+func _bite(h: Dictionary, t: float) -> void:
+	if h.kind in CATCHES or h.get("demo", false) or h.has("flash") or h.kind == "stomp" or h.cells.is_empty():
+		return
+	var most := SHOWN_AT_PACE_1 * shown_scale / maxf(0.2, pace)
+	var shown: float = minf(float(h.get("shows", h.hit - t)), h.hit - t)
+	if shown <= most:
+		return
+	h._shown_full = shown # the most it may be drawn for: what the attack asked
+	h.shows = clampf(_least_shown(h), most, shown)
+
+
+## Each hazard not yet drawn is weighed again against the ones that came since, so it is drawn soon enough to step away from
+## everything that lands with it.
+func _rebite(t: float) -> void:
+	for h in hazards:
+		if h.has("_shown_full") and t < h.hit - float(h.shows):
+			h.shows = clampf(_least_shown(h), float(h.shows), float(h._shown_full))
+
+
+## The least warning that is fair on every square `h` lights: the steps from the worst of them to the nearest square that
+## nothing lands on while it does (tools/kinds_test.gd's rule), SHOWN_PER_STEP each after the first.
+func _least_shown(h: Dictionary) -> float:
+	var busy := {}
+	for o in hazards + [h]:
+		if not o.kind in CATCHES and not o.get("demo", false) and o.hit < minf(h.end, h.hit + SHOWN_PER_STEP) and o.end > h.hit:
+			for k in o.cells:
+				busy[int(k)] = true
+	var worst := 1
+	for k in h.cells:
+		var start := Vector2i(int(k) % Dodge.COLS, int(k) / Dodge.COLS)
+		var seen := {start: 0}
+		var queue := [start]
+		var found := 0
+		while not queue.is_empty() and found == 0:
+			var c: Vector2i = queue.pop_front()
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n: Vector2i = c + d
+				if not Dodge.in_box(n.x, n.y) or seen.has(n):
+					continue
+				var i := Dodge.index(n.x, n.y)
+				if blocked.has(i):
+					continue
+				seen[n] = seen[c] + 1
+				if not busy.has(i):
+					found = seen[n]
+					break
+				queue.append(n)
+		worst = maxi(worst, found if found > 0 else 1)
+	return SHOWN_LEAST + SHOWN_PER_STEP * (worst - 1)
 
 
 ## Each kind of attack is a mini-game of its own (rules/minigames/): it adds this run's hazards as time passes.
