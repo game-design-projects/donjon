@@ -295,6 +295,66 @@
   "barrage": {
    "name": "BARRAGE",
    "plain": "FISTS LAND WHERE YOU ARE HEADING. CHANGE WAY"
+  },
+  "sprinkler": {
+   "name": "SPRINKLER",
+   "plain": "IT SPINS AND SPITS. STAND WHERE IT ISN'T POINTING"
+  },
+  "bubbles": {
+   "name": "BUBBLES",
+   "plain": "BUBBLES RISE AND POP. DON'T BE WHERE ONE STOPS"
+  },
+  "hose": {
+   "name": "HOSE",
+   "plain": "THE JET SWEEPS ACROSS. CROSS IT WHEN IT BREAKS"
+  },
+  "shellgame": {
+   "name": "SHELL GAME",
+   "plain": "FOLLOW THE BALL. ITS CUP BLOWS UP"
+  },
+  "tripwire": {
+   "name": "TRIPWIRE",
+   "plain": "DON'T STEP ON THE WIRES. DON'T STAND STILL"
+  },
+  "switch": {
+   "name": "SWITCH",
+   "plain": "YOU GET SWAPPED TO THE MARK. STEP TO THE ARROW"
+  },
+  "searchlight": {
+   "name": "SEARCHLIGHT",
+   "plain": "STAY OUT OF THE LIGHT. IT BOLTS WHAT IT FINDS"
+  },
+  "arrowrain": {
+   "name": "ARROW RAIN",
+   "plain": "FIND THE HOLE IN EACH COLUMN OF ARROWS"
+  },
+  "sniper": {
+   "name": "SNIPER",
+   "plain": "IT CREEPS AFTER YOU. MOVE WHEN IT LOCKS"
+  },
+  "sidewinder": {
+   "name": "SIDEWINDER",
+   "plain": "THE SNAKE BENDS AS IT CROSSES. KEEP CLEAR OF IT"
+  },
+  "strike": {
+   "name": "STRIKE",
+   "plain": "WHEN IT COILS, STEP OUT OF ITS LINE"
+  },
+  "eggs": {
+   "name": "EGGS",
+   "plain": "EGGS HATCH AND DART AT YOU. LEAVE THEIR WAY"
+  },
+  "skipping": {
+   "name": "SKIPPING STONES",
+   "plain": "STONES SKIP ACROSS. STAND BETWEEN THE LANDINGS"
+  },
+  "slingshot": {
+   "name": "SLINGSHOT",
+   "plain": "IT SWINGS, THEN LOCKS. BE OFF THE LINE"
+  },
+  "cage": {
+   "name": "CAGE",
+   "plain": "STONES RING YOU. GET OUT BY THE GAP"
   }
  },
  "roster": [
