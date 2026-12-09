@@ -139,17 +139,19 @@ static func squeeze_at(t: float, gap: float, hold_ms := 160.0) -> float:
 ## (tools/kinds_test.gd). It does nothing special if you aren't on its squares or have no clear square to step to.
 static func squeeze(run, t: float, hit: float, cells: Array, hit_ms: float, kind: String, gap: float, hold_ms := 160.0, extra := {}) -> void:
 	land(run, t, hit, cells, hit_ms, kind, extra)
-	var here := Dodge.index(run.soul.x, run.soul.y)
-	if not cells.has(here):
+	hold(run, t, cells, hit - gap, kind, hold_ms)
+
+
+## Lights the squares nearest to where you stand that `cells` leave clear (one step away, or two), for `hold_ms` up to `until`,
+## when you are standing on `cells`: what a squeeze holds back. It needs REACT_MS to be shown first, or it is left out.
+static func hold(run, t: float, cells: Array, until: float, kind: String, hold_ms := 160.0) -> void:
+	if not cells.has(Dodge.index(run.soul.x, run.soul.y)):
 		return
 	var exits := _nearest_clear(run, cells)
-	if exits.is_empty():
-		return
-	var off := hit - gap
-	if off - hold_ms - t < REACT_MS:
-		return # no room for it to be shown and gone before the hit
-	print_verbose("squeeze: %d square(s) held until %d ms before the hit at %d" % [exits.size(), int(gap), int(hit)])
-	land(run, t, off - hold_ms, exits, hold_ms, kind, {})
+	if exits.is_empty() or until - hold_ms - t < REACT_MS:
+		return # nowhere near, or no room for it to be shown and gone before the hit
+	print_verbose("squeeze: %d square(s) held until %d" % [exits.size(), int(until)])
+	land(run, t, until - hold_ms, exits, hold_ms, kind, {})
 
 
 ## The squares not in `cells` the fewest steps from the soul, when that is one step or two (none when it is further: it is
