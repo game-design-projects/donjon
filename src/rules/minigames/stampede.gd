@@ -38,6 +38,8 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		if mem.free + mem.drift < 0 or mem.free + mem.drift > size - 1 or rng.chance(0.2):
 			mem.drift = -mem.drift
 		mem.free = clampi(mem.free + mem.drift, 0, size - 1)
+		if mem.free == at: # it never leaves the lane you stand in free: that lane is the last the wave leaves
+			mem.free = clampi(at - mem.drift, 0, size - 1) if at - mem.drift != at else at
 	# a wave shows long enough to reach its free lane from where you stand, a step at a time, and a little over
 	var warn := Kit.warn(run, WARN_MS, absi(at - mem.free))
 	var hit := t + warn

@@ -7,19 +7,22 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const STEP_MS := 520.0 # between one line of the gaze and the next
+const STEP_MS := 480.0 # between one line of the gaze and the next
 const HIT_MS := 280.0
+const JITTER_MS := 120
+const LOW := 2 # the gaze sweeps between these lines, round the middle
+const HIGH := 4
 const WARN_MS := 620.0 # how long a line shows before it lands
 const STONE_MS := 2300.0 # how long a stone stays
 const MOST_STONES := 5
 const MIN_ROOM := 7 # squares you can still walk over once a stone is down
 
 
-static func begin(run, rng: Rng) -> void:
-	run.mem = {"next": run.t0 + 200.0, "n": 0, "stones": [], "now": run.t0, "row": rng.int_range(0, 6), "col": rng.int_range(0, 6)}
+static func begin(run, _rng: Rng) -> void:
+	run.mem = {"next": run.t0 + 200.0, "n": 0, "stones": [], "now": run.t0, "row": 2, "col": 4, "row_dir": 1, "col_dir": -1}
 
 
-static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
+static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var mem: Dictionary = run.mem
 	mem.now = t
 	for s in mem.stones.duplicate():
@@ -29,7 +32,7 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 	if t < mem.next:
 		return
 	var step := Kit.ms(run, STEP_MS, 300.0)
-	mem.next = t + step
+	mem.next = t + step + rng.int_range(0, JITTER_MS) # a line never comes on quite the beat
 	var warn := Kit.warn(run, WARN_MS, 2)
 	# a row on one beat, a column on the next, each moving on a square and turning round at the box's edge
 	var row_turn: bool = mem.n % 2 == 0
@@ -48,7 +51,7 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 ## The next line along: one more than the last, or one less once it has reached the edge.
 static func _bounce(mem: Dictionary, key: String, at: int) -> int:
 	var dir: int = mem.get(key, 1)
-	if at + dir < 0 or at + dir > 6:
+	if at + dir < LOW or at + dir > HIGH:
 		dir = -dir
 	mem[key] = dir
 	return at + dir

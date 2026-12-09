@@ -9,7 +9,7 @@ const Rng = preload("res://src/utils/rng.gd")
 const EVERY_MS := 1700.0
 const WARN_MS := 900.0
 const HIT_MS := 320.0
-const TRAP := 0.3 # how often the eye opens a step from you, with the way off shut first
+const TRAP := 0.0 # how often the eye opens a step from you, with the way off shut first
 const TRAP_MS := 260.0
 const SHUT_GAP_MS := 60.0
 const NEAREST := 1 # steps from you to the nearest square beside the eye
@@ -38,15 +38,16 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		for k in Dodge.COLS * Dodge.ROWS:
 			picks.append(Kit.cell(k))
 	var eye: Vector2i = rng.pick(picks)
-	var rings := {} # what burns, by how far it is from the eye: each ring shows as long as it takes to reach the eye's side
+	var rings := {} # what burns, grouped by how many steps it is from the eye's side: each group shows as long as that takes
 	for k in Dodge.COLS * Dodge.ROWS:
-		var d := Kit.reach(Kit.cell(k), eye)
-		if d >= 2:
-			if not rings.has(d):
-				rings[d] = []
-			rings[d].append(k)
+		var c := Kit.cell(k)
+		var n := maxi(0, absi(c.x - eye.x) - 1) + maxi(0, absi(c.y - eye.y) - 1)
+		if n >= 1:
+			if not rings.has(n):
+				rings[n] = []
+			rings[n].append(k)
 	var near_k := Dodge.index(soul.x, soul.y)
-	if trap and Kit.reach(soul, eye) >= 2:
+	if trap:
 		var hit := t + Kit.warn(run, 0.0, 1) + TRAP_MS
 		if Kit.shut(run, t, hit, soul, [near_k], SHUT_GAP_MS, "beam"):
 			warn = hit - t
