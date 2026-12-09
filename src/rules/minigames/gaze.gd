@@ -5,7 +5,7 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const STEP_MS := 420.0 # one turn of the beam
+const STEP_MS := 375.0 # one turn of the beam
 const STEP_ANGLE := PI / 8.0 # 22.5 degrees
 const BEAM_HALF := 0.55 # cells whose centre lies this near the line are lit
 const LEAD_MS := 330.0 # a beam is drawn at least this long before it lands (the bot's REACT_MS is 300)
