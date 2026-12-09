@@ -7,13 +7,13 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const WIRES := 3
+const WIRES := 2
 const LENGTH := 4
 const FAR_MS := 1.0e7 # an armed wire waits this long to snap, which it never does unless stepped on
 const SNAP_WARN_MS := 560.0
 const SNAP_HIT_MS := 300.0
 const REARM_MS := 500.0
-const GRAB_EVERY_MS := 1300.0
+const GRAB_EVERY_MS := 1250.0
 const GRAB_WARN_MS := 620.0
 const GRAB_HIT_MS := 260.0
 

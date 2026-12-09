@@ -8,7 +8,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const RISE_MS := 330.0 # a square up
-const EVERY_MS := 560.0 # from one bubble to the next
+const EVERY_MS := 470.0 # from one bubble to the next
 const POP_WARN_MS := 520.0
 const HIT_MS := 260.0
 const DRIFT := 0.5 # each rise, the chance it drifts a column toward you
@@ -16,8 +16,8 @@ const SWAY := 0.25 # else the chance it sways a column either way
 const MOST := 5 # bubbles at a time
 
 
-static func begin(run, _rng: Rng) -> void:
-	run.mem = {"bubbles": [], "next": run.t0 + 100.0}
+static func begin(run, rng: Rng) -> void:
+	run.mem = {"bubbles": [], "next": run.t0 + 100.0 + rng.int_range(0, 400)}
 
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:

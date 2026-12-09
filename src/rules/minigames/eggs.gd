@@ -16,8 +16,8 @@ const MOST := 4 # eggs at a time
 const NEAR := 2 # an egg is laid at least this far from you
 
 
-static func begin(run, _rng: Rng) -> void:
-	run.mem = {"eggs": [], "lay": run.t0 + 200.0}
+static func begin(run, rng: Rng) -> void:
+	run.mem = {"eggs": [], "lay": run.t0 + 200.0 + rng.int_range(0, 400)}
 
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:

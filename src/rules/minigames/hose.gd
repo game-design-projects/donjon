@@ -10,7 +10,7 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const LANE_MS := 280.0 # from one lane to the next
 const LANE_LEAST_MS := 250.0
-const BREAK_MS := 240.0 # the breath, from the last lane's end to the first of the next sweep
+const BREAK_MS := 420.0 # the breath, from the last lane's end to the first of the next sweep
 const BREAK_LEAST_MS := 220.0
 const WARN_MS := 480.0
 const LANES := 5 # how far in it reaches
@@ -19,7 +19,7 @@ const FIERCE := 1.3
 
 
 static func begin(run, rng: Rng) -> void:
-	run.mem = {"next": run.t0 + 100.0, "n": 0, "rows": rng.chance(0.5), "top": rng.chance(0.5)}
+	run.mem = {"next": run.t0 + 100.0 + rng.int_range(0, 400), "n": 0, "rows": rng.chance(0.5), "top": rng.chance(0.5)}
 
 
 static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:

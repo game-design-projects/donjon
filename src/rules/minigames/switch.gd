@@ -8,15 +8,15 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const PREVIEW_MS := 560.0 # the marked square shows this long before you are swapped onto it
-const SPRING_WARN_MS := 420.0
+const SPRING_WARN_MS := 330.0
 const HIT_MS := 300.0
 const REST_MS := 60.0
 const NEAR := 2 # the least distance (king's steps) it sends you
 const FAR := 4
 
 
-static func begin(run, _rng: Rng) -> void:
-	run.mem = {"next": run.t0 + 150.0, "to": Vector2i(-1, -1), "door": Vector2i.ZERO, "swap": -1.0}
+static func begin(run, rng: Rng) -> void:
+	run.mem = {"next": run.t0 + 150.0 + rng.int_range(0, 400), "to": Vector2i(-1, -1), "door": Vector2i.ZERO, "swap": -1.0}
 
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:

@@ -10,11 +10,10 @@ const Rng = preload("res://src/utils/rng.gd")
 const COLUMN_MS := 360.0
 const COLUMN_LEAST_MS := 290.0
 const WARN_MS := 600.0
-const GAP_MS := 120.0 # between one sweep's last column and the next sweep's first
 
 
 static func begin(run, rng: Rng) -> void:
-	run.mem = {"next": run.t0 + 100.0, "columns": rng.chance(0.5), "forward": rng.chance(0.5)}
+	run.mem = {"next": run.t0 + 100.0 + rng.int_range(0, 400), "columns": rng.chance(0.5), "forward": rng.chance(0.5)}
 
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
@@ -49,4 +48,4 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		Kit.land(run, t, first + i * step, cells, step, "bolt", {"at": cells[0], "mark": "arrow", "dir": Vector2i(0, 1) if columns else Vector2i(1, 0), "mark_warn": true, "shows": shows})
 	run.mem.columns = not columns
 	run.mem.forward = not forward
-	run.mem.next = first + (Dodge.COLS - 1) * step + Kit.ms(run, GAP_MS, 300.0) - shows # the next sweep shows as this one ends
+	run.mem.next = first + (Dodge.COLS - 3) * step - shows # the next sweep, across the other way, shows as this one ends

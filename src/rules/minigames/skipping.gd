@@ -7,17 +7,17 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const SKIP_MS := 400.0 # from one landing to the next
+const SKIP_MS := 350.0 # from one landing to the next
 const SKIP_LEAST_MS := 280.0
 const WARN_MS := 640.0
 const HIT_MS := 260.0
 const AIMED := 0.7 # how often the stone skips along your row or column, and onto your square
-const GAP_MS := 260.0
+const GAP_MS := 120.0
 const FIERCE := 1.3
 
 
-static func begin(run, _rng: Rng) -> void:
-	run.mem = {"next": run.t0 + 100.0}
+static func begin(run, rng: Rng) -> void:
+	run.mem = {"next": run.t0 + 100.0 + rng.int_range(0, 400)}
 
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:

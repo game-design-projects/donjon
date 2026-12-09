@@ -7,12 +7,12 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const STEP_MS := 340.0 # a square of its creep
+const STEP_MS := 300.0 # a square of its creep
 const LOCK_WARN_MS := 460.0
 const HIT_MS := 280.0
-const REST_MS := 150.0 # after it fires, before it creeps again
+const REST_MS := 100.0 # after it fires, before it creeps again
 const MOST_STEPS := 4
-const SECOND_AT_MS := 1400.0 # the second crosshair joins this long in
+const SECOND_AT_MS := 800.0 # the second crosshair joins this long in
 const FIERCE := 1.3
 
 

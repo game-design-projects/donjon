@@ -1,6 +1,6 @@
 ## Sprinkler (the spitter's second): a spinner sits in the box and turns an eighth at a time; each way it faces it spits a glob
 ## down that line to the edge, and the line shows a moment before. It turns the same way until it doesn't (now and then it
-## reverses). Stand where it isn't pointing next. When it is fierce the opposite way too.
+## reverses). Stand where it isn't pointing next. When it is fierce two more points other ways.
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
@@ -30,8 +30,8 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var step := Kit.ms(run, STEP_MS, 240.0)
 	var at: Vector2i = m.at
 	while m.due - warn <= t:
-		for arm in 2:
-			var d: Vector2i = EIGHT[posmod(m.i + arm * 4, 8)]
+		for arm in [0, 3, 5]:
+			var d: Vector2i = EIGHT[posmod(m.i + arm, 8)]
 			var lane := Kit.cells_of(Kit.ray(at + d, d))
 			if not lane.is_empty():
 				Kit.land(run, t, m.due, lane, minf(step, HIT_MS), "goo", {"at": lane[0], "mark": "ball", "dir": d})

@@ -11,11 +11,11 @@ const AIM_MS := 300.0 # how long the line rests on each ray as it swings
 const FIRE_WARN_MS := 540.0
 const HIT_MS := 260.0
 const REST_MS := 160.0
-const ALIGNED := 0.75 # how often the hand is lined up with you
+const ALIGNED := 0.9 # how often the hand is lined up with you
 
 
-static func begin(run, _rng: Rng) -> void:
-	run.mem = {"next": run.t0 + 100.0}
+static func begin(run, rng: Rng) -> void:
+	run.mem = {"next": run.t0 + 100.0 + rng.int_range(0, 400)}
 
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:

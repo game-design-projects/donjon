@@ -5,9 +5,9 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const VOLLEY_MS := 560.0
+const VOLLEY_MS := 320.0
 const STEP_MS := 215.0 # how long a glob takes over one cell
-const AIMED := 0.8 # how often a volley's first lane is the soul's own row or column
+const AIMED := 0.9 # how often a volley's first lane is the soul's own row or column
 const DOUBLE := 0.9 # how often a volley fires two lanes side by side
 const SHOWS_STEPS := 3.75
 const SHOWS_MIN_MS := 340.0
@@ -50,8 +50,8 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			if not _clashes(run, second, t + shows, step, passes):
 				lanes.append(second)
 				break
-	for lane in lanes:
-		_fire(run, t, lane, step, shows, passes)
+	for i in lanes.size():
+		_fire(run, t, lanes[i], step, shows + (step if i > 0 else 0.0), passes) # the second lane's glob is a cell behind the first's
 	print_verbose("spit: %d lane(s) %s" % [lanes.size(), lanes.map(func(l): return ("row %d" if l.horizontal else "col %d") % l.index)])
 
 

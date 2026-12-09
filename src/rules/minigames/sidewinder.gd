@@ -16,7 +16,7 @@ const GAP_MS := 300.0
 
 
 static func begin(run, rng: Rng) -> void:
-	run.mem = {"next": run.t0 + 100.0, "columns": rng.chance(0.5), "forward": rng.chance(0.5)}
+	run.mem = {"next": run.t0 + 100.0 + rng.int_range(0, 500), "columns": rng.chance(0.5), "forward": rng.chance(0.5)}
 
 
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
