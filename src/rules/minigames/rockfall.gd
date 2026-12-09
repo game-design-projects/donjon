@@ -91,7 +91,7 @@ static func _land(run, t: float) -> void:
 			continue
 		for k in add:
 			run.blocked[k] = true
-		if _room(run) < MIN_ROOM:
+		if _room(run) < MIN_ROOM or not _way_off(run, t):
 			for k in add:
 				run.blocked.erase(k)
 			print_verbose("rockfall: a stone left no room, not blocking")
@@ -107,6 +107,16 @@ static func _expire(run, t: float) -> void:
 		if t >= run.mem.stay[k]:
 			run.mem.stay.erase(k)
 			run.blocked.erase(k)
+
+
+## Whether a square beside the soul is open and has no stone coming down on it (so that one falling on the soul can be left).
+static func _way_off(run, t: float) -> bool:
+	for d in STEPS:
+		var n: Vector2i = run.soul + d
+		var k := Dodge.index(n.x, n.y)
+		if Dodge.in_box(n.x, n.y) and not run.blocked.has(k) and not run.hazards.any(func(h): return h.kind == "rock" and h.end > t and h.cells.has(k)):
+			return true
+	return false
 
 
 ## How many open squares the soul can walk to, its own included.
