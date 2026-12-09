@@ -7,6 +7,21 @@
   "lie_pressure": 0.2,
   "confide_friendliness": 10,
   "confide_friendliness_curious": 18,
+  "numbers": {
+    "rest_you": 3,
+    "rest_foe": 4,
+    "praise_foe": 6,
+    "proof_cost": 2,
+    "opening_bluff": 3,
+    "opening_challenge": 4,
+    "opening_reject": 4,
+    "opening_exploit": 5,
+    "opening_trial": 4,
+    "soft": 2,
+    "soft_proof": 1,
+    "trial_accept": 8,
+    "trial_stakes": 3
+  },
   "events": {
     "bandit": {
       "goal": "buy safety without losing face",

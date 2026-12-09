@@ -2,7 +2,7 @@
 
 Implemented on `feat/monster-initiated-dialogue`, starting with main `fcaad51`, merging PR #55 head `5bcd342`, then integrating main `8f71d21`. The newer opening film, practice floor and opt-in skill combat remain in the branch. The mood expression API is unchanged.
 
-A monster has a reason to ask, waits for a combat decision boundary, and offers three species-specific strategies. Read its visible mood and individual behavioural clue before choosing. Responses spend one full action; Ignore immediately expires the offer and keeps the action. Custom text previews one of the same three strategies, including its cost, and requires confirmation. Unrecognised text spends nothing. Ordinary ACT → SAY SOMETHING is separate and still works.
+A monster has a reason to ask, waits for a combat decision boundary, and offers three species-specific strategies. Read its visible mood (the foe's card behind the popup) and individual behavioural clue (hover the bubble, or the foe) before choosing. Responses spend one full action; Ignore immediately expires the offer and keeps the action. Custom text previews one of the same three strategies, including its cost, and requires confirmation. Unrecognised text spends nothing. Ordinary ACT → SAY SOMETHING is separate and still works.
 
 ## Play the 5–7 minute demo
 
@@ -24,6 +24,10 @@ Suggested session, without a reading timer:
 Use SHOW A CLEVER TRICK against the Bandits and STAND YOUR GROUND against Cinder to reach the offers without an ordinary paid ACT truce. A Dragon soothed with flattery may no longer want a contest until you show bravery or attack.
 
 Two ordinary hits leave the first four demo monsters alive for the turn-2 opportunity. The demo guarantees the first eligible opportunity at turn 2; ordinary games use the configurable scheduler. No real-time countdown runs in the popup or custom input. Keyboard: arrows/WASD, Enter, 1–5, Esc. Mouse: click a choice; custom text has a Preview button. Esc from typing goes back to choices; Esc there ignores.
+
+## How the card reads
+
+Without reading: the monster's line is a bubble whose tail reaches the monster; the five answers are keys (1-4, and 5 with X for Ignore); each answer has what it does drawn beside it: a crossed sword for an attack that does not come (blue yours, the monster's colour its), a red arrow on a sword for a harder one and a blue one with a number for softer ones, a heart and number for health given back (blue yours, the monster's colour its), a coin for gold paid or earned, a burst for the opening it leaves your next hit, a gold heart with an arrow for more mercy, stairs for a route, a flag when the fight ends, and a `?` for what rests on the monster's hidden nerve. The two bars at the top are your health and its health; the highlighted answer's change is laid over them as a lit segment. Hovering a row gives its plain words, hovering the bubble its mood and what it wants. `data/social.json` `numbers` holds the numbers `Social.resolve` plays and `Social.preview` draws. `social-offer=<species>` and `tools/social_panel_shots.gd` show it.
 
 ## Gameplay effects
 
@@ -72,7 +76,7 @@ godot --path . -s res://tools/screenshots.gd -- social-demo seed=7042 nosave nos
 
 The suite checks seeded eligibility, cooldown, urgent queuing, safe boundaries, personality branches, actual resource deductions and attack windups, Ignore, promise betrayal in both combat modes, save/load/retry, custom text preview/offline handling, feature-off and mouse/focus behaviour in the gameplay scene. `tools/autoplay.gd` now handles social choices and preserves peaceful recruitment when running `pacifist`. CI and `tools/run_tests.sh` include the new suite and PR #55's mood checks.
 
-Automated observation verifies that the popup names the initiator, shows motive/clue and action cost, offers three distinct replies plus custom/Ignore, renders without a duplicate bubble, and stays open after two simulated minutes. Screenshots cover the Bandit offer, typing, preview, consequence, Slime offer, promise consequence and compact window. These are functional/readability checks, not proof that people find the mechanic fun.
+Automated observation verifies that the card says the monster's line in a bubble whose tail points at the monster (the only prose on it besides the five answers' names), offers three distinct replies plus custom/Ignore, pictures each reply's effect from the rules' own numbers (`Social.preview`), renders without a duplicate bubble, and stays open after two simulated minutes. Screenshots cover the Bandit offer, typing, preview, consequence, Slime offer, promise consequence and compact window. These are functional/readability checks, not proof that people find the mechanic fun.
 
 For a human comparison, alternate the enabled/disabled order between players. After each offer, ask the player to explain their reasoning without giving away the trait. Record:
 
