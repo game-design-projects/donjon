@@ -11,6 +11,7 @@ const HIT_MS := 250.0
 const BREATH_MS := 90.0 # least pause between one blob's hit and the next blob's warning
 const MAX_ESCAPE := 2 # steps the soul may need to get out of the blob
 const STEP_MS := 150.0 # how long a small glob takes over one cell
+const EIGHT := 1 # globs fly out both straight and diagonal
 const SHOWS_STEPS := 2.0
 const SHOWS_MIN_MS := 340.0
 const ORTHO := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -38,7 +39,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			blob.append(Dodge.index(cx + dx, cy + dy))
 	var centre := Dodge.index(cx, cy)
 	run.add_hazard(t, blob, WARN_MS, HIT_MS, "goo", {"at": centre, "mark": "ball", "mark_warn": true})
-	var dirs: Array = ORTHO if run.mem.n % 2 == 1 else Dodge.BISHOP_DIRS
+	var dirs: Array = (ORTHO + Dodge.BISHOP_DIRS) if EIGHT == 1 else (ORTHO if run.mem.n % 2 == 1 else Dodge.BISHOP_DIRS)
 	run.mem.n += 1
 	for d in dirs:
 		var k := 2

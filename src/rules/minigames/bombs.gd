@@ -5,7 +5,7 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 380.0
+const BEAT_MS := 410.0
 const EVERY_BEATS := 1
 const FUSE_BEATS := 3
 const HIT_MS := 300.0
@@ -14,7 +14,7 @@ const REACH_HARD := 3 # from intensity 1.3
 const NEAREST := 1 # Manhattan distance from the soul
 const FARTHEST := 3
 const LINED_UP_SHARE := 0.6 # a bomb on your row or column, so its blast crosses you
-const COUNT := 2 # bombs set down each time
+const COUNT := 1 # bombs set down each time
 const COUNT_HARD := 1 # from intensity 1.3
 const TRIES := 6
 const NEAR_SAFE := 2 # squares within two steps of the soul that no bomb (old or new) takes
@@ -65,7 +65,11 @@ static func _set_down(run, t: float, rng: Rng) -> void:
 	if _near_safe(run, cells) < NEAR_SAFE:
 		return
 	var before: int = run.hazards.size()
-	run.add_hazard(t, cells, FUSE_BEATS * beat_ms * run.pace, HIT_MS, "blast", {"at": Dodge.index(at.x, at.y), "mark": "bomb", "mark_warn": true})
+	var hub := Dodge.index(at.x, at.y)
+	var arms := cells.duplicate()
+	arms.erase(hub)
+	run.add_hazard(t, arms, FUSE_BEATS * beat_ms * run.pace, HIT_MS, "blast") # the arms show only a moment before: a step off them is all it takes
+	run.add_hazard(t, [hub], FUSE_BEATS * beat_ms * run.pace, HIT_MS, "blast", {"at": hub, "mark": "bomb", "mark_warn": true})
 	if run.hazards.size() == before:
 		return # a frightened sapper's bomb may never come (DodgeRun mood)
 	var h: Dictionary = run.hazards.back()
