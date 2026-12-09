@@ -59,6 +59,15 @@ func feeling_when_told(m, intents: Array) -> Dictionary:
 	return await _guard("feeling_when_told", func(): return await _inner.feeling_when_told(m, intents), is_odds, func(): return await _spare.feeling_when_told(m, intents), LAST_FEELING)
 
 
+func feeling_and_odds(m, act) -> Dictionary:
+	var spare := func(): return await _spare.feeling_and_odds(m, act)
+	return await _guard("feeling_and_odds", func(): return await _inner.feeling_and_odds(m, act), is_feeling_and_odds, spare, {"feelings": LAST_FEELING, "mercy": -1.0, "pressure": -1.0})
+
+
+func settle(m, odds: float, press: float) -> void:
+	_inner.settle(m, odds, press)
+
+
 func mercy(m) -> float:
 	return await _guard("mercy", func(): return await _inner.mercy(m), is_chance, func(): return await _spare.mercy(m), LAST_MERCY)
 
@@ -100,6 +109,15 @@ static func is_chance(answer) -> bool:
 
 static func is_pressure(answer) -> bool:
 	return is_number(answer, 3.0)
+
+
+## The feelings, and the mercy and pressure that came with them or -1 for each that did not.
+static func is_feeling_and_odds(answer) -> bool:
+	if not answer is Dictionary or not is_odds(answer.get("feelings")):
+		return false
+	var odds = answer.get("mercy")
+	var press = answer.get("pressure")
+	return (is_chance(odds) or (odds is float and odds == -1.0)) and (is_pressure(press) or (press is float and press == -1.0))
 
 
 static func is_pair(answer) -> bool:

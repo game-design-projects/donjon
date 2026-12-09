@@ -6,6 +6,7 @@
 ## hit shakes one out. A friendly monster's hearts heal you and please it.
 extends "res://src/game/stages/stage.gd"
 
+const Hostility = preload("res://src/rules/hostility.gd")
 const Attacks = preload("res://src/rules/attacks.gd")
 const Clans = preload("res://src/rules/clans.gd")
 const Combat = preload("res://src/rules/combat.gd")
@@ -38,7 +39,9 @@ func enter(flow, args: Dictionary) -> void:
 	var pace := Pace.of(m, s.depth, s.struggle, s.party_size(), flow.easy_dodge)
 	if flow.coach.active(): # the TIPS setting: someone who knows the game gets no slow start either
 		pace = maxf(Pace.LOWEST, pace * Pace.opening(s.tally.spared + s.tally.slain + s.tally.fled))
-	print("dodge: pace %.2f (B%dF, friendliness %d, struggle %.0f, %d allies%s)" % [pace, s.depth, m.meters.friendliness, s.struggle, s.allies.size(), ", elite" if m.elite else ""])
+	var heat := Hostility.heat(s, m, flow.easy_dodge, s.route_pick)
+	pace *= Hostility.tempo(heat) # a hostile run's attacks come denser and faster, a friend's slower (rules/hostility.gd)
+	print("dodge: pace %.2f at heat %.2f (B%dF, friendliness %d, struggle %.0f, %d allies%s)" % [pace, heat, s.depth, m.meters.friendliness, s.struggle, s.allies.size(), ", elite" if m.elite else ""])
 	var mood := Feelings.mood(m) if flow.feature("mood-attacks") else ""
 	var harder: Dictionary = (Clans.elite() if m.elite else {}).duplicate()
 	var cold: Dictionary = Warmth.harder(s) # cold halls fight harder (#291), on top of an elite's own
@@ -50,6 +53,7 @@ func enter(flow, args: Dictionary) -> void:
 			m.cornered = Attacks.own_turn(int(m.turn), s.rotate_mini_games)
 			print("dodge: %s brings out its trump, %s (own turn %d, HP %d/%d)" % [m.name, genre, m.cornered, m.hp, m.max_hp])
 	s.dodge = DodgeRun.start(genre, float(args.get("pressure", 1.0)), m.boss, m.turn, flow.clock, s.charms(), pace, harder, mood)
+	s.dodge.heat = heat
 	if flow.coach.fresh("attack:%s" % genre): # the first time you meet an attack, its first wave is a harmless demonstration
 		s.dodge.teach()
 	print("dodge: %s fights in %s %s" % [m.name, genre, Attacks.slot_of(m, genre, DodgeRun.MINI_GAMES)])

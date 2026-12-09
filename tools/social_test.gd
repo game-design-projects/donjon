@@ -54,6 +54,7 @@ func _run() -> void:
 	await _other_species()
 	await _compatibility()
 	await _ui()
+	await _previews()
 	await _demo()
 	await _living()
 	_finish()
@@ -469,7 +470,9 @@ func _ui() -> void:
 	await flow.exclusive(func(): await _popup(flow))
 	await process_frame
 	game._social._process(0.0)
-	_check(game._social.visible and game._social._heading.text.contains("STARTED"), "actual gameplay popup visibly attributes monster initiation")
+	_check(game._social.visible and game._social.bubble_text() == s.social_offer.speech, "actual gameplay popup shows the monster's words in its bubble")
+	_check(game._social.tail_tip().y < game._social._bubble.position.y and absf(game._social.tail_tip().x - game._social.picture.get_global_rect().get_center().x) < 2.0, "and the bubble's tail points up at the monster in the picture")
+	_check(_words_on(game._social) == [s.social_offer.speech] + s.menu.map(func(i): return i.label), "the card's only words are the monster's line and the five answers' names (no title, mood, goal, explanation or key hints)")
 	_check(game._overlay.in_fight() and game._overlay.speech().is_empty(), "battle art remains present without duplicate speech box")
 	_check(game._social._buttons.size() == 5 and game._social._buttons[0].visible, "three replies, custom text, and Ignore displayed")
 	game._social._buttons[2].mouse_entered.emit()
@@ -483,13 +486,72 @@ func _ui() -> void:
 	await process_frame
 	_check(s.social_typing and s.selected == 1 and s.stage == "social", "mouse text preview selects bounded choice without resolving it")
 	game._social._process(0.0)
-	_check(game._social._send.text == "SAY IT", "and the button now says it")
+	_check(game._social.said_next(), "and Enter now says it")
 	await flow.press("cancel")
 	await flow.tick(flow.clock + 120000)
 	_check(s.stage == "social" and s.hp > 0, "two minutes reading does not expire popup or start attack")
 	game._social._buttons[1].pressed.emit()
 	await process_frame
 	_check(s.stage == "menu" and m.social.used, "mouse reply resolves once and returns to correct combat state")
+	game.queue_free()
+	await process_frame
+
+
+## Every piece of text a popup draws as a node (labels, buttons, the input's own text and hint), in the order they are laid out.
+func _words_on(node: Node) -> Array:
+	var out: Array = []
+	if node is Label and node.visible:
+		out.append(node.text)
+	elif node is Button and node.visible and node.get_parent() is VBoxContainer:
+		out.append(node.text)
+	for c in node.get_children():
+		if c is Control and not c.visible:
+			continue
+		out.append_array(_words_on(c))
+	return out
+
+
+## What an answer would do is drawn from the rules' own numbers, and is what then happens.
+func _previews() -> void:
+	var flow = await _fresh("rock", [])
+	var s = flow.state
+	s.hp = s.max_hp - 7
+	s.foe.hp = s.foe.max_hp - 2
+	var wait: Array = Social.preview(s.foe, s, "wait")
+	_check(wait.any(func(e): return e.kind == "you_hp" and e.n == 3) and wait.any(func(e): return e.kind == "foe_hp" and e.n == 2), "REST TOGETHER pictures what it would heal, as much as there is room for: 3 for you, only the 2 it is missing")
+	_check(wait.any(func(e): return e.kind == "foe_attack" and e.mode == "skip"), "and that no attack comes this turn")
+	var hp: int = s.hp
+	var foe_hp: int = s.foe.hp
+	var result := Social.resolve(s.foe, s, Social.offer(s.foe, s), "wait")
+	_check(s.hp - hp == 3 and s.foe.hp - foe_hp == 2 and result.pacified, "which is what it then does")
+	s.hp = s.max_hp
+	_check(Social.preview(s.foe, s, "wait").any(func(e): return e.kind == "you_hp" and e.n == 0), "at full health it pictures nothing gained")
+	var tuned := Social.num("rest_you")
+	_check(tuned == 3 and Social.num("rest_foe") == 4 and Social.num("praise_foe") == 6, "the numbers are the ones in data/social.json")
+	for species in ["bandit", "slime", "snake", "rock", "dragon"]:
+		var f = await _fresh(species, ["jumpy"])
+		var st = f.state
+		await _popup(f)
+		for c in st.social_offer.choices:
+			var effects: Array = Social.preview(st.foe, st, str(c[0]))
+			_check(not effects.is_empty() and effects.all(func(e): return e.has("kind")), "%s / %s: has a picture of what it does" % [species, c[0]])
+	var bandit = await _fresh("bandit", ["jumpy"])
+	var b = bandit.state
+	b.gold = 3
+	_check(Social.preview(b.foe, b, "pay").any(func(e): return e.kind == "gold" and e.n == -6 and not e.afford), "PAY 6 GOLD pictures a price it cannot pay")
+	_check(Social.preview(b.foe, b, "bluff").any(func(e): return e.kind == "foe_attack" and e.mode == "maybe"), "a bluff's outcome rests on its hidden nerve, so the picture says it is unknown")
+	var dragon = await _fresh("dragon", ["proud"])
+	_check(Social.preview(dragon.state.foe, dragon.state, "accept").any(func(e): return e.kind == "gold" and e.n == 8), "the dragon's trial pictures its eight gold")
+	# the flag that opens the card at once
+	Flags.set_args(PackedStringArray(["nosave", "nosound", "notips", "no-wick", "seed=7042", "social-offer=rock"]))
+	_check(Flags.meeting() == "rock" and Flags.KNOWN.has("social-offer"), "social-offer=rock names whom the run meets, and is a declared flag")
+	var game = load("res://src/gameplay/gameplay.tscn").instantiate()
+	root.add_child(game)
+	for i in 30:
+		await process_frame
+		if game.flow != null and game.flow.state != null and game.flow.state.stage == "social":
+			break
+	_check(game.flow.state.stage == "social" and game.flow.state.foe.species == "rock" and game.flow.state.hp < game.flow.state.max_hp, "social-offer=rock starts on the rock's offer, wounded")
 	game.queue_free()
 	await process_frame
 
