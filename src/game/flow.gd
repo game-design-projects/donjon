@@ -270,7 +270,7 @@ func _in_test_room(from: String, to: String, args: Dictionary) -> void:
 func practice_allowed() -> bool:
 	if Flags.on("notips"):
 		return false
-	if Flags.value("floor") != "" or Flags.value("meet") != "" or Flags.on("social-demo"):
+	if Flags.value("floor") != "" or Flags.meeting() != "" or Flags.on("social-demo"):
 		print("flow: no practice floor, the flags ask for another start")
 		return false
 	return true

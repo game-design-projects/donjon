@@ -44,7 +44,7 @@ func _ready() -> void:
 		print("menu: straight to the test room (flag)")
 		_start(Session.start_test)
 		return
-	if Flags.value("meet") != "" or Flags.on("social-demo"):
+	if Flags.meeting() != "" or Flags.on("social-demo"):
 		print("menu: straight to a fight (flag)")
 		_start(Session.start_new)
 		return
