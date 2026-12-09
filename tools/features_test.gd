@@ -606,6 +606,7 @@ func _follow_through() -> void:
 	await flow.press("confirm")
 	_check(s.bar.marks[0].state == "hit" and m.hp == hp - mine - Combat.FOLLOW_DAMAGE, "the next press, on the first mark, is that friend's strike (%d)" % m.hp)
 	_check(heard.size() == 1 and heard[0].who == "GLOP" and heard[0].species == "slime" and heard[0].damage == Combat.FOLLOW_DAMAGE, "and the game says whose")
+	_check(is_equal_approx(float(heard[0].at), Combat.FOLLOW_MARKS[0]), "and which mark, for the picture to play the hit over it")
 	flow.clock = s.bar.t0 + s.bar.dur * (Combat.FOLLOW_MARKS[1] + Combat.FOLLOW_EDGE * 0.9)
 	await flow.press("confirm")
 	_check(s.bar != null and s.bar.marks[1].state == "hit" and m.hp == hp - mine - 2 * Combat.FOLLOW_DAMAGE, "and the one after, anywhere on the second mark, the second friend's")

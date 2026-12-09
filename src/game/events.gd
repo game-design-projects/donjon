@@ -14,7 +14,7 @@ const FIELDS := {
 	"strike": ["damage", "crit"], # your hit landed
 	"miss": [], # your swing missed
 	"sweep": ["step"], # the strike bar's line crossed another part of the bar: 1 at the ends, up to 4 in the middle
-	"follow": ["who", "species", "damage"], # a friend's strike landed after yours (the feature follow-through)
+	"follow": ["who", "species", "damage", "at"], # a friend's strike landed after yours (the feature follow-through)
 	"player_hurt": ["damage"], # a hazard hit you
 	"shield": [], # the slime's charm absorbed a hit
 	"second_wind": [], # the keepsake second wind kept you standing through the hit that would have felled you

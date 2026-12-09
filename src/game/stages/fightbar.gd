@@ -154,7 +154,7 @@ func _follow(flow, t: float) -> void:
 			_followed.append(mark.who)
 			_follow_damage += Combat.FOLLOW_DAMAGE
 			print_verbose("fightbar: %s follows through at %.2f" % [mark.who, p])
-			flow.event("follow", {"who": mark.who, "species": mark.species, "damage": Combat.FOLLOW_DAMAGE})
+			flow.event("follow", {"who": mark.who, "species": mark.species, "damage": Combat.FOLLOW_DAMAGE, "at": float(mark.at)})
 		else:
 			mark.state = "lost"
 			flow.event("sound", {"name": "miss"})

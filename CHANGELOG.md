@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
 
 ### Changed
+- The strike bar shows whose each extra mark is: every friend's face stands on its own block, in its colour, and goes faint once its moment is lost. When a friend's strike lands its block flashes, its face jumps up, sparks fly and "+3" floats up from it (`_mark_face`, `follow_hit` and `_follow_hit` in `view/overlay.gd`; the event `follow` now carries `at`).
 - A HEAVY blow's red mark is no longer always in the middle of the bar: it is somewhere new each blow, with its middle 45% to 82% of the way along (`Combat.HEAVY_ZONE`, `heavy_mark`, the bar's `at`), so there is no one beat to learn for it. The perfect mark and the rising ticks move with it.
 - Dragons are much harder to win over: they start at 0 friendliness and 25 anger (were 10 and 10), need 90 friendliness to join (was 75), and like less of everything you say or do (flattery 0.75 from 2, gold 0.25 from 1, a joke 0 from 1; kindness, peace, a question, asking them along and a threat now count against you).
 - A monster's way goes past someone asking: it still never stands where an asker stands, but it steps to the cell beyond them, so an asker in a corridor no longer shuts the monsters out of part of the floor.

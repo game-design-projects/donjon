@@ -7,6 +7,7 @@
 extends SceneTree
 
 const FloorMap = preload("res://src/rules/floor_map.gd")
+const Combat = preload("res://src/rules/combat.gd")
 const Ally = preload("res://src/game/ally.gd")
 const Decor = preload("res://src/view/decor.gd")
 const Flags = preload("res://src/utils/flags.gd")
@@ -272,6 +273,19 @@ func _walk_and_fight() -> void:
 	await _shot("06b_heavy_bar")
 	s.bar.heavy = false
 	s.bar.at = 0.5
+	# with friends: each one's face stands on its mark, and one that lands jumps off it
+	var was_t0: float = s.bar.t0
+	s.bar.marks = [{"at": Combat.FOLLOW_MARKS[0], "who": "DRIP", "species": "slime", "state": "hit"}, {"at": Combat.FOLLOW_MARKS[1], "who": "SISS", "species": "snake", "state": ""}, {"at": Combat.FOLLOW_MARKS[2], "who": "GRIT", "species": "rock", "state": "lost"}]
+	s.bar.struck = 0.5
+	s.bar.dur = 600000.0 # hold the line still for the picture
+	s.bar.t0 = flow.clock - s.bar.dur * 0.7
+	_game._overlay.follow_hit("slime", Combat.FOLLOW_MARKS[0], Combat.FOLLOW_DAMAGE)
+	await _wait(0.12)
+	await _shot("06c_friends_marks")
+	s.bar.marks = []
+	s.bar.struck = -1.0
+	s.bar.dur = Combat.bar_ms(false)
+	s.bar.t0 = flow.clock - s.bar.dur * 0.45
 	await flow.press("confirm")
 	await _wait(0.15)
 	await _shot("07_after_strike")

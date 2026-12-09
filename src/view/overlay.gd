@@ -46,6 +46,8 @@ const INTRO_FLASH_MS := 700.0
 const LANTERN_GLOW_R := 40.0 # how far the lantern's glow reaches, in picture pixels
 const GOO_DROP := 70.0 # how far above its target a goo ball starts, in picture pixels
 const STRIKE_BAR_H := 30.0
+const MARK_FACE := 20.0 # how tall a friend's face stands over its mark on the strike bar
+const FOLLOW_HIT_MS := 520.0 # how long a friend's landed strike plays over its mark
 const HEAD_BAR := Rect2(W / 2.0 - 80.0, 21.0, 160.0, 7.0)
 ## The foe's bar while it is small over the dodge box: the same line and height as the one over its head, so the card ends
 ## above CARD_BOTTOM whichever size it is drawn at.
@@ -113,6 +115,7 @@ var _art: BattleArt # what is drawn behind this layer: the monster, the title pi
 var event_art := {}
 var _event_layer: Control # where it is drawn: over everything else in this layer, and smoothed as it is made smaller
 var _popups: Array = [] # [{text, color, at, born}]
+var _follow_hits: Array = [] # a friend's strike that just landed on its mark: [{species, x, y, h, damage, born}]
 var extra_x := 0.0 # how much wider the picture is than this layer, on each side
 var _words := "" # what you last typed, on its way to the monster
 var _words_at := -1e9
@@ -307,6 +310,13 @@ func popup(text: String, color: Color, at: Vector2) -> void:
 	_popups.append({"text": text, "color": color, "at": at, "born": clock_ms})
 
 
+## A friend's strike landed on its mark, `at` of the way along the strike bar: its face jumps off the block, sparks fly from
+## it and what it did floats up. Kept here, not on the bar, since the bar may be gone the moment the last friend lands.
+func follow_hit(species: String, at: float, damage: int) -> void:
+	var rect := strike_bar_rect()
+	_follow_hits.append({"species": species, "x": rect.position.x + rect.size.x * at, "y": rect.position.y, "h": rect.size.y, "damage": damage, "born": clock_ms})
+
+
 ## What hit you flies down to your health bar.
 func comet(from: Vector2) -> void:
 	_comets.append({"from": from, "born": clock_ms})
@@ -314,6 +324,7 @@ func comet(from: Vector2) -> void:
 
 func _process(dt: float) -> void:
 	_popups = _popups.filter(func(p): return clock_ms - p.born < 900.0)
+	_follow_hits = _follow_hits.filter(func(h): return clock_ms - h.born < FOLLOW_HIT_MS)
 	_comets = _comets.filter(func(c): return clock_ms - c.born < COMET_MS)
 	if state != null and state.foe != null:
 		if state.foe != _ghost_foe:
@@ -474,6 +485,8 @@ func _battle() -> void:
 		_flashes()
 	if state.bar != null:
 		_strike_bar()
+	for h in _follow_hits:
+		_follow_hit(h)
 	var flash := intro_flash()
 	if flash > 0.0:
 		draw_rect(whole_picture(), Color(1, 1, 1, flash))
@@ -1138,6 +1151,31 @@ func strike_bar_rect() -> Rect2:
 	return Rect2(62.0, y, 324.0, STRIKE_BAR_H)
 
 
+## A friend's face, `MARK_FACE` tall, standing with its feet at `foot`.
+func _mark_face(species: String, foot: Vector2, color: Color, grow := 1.0) -> void:
+	if not Sprites.has(species):
+		draw_circle(foot - Vector2(0.0, 6.0), 5.0 * grow, color)
+		return
+	var drawn: Dictionary = Sprites.sheet(species)
+	var shrink: float = MARK_FACE * grow / float(drawn.body_h)
+	draw_texture_rect_region(Sprites.texture(species), Rect2(foot - Sprites.feet(species) * shrink, Vector2(drawn.cell[0], drawn.cell[1]) * shrink), Sprites.frame_rect(species, "idle", 0), color)
+
+
+## A friend's strike landing: the block flashes white, its face jumps up and comes down, 6 sparks fly out and "+n" floats up.
+func _follow_hit(h: Dictionary) -> void:
+	var k := clampf((clock_ms - float(h.born)) / FOLLOW_HIT_MS, 0.0, 1.0)
+	var ink := Color(Content.species(h.species).color)
+	var top := Vector2(h.x, h.y)
+	var fade := 1.0 - k
+	draw_rect(Rect2(h.x - 12.0, h.y, 24.0, h.h), Color(1, 1, 1, 0.8 * maxf(0.0, 1.0 - k * 3.0)))
+	for i in 6:
+		var dir := Vector2.from_angle(-PI / 2.0 + (i - 2.5) * 0.5)
+		draw_line(top + dir * (4.0 + 22.0 * k), top + dir * (10.0 + 30.0 * k), Color(ink.lightened(0.4), fade), 2.0)
+	var jump := sin(minf(k * 1.6, 1.0) * PI) * 16.0
+	_mark_face(str(h.species), top - Vector2(0.0, 2.0 + jump), Color(ink.lightened(0.3 * fade), 1.0), 1.0 + 0.35 * sin(minf(k * 1.6, 1.0) * PI))
+	_text(_body, "+%d" % int(h.damage), Vector2(h.x - 20.0, h.y - MARK_FACE - 30.0 - 14.0 * k), 16, Color(ink.lightened(0.4), minf(1.0, fade * 2.0)), HORIZONTAL_ALIGNMENT_CENTER, 40.0)
+
+
 func _strike_bar() -> void:
 	var bar = state.bar
 	var rect := strike_bar_rect()
@@ -1161,6 +1199,8 @@ func _strike_bar() -> void:
 			_:
 				draw_rect(zone, Color(ink, 0.28 + 0.12 * absf(sin(clock_ms / 140.0))))
 				draw_line(Vector2(zone.get_center().x, zone.position.y), Vector2(zone.get_center().x, zone.end.y), ink, 2.0)
+		if str(mark.state) != "hit": # whose mark it is: its face stands on the block (a landed one is jumping, in _follow_hit)
+			_mark_face(str(mark.species), Vector2(zone.get_center().x, rect.position.y - 2.0), Color(ink, 0.3) if str(mark.state) == "lost" else ink)
 	if float(bar.get("struck", -1.0)) >= 0.0: # where your own strike fell, while the line runs on
 		var sx: float = rect.position.x + rect.size.x * float(bar.struck)
 		draw_line(Vector2(sx, rect.position.y), Vector2(sx, rect.end.y), Color(Palette.MERCY, 0.9), 2.0)
