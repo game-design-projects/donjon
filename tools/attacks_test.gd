@@ -238,24 +238,24 @@ func _perfect(genre: String, pace: float) -> void:
 	_check(peak >= AP_MOVES_LEAST, "%s: its busiest second asks for %.1f steps (at least %.1f)" % [genre, peak, AP_MOVES_LEAST])
 
 
-## The best path's steps, each with the moments it is safe to take: [{at, from, to, cell}] where `cell` is where it goes, and a
-## step anywhere in [from, to) keeps you off every hazard (the square left is safe until `to`, the one taken from `from` until
-## the next step). `at` is the middle of that.
+## The best path's steps, each with the moments it is safe to take, from the chart alone: [{at, from, to, cell, start}]. A step
+## from `start` to `cell` can land anywhere in [from, to): `from` is when the square it goes to last stopped hurting before the
+## best path took it, `to` when the square it leaves next hurts. `at` is the middle. Steps a beat apart have windows that
+## overlap, as a rhythm game's notes do: each is judged on its own, and they are played in order.
 func _timed(path: Array, chart: Array, end: float) -> Array:
 	var out := []
 	for k in path.size():
-		var before: float = path[k - 1].t if k > 0 else 0.0
-		var after: float = path[k + 1].t if k + 1 < path.size() else end
+		var t: float = path[k].t
 		var left: int = path[k].from
 		var went: int = path[k].to
 		var to := end
-		var from := before
+		var from := 0.0
 		for h in chart:
-			if h.cells.has(left) and h.end > before:
-				to = minf(to, maxf(before, h.hit))
-			if h.cells.has(went) and h.hit < after:
+			if h.cells.has(left) and h.hit >= t:
+				to = minf(to, h.hit)
+			if h.cells.has(went) and h.end <= t:
 				from = maxf(from, h.end)
-		out.append({"at": (from + to) / 2.0, "from": from, "to": to, "cell": went, "start": path[k].from})
+		out.append({"at": (from + to) / 2.0, "from": from, "to": to, "cell": went, "start": left})
 	return out
 
 
