@@ -102,6 +102,7 @@ var second_wind_used := false # the keepsake second wind has kept you standing o
 var keepsake_due := "" # the name of a champion just put out of the way, until the fight's end offers its keepsakes
 var struggle := 0.0 # how much the player has been hit lately: the dodge eases off (rules/pace.gd)
 var rotate_mini_games := false # every third attack is a mini-game (the flow turns it on; a test may leave it off)
+var route_pick := "" # the `route=` flag: hate, neutral or kind sets every fight's heat (rules/hostility.gd); never saved
 var attack_pick := "" # the `attack=` flag: every monster's Nth attack ("1".."4") or the attack it names, every turn; never saved
 var social_offer := {} # only the social stage owns this popup
 var social_typing := false
