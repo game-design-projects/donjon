@@ -401,10 +401,14 @@ func _keys(game) -> void:
 	game._unhandled_input(_key(KEY_KP_2, {}, 50))
 	await process_frame
 	_check(s.stage == "act", "numpad 2 picks the second command, as the 2 above the letters does")
+	game._unhandled_input(_key(KEY_X))
+	await process_frame
+	_check(s.stage == "menu", "X goes back")
 	game._unhandled_input(_key(KEY_ESCAPE))
 	await process_frame
-	_check(s.stage == "menu", "Esc goes back")
-	# Esc on the route screen goes to the main menu
+	_check(s.stage == "menu" and game._pause.visible, "Esc is the pause menu, in the fight menu too: it does not go back")
+	game._resume()
+	# the route screen's way out is X: Esc there is the pause menu like everywhere (pause_test.gd)
 	var left := {"v": false}
 	game.flow.happened.connect(func(name, _d): if name == "leave": left.v = true)
 	s.cell = s.floor_map.stairs
@@ -412,7 +416,7 @@ func _keys(game) -> void:
 	game.flow._keys_back_at = -1.0
 	await game.flow.go("end")
 	await game.flow.press("cancel")
-	_check(left.v, "Esc on the route screen leaves for the main menu")
+	_check(left.v, "X on the route screen leaves for the main menu")
 	await game.flow.new_run()
 
 
@@ -578,7 +582,7 @@ func _hover_and_tips(game) -> void:
 	_check(tips.chip_count() == 0, "no allies, no chips")
 
 
-## The whole floor's map: M and a click on the corner map open it, M, Esc or a tap put it away, the arrows walk under it, and it is
+## The whole floor's map: M and a click on the corner map open it, M or a tap puts it away (Esc is the pause menu), the arrows walk under it, and it is
 ## never up outside the walk.
 func _full_map(game) -> void:
 	await game.flow.new_run()
@@ -614,7 +618,12 @@ func _full_map(game) -> void:
 	game._unhandled_input(_key(KEY_ESCAPE))
 	await process_frame
 	await process_frame
-	_check(not game.map_open() and not paused.v and not game._pause.visible and game._automap.visible, "Esc puts it away, and does not open the menu")
+	_check(game.map_open() and game._pause.visible, "Esc is the pause menu, with the map up under it")
+	game._resume()
+	_check(game.map_open(), "and resuming leaves the map up")
+	game.show_map(false)
+	await process_frame
+	_check(not game.map_open() and game._automap.visible, "M puts it away")
 	_check(not game._overlay.quiet, "and the banner may come back")
 	game._unhandled_input(_key(KEY_M, {}, 109))
 	game._unhandled_input(_key(KEY_M, {}, 109))

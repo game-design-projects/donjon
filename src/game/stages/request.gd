@@ -33,7 +33,7 @@ func enter(flow, _args: Dictionary) -> void:
 			s.menu = [{"label": kind.give, "sub": t.reward_sub % [int(t.gold), int(t.heal)]}, {"label": t.not_now, "sub": t.not_now_sub}]
 		_:
 			s.menu = [{"label": t.leave, "sub": what if _status == "waiting" else t.not_now_sub}]
-	s.hint = "ENTER CHOOSE · ESC LEAVE · I INFO"
+	s.hint = "ENTER CHOOSE · X LEAVE · I INFO"
 	print("request: %s, %s" % [q.name, _status])
 
 

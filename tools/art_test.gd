@@ -19,6 +19,7 @@ const FloorGen = preload("res://src/rules/floor_gen.gd")
 const FloorMap = preload("res://src/rules/floor_map.gd")
 const Floors = preload("res://src/rules/floors.gd")
 const Flow = preload("res://src/game/flow.gd")
+const Materials = preload("res://src/view/materials.gd")
 const LocalMind = preload("res://src/mind/local_mind.gd")
 const Monster = preload("res://src/rules/monster.gd")
 const Moods = preload("res://src/rules/moods.gd")
@@ -367,7 +368,13 @@ func _figure_nodes() -> void:
 	_check(f.top() > float(s.world_h) * 0.8, "a name floats over it (%.2f)" % f.top())
 	f.anim.hurt(0.0)
 	f.pose(0.1)
-	_check(f.get_meta("material").get_shader_parameter("cell") == Sprites.uv_rect("slime", Sprites.frame_rect("slime", "hurt", 1)), "pose shows the frame of the moment")
+	var hurt_cell: Vector4 = Sprites.uv_rect("slime", Sprites.frame_rect("slime", "hurt", 1))
+	_check(f.get_meta("material").get_shader_parameter("cell") == hurt_cell, "pose shows the frame of the moment")
+	var silhouette = f.get_meta("material").next_pass
+	_check(silhouette is ShaderMaterial and silhouette.get_shader_parameter("cell") == hurt_cell, "its silhouette in the depth buffer shows the same frame, so a nearer figure hides a farther one in any draw order")
+	f.set_fade(1.0)
+	_check(silhouette.get_shader_parameter("fade_out") == 1.0, "a fading figure's silhouette stops hiding what is behind it")
+	_check(Materials.wall_art().render_priority < Materials.flame_drawn(Color.WHITE, 1).render_priority and Materials.flame_drawn(Color.WHITE, 1).render_priority < 0, "wall drawings draw first, then flames over them, both before the figures")
 	f.free()
 	var chest: Node3D = Figure.prop("props", "chest", Color.WHITE, 0.7)
 	var part: MeshInstance3D = chest.get_node("Rig/Body")
@@ -657,15 +664,21 @@ func _the_party_stands_beside_the_box() -> void:
 	_check(not overlay.in_fight(), "the walk is no fight to the drawing (%s)" % s.stage)
 	_check(overlay.charm_rows().size() == 3 and not overlay.charm_rows()[1].used, "the walk's cards are the party's, with no charm spent where no fight spends one")
 	_check(overlay.charm_rows()[1].color == Color(Content.species("slime").color), "and the slime keeps its charm's colour on the walk")
-	## The walk's row of heading lines is drawn at the picture's margin, 10, which the box's left leaves free while the box is
-	## up. `_charms` drew both the PARTY and the worth there on every stage, and on the walk the banner stands low and wide
-	## across those very lines (#337 drew the row on every stage, and it ran under them). `card_heading_x` puts a line over the
-	## banner's band right of it and leaves the rest in the margin; what that check reads is still open (see PR #338): this
-	## Godot build loses float comparisons inside `art_test`, so the two branches read alike here today.
-	var walk_banner := Rect2(Overlay.BANNER_LEFT, Overlay.H - Overlay.BANNER_H - 8.0, Overlay.BANNER_W, Overlay.BANNER_H)
-	var over_x: float = overlay.card_heading_x("PARTY", walk_banner.position.y + 20.0, 7)
-	var above_x: float = overlay.card_heading_x("PARTY", walk_banner.position.y - 60.0, 7)
-	_check(over_x >= 0.0 and above_x >= 0.0, "the walk's heading is placed beside the banner and above it (%f, %f)" % [over_x, above_x])
+	## The walk's two heading lines stand at the picture's margin, above the box, and the banner out of a fight stands up from the
+	## picture's foot: neither line may sit under it. #338 had `card_heading_x` move a line right of the banner, and put this check
+	## in as `over_x >= 0.0 and above_x >= 0.0`, which every answer passes -- a check that makes none. The lines are taken where
+	## `_charms` draws them (BOX_Y + 8 at 7 px, BOX_Y + 17 at 6 px), each as a box from its top to two pixels under its baseline.
+	var walk_banner: Rect2 = overlay.banner_rect()
+	var rows := [[Overlay.BOX_Y + 8.0, 7, "PARTY"], [Overlay.BOX_Y + 17.0, 6, "+2 STRIKE -1 HURT"]]
+	for row in rows:
+		var y: float = row[0]
+		## The box is the line's own width, so a banner beside the text (not only over its first pixel) is caught too.
+		var width: float = overlay._title.get_string_size(row[2], HORIZONTAL_ALIGNMENT_LEFT, -1, row[1]).x
+		var box := Rect2(overlay.card_heading_x(row[2], y, row[1]), y - row[1], width, row[1] + 2.0)
+		_check(not walk_banner.intersects(box), "the walk's %s stands clear of the banner (%s vs %s)" % [row[2], box, walk_banner])
+		## And it stands where the row is drawn: the margin, left of the box's column, not shoved aside to dodge a banner that is
+		## nowhere near it (the fix #338 shipped moved it to x 360, over the dodge box, which this catches).
+		_check(box.position.x == Overlay.CARD_X, "and the walk's %s keeps to the row's margin (%s vs %s)" % [row[2], box.position.x, Overlay.CARD_X])
 	overlay.free()
 
 
