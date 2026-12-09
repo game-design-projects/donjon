@@ -188,6 +188,21 @@ The itch.io page (`stevenli-phoenix-work/donjon`) must have **Kind of project = 
 
 A pull request merges itself (squash) once CI passes on its newest commit; nobody presses Merge or approves it (`.github/workflows/automerge.yml`). A draft, a pull request from a fork, and one labelled `hold` wait for a person: open it as a draft or add `hold` to keep it from landing. `main` requires the CI checks and an up-to-date branch, so a green pull request that is behind `main` gets `main` merged into it by the workflow and a fresh CI run, and that run's success merges it; after each merge the other green pull requests left behind are brought up the same way, one at a time. One that `main` doesn't merge into cleanly, or whose update would carry a change to `.github/workflows` (the workflow's token may not push those), waits for its author to merge `main` in. The workflow merges with its own token, which starts no workflow on the push, so it starts `ci.yml` on `main` itself, and `worker.yml` when the pull request changed `proxy/`.
 
+### CI
+
+`.github/workflows/ci.yml` runs the checks as a matrix of parallel shards, the job `test`, one runner each; the builds follow. One job doing all of it took 9 to 20 minutes of a run (the 15-minute limit cancelled v0.11.0's release); the shards finish together in about 2 minutes and the whole run, the four builds included, in about 3. A shard installs Godot (cached), imports the project and fails on a script error there, then runs its own commands, which are `tools/check.sh` on one tool or one of the shell scripts that `tools/run_tests.sh` also runs. `tools/check.sh` ends with `check.sh: <tool> took N s`, and the job log's steps have their own times, which is what to balance the shards by.
+
+| Shard | What it runs |
+| --- | --- |
+| `play` | whole games on the default rules; menu, window, saves, rules, social and moods suites |
+| `play-mock` | whole games on the seeded mind; gameplay and pause suites |
+| `play-practice` | whole games from the practice floor; kinds and network suites |
+| `play-skill-combat` | whole games with skill-combat; 3D view and sound suites |
+| `stall-seeds` | the six seeds that used to stall the pilot; experience, foe info, investigation, meta |
+| `favours`, `lords`, `roads`, `features` | `tools/favours_test.sh`, `tools/lords_test.sh` (and the changelog, development doc and credits checks, which need no Godot), `tools/roads_test.sh`, `features_test` |
+
+To add a test, put it in the shard with the least to do (or add a leg to the matrix); keep a shard under about 3 minutes of work on a normal runner, since a slow runner takes twice as long, and the job's `timeout-minutes` (10) must stay at least twice what the shard takes. The job `check` is the status the branch protection asks for under that name: it passes only when every shard did. The four `build` jobs `need` the whole `test` matrix, so none starts unless every shard is green, and `release.yml` publishes only after its `ci` job, which is this whole workflow, has passed: the zips it publishes are the ones built after every shard passed. `tools/run_tests.sh` still runs everything in one go on a laptop.
+
 ### Cutting a release
 
 A release is one commit. It bumps `config/version` in `project.godot`, moves the `## [Unreleased]` block under a new `## [X.Y.Z] - <date>`, and moves the link block at the bottom with it: a `[X.Y.Z]:` compare link of its own, and `[Unreleased]` comparing from that version. `release.yml` builds the notes out of that one section, so a line filed under a version already tagged is never read by anything. Then the tag `vX.Y.Z`, which must equal `config/version` and have that section, or `release.yml` stops before it builds anything. Commit style and the changelog's general form are in [AGENTS.md](../AGENTS.md) (Conventions); this is the only place a release's steps are written.
