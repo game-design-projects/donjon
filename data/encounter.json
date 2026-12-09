@@ -164,8 +164,8 @@
    "name": "LANTERN TOSS",
    "plain": "HIDE FROM THE LANTERN BEHIND A PILLAR"
   },
-  "echo": {
-   "name": "ECHO",
+  "reverb": {
+   "name": "REVERB",
    "plain": "WATCH THE STOMPS. THEY COME BACK IN THE DARK"
   },
   "rumble": {

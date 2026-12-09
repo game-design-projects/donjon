@@ -1,4 +1,4 @@
-## Echo (the rock's second): it stomps out a pattern a beat, lit only for that beat, and then, after a beat's rest, the same
+## Reverb (the rock's second): it stomps out a pattern a beat, lit only for that beat, and then, after a beat's rest, the same
 ## stomps land again in the same order, in the dark. Watch them, then be off each one as its beat comes round. Two stomps to
 ## remember on a calm turn, three when it presses.
 extends RefCounted

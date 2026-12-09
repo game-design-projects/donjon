@@ -96,7 +96,7 @@ const MINI_GAMES := {
 	"tailing": preload("res://src/rules/minigames/tailing.gd"),
 	"burrow": preload("res://src/rules/minigames/burrow.gd"),
 	"toss": preload("res://src/rules/minigames/toss.gd"),
-	"echo": preload("res://src/rules/minigames/echo.gd"),
+	"reverb": preload("res://src/rules/minigames/reverb.gd"),
 	"rumble": preload("res://src/rules/minigames/rumble.gd"),
 	"cascade": preload("res://src/rules/minigames/cascade.gd"),
 	# B2F's

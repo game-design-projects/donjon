@@ -362,7 +362,7 @@ func close_run(cleared: bool) -> int:
 
 ## What the views read from the state rather than ask the flags.
 func _apply_features() -> void:
-	state.rotate_mini_games = true
+	state.rotate_mini_games = not state.testing # the test room goes round a monster's own four attacks, one a turn
 	state.attack_pick = Flags.value("attack") # attack=N: try one of each monster's four (rules/attacks.gd)
 	state.floors_of = Floors.run_floors()
 	for name in VIEW_FEATURES:
