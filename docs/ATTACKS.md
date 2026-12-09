@@ -241,10 +241,10 @@ checks that:
 
 It also plays each attack on a friend's run and on the hate route, and checks the curve:
 
-- each floor's sharp mean never drops as the heat rises;
+- each floor's load (the sharp and late hands' hits together) never drops as the heat rises;
 - every floor is harder than the one above, for a novice and for the sharp hands;
-- the hate route's B5F is the hardest point of the game;
-- a friend's B1F is the gentlest.
+- the hate route's B5F carries the most load of the game;
+- a friend's B1F carries the least.
 
 On B5F it adds the All Perfect checks (`_perfect`) and a whole fight's survival (`_survives_b5f`). `pace=`, `shown=`, `only=` and
 `seeds=` try other settings. `tools/attack_shots.gd` takes a picture of each attack, early (the demonstration) and later.
