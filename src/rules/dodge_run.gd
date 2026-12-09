@@ -103,6 +103,21 @@ const MINI_GAMES := {
 	# B2F's
 	# B3F's
 	# B4F's
+	"scatter": preload("res://src/rules/minigames/scatter.gd"),
+	"pingpong": preload("res://src/rules/minigames/pingpong.gd"),
+	"reunion": preload("res://src/rules/minigames/reunion.gd"),
+	"longfuse": preload("res://src/rules/minigames/longfuse.gd"),
+	"sticky": preload("res://src/rules/minigames/sticky.gd"),
+	"bigone": preload("res://src/rules/minigames/bigone.gd"),
+	"mirrored": preload("res://src/rules/minigames/mirrored.gd"),
+	"braid": preload("res://src/rules/minigames/braid.gd"),
+	"hydra": preload("res://src/rules/minigames/hydra.gd"),
+	"fault": preload("res://src/rules/minigames/fault.gd"),
+	"sinkhole": preload("res://src/rules/minigames/sinkhole.gd"),
+	"splinter": preload("res://src/rules/minigames/splinter.gd"),
+	"pistons": preload("res://src/rules/minigames/pistons.gd"),
+	"stamp": preload("res://src/rules/minigames/stamp.gd"),
+	"gears": preload("res://src/rules/minigames/gears.gd"),
 	# B5F's
 }
 

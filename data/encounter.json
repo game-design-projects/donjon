@@ -175,6 +175,66 @@
   "cascade": {
    "name": "CASCADE",
    "plain": "STONES FALL IN A CHAIN. STAY OFF ITS PATH"
+  },
+  "scatter": {
+   "name": "SCATTER",
+   "plain": "A BLOB SPLITS, AND EACH PIECE SPLITS AGAIN. KEEP STEPPING OUT"
+  },
+  "pingpong": {
+   "name": "PING-PONG",
+   "plain": "TWO HALVES BOUNCE ALONG A ROW AND A COLUMN. WATCH BOTH LANES"
+  },
+  "reunion": {
+   "name": "REUNION",
+   "plain": "BLOBS RUSH IN TO ONE POINT, THEN IT BURSTS. STAND OFF THE LINES"
+  },
+  "longfuse": {
+   "name": "LONG FUSE",
+   "plain": "A SPARK RUNS DOWN THE FUSE TO A BOMB. LEAVE BEFORE IT ARRIVES"
+  },
+  "sticky": {
+   "name": "STICKY BOMB",
+   "plain": "BOMBS STICK WHERE YOU HAVE BEEN. KEEP MOVING AHEAD OF THEM"
+  },
+  "bigone": {
+   "name": "THE BIG ONE",
+   "plain": "A HUGE BOMB BLOWS NEARLY EVERYWHERE. RUN FOR A CORNER"
+  },
+  "mirrored": {
+   "name": "MIRRORED",
+   "plain": "DROPS LAND ON YOU AND YOUR REFLECTION. SLIP OUT OF BOTH"
+  },
+  "braid": {
+   "name": "BRAID",
+   "plain": "TWO BODIES WEAVE DOWN THE BOX. FIND THE GAP BETWEEN THEM"
+  },
+  "hydra": {
+   "name": "HYDRA",
+   "plain": "HEADS BREATHE DOWN THEIR LINES IN TURN, ONE MORE EACH WAVE"
+  },
+  "fault": {
+   "name": "FAULT",
+   "plain": "THE GROUND ON ONE SIDE OF THE CRACK DROPS, THEN THE OTHER. STAY BY THE CRACK"
+  },
+  "sinkhole": {
+   "name": "SINKHOLE",
+   "plain": "IT PULLS YOU TOWARD A GROWING HOLE. WALK AGAINST THE PULL"
+  },
+  "splinter": {
+   "name": "SPLINTER",
+   "plain": "CRACKS RACE OUT AND BRANCH. STAND IN THE GAPS BETWEEN THEM"
+  },
+  "pistons": {
+   "name": "PISTONS",
+   "plain": "PISTONS PUNCH OUT TO DIFFERENT LENGTHS. STAND BEYOND THE FISTS"
+  },
+  "stamp": {
+   "name": "STAMP",
+   "plain": "A PLANK TURNS OVER YOU, THEN SLAMS. BE OUT OF ITS NEXT POSITION"
+  },
+  "gears": {
+   "name": "GEARS",
+   "plain": "GEARS TURN THEIR TEETH. STAY IN THE GAPS BETWEEN THEM"
   }
  },
  "roster": [
