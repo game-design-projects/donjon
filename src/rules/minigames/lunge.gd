@@ -8,7 +8,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const CROUCH_MS := 900.0 # how long its line shows before it goes
-const DASH_MS := 45.0 # a square of the dash
+const DASH_MS := 100.0 # a square of the dash
 const REST_MS := 380.0 # at the far side, before it lines up again
 const TURN_CHANCE := 0.3 # that it takes a wall at right angles to the last
 const HIT_MS := 160.0
@@ -40,4 +40,4 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			extra.mark_warn = true # the bandit, crouched where it will set off from
 		Kit.land(run, t, t + crouch + i * dash, [k], HIT_MS, "bolt", extra)
 	run.mem.from_low = not run.mem.from_low # it ends at the other side, and sets off back from there
-	run.mem.next = t + crouch + n * dash + Kit.ms(run, REST_MS, 220.0)
+	run.mem.next = t + crouch + n * dash + Kit.ms(run, REST_MS, 220.0) * (0.6 + 0.9 * rng.real())

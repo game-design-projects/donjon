@@ -15,6 +15,8 @@ const STAYS_MS := 2600.0 # a block melts after this long
 const MAX_HIGH := 3 # a pile is never taller
 const MAX_BLOCKS := 7
 const AIMED := 0.5
+const HELD := 0.55 # of the balls down your column, how many hold the squares beside you wet until the last moment
+const GAP_MS := Vector2(40.0, 100.0)
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -39,6 +41,12 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		var k := Dodge.index(col, r)
 		var hit := start + r * fall
 		Kit.land(run, t, hit, [k], fall * 1.4, "goo", {"at": k, "mark": "ball", "shows": maxf(shows, hit - t) if r == 0 else shows})
+	if col == run.soul.x and run.soul.y < top and rng.chance(HELD):
+		var gap := Kit.squeeze_gap(run, GAP_MS.x + (GAP_MS.y - GAP_MS.x) * rng.real())
+		var cells := []
+		for r in top:
+			cells.append(Dodge.index(col, r))
+		Kit.hold(run, t, cells, start + run.soul.y * fall - gap, "goo", 160.0)
 	run.mem.falls.append({"col": col, "row": top - 1, "at": start + (top - 1) * fall + fall})
 
 

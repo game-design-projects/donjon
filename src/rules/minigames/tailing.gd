@@ -10,6 +10,7 @@ const Rng = preload("res://src/utils/rng.gd")
 const STEP_MS := 360.0 # a square of its crawl
 const BODY := 3 # squares that hurt: its head and the two behind
 const LEAD := 3 # squares in from the edge before it is on your tracks
+const GAP_MS := Vector2(40.0, 105.0) # how long before its head reaches the square you stand on the squares beside it clear (Kit.hold)
 
 
 static func begin(run, rng: Rng) -> void:
@@ -25,10 +26,10 @@ static func begin(run, rng: Rng) -> void:
 	while c != run.soul:
 		c = Kit.toward(c, run.soul)
 		path.append(c)
-	run.mem = {"path": path, "head": -1, "due": run.t0 + Kit.warn(run, 0.0, 2)}
+	run.mem = {"path": path, "head": -1, "due": run.t0 + Kit.warn(run, 0.0, 2), "lag": 120.0 * rng.real()}
 
 
-static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
+static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var path: Array = run.mem.path
 	if path[-1] != run.soul: # you moved: your tracks grow
 		if path.size() >= 2 and path[-2] == run.soul and run.mem.head < path.size() - 2:
@@ -40,9 +41,11 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 	while run.mem.head + 1 < path.size() and run.mem.due - warn <= t:
 		run.mem.head += 1
 		var at: Vector2i = path[run.mem.head]
-		var land: float = maxf(run.mem.due, t + warn) # a square you only just stepped onto still gets its full warning
+		var land: float = maxf(run.mem.due, t + warn + (run.mem.lag if run.mem.head == 0 else 0.0)) # a square you only just stepped onto still gets its full warning
 		var k := Dodge.index(at.x, at.y)
 		var dir: Vector2i = at - (path[run.mem.head - 1] if run.mem.head > 0 else at)
+		if at == run.soul:
+			Kit.hold(run, t, [k], land - Kit.squeeze_gap(run, GAP_MS.x + (GAP_MS.y - GAP_MS.x) * rng.real()), "venom", 160.0)
 		Kit.land(run, t, land, [k], step * BODY, "venom", {"at": k, "mark": "head", "dir": dir if dir != Vector2i.ZERO else Vector2i(0, 1), "shows": warn})
 		run.mem.due = land + step
 	if run.mem.head + 1 >= path.size() and run.mem.due < t:

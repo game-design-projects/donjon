@@ -10,10 +10,11 @@ const Rng = preload("res://src/utils/rng.gd")
 const LINK_MS := 150.0 # from one stone to the next
 const SHOWS := 4 # links of the chain that show ahead of where it falls
 const STAYS_MS := 420.0
-const LENGTH := 13
+const LENGTH := 6
 const AIM := 0.6 # once it has passed where you stood, how often a link still heads your way
-const GAP_MS := 450.0 # after a chain, before the next one starts
+const GAP_MS := 150.0 # after a chain, before the next one starts
 const FIERCE := 1.35
+const HOLD_GAP_MS := Vector2(95.0, 140.0) # how long before the stone that falls on you lands the squares round it clear (Kit.hold)
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -40,6 +41,9 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			var k := Dodge.index(p.x, p.y)
 			var hit := start + i * link
 			Kit.later(run, hit - shows, hit, [k], STAYS_MS, "crack", {"at": k, "mark": "rock"})
+			if p == run.soul:
+				var gap := Kit.squeeze_gap(run, HOLD_GAP_MS.x + (HOLD_GAP_MS.y - HOLD_GAP_MS.x) * rng.real())
+				Kit.hold(run, t, [k], hit - gap, "crack", 160.0)
 	Kit.flush(run, t)
 	run.mem.next = t + shows + longest * link + Kit.ms(run, GAP_MS, 250.0)
 
