@@ -7,6 +7,7 @@ const Flags = preload("res://src/utils/flags.gd")
 const Fonts = preload("res://src/view/fonts.gd")
 const IntroCg = preload("res://src/menu/intro_cg.gd")
 const Menus = preload("res://src/menu/menus.gd")
+const ShaderWarmup = preload("res://src/view/shader_warmup.gd")
 const MenuPanel = preload("res://src/menu/menu_panel.gd")
 const MenuWick = preload("res://src/menu/menu_wick.gd")
 const Achievements = preload("res://src/rules/achievements.gd")
@@ -34,6 +35,7 @@ var trophies: TrophyPanel # the achievements, over the menu
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Settings.apply()
+	get_tree().create_timer(0.5).timeout.connect(func(): ShaderWarmup.begin(get_tree())) # once the menu is up: the picture's shaders, a frame each
 	var back := ColorRect.new()
 	back.color = Color.BLACK
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)

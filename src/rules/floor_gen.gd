@@ -37,65 +37,117 @@ const LORE_SEED := 300 # the writing is placed from a generator of its own, so t
 ## `plan` (rules/floors.gd) says how deep the floor is, who guards it, its biome and its secrets; without one it is the classic first
 ## floor.
 static func generate(rng: Rng, plan := {}):
+	var maker = begin(rng, plan)
+	while maker.step():
+		pass
+	return maker.map
+
+
+## The same floor made a pass at a time, for the game to spread over frames (`step` does one pass, true while there are more): a
+## floor takes 25-70 ms in one go, a freeze on the stairs. Whatever makes the passes, in whatever pauses, the floor is the same.
+static func begin(rng: Rng, plan := {}):
+	return new(rng, plan)
+
+
+# The passes: instance state of the floor being made (see `begin`).
+const PASSES := 11 # the cases of `step`
+
+var map # the FloorMap being made, the whole floor once `step` has said there is no more
+var _rng: Rng
+var _plan: Dictionary
+var passes := 0
+var spent_us := 0
+var _next := 0
+var _hall := Vector2i.ZERO
+var _walk := {}
+var _secrets := {}
+var _lord := {}
+var _stirs := {}
+var _envoy_rng: Rng
+var _envoys_placed := 0
+var _stood := {}
+
+func _init(r: Rng, p: Dictionary) -> void:
+	_rng = r
+	_plan = p.duplicate()
+	_plan.taken = (_plan.get("names_taken", {}) as Dictionary).duplicate() # the names met this run, and this floor's as they are given
+	map = FloorMap.new()
+	map.seed_value = _rng.seed_value
+	map.hp_scale = float(_plan.get("hp_scale", 1.0))
+
+## One pass of the floor; true while another is left.
+func step() -> bool:
 	var t0 := Time.get_ticks_usec()
-	plan = plan.duplicate()
-	plan.taken = (plan.get("names_taken", {}) as Dictionary).duplicate() # the names met this run, and this floor's as they are given
-	var f := FloorMap.new()
-	f.seed_value = rng.seed_value
-	f.hp_scale = float(plan.get("hp_scale", 1.0))
-	var biome: Dictionary = plan.get("biome", {})
-	f.biome = str(biome.get("id", ""))
-	var hall := _lay_out(f, rng, biome)
-	var walk := _walk_from(f, f.start, hall)
-	var secrets: Dictionary = (plan.get("secrets", {}) as Dictionary).duplicate() # a copy: the vault is this floor's, and the biome's numbers stay as they are
-	if bool(plan.get("vault", false)):
-		secrets.vault = true
-	if not secrets.is_empty():
-		Secrets.hide_chests(rng, f, walk, hall, secrets)
-		walk = _walk_from(f, f.start, hall)
-	f.stairs = walk.farthest
-	if not secrets.is_empty():
-		Secrets.place_pads(rng, f, walk, hall, secrets)
-	if plan.get("shop", false):
-		var cell: Variant = Secrets.place_trader(rng, f, walk, hall)
-		if cell != null:
-			f.merchant = {"cell": cell, "stock": Items.stock(rng, plan)}
-	var lord: Dictionary = {}
-	if plan.get("lords", false) or plan.get("lords_return", false): # at home here, or back where its biome comes round again
-		lord = Lords.due(str(f.biome), int(f.seed_value), plan.get("lords_done", []), plan.get("lords_sworn", []), bool(plan.get("lords_return", false)), plan.get("lords_standing", {}))
-	if plan.get("request", false):
-		var cell: Variant = Secrets.place_trader(rng, f, walk, hall)
-		if cell != null:
-			f.quester = {"cell": cell} # the draw is made whether or not a lord takes the asker's part, so the floor keeps its seed
-	var stirs := {}
-	if plan.get("lurkers", false) and int(plan.get("count", -1)) <= 0: # a quiet way down is quiet
-		var numbers: Dictionary = Content.table("npcs").lurkers
-		for cell in Secrets.place_lurkers(rng, f, walk, hall, rng.int_range(int(numbers.count[0]), int(numbers.count[1]))):
-			stirs[cell] = true
-	if plan.get("items", false):
-		for item in Items.floor_finds(rng, plan):
-			var cell: Variant = Secrets.quiet_spot(rng, f, walk, hall, stirs)
-			if cell != null:
-				f.pickups.append({"cell": cell, "item": item})
-	var reserved: Dictionary = f.reserved()
-	reserved.merge(stirs)
-	f.monsters = _place_monsters(rng, walk, hall, plan, reserved)
-	_add_lurkers(rng, f, stirs.keys(), plan)
-	if not lord.is_empty(): # after the monsters stand: on a floor that already had someone asking, the lord is that one
-		_place_lord(f, walk, hall, lord)
-	if plan.has("envoys"): # the clans' askers stand here instead of a stray one: its place was drawn and kept clear, so the floor is laid out as its seed always made it, and nobody takes it
-		f.quester = {}
-	if not f.quester.is_empty():
-		_finish_request(rng, f, walk, hall, plan, stirs)
-	if plan.get("lore", false):
-		_write_on_a_wall(f, walk, hall)
-	if not plan.get("envoys", []).is_empty():
-		_place_envoys(f, walk, hall, plan.envoys)
-	if plan.has("depth") and not plan.get("practice", false):
-		Investigation.place(f, int(plan.depth), walk, hall)
-		Architecture.place(f, int(plan.depth))
-	print("floor: seed %d, %s %dx%d, stairs at %s, %d monsters, %d chests, %d pads, %d items%s%s%s, in %d ms" % [rng.seed_value, f.biome if f.biome != "" else "classic", f.size, f.size, f.stairs, f.monsters.size(), f.treasure.size(), f.teleports.size() * 2, f.pickups.size(), ", a trader" if not f.merchant.is_empty() else "", ", someone asking" if not f.quester.is_empty() else "", ", writing at %s" % f.lore.cell if not f.lore.is_empty() else "", (Time.get_ticks_usec() - t0) / 1000])
-	return f
+	var stay := false # this pass comes round again
+	match _next:
+		0:
+			var biome: Dictionary = _plan.get("biome", {})
+			map.biome = str(biome.get("id", ""))
+			_hall = _lay_out(map, _rng, biome)
+		1:
+			_walk = _walk_from(map, map.start, _hall)
+			_secrets = (_plan.get("secrets", {}) as Dictionary).duplicate() # a copy: the vault is this floor's, and the biome's numbers stay as they are
+			if bool(_plan.get("vault", false)):
+				_secrets.vault = true
+			if not _secrets.is_empty():
+				Secrets.hide_chests(_rng, map, _walk, _hall, _secrets)
+				_walk = _walk_from(map, map.start, _hall)
+			map.stairs = _walk.farthest
+		2:
+			if not _secrets.is_empty():
+				Secrets.place_pads(_rng, map, _walk, _hall, _secrets)
+			if _plan.get("shop", false):
+				var cell: Variant = Secrets.place_trader(_rng, map, _walk, _hall)
+				if cell != null:
+					map.merchant = {"cell": cell, "stock": Items.stock(_rng, _plan)}
+		3:
+			if _plan.get("lords", false) or _plan.get("lords_return", false): # at home here, or back where its biome comes round again
+				_lord = Lords.due(str(map.biome), int(map.seed_value), _plan.get("lords_done", []), _plan.get("lords_sworn", []), bool(_plan.get("lords_return", false)), _plan.get("lords_standing", {}))
+			if _plan.get("request", false):
+				var cell: Variant = Secrets.place_trader(_rng, map, _walk, _hall)
+				if cell != null:
+					map.quester = {"cell": cell} # the draw is made whether or not a lord takes the asker's part, so the floor keeps its seed
+		4:
+			if _plan.get("lurkers", false) and int(_plan.get("count", -1)) <= 0: # a quiet way down is quiet
+				var numbers: Dictionary = Content.table("npcs").lurkers
+				for cell in Secrets.place_lurkers(_rng, map, _walk, _hall, _rng.int_range(int(numbers.count[0]), int(numbers.count[1]))):
+					_stirs[cell] = true
+			if _plan.get("items", false):
+				for item in Items.floor_finds(_rng, _plan):
+					var cell: Variant = Secrets.quiet_spot(_rng, map, _walk, _hall, _stirs)
+					if cell != null:
+						map.pickups.append({"cell": cell, "item": item})
+		5:
+			var reserved: Dictionary = map.reserved()
+			reserved.merge(_stirs)
+			map.monsters = _place_monsters(_rng, _walk, _hall, _plan, reserved)
+			_add_lurkers(_rng, map, _stirs.keys(), _plan)
+			if not _lord.is_empty(): # after the monsters stand: on a floor that already had someone asking, the lord is that one
+				_place_lord(map, _walk, _hall, _lord)
+		6:
+			if _plan.has("envoys"): # the clans' askers stand here instead of a stray one: its place was drawn and kept clear, so the floor is laid out as its seed always made it, and nobody takes it
+				map.quester = {}
+			if not map.quester.is_empty():
+				_finish_request(_rng, map, _walk, _hall, _plan, _stirs)
+		7:
+			if _plan.get("lore", false):
+				_write_on_a_wall(map, _walk, _hall)
+		8:
+			stay = _place_an_envoy() # one asker a pass: each looks for its place over the floor
+		9:
+			if _plan.has("depth") and not _plan.get("practice", false):
+				Investigation.place(map, int(_plan.depth), _walk, _hall)
+		_:
+			if _plan.has("depth") and not _plan.get("practice", false):
+				Architecture.place(map, int(_plan.depth))
+	if not stay:
+		_next += 1
+	passes += 1
+	spent_us += Time.get_ticks_usec() - t0
+	var more := _next <= PASSES - 1
+	if not more:
+		print("floor: seed %d, %s %dx%d, stairs at %s, %d monsters, %d chests, %d pads, %d items%s%s%s, in %d ms" % [_rng.seed_value, map.biome if map.biome != "" else "classic", map.size, map.size, map.stairs, map.monsters.size(), map.treasure.size(), map.teleports.size() * 2, map.pickups.size(), ", a trader" if not map.merchant.is_empty() else "", ", someone asking" if not map.quester.is_empty() else "", ", writing at %s" % map.lore.cell if not map.lore.is_empty() else "", spent_us / 1000])
+	return more
 
 
 ## The floor's lord (rules/lords.gd) in its biome: its place drawn from a generator of its own, so the floor's own draws, and
@@ -119,19 +171,23 @@ static func _place_lord(f, walk: Dictionary, hall: Vector2i, lord: Dictionary) -
 ## The clans' askers (rules/envoys.gd), each at a place of its own drawn from the askers' generator once everything else is
 ## down, so the floor's own draws, and so its layout, are what its seed always made. `asking` names a request for each (its
 ## own clan member asks it), or a clan (its asker, with everything the clan wants).
-static func _place_envoys(f, walk: Dictionary, hall: Vector2i, asking: Array) -> void:
-	var erng := Rng.new(Rng.offset(int(f.seed_value), Envoys.SEED))
-	var stood := {}
-	for m in f.monsters: # they are here already, and `reserved()` does not know them
-		stood[m.cell] = true
-	for i in asking.size():
-		var what = asking[i]
-		var cell: Variant = Secrets.place_asker(erng, f, walk, hall, i, asking.size(), stood)
-		if cell == null:
-			print("floor: no place for the asker of %s" % what)
-			continue
-		f.envoys.append(Envoys.figure(str(what), cell) if Envoys.is_clan(str(what)) else Envoys.asker(str(what), cell))
-		stood[cell] = true
+func _place_an_envoy() -> bool:
+	var asking: Array = _plan.get("envoys", [])
+	if _envoy_rng == null:
+		_envoy_rng = Rng.new(Rng.offset(int(map.seed_value), Envoys.SEED))
+		for m in map.monsters: # they are here already, and `reserved()` does not know them
+			_stood[m.cell] = true
+	if _envoys_placed >= asking.size():
+		return false
+	var what = asking[_envoys_placed]
+	var cell: Variant = Secrets.place_asker(_envoy_rng, map, _walk, _hall, _envoys_placed, asking.size(), _stood)
+	if cell == null:
+		print("floor: no place for the asker of %s" % what)
+	else:
+		map.envoys.append(Envoys.figure(str(what), cell) if Envoys.is_clan(str(what)) else Envoys.asker(str(what), cell))
+		_stood[cell] = true
+	_envoys_placed += 1
+	return _envoys_placed < asking.size()
 
 
 ## The writing (rules/lore.gd), on a wall nobody stands in front of. Which piece it is is decided when it is read.
