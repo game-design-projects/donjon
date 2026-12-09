@@ -212,7 +212,7 @@ A pull request merges itself (squash) once CI passes on its newest commit; nobod
 | `play-practice` | whole games from the practice floor; kinds and network suites |
 | `play-skill-combat` | whole games with skill-combat; 3D view and sound suites |
 | `stall-seeds` | the six seeds that used to stall the pilot; experience, foe info, investigation, meta |
-| `minigames-2`, `minigames-1-3-4-5` | `minigames_test` a floor at a time (`floor=N`); floor 2 takes about as long as the other four |
+| `minigames-1`, `minigames-2-3-4-5` | `minigames_test` a floor at a time (`floor=N`); floor 1 takes about as long as the other four |
 | `charts` | `tools/charts_test.py` (DRUMS' charts against the MIDI and the audio), in a virtualenv with mido, librosa and numpy; no Godot |
 | `favours`, `lords`, `roads`, `features` | `tools/favours_test.sh`, `tools/lords_test.sh` (and the changelog, development doc and credits checks, which need no Godot), `tools/roads_test.sh`, `features_test` |
 
