@@ -7,12 +7,13 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const WARN_MS := 700.0
+const WARN_MS := 520.0
 const HIT_MS := 340.0
-const REST_MS := 350.0
-const MOST := 6 # the longest a piston goes
+const REST_MS := 430.0
+const MOST := 5 # the longest a piston goes
+const AIM := 1 # the lines this near you reach you
 const TRIES := 12
-const FIERCE := 1.3
+const FIERCE := 1.0
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -36,7 +37,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			var from_low := rng.chance(0.5)
 			var along: int = run.soul.x if not by_columns else run.soul.y
 			var across: int = run.soul.y if not by_columns else run.soul.x
-			if absi(lane - across) <= 1: # the lines beside you reach you
+			if absi(lane - across) <= AIM: # the lines beside you reach you
 				length = maxi(length, (along + 1) if from_low else (span - along))
 			shots.append({"lane": lane, "length": length, "low": from_low})
 			for j in length:
@@ -55,5 +56,5 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		var at: int = Dodge.index(tip, shot.lane) if not by_columns else Dodge.index(shot.lane, tip)
 		var dir := Vector2i(1 if shot.low else -1, 0) if not by_columns else Vector2i(0, 1 if shot.low else -1)
 		Kit.land(run, t, t + warn, cells, HIT_MS, "wall", {"at": at, "mark": "fist", "dir": dir, "mark_warn": true})
-	run.mem.next = t + warn + HIT_MS + Kit.ms(run, REST_MS, 300.0)
+	run.mem.next = t + warn + HIT_MS + Kit.ms(run, REST_MS, 60.0)
 	print_verbose("pistons: %s, %d of them" % ["columns" if by_columns else "rows", best.size()])
