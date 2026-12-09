@@ -101,6 +101,21 @@ const MINI_GAMES := {
 	"rumble": preload("res://src/rules/minigames/rumble.gd"),
 	"cascade": preload("res://src/rules/minigames/cascade.gd"),
 	# B2F's
+	"sprinkler": preload("res://src/rules/minigames/sprinkler.gd"),
+	"bubbles": preload("res://src/rules/minigames/bubbles.gd"),
+	"hose": preload("res://src/rules/minigames/hose.gd"),
+	"shellgame": preload("res://src/rules/minigames/shellgame.gd"),
+	"tripwire": preload("res://src/rules/minigames/tripwire.gd"),
+	"switch": preload("res://src/rules/minigames/switch.gd"),
+	"searchlight": preload("res://src/rules/minigames/searchlight.gd"),
+	"arrowrain": preload("res://src/rules/minigames/arrowrain.gd"),
+	"sniper": preload("res://src/rules/minigames/sniper.gd"),
+	"sidewinder": preload("res://src/rules/minigames/sidewinder.gd"),
+	"strike": preload("res://src/rules/minigames/strike.gd"),
+	"eggs": preload("res://src/rules/minigames/eggs.gd"),
+	"skipping": preload("res://src/rules/minigames/skipping.gd"),
+	"slingshot": preload("res://src/rules/minigames/slingshot.gd"),
+	"cage": preload("res://src/rules/minigames/cage.gd"),
 	# B3F's
 	# B4F's
 	# B5F's

@@ -1,0 +1,74 @@
+## Tripwire (the pickpocket's third): wires lie across the box, short ones along rows and columns, shown as thin lines. Step on
+## a wire and all of it snaps, from end to end, a moment later; it sets itself again after. And now and then a hand grabs at the
+## square you stand on, so you can't stay put: the way off it may be across a wire.
+extends RefCounted
+
+const Dodge = preload("res://src/rules/dodge.gd")
+const Kit = preload("res://src/rules/attack_kit.gd")
+const Rng = preload("res://src/utils/rng.gd")
+
+const WIRES := 3
+const LENGTH := 4
+const FAR_MS := 1.0e7 # an armed wire waits this long to snap, which it never does unless stepped on
+const SNAP_WARN_MS := 560.0
+const SNAP_HIT_MS := 300.0
+const REARM_MS := 500.0
+const GRAB_EVERY_MS := 1250.0
+const GRAB_WARN_MS := 600.0
+const GRAB_HIT_MS := 260.0
+
+
+static func begin(run, rng: Rng) -> void:
+	var wires := []
+	var taken := {run.soul: true}
+	for tries in 80:
+		if wires.size() >= WIRES:
+			break
+		var rows := rng.chance(0.5)
+		var along := rng.int_range(0, (Dodge.COLS if rows else Dodge.ROWS) - LENGTH)
+		var lane := rng.int_range(0, (Dodge.ROWS if rows else Dodge.COLS) - 1)
+		var pts := []
+		var clear := true
+		for i in LENGTH:
+			var p := Vector2i(along + i, lane) if rows else Vector2i(lane, along + i)
+			pts.append(p)
+			for other in taken: # wires keep a square between them, and off your own
+				if Kit.reach(p, other) <= 1:
+					clear = false
+		if clear:
+			for p in pts:
+				taken[p] = true
+			wires.append({"cells": Kit.cells_of(pts), "dir": Vector2i(1, 0) if rows else Vector2i(0, 1), "h": null, "arm": run.t0})
+	run.mem = {"wires": wires, "last": Dodge.index(run.soul.x, run.soul.y), "grab": run.t0 + 700.0}
+	print_verbose("tripwire: %d wires" % wires.size())
+
+
+static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
+	var m: Dictionary = run.mem
+	var here := Dodge.index(run.soul.x, run.soul.y)
+	var warn := Kit.warn(run, SNAP_WARN_MS, 1)
+	for w in m.wires:
+		if w.h != null and t >= w.h.end:
+			w.h = null
+			w.arm = t + Kit.ms(run, REARM_MS, 250.0)
+		if w.h == null and t >= w.arm:
+			var before: int = run.hazards.size()
+			run.add_hazard(t, w.cells, FAR_MS, SNAP_HIT_MS, "bolt", {"line": true, "dir": w.dir, "wire": true})
+			if run.hazards.size() > before:
+				w.h = run.hazards.back()
+		elif w.h != null and w.h.hit > t + warn and here != m.last and w.cells.has(here): # you stepped on it
+			var h: Dictionary = w.h
+			h.warn = t
+			h.hit = t + warn
+			h.end = h.hit + SNAP_HIT_MS
+			h.erase("line") # it is drawn as a wire while it waits, and as a snap once it goes
+			h.at = w.cells[0]
+			h.mark = "arrow"
+			h.dir = w.dir
+			h.mark_warn = true
+			h.demo = h.hit < run.demo_until
+			print_verbose("tripwire: a wire snaps in %.0f ms" % warn)
+	m.last = here
+	if t >= m.grab:
+		m.grab = t + Kit.ms(run, GRAB_EVERY_MS, 800.0) * (0.85 + 0.3 * rng.real())
+		Kit.land(run, t, t + Kit.warn(run, GRAB_WARN_MS, 1), [here], GRAB_HIT_MS, "chess", {"at": here, "mark": "hand", "mark_warn": true})
