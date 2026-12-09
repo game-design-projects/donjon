@@ -3,6 +3,7 @@
 ## the order of the biomes, and what a big floor costs (generation, sight, mesh, triangles), which it logs. Prints one line per
 ## check and exits with 1 if any failed.
 ##   godot --headless --path . -s res://tools/map_test.gd -- nosave nosound
+##   MAP_TEST_PART=halls|undercroft|caves|rest godot ...   (one part of it; CI plays the parts on their own runners)
 extends "res://tools/test_base.gd"
 
 const Automap = preload("res://src/view/automap.gd")
@@ -36,19 +37,33 @@ func _name() -> String:
 	return "map_test"
 
 
+## `MAP_TEST_PART=<biome id>` in the environment plays only that biome's thousand floors and `MAP_TEST_PART=rest` everything else;
+## with it unset the run is whole. CI spreads the parts over runners (the thousand floors are most of its three minutes) and runs
+## each part exactly once. It is an environment variable and not a flag because the game's flags are declared in Flags.KNOWN.
 func _run() -> void:
-	_chunk_library()
-	_biome_order()
+	var part := OS.get_environment("MAP_TEST_PART")
+	var biome_ids: Array = Content.table("biomes").biomes.map(func(b): return b.id)
+	var known := part == "" or part == "rest" or biome_ids.has(part)
+	_check(known, "MAP_TEST_PART names a part of this test (%s) or nothing: %s" % [", ".join(biome_ids + ["rest"]), part])
+	if not known:
+		_finish()
+		return
+	var rest := part == "" or part == "rest"
+	if rest:
+		_chunk_library()
+		_biome_order()
 	for biome in Content.table("biomes").biomes:
-		_thousand_floors(biome)
-	_generators_differ()
-	_classic_is_untouched()
-	_save_keeps_the_secrets()
-	_sight_is_bounded()
-	_map_window()
-	_chart()
-	_full_map()
-	_costs()
+		if part == "" or part == biome.id:
+			_thousand_floors(biome)
+	if rest:
+		_generators_differ()
+		_classic_is_untouched()
+		_save_keeps_the_secrets()
+		_sight_is_bounded()
+		_map_window()
+		_chart()
+		_full_map()
+		_costs()
 	_finish()
 
 

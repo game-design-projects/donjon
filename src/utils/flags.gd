@@ -18,6 +18,7 @@ const KNOWN := {
 	"seed": "seed=N: fixed random seed for the floor and the monsters (0 to 9223372036854775807, as the game prints it)",
 	"floor": "floor=N: start the run on floor N",
 	"attack": "attack=N: every monster fights with its Nth attack (1 to 4, data/kinds.json `attacks`) on every turn, and no mini-game comes between; attack=<id> fights with that attack, champions too (with `meet=` to try one monster's)",
+	"social-offer": "social-offer=<species>: start in a fight with that monster already speaking to you, on its conversation card, you and it wounded so a heal shows (rock, bandit, slime, snake or dragon); the card's own look is tools/social_panel_shots.gd",
 	"meet": "meet=<species or kind>: start in a fight with that monster (a kind from another floor is tried on one of this floor's; with `test-room`, the one standing in the room)",
 	"nofx": "no post-processing shader",
 	"pacifist": "for tools/autoplay.gd: never strike, only ACT and SPARE",
@@ -116,6 +117,11 @@ static func enabled(name: String) -> bool:
 	if all.has(name):
 		return not str(all[name]) in OFF_WORDS
 	return not OPT_IN.has(name)
+
+
+## Whom the run meets at once, from `meet=` or `social-offer=`: "" when neither is named.
+static func meeting() -> String:
+	return value("meet") if value("meet") != "" else value("social-offer")
 
 
 ## Whether a feature was named outright (`test-room`), not just left on: for one that does more when asked for by name.
