@@ -90,7 +90,7 @@ func tick(flow, t: float) -> void:
 	var run = s.dodge
 	if run == null:
 		return
-	for e in run.update(t, flow.rng):
+	for e in run.update(t, run.chart if run.chart != null else flow.rng):
 		match e.type:
 			"hurt":
 				if s.skill_fight != null and int(s.skill_fight.block) > 0:

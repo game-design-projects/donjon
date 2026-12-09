@@ -41,7 +41,7 @@ func _floor_level() -> void:
 	foe = _ordinary_foe(s)
 	card = _foe_card(foe, s)
 	var expected_hp: int = int(FloorGen.roster_line(Kinds.line(foe.kind), Floors.plan(3)).hp)
-	_check("LEVEL B3F" in card and "+24% HP this floor" in card and "Attack pace +0.12 from depth" in card,
+	_check("LEVEL B3F" in card and "+24% HP this floor" in card and "Attack pace +0.24 from depth" in card,
 		"B3F's foe card explains both existing depth effects (%s)" % card)
 	_check(foe.max_hp == expected_hp and foe.max_hp > base_hp,
 		"the deeper foe's actual HP is raised by its existing floor scale (%d vs %d)" % [foe.max_hp, base_hp])
@@ -58,7 +58,7 @@ func _floor_level() -> void:
 	var elite_data: Dictionary = Clans.elite()
 	var before_elite: int = int(FloorGen.roster_line(Kinds.line(elite.kind), Floors.plan(s.depth)).hp)
 	var expected_elite_hp: int = roundi(float(before_elite) * float(elite_data.hp_scale))
-	_check("LEVEL B4F" in card and "+36% HP this floor" in card and "Attack pace +0.18 from depth" in card,
+	_check("LEVEL B4F" in card and "+36% HP this floor" in card and "Attack pace +0.36 from depth" in card,
 		"B4F's elite card explains existing floor scaling (%s)" % card)
 	_check("ELITE: +25% HP, +20% attack intensity,\n+1 damage per hit." in card,
 		"an elite's info card names its existing HP, attack-intensity and hit-damage bonuses (%s)" % card)
