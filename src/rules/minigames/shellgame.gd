@@ -12,10 +12,10 @@ const SWAP_MS := 230.0 # a shuffle
 const SWAPS := 1
 const SWAPS_FIERCE := 2
 const FIERCE := 1.25
-const BOOM_WARN_MS := 440.0
+const BOOM_WARN_MS := 380.0
 const HIT_MS := 300.0
-const REST_MS := 50.0
-const TWICE_MS := 270.0 # and it blows again, as a plus, this long after
+const REST_MS := 150.0
+const TWICE_MS := 340.0 # and it blows again, as a plus, this long after
 const FOLLOWED := 0.9 # how often the ball is under the cup nearest you
 
 
