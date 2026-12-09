@@ -14,7 +14,7 @@ const MOST := 14
 const HOLD_MS := 600.0 # grown, before it dries
 const GAP_MS := 300.0 # dry, before the next seed
 const TOWARD := 0.8 # how often a new square is the one nearest you
-const TRAP := 0.6 # how often a square that is yours shuts the squares beside you first
+const TRAP := 0.4 # how often a square that is yours shuts the squares beside you first
 const TRAP_MS := 260.0
 const SHUT_GAP_MS := 60.0
 

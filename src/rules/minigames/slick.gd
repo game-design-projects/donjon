@@ -10,9 +10,12 @@ const Rng = preload("res://src/utils/rng.gd")
 const PATCH_MS := 2200.0 # how long a set of strips stays
 const STRIPS := 2
 const LENGTH := 3
-const DROP_MS := 1100.0 # between drops
+const DROP_MS := 1150.0 # between drops
 const DROP_WARN_MS := 640.0
 const DROP_HIT_MS := 260.0
+const TRAP := 0.85 # how many drops shut the squares beside you first
+const TRAP_MS := 260.0
+const SHUT_GAP_MS := 60.0
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -28,7 +31,13 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		mem.drop = t + Kit.ms(run, DROP_MS, 600.0)
 		var at: Vector2i = run.soul
 		var warn := Kit.warn(run, DROP_WARN_MS, 1)
-		Kit.land(run, t, t + warn, [Dodge.index(at.x, at.y)], DROP_HIT_MS, "goo", {"at": Dodge.index(at.x, at.y)})
+		var k := Dodge.index(at.x, at.y)
+		var hit := t + warn
+		if rng.chance(TRAP): # the squares beside you are lit until a moment before the drop, and the way off may be a glide
+			var late := t + Kit.warn(run, 0.0, 1) + TRAP_MS
+			if Kit.shut(run, t, late, at, [k], SHUT_GAP_MS, "goo"):
+				hit = late
+		Kit.land(run, t, hit, [k], DROP_HIT_MS, "goo", {"at": k})
 
 
 ## New strips: each a straight run of squares, drawn as shiny for as long as it lasts.
