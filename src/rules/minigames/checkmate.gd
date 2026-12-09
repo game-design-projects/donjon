@@ -1,4 +1,4 @@
-## Checkmate (the duelist's trump): a rook, a bishop and a rook land one after another, and the lines they take stay lit.
+## Checkmate (the duelist's trump): a rook, a bishop, a rook and a bishop land one after another, and the lines they take stay lit.
 ## Then the queen lands and takes every square you could still stand on but one. Read the lines as they land and keep near the
 ## last free square: with the queen's warning there is time for two steps, no more.
 extends RefCounted
@@ -8,12 +8,14 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const LAND_MS := 560.0 # a piece's warning
-const GAP_MS := 520.0 # from one piece to the next
-const QUEEN_WARN_MS := 780.0
-const QUEEN_HIT_MS := 560.0
-const AFTER_MS := 500.0
+const GAP_MS := 340.0 # from one piece to the next
+const QUEEN_WARN_MS := 700.0
+const QUEEN_HIT_MS := 400.0
+const AFTER_MS := 200.0
 const MOST_LIT := 34 # squares the three pieces may take
-const PIECES := ["R", "B", "R"]
+const PIECES := ["R", "B", "R", "B"]
+const TRAP := 1.0 # how often lines on you shut the squares beside you till a moment before
+const SHUT_GAP_MS := 60.0
 const NEAR := 2 # steps from you to the last free square
 
 
@@ -73,7 +75,7 @@ static func _piece(run, t: float, rng: Rng, p: Dictionary) -> void:
 			continue
 		if _exit(run.soul, after) > steps or _room(run.soul, after) < 4:
 			continue
-		if cells.has(here) and rng.chance(0.25): # a line through where you stand is the pressure; some pieces leave you be
+		if cells.has(here) and rng.chance(0.0): # a line through where you stand is the pressure; some pieces leave you be
 			continue
 		best = k
 		best_cells = cells
@@ -82,6 +84,8 @@ static func _piece(run, t: float, rng: Rng, p: Dictionary) -> void:
 		return
 	for c in best_cells:
 		lit[c] = true
+	if best_cells.has(Dodge.index(run.soul.x, run.soul.y)) and rng.chance(TRAP):
+		Kit.shut(run, t, p.hit, run.soul, best_cells, SHUT_GAP_MS, "chess") # lines on you: the squares beside you wait till a moment before
 	Kit.land(run, t, p.hit, _unique(best_cells), p.out - p.hit, "chess", {"glyph": p.piece, "at": best})
 
 
@@ -119,6 +123,8 @@ static func _queen(run, t: float, rng: Rng, p: Dictionary) -> void:
 	if picks.is_empty():
 		return # nothing leaves exactly one square near you; the lines stand alone this round
 	var q: int = rng.pick(picks)
+	if _queen_reach(Kit.cell(q)).has(here) and rng.chance(TRAP):
+		Kit.shut(run, t, p.hit, run.soul, _queen_reach(Kit.cell(q)), SHUT_GAP_MS, "chess")
 	Kit.land(run, t, p.hit, _queen_reach(Kit.cell(q)), p.out - p.hit, "chess", {"glyph": "Q", "at": q})
 
 

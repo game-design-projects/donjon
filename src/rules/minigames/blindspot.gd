@@ -9,6 +9,9 @@ const Rng = preload("res://src/utils/rng.gd")
 const EVERY_MS := 1700.0
 const WARN_MS := 900.0
 const HIT_MS := 320.0
+const TRAP := 0.3 # how often the eye opens a step from you, with the way off shut first
+const TRAP_MS := 260.0
+const SHUT_GAP_MS := 60.0
 const NEAREST := 1 # steps from you to the nearest square beside the eye
 const FURTHEST := 3
 
@@ -21,22 +24,37 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	if t < run.mem.next:
 		return
 	var warn := Kit.warn(run, WARN_MS, 3)
-	run.mem.next = t + Kit.ms(run, EVERY_MS, 1100.0)
+	run.mem.next = t + Kit.ms(run, EVERY_MS, 800.0)
 	var most := mini(FURTHEST, floori((warn - 160.0) / 200.0)) # a step takes 200 ms, and reading it some more
 	var soul: Vector2i = run.soul
 	var picks := []
+	var trap := rng.chance(TRAP) # the eye opens a step from you, and the one square off is shut until a moment before
 	for k in Dodge.COLS * Dodge.ROWS:
 		var eye := Kit.cell(k)
 		var need := maxi(0, absi(soul.x - eye.x) - 1) + maxi(0, absi(soul.y - eye.y) - 1) # steps to the nearest square beside it
-		if need >= NEAREST and need <= most:
+		if (need == 1 if trap else need == 2):
 			picks.append(eye)
 	if picks.is_empty():
 		for k in Dodge.COLS * Dodge.ROWS:
 			picks.append(Kit.cell(k))
 	var eye: Vector2i = rng.pick(picks)
-	var cells := []
+	var rings := {} # what burns, by how far it is from the eye: each ring shows as long as it takes to reach the eye's side
 	for k in Dodge.COLS * Dodge.ROWS:
-		if Kit.reach(Kit.cell(k), eye) >= 2:
-			cells.append(k)
-	run.add_hazard(t, cells, warn, Kit.ms(run, HIT_MS, 220.0), "beam", {"at": Dodge.index(eye.x, eye.y), "mark": "eye", "mark_warn": true})
-	print_verbose("blindspot: the eye opens at %s, %d squares burn" % [eye, cells.size()])
+		var d := Kit.reach(Kit.cell(k), eye)
+		if d >= 2:
+			if not rings.has(d):
+				rings[d] = []
+			rings[d].append(k)
+	var near_k := Dodge.index(soul.x, soul.y)
+	if trap and Kit.reach(soul, eye) >= 2:
+		var hit := t + Kit.warn(run, 0.0, 1) + TRAP_MS
+		if Kit.shut(run, t, hit, soul, [near_k], SHUT_GAP_MS, "beam"):
+			warn = hit - t
+	var first := true
+	for d in rings:
+		var extra := {}
+		if first:
+			extra = {"at": Dodge.index(eye.x, eye.y), "mark": "eye", "mark_warn": true}
+			first = false
+		Kit.land(run, t, t + warn, rings[d], Kit.ms(run, HIT_MS, 220.0), "beam", extra)
+	print_verbose("blindspot: the eye opens at %s" % eye)

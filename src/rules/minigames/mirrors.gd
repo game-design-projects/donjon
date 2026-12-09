@@ -8,13 +8,15 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const MIRRORS := 3
-const GAP_MS := 400.0 # after a shot, before the mirrors turn
+const GAP_MS := 250.0 # after a shot, before the mirrors turn
 const WARN_MS := 640.0
 const HIT_MS := 260.0
 const AIMED := 0.85 # how often a beam passes over the square you stand on
 const LONGEST := 26 # squares a beam may take
 const FIERCE := 1.3
 const MOST_LIT := 28
+const TRAP := 0.45 # how often a beam over you shuts the squares beside you first
+const SHUT_GAP_MS := 60.0
 
 
 static func begin(run, rng: Rng) -> void:
@@ -52,6 +54,8 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		var c: Vector2i = mem.at[i]
 		run.add_hazard(t, [], 0.0, hold, "mirror", {"at": Dodge.index(c.x, c.y), "mark": "mirror", "mark_warn": true, "dir": Vector2i(1, -1) if mem.slash[i] else Vector2i(1, 1)})
 	for path in shots:
+		if path.has(Dodge.index(run.soul.x, run.soul.y)) and rng.chance(TRAP):
+			Kit.shut(run, t, t + warn, run.soul, path, SHUT_GAP_MS, "beam") # the beam is on you: the squares beside you wait till a moment before
 		for seg in _segments(path):
 			Kit.land(run, t, t + warn, seg.cells, Kit.ms(run, HIT_MS, 200.0), "beam", {"line": true, "dir": seg.dir})
 	mem.next = t + hold + Kit.ms(run, GAP_MS, 250.0)
