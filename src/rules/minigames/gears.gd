@@ -9,7 +9,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before the teeth turn on them (Kit.squeeze_gap)
-const SQUEEZE_MS := 200.0
+const SQUEEZE_MS := 350.0
 const OPEN_MS := 800.0
 const BEAT_MS := 560.0
 const TURNS := 4

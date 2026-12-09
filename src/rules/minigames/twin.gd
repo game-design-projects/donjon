@@ -8,7 +8,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
-const SQUEEZE_MS := 200.0
+const SQUEEZE_MS := 350.0
 const FLARE_MS := 1000.0 # between one lantern's flare and the other's
 const FIRST_MS := 300.0
 const WARN_MS := 720.0

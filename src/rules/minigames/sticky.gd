@@ -7,8 +7,8 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
-const SQUEEZE_MS := 200.0
+const HOT := 9.0 # no squeeze: its hate route is only its pace (tuning the other attacks' squeezes, docs/ATTACKS.md)
+const SQUEEZE_MS := 500.0
 const BEAT_MS := 300.0
 const FUSE_BEATS := 3
 const EVERY_MS := 1100.0 # one is left this often

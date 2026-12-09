@@ -7,7 +7,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
-const SQUEEZE_MS := 200.0
+const SQUEEZE_MS := 320.0
 const BEAT_MS := 440.0
 const STAMPS := 1 # in a press, each with its gap a step along from the last
 const STAMP_GAP_MS := 90.0

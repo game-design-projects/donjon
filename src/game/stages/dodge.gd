@@ -44,8 +44,8 @@ func enter(flow, args: Dictionary) -> void:
 	print("dodge: pace %.2f at heat %.2f (B%dF, friendliness %d, struggle %.0f, %d allies%s)" % [pace, heat, s.depth, m.meters.friendliness, s.struggle, s.allies.size(), ", elite" if m.elite else ""])
 	var mood := Feelings.mood(m) if flow.feature("mood-attacks") else ""
 	var harder: Dictionary = (Clans.elite() if m.elite else {}).duplicate()
-	var cold: Dictionary = Warmth.harder(s) # cold halls fight harder (#291), on top of an elite's own
-	harder.intensity = float(harder.get("intensity", 1.0)) * float(cold.intensity)
+	var cold: Dictionary = Warmth.harder(s) # cold halls hit harder (#291), on top of an elite's own
+	harder.intensity = 1.0 # how fast it presses is the heat's (rules/hostility.gd), which counts its clan's anger and the halls already
 	harder.damage = int(harder.get("damage", 0)) + int(cold.damage)
 	if not m.boss and int(m.cornered) < 0: # its trump, the first time it brings it out (rules/attacks.gd)
 		var own: Array = Attacks.list_of(m, DodgeRun.MINI_GAMES)

@@ -60,8 +60,8 @@ func _floor_level() -> void:
 	var expected_elite_hp: int = roundi(float(before_elite) * float(elite_data.hp_scale))
 	_check("LEVEL B4F" in card and "+36% HP this floor" in card and "Attack pace +0.36 from depth" in card,
 		"B4F's elite card explains existing floor scaling (%s)" % card)
-	_check("ELITE: +25% HP, +20% attack intensity,\n+1 damage per hit." in card,
-		"an elite's info card names its existing HP, attack-intensity and hit-damage bonuses (%s)" % card)
+	_check("ELITE: +25% HP,\n+1 damage per hit." in card,
+		"an elite's info card names its HP and hit-damage bonuses; how fast it presses is the run's heat (%s)" % card)
 	_check(elite.max_hp == expected_elite_hp and elite.max_hp > before_elite,
 		"the generated elite's existing 25%% HP bonus changes its fight HP (%d vs %d)" % [elite.max_hp, before_elite])
 

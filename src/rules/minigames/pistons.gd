@@ -9,7 +9,7 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before the punch (Kit.squeeze_gap)
 const HOT_WARN_MS := 800.0
-const SQUEEZE_MS := 200.0
+const SQUEEZE_MS := 350.0
 const WARN_MS := 520.0
 const HIT_MS := 340.0
 const REST_MS := 430.0

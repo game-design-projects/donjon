@@ -9,7 +9,7 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const STEP_MS := 165.0 # a row
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
-const SQUEEZE_MS := 150.0
+const SQUEEZE_MS := 200.0
 const HOT_AHEAD_MS := 600.0
 const SHOWS := 1.0
 const SHOWS_MIN_MS := 300.0
