@@ -291,4 +291,6 @@ position; a rapid camera move may shift its direction within a panel.
 
 ## Social-combat playtest
 
+`godot --path . -- social-offer=rock nosave notips` opens a conversation card at once (`rock`, `bandit`, `slime`, `snake` or `dragon`; you and it start wounded so a heal shows), and `godot --path . -s res://tools/social_panel_shots.gd -- out=/some/dir [only=rock] [nofocus]` takes pictures of the card for each species from one window.
+
 `godot --path . -- social-demo seed=7042 nosave notips` starts five deterministic encounters. Append `no-initiated-dialogue` for comparison. See [SOCIAL_COMBAT.md](SOCIAL_COMBAT.md) for the 5–7 minute protocol, exact tradeoffs and screenshot command.
