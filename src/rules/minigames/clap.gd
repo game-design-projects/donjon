@@ -1,37 +1,24 @@
-## Clap (the golem's second): its two hands come in from the two walls and clap in the middle: the outermost two lines on a beat,
-## the next two on the next, and so on to the middle line, which the hands meet on. Stand in the middle until the hands are on it,
-## and step into the line they have just left. It claps across the box and then, with no rest, down it.
+## Clap (the golem's second): the hands close in from both walls, round and back across; the clear square is between them. A fixed chart.
 extends RefCounted
 
-const Dodge = preload("res://src/rules/dodge.gd")
-const Kit = preload("res://src/rules/attack_kit.gd")
+const Chart = preload("res://src/rules/beat_chart.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 520.0
-const BEAT_LEAST_MS := 380.0
-const LEAD_MS := 760.0
-const HIT_MS := 160.0
-const REST_BEATS := 1.5
-const SHOWN_BEATS := 1.5 # a pair of lines shows this long before it lands
+const ROUTE := [
+	Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3), Vector2i(1, 2), Vector2i(1, 1), Vector2i(1, 0),
+	Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(5, 1), Vector2i(5, 2),
+	Vector2i(5, 3), Vector2i(5, 4), Vector2i(5, 5), Vector2i(5, 6), Vector2i(4, 6), Vector2i(3, 6),
+	Vector2i(2, 6), Vector2i(1, 6), Vector2i(1, 5), Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3),
+]
+static var spec := "500;4,330,hole;5,110,plus;4,240,plus;10,120,hole"
 
 
 static func begin(run, _rng: Rng) -> void:
-	run.mem = {"next": run.t0 + 100.0}
+	run.mem = {"laid": false}
 
 
-static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
-	if t < run.mem.next:
+static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
+	if run.mem.laid:
 		return
-	var beat := maxf(BEAT_MS / sqrt(Kit.speed(run)), BEAT_LEAST_MS)
-	var columns := rng.chance(0.5)
-	var lead := Kit.warn(run, LEAD_MS, 3)
-	for clap in 2:
-		for i in 4:
-			var cells: Array = Dodge.col_cells(i) if columns else Dodge.row_cells(i)
-			if i < 3:
-				cells.append_array(Dodge.col_cells(6 - i) if columns else Dodge.row_cells(6 - i))
-			var hit := t + lead + (clap * 4 + i) * beat
-			Kit.land(run, t, hit, cells, HIT_MS, "stomp", {"beat_hit": true, "shows": maxf(beat * SHOWN_BEATS, Kit.warn(run, 0.0, 2))})
-		columns = not columns
-	run.pulse = t + lead + 7 * beat
-	run.mem.next = t + lead + 7 * beat + HIT_MS + beat * REST_BEATS
+	run.mem.laid = true
+	Chart.play(run, t, ROUTE, spec, "rock")

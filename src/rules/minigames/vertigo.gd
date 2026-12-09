@@ -1,27 +1,32 @@
-## Vertigo (the hypnocoil's second): the keys turn a quarter every beat. The little arrow beside you is where UP goes just now;
-## the rest follow round. A goo drop lands where you stand every so often, so you have to read the arrow before you step out.
+## Vertigo (the hypnocoil's second): the keys turn a quarter every beat; the little arrow beside you is where UP goes just now and the
+## rest follow round. The box is lit but for the clear square, which goes round the middle, so read the arrow and step on the beat.
+## A fixed chart (rules/beat_chart.gd).
 extends RefCounted
 
+const Chart = preload("res://src/rules/beat_chart.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 900.0
-const DROP_BEATS := 1.4 # beats from one drop to the next
-const DROP_WARN_MS := 780.0
-const QUICK := 0.78 # every other drop comes quicker
-const DROP_HIT_MS := 260.0
+const BEAT_MS := 900.0 # the keys turn this often (at the hate route's speed)
 const UP := Vector2i(0, -1)
+const ROUTE := [
+	Vector2i(3, 3), Vector2i(4, 3), Vector2i(4, 4), Vector2i(3, 4), Vector2i(2, 4), Vector2i(2, 3),
+	Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(4, 3), Vector2i(4, 4), Vector2i(3, 4),
+	Vector2i(2, 4), Vector2i(2, 3), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2),
+	Vector2i(6, 2), Vector2i(6, 3), Vector2i(6, 4), Vector2i(6, 5), Vector2i(6, 6), Vector2i(5, 6),
+]
+static var spec := "500;4,330,hole;3,160,plus;5,110,plus;3,100,plus;2,330,hole;10,120,hole"
 
 
 static func begin(run, _rng: Rng) -> void:
-	run.mem = {"q": 0, "drop": run.t0 + 200.0, "n": 0}
+	run.mem = {"laid": false, "q": 0}
 	run.add_hazard(run.t0, [], 100000.0, 1000.0, "compass", {"at": Dodge.index(run.soul.x, run.soul.y), "mark": "compass", "mark_warn": true, "dir": UP})
 	run.mem.compass = run.hazards[-1]
 
 
 static func _beat(run) -> float:
-	return Kit.ms(run, BEAT_MS, 560.0)
+	return Chart.scaled(run, BEAT_MS)
 
 
 ## A key turned `q` quarter turns round (clockwise on the screen).
@@ -32,7 +37,10 @@ static func _turned(d: Vector2i, q: int) -> Vector2i:
 	return out
 
 
-static func spawn(run, t: float, rng: Rng, events: Array) -> void:
+static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
+	if not run.mem.laid:
+		run.mem.laid = true
+		Chart.play(run, t, ROUTE, spec, "goo")
 	var b := floori((t - run.t0) / _beat(run))
 	if b > run.beat:
 		run.beat = b
@@ -43,17 +51,6 @@ static func spawn(run, t: float, rng: Rng, events: Array) -> void:
 	var compass: Dictionary = run.mem.compass
 	compass.at = Dodge.index(run.soul.x, run.soul.y)
 	compass.dir = _turned(UP, run.mem.q)
-	if t < run.mem.drop:
-		return
-	run.mem.drop = t + _beat(run) * DROP_BEATS
-	var left := clampi(run.soul.x - rng.int_range(0, 1), 0, Dodge.COLS - 2)
-	var top := clampi(run.soul.y - rng.int_range(0, 1), 0, Dodge.ROWS - 2)
-	var cells := []
-	for dr in 2:
-		for dc in 2:
-			cells.append(Dodge.index(left + dc, top + dr))
-	run.mem.n += 1
-	Kit.land(run, t, t + Kit.warn(run, DROP_WARN_MS * (QUICK if run.mem.n % 2 == 0 else 1.0), 2), cells, DROP_HIT_MS, "goo", {"at": Dodge.index(left, top)})
 
 
 static func key(run, d: Vector2i, t: float) -> bool:
