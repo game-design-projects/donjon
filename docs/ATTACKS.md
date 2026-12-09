@@ -7,8 +7,8 @@ an old save and anything that only knows one attack still work. Each attack is a
 
 The rule for a new attack: it is a different way of dodging, not the signature redrawn. What you watch (a shape, a moving thing, a
 beat, a memory), where you stand (away, in a gap, close in, still) and when you move (at once, on the beat, after a stop) differ
-from the kind's other three. Its difficulty is its floor's: B1F has one thing to read at a time and long warnings; deeper floors add
-a second threat, a moving safe spot, controls that change, or something to remember.
+from the kind's other three. B1F has one thing to read at a time; deeper floors add a second threat, a moving safe spot, two
+things at once, and at the bottom a chart to learn. How hard each presses is below.
 
 ## Which one it uses (`src/rules/attacks.gd`)
 
@@ -35,7 +35,54 @@ nobody. Then it carries on for real. The hint line keeps the one short rule ever
 
 ## The attacks
 
-★ = trump. Difficulty is the floor's: the shared speed (`intensity × pace`) rises down the floors, and each attack adds its own.
+★ = trump. Every attack is the square-stepping kind: one verb, the arrows, and squares that light before they hurt.
+
+## How hard: the floor and the heat
+
+How hard an attack presses comes from two things.
+
+- **The floor.** The pace rises 0.12 a floor (`src/rules/pace.gd`: B1F 0.72, B5F 1.20), and the tuning targets below rise with it.
+- **The heat** (`src/rules/hostility.gd`): how hostile the run is to this monster, 0 to 1.
+  - It starts at 0.5 (neutral).
+  - The ROUTE adds up to ±0.2 by how many you slew of all you finished, counted fully once six fights are done.
+  - Each rank of its clan's anger (ANGRY, FURIOUS, ENRAGED) adds 0.07; each rank of its favour (FRIENDLY, TRUSTED, DEVOTED) takes 0.07 away.
+  - Cold halls add up to 0.08 and beloved ones take 0.04 away.
+  - An angry monster adds a little; a friendly or frightened one takes a little away.
+  - EASY DODGE takes 0.25 away.
+
+  The heat scales the dodge's pace from ×0.8 (a friend's run) through ×1.0 to ×1.2 (the hate route), so the same attack comes
+  denser and faster as the run turns on you. The box's frame glows from ink toward the warning colour above neutral; nothing says
+  it in words. `route=hate|neutral|kind` sets the heat outright, for the test room.
+
+Three things hold every attack to its difficulty:
+
+- **Read time.** A hazard is drawn at most `216 / pace` ms before it lands, so about 300 ms on B1F and less below. It is never
+  drawn later than stepping clear takes: 300 ms for one step, plus 200 ms for each further step to a square nothing else lands on
+  meanwhile (`DodgeRun._bite`). What it lights still lands when it would; it is only drawn later.
+- **A chart to learn.** In the game an attack's randomness comes from a seed of its own, so it plays the same chart every time
+  you meet it, and practice pays (`DodgeRun.chart`).
+- **The top: the hate route's B5F.** Every B5F attack is a fixed chart (`src/rules/beat_chart.gd`): its squares don't follow
+  you, and its beat stretches with the dodge's speed. On the hate route (pace 1.44) it plays like an All Perfect on a Phigros
+  IN 15 chart:
+  - the best path takes no hit;
+  - every step landing anywhere within ±80 ms of the middle of its safe moment clears it;
+  - 120 ms late is hit;
+  - its busiest second asks for 8 or more steps.
+  A neutral run plays the same chart slower and wider, and a friend's slower still.
+
+The tuning targets are for the sharp hands of `tools/dodge_bot.gd`: they see 200 ms late and decide every 120 ms. Each is the
+mean number of hits a dodge, on a neutral run, for every attack on the floor, signature included.
+
+| Floor | Sharp hands, neutral |
+| --- | --- |
+| B1F | 0.25 to 0.80 |
+| B2F | 0.45 to 1.05 |
+| B3F | 0.65 to 1.30 |
+| B4F | 0.85 to 1.55 |
+| B5F | 1.00 to 1.80 |
+
+The B5F cap is what a whole fight there leaves you alive with. A hero who gets to B5F, after two fights and a champion a floor,
+is level 5 with 28 health and strikes for 12; B5F's toughest kind lasts 5 dodges.
 
 ### B1F — one thing to read at a time
 
@@ -177,8 +224,27 @@ second asks for 8 or more steps. A neutral run is hit about once by the sharp ha
 
 ## Fairness and tests
 
-`tools/kinds_test.gd` plays every attack and fails one that warns your square less than 300 ms ahead, leaves no way off it at five
-steps a second, lights the whole box, walls you in or plays differently on the same seed. `tools/attacks_test.gd` checks the turn
-rule above and plays every attack on its floor's pace with `tools/dodge_bot.gd`: sharp hands are hardly hit, hands 170 ms late can
-still play it, standing still is hit at least about once a dodge and never more than five times, and a deeper floor's new attacks
-are no easier for a novice. `tools/attack_shots.gd` takes a picture of each, early (the demonstration) and later.
+`tools/kinds_test.gd` plays every attack, up to a B5F champion's speed (held to `DodgeRun.SPEED_MOST`). It fails an attack that:
+
+- warns your square less than 300 ms ahead;
+- leaves no way off it at five steps a second;
+- lights the whole box;
+- walls you into fewer than four squares;
+- plays differently on the same seed.
+
+`tools/attacks_test.gd` checks the turn rule above, then plays every attack on its floor's pace with `tools/dodge_bot.gd`. It
+checks that:
+
+- the sharp hands are hit within the floor's range above;
+- hands 170 ms late are hit at least 0.3 more;
+- standing still is hit at least 1.5 times and more than the late hands.
+
+It also plays each attack on a friend's run and on the hate route, and checks the curve:
+
+- each floor's sharp mean never drops as the heat rises;
+- every floor is harder than the one above, for a novice and for the sharp hands;
+- the hate route's B5F is the hardest point of the game;
+- a friend's B1F is the gentlest.
+
+On B5F it adds the All Perfect checks (`_perfect`) and a whole fight's survival (`_survives_b5f`). `pace=`, `shown=`, `only=` and
+`seeds=` try other settings. `tools/attack_shots.gd` takes a picture of each attack, early (the demonstration) and later.
