@@ -8,8 +8,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
-const HOT_EASE := 1.2 # the flares come a little further apart on the hate route, where it squeezes
-const SQUEEZE_MS := 200.0
+const SQUEEZE_MS := 350.0
 const FLARE_MS := 1000.0 # between one lantern's flare and the other's
 const FIRST_MS := 300.0
 const WARN_MS := 720.0
@@ -27,7 +26,7 @@ const EVERYWHERE := true
 
 static func begin(run, rng: Rng) -> void:
 	run.lanterns = [Dodge.LANTERN_START_ANGLE, Dodge.LANTERN_START_ANGLE + PI]
-	var step: float = FLARE_MS * (HOT_EASE if run.intensity * run.pace >= HOT else 1.0) / (run.intensity * run.pace)
+	var step: float = FLARE_MS / (run.intensity * run.pace)
 	var lanterns := [] # where the lantern of each flare is when it lands
 	var t: float = run.t0 + FIRST_MS
 	while t < run.end_t:
@@ -141,7 +140,7 @@ static func _open(pillars: Dictionary) -> Array:
 static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 	if t < run.next_t:
 		return
-	run.next_t = t + FLARE_MS * (HOT_EASE if run.intensity * run.pace >= HOT else 1.0) / (run.intensity * run.pace)
+	run.next_t = t + FLARE_MS / (run.intensity * run.pace)
 	var n: int = run.mem.flares
 	run.mem.flares += 1
 	# a flare whose shade is further from you than you can walk before it lands waits longer, so the lantern moves on and the

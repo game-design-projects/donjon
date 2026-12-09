@@ -7,8 +7,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which it squeezes
-const HOT_EASE := 1.2 # the beat is a little longer on the hate route, where it squeezes
-const SQUEEZE_MS := 300.0
+const SQUEEZE_MS := 600.0
 const BEAT_MS := 410.0
 const EVERY_BEATS := 1
 const FUSE_BEATS := 3
@@ -26,7 +25,7 @@ const ARMS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 
 static func spawn(run, t: float, rng: Rng, events: Array) -> void:
-	var beat_ms := BEAT_MS * (HOT_EASE if Kit.speed(run) >= HOT else 1.0) / sqrt(run.intensity * run.pace)
+	var beat_ms := BEAT_MS / sqrt(run.intensity * run.pace)
 	var b := floori((t - run.t0) / beat_ms)
 	if b <= run.beat:
 		return
@@ -41,7 +40,7 @@ static func spawn(run, t: float, rng: Rng, events: Array) -> void:
 
 
 static func _set_down(run, t: float, rng: Rng) -> void:
-	var beat_ms := BEAT_MS * (HOT_EASE if Kit.speed(run) >= HOT else 1.0) / sqrt(run.intensity * run.pace)
+	var beat_ms := BEAT_MS / sqrt(run.intensity * run.pace)
 	var taken := {}
 	for h in run.hazards:
 		if h.kind == "blast" and h.has("at"):

@@ -9,8 +9,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const HOT := 1.2 # the speed from which the squares beside you clear only a moment before the teeth turn on them (Kit.squeeze_gap)
-const HOT_EASE := 1.2 # its beat is a little longer on the hate route, where it squeezes
-const SQUEEZE_MS := 320.0
+const SQUEEZE_MS := 350.0
 const OPEN_MS := 800.0
 const BEAT_MS := 560.0
 const TURNS := 4
@@ -27,7 +26,7 @@ static func begin(run, _rng: Rng) -> void:
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	if t < run.mem.next:
 		return
-	var beat := Kit.ms(run, BEAT_MS * (HOT_EASE if Kit.speed(run) >= HOT else 1.0), 380.0)
+	var beat := Kit.ms(run, BEAT_MS, 380.0)
 	var open := Kit.warn(run, OPEN_MS, 2)
 	var gears := _gears(run, rng)
 	var turns := TURNS if Kit.speed(run) < FIERCE else TURNS + 1
