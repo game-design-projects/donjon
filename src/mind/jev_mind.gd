@@ -10,6 +10,10 @@ const Network = preload("res://src/network/network.gd")
 const MERCY_Q := {"type": "noul", "instructions": "Would this monster accept mercy and stop fighting right now?"}
 const PRESSURE_Q := {"type": "score", "instructions": "How hard will this monster press the player with its next attack? 0 gentle, 3 relentless.", "criteria": ["gentle", "firm", "fierce", "relentless"]}
 const KNOWN_MAX := 64
+## The longest a blow, a word or a refusal waits on Jev for what comes after it (the feeling, the mercy, the next attack's
+## pressure): about as long as the blow's own picture lasts. Then the local rules answer, the fight goes on, and Jev's late
+## answer is kept for the next time the same is asked. A fight must not stand still for a slow network.
+const FIGHT_BUDGET_S := 1.0
 ## What each question asks, in the words the screen uses while it waits (and the mind card uses for the answer).
 const ASKS := {"words": "WHAT DID YOUR WORDS MEAN?", "feeling": "HOW DOES IT FEEL?", "mercy": "WILL IT ACCEPT MERCY?", "pressure": "HOW HARD WILL IT ATTACK?", "join": "DOES IT WANT TO COME ALONG?", "sounds": "HOW DID THAT SOUND?"}
 ## What Jev is asked about a typed line, for each thing a request listens for (rules/envoys.gd).
@@ -40,6 +44,13 @@ const SOUNDS := {
 ## A question still out: whoever asks the same thing meanwhile waits for this answer instead of asking again.
 class Asking extends RefCounted:
 	signal answered(value: float)
+
+
+## A wait that ends when the answer comes or the time is up, whichever is first.
+class Race extends RefCounted:
+	signal over
+	var done := false
+	var value = null
 
 var _url: String
 var _fallback # a Mind
@@ -85,6 +96,61 @@ func feeling_when_told(m, intents: Array) -> Dictionary:
 	return a if a != null else await _fallback.feeling_when_told(m, intents)
 
 
+## What `ask` (a coroutine) answers, or null if `seconds` pass first. The question stays out: what it learns is kept (`_known`) for
+## the next time the same is asked.
+func _within(seconds: float, ask: Callable):
+	var race := Race.new()
+	var run := func():
+		var answer = await ask.call()
+		if not race.done:
+			race.done = true
+			race.value = answer
+			race.over.emit()
+	run.call() # not awaited: it may take longer than the wait
+	if not race.done:
+		Engine.get_main_loop().create_timer(seconds).timeout.connect(func():
+			if not race.done:
+				race.done = true
+				race.over.emit())
+		await race.over
+	return race.value
+
+
+func feeling_and_odds(m, act) -> Dictionary:
+	var asked = await _within(FIGHT_BUDGET_S, func(): return await _feeling_and_odds(m, act))
+	if asked is Dictionary:
+		return asked
+	print("jev: no answer for a blow in %.1f s, the local rules for it" % FIGHT_BUDGET_S)
+	var feelings: Dictionary = await (_fallback.feeling_when_hit(m) if act is String else _fallback.feeling_when_told(m, act))
+	return {"feelings": feelings, "mercy": await _fallback.mercy(m), "pressure": await _fallback.pressure(m)}
+
+
+## The feeling, mercy and pressure questions in one request: one trip for what took two, one after the other.
+func _feeling_and_odds(m, act) -> Dictionary:
+	var state: Dictionary
+	var question: String
+	if act is String:
+		state = _state(m, {"just_happened": "the player hit it"})
+		question = "How does the monster feel after being hit?"
+	else:
+		var said := (act as Array).map(func(i): return "%s (%.1f)" % [i.intent, i.w])
+		state = _state(m, {"just_happened": "the player showed: %s" % ", ".join(said)})
+		question = "How does the monster feel about what the player just did?"
+	var options := _feelings()
+	var r := await _post(state, {"feeling": {"type": "choice", "instructions": question, "criteria": options}, "mercy": MERCY_Q, "pressure": PRESSURE_Q}, ASKS.feeling)
+	var feelings = _choice_odds(_answer(r, "feeling"), options)
+	var odds := _odds(_answer(r, "mercy"))
+	var press := _score(_answer(r, "pressure"))
+	print_verbose("jev: feeling, mercy and pressure in one request (%s)" % ("answered" if feelings != null and odds >= 0.0 and press >= 0.0 else "not fully answered"))
+	if feelings == null:
+		feelings = await (_fallback.feeling_when_hit(m) if act is String else _fallback.feeling_when_told(m, act))
+	return {"feelings": feelings, "mercy": odds, "pressure": press}
+
+
+func settle(m, odds: float, press: float) -> void:
+	_remember_all({_key("mercy", m): odds, _key("pressure", m): press})
+
+
 func mercy(m) -> float:
 	var odds := await _once(_key("mercy", m), func(): return _odds(_answer(await _post(_state(m, {}), {"q": MERCY_Q}, ASKS.mercy), "q")))
 	return odds if odds >= 0.0 else await _fallback.mercy(m)
@@ -97,8 +163,8 @@ func join(m) -> float:
 
 
 func pressure(m) -> float:
-	var press := await _once(_key("pressure", m), func(): return _score(_answer(await _post(_state(m, {}), {"q": PRESSURE_Q}, ASKS.pressure), "q")))
-	return press if press >= 0.0 else await _fallback.pressure(m)
+	var asked = await _within(FIGHT_BUDGET_S, func(): return await _once(_key("pressure", m), func(): return _score(_answer(await _post(_state(m, {}), {"q": PRESSURE_Q}, ASKS.pressure), "q"))))
+	return asked if asked != null and asked >= 0.0 else await _fallback.pressure(m)
 
 
 ## The answer for `key`: known, or joined while it is out, or asked now with `ask` (-> 0.. or -1 for no answer) and kept.
@@ -128,6 +194,14 @@ func _post(state: Dictionary, questions: Dictionary, what: String) -> Dictionary
 ## from the local rules; a half Jev did answer is kept, so asked on its own (the dodge thinking a mercy ahead) it costs no
 ## request, while the pair together is asked again until both halves are answered.
 func mercy_and_pressure(m) -> Dictionary:
+	var asked = await _within(FIGHT_BUDGET_S, func(): return await _mercy_and_pressure(m))
+	if asked is Dictionary:
+		return asked
+	print("jev: no answer for the mercy and pressure in %.1f s, the local rules for them" % FIGHT_BUDGET_S)
+	return {"mercy": await _fallback.mercy(m), "pressure": await _fallback.pressure(m)}
+
+
+func _mercy_and_pressure(m) -> Dictionary:
 	var mercy_key := _key("mercy", m)
 	var pressure_key := _key("pressure", m)
 	if _known.has(mercy_key) and _known.has(pressure_key):
@@ -171,8 +245,15 @@ func _state(m, extra: Dictionary) -> Dictionary:
 func _choice(state: Dictionary, question: String, options: Dictionary, what := ""):
 	var q := {"type": "choice", "instructions": question, "criteria": options}
 	var answer = _answer(await _post(state, {"q": q}, what))
-	if not (answer is Dictionary and answer.get("probabilities") is Dictionary):
+	var out = _choice_odds(answer, options)
+	if out == null:
 		print("jev: no usable answer to %s, local rules instead" % question)
+	return out
+
+
+## A choice answer as label -> probability (adding up to 1), or null when it is not one.
+func _choice_odds(answer, options: Dictionary):
+	if not (answer is Dictionary and answer.get("probabilities") is Dictionary):
 		return null
 	var out := {}
 	var total := 0.0

@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-08
+
+### Changed
+- The 3D set no longer searches the floor's monsters once per model every frame (`Stage._drop_the_replaced`: about 0.3 ms a frame on a 21-monster floor).
+- A fight no longer waits long on Jev: a blow's feeling, mercy and pressure are one request (two trips before), the connection is kept between questions (`network.gd`), a question is cut off after 2 s and tried once more (was 8 s, twice), and a blow waits at most 1 s for Jev before the local rules answer it (`mind/jev_mind.gd`, `game/encounter.gd`).
+- No freeze on the stairs: the next floor is made a pass at a time over several frames (`FloorGen.begin`, `Flow._make_floor_over_frames`), its fold seam is found without a walk from every wall (75 -> 15-20 ms on the biggest floor, `rules/architecture.gd`) and its monsters stand up a few a frame, nearest first (`view/stage.gd`): no frame over ~35 ms where the way down used to take 100-350.
+- No freeze on the first floor: the picture's shaders are compiled one a frame once the menu is up (`view/shader_warmup.gd`, ~1 s of freeze at the first step, 1.4-4.7 s on the web) and the floor is built behind the run's first story picture.
+- Faster steps: a step works out what the camera sees once (not twice), rays walk the grid cell by cell and the reveal's walk stops where the view does, so a step frame on a 45x45 floor drops from ~22 ms to a few (`rules/vision.gd`, `state.gd`, `stage.gd`).
+
 ## [0.11.1] - 2026-12-08
 
 ### Fixed
@@ -800,7 +809,8 @@ Donjon moves from the browser to Godot. The web version's last changes, made jus
 - `npm test`: tests for the view geometry (`crawler/test/render.test.js`) and music mood switching (`crawler/test/ambient.test.js`).
 
 <!-- No v0.5.3 tag exists yet, so that version has no compare link; add it when the tag is cut. -->
-[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.11.1...main
+[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.11.2...main
+[0.11.2]: https://github.com/game-design-projects/final-project/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/game-design-projects/final-project/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/game-design-projects/final-project/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/game-design-projects/final-project/compare/v0.9.7...v0.10.0

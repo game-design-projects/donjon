@@ -33,6 +33,7 @@ const State = preload("res://src/game/state.gd")
 const Saves = preload("res://src/menu/saves.gd")
 const Session = preload("res://src/menu/session.gd")
 const Settings = preload("res://src/menu/settings.gd")
+const ShaderWarmup = preload("res://src/view/shader_warmup.gd")
 const StageScript = preload("res://src/view/stage.gd")
 const Vision = preload("res://src/rules/vision.gd")
 const Tips = preload("res://src/view/tips.gd")
@@ -130,6 +131,7 @@ var _held_tweens: Array = [] # the ones of those that the pause stopped, to go o
 
 func _ready() -> void:
 	Settings.apply()
+	ShaderWarmup.begin(get_tree()) # the picture's shaders are compiled one a frame, not all on the first step of the first floor
 	var pending := Session.take()
 	if not pending.is_empty():
 		request = pending
@@ -436,6 +438,11 @@ func _build_screen() -> void:
 
 
 func _process(dt: float) -> void:
+	if flow != null and _story.visible and flow.state.floor_map != null and not _stage.is_built_for(flow.state.floor_map):
+		# a picture is up over a floor nobody has stood on yet (the run's first moment): the set is built and drawn once behind it, so the
+		# first step after it is not the one that builds the floor and compiles what the floor is drawn with
+		_stage.update(flow.state, _clock_ms / 1000.0, 0.0)
+		_apply_fx()
 	if flow == null or _pause.visible or _trophy.visible or _story.visible or _journal.visible:
 		return
 	# during a dodge nothing waits on the answer (a question asked ahead, see stages/dodge.gd): no "thinking" to distract

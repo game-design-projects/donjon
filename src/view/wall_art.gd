@@ -56,6 +56,14 @@ static func build(floor_map, wall_color: Color, accent: Color, torches: Array, l
 					marks.quad(f * Vector3(-0.035, 0.045, 0), f * Vector3(0.035, 0.045, 0), f * Vector3(0.035, -0.045, 0), f * Vector3(-0.035, -0.045, 0), shade)
 			"lore":
 				_draw_on(art, face, "banner", MeshKit.color(accent), p.roll, "", LORE_SIZE, LORE_DOWN)
+	_commit(root, art, marks, flames, accent, level)
+	print_verbose("wall art: %d triangles, %d torches, level %d" % [art.triangles(), torches.size(), level])
+	return root
+
+
+## The meshes and materials of one set of drawings, put under `root`: one place for what `build` makes and what the shader warm-up
+## (shader_warmup.gd) draws once ahead of time, so it warms exactly what the floor will use.
+static func _commit(root: Node3D, art: MeshKit.Builder, marks: MeshKit.Builder, flames: MeshKit.Builder, accent: Color, level: int) -> void:
 	if not art.is_empty():
 		var shapes := MeshInstance3D.new()
 		shapes.name = "Props"
@@ -78,7 +86,20 @@ static func build(floor_map, wall_color: Color, accent: Color, torches: Array, l
 		fire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		fire.extra_cull_margin = 1.0 # the shader raises the quads off the point their vertices sit at
 		root.add_child(fire)
-	print_verbose("wall art: %d triangles, %d torches, level %d" % [art.triangles(), torches.size(), level])
+
+
+## One of each drawing, a torch with its flame and a mark, on the north face of `cell`, for the shader warm-up.
+static func sample(cell: Vector2i, accent: Color, level: int) -> Node3D:
+	var root := Node3D.new()
+	var art := MeshKit.Builder.new()
+	var marks := MeshKit.Builder.new()
+	var flames := MeshKit.Builder.new()
+	var face = Decor._Face.new(DungeonMesh.center(cell), 0, Materials.CELL / 2.0)
+	_draw_on(art, face, "torch", MeshKit.color(Color.WHITE), 0.0)
+	_flame(flames, [], face, 0.0)
+	var f: Transform3D = face.frame(0.3, 0.85, LIFT * 1.5)
+	marks.quad(f * Vector3(-0.035, 0.045, 0), f * Vector3(0.035, 0.045, 0), f * Vector3(0.035, -0.045, 0), f * Vector3(-0.035, -0.045, 0), MeshKit.color(accent.darkened(0.55), true))
+	_commit(root, art, marks, flames, accent, level)
 	return root
 
 

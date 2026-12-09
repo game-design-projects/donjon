@@ -31,6 +31,12 @@ func _run() -> void:
 	await _title_card(game)
 	await game._begin()
 	_check(_bound(game), "the views read the first floor's state")
+	await game.flow.new_run()
+	game._story.visible = true # as for the run's first picture (the test has none drawn): it covers a floor nobody has stood on yet
+	_check(not game._stage.is_built_for(game.flow.state.floor_map), "a new floor is not built until a frame has seen it")
+	await process_frame
+	_check(game._stage.is_built_for(game.flow.state.floor_map), "under a picture the new floor is built and drawn once, so the first step after it is not the one that builds it")
+	game._story.visible = false
 	_names_met(game)
 	var first = game.flow.state
 	await game.flow.new_run()
