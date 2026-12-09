@@ -21,4 +21,4 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 	if run.mem.laid:
 		return
 	run.mem.laid = true
-	Chart.play(run, t, ROUTE, spec, "wave")
+	Chart.play(run, t, ROUTE, spec, "wave", "mound")

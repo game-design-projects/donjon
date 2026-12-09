@@ -139,28 +139,41 @@ nobody. Then it carries on for real. The hint line keeps the one short rule ever
 
 ### B5F — everything at once
 
-| Kind | Attack | How it works | Why it fits |
+B5F is played like the hardest chart of a rhythm game. Every B5F attack is a **fixed chart** (`src/rules/beat_chart.gd`): what lands
+is the same whatever you do, the same on every meeting, so it can be learnt. A chart forces one square a beat: each beat lights what
+is near you but for the next square of the route, so you step on the beat. Two lighting styles: **hole** (every square but a pocket
+of two, where you are and where you go next) and **plus** (the four squares round you, and yours, all but the next). A chart's
+rhythm is runs of beats in one style: a few slow, a quick run of plus beats that is only drawn a moment before it lands, a second
+run of them, and the hole run at the end at the fastest beat. The beat is given at the hate route's speed and stretches for a calmer
+run, so a friend's B5F plays the same chart slower. Each attack is its own **route** (the squares the clear one goes through, from
+the middle) and its own mark on the square to step into:
+
+| Kind | Attack | The chart's route | Why it fits |
 | --- | --- | --- | --- |
-| BROOD MOTHER | BROOD `brood` | Babies hop after you | (signature) |
-| | SWARM `swarm` | A flock swoops after you with momentum and overshoots | Inertia to exploit |
-| | FEEDING TIME `feeding` | Food drops right beside you; babies dash straight at it down its row and column from three sides, then crowd round it | A lure, lines to the food |
-| | ★ EMBRACE `embrace` | Mother (3x3) hops after you while her babies circle her | Big chaser with an orbit |
-| TIDE | TIDE `tide` | One island | (signature) |
-| | RIPTIDE `riptide` | A current shoves you a square toward the surf each beat (arrows mark the edge); a drop lands where the next shove takes you, the surf breaks just after a shove has brought you to it | Walk against a push |
-| | BREAKERS `breakers` | A wave rushes up from one side a line at a time, past you, with one dry line left, then pulls back the way it came | Read how far it reaches |
-| | ★ MAELSTROM `maelstrom` | A pinwheel of water turns round the middle | Move with a rotation |
-| CAPTAIN | PAWNS `pawns` | Marching ranks | (signature) |
-| | BROADSIDE `broadside` | Cannons fire down their lines one after another, two lines left silent | A ripple of shots |
-| | ORDERS `orders` | An arrow shows; on the beat every square but the one it points you to fires | Obey on the beat |
-| | ★ BOARDING `boarding` | Hooks land, ropes span the box (the first two through your square), the crew charges down them in turn | Lines that appear, then fire |
-| HYPNOCOIL | HYPNOSIS `hypno` | Mirrored controls | (signature) |
-| | VERTIGO `vertigo` | The keys turn a quarter each beat (a compass shows) | Controls that change |
-| | PENDULUM `pendulum` | A rod swings from the top, its hook sliding along it, so the safe corners change sides | Hypnotic sweep |
-| | ★ DOPPELGANGER `doppel` | Your double moves the opposite way; don't meet it | You steer the hazard |
-| GOLEM | FISTS `golem` | Fists on the beat | (signature) |
-| | CLAP `clap` | Two hands sweep in from both walls and clap in the middle, across the box and then down it | Pincer on the beat |
-| | TOPPLE `topple` | It falls over: a long body lands, the shadow growing from its feet | Big slow area |
-| | ★ BARRAGE `barrage` | A fist every beat where you are going if you keep going (every other beat on you when you stand still) | Change direction |
+| BROOD MOTHER | BROOD `brood` | The clear square goes round the box in blocks, across and down and back, an egg on it | The babies hop; the one place they have left |
+| | SWARM `swarm` | A zig-zag across the box, an arrow on it | The flock swoops back and forth |
+| | FEEDING TIME `feeding` | Out along the arms of a cross, round the edge and back, a morsel on it | The lanes to the food |
+| | ★ EMBRACE `embrace` | Round the ring of sixteen about the middle, quicker every lap | The mother with her babies circling |
+| TIDE | TIDE `tide` | The island hops a block at a time | One island |
+| | RIPTIDE `riptide` | Long runs along the rows, one way and then the other | A current |
+| | BREAKERS `breakers` | Up one column and down the next | Waves up and back |
+| | ★ MAELSTROM `maelstrom` | A spiral out from the middle | A whirlpool |
+| CAPTAIN | PAWNS `pawns` | Down a column and up the next | Marching ranks |
+| | BROADSIDE `broadside` | Along each row in turn, down the box | A ripple of cannon |
+| | ORDERS `orders` | Square turns on the beat | An arrow, obey it |
+| | ★ BOARDING `boarding` | Along the edges, a hook where it turns | Ropes edge to edge |
+| HYPNOCOIL | HYPNOSIS `hypno` | A spiral in, with left and right turned round | Mirrored controls |
+| | VERTIGO `vertigo` | Round the middle while the keys turn a quarter every beat (a compass shows UP) | Controls that change |
+| | PENDULUM `pendulum` | A wide arc from side to side | Hypnotic sweep |
+| | ★ DOPPELGANGER `doppel` | A figure of eight about two centres | Your double does the opposite |
+| GOLEM | FISTS `golem` | A fist stamps, marching | Fists on the beat |
+| | CLAP `clap` | Out to a wall, along it and back across | The hands close in |
+| | TOPPLE `topple` | Down a column and along the floor | The long fall |
+| | ★ BARRAGE `barrage` | A staircase across the box | A fist every beat on the line you are going |
+
+How hard it is (`tools/attacks_test.gd`): on the hate route the best path takes no hit, every step has a window of about 200 ms
+(never under 160) so landing anywhere within 80 ms of its middle is safe, 120 ms late breaks it in most dodges, and its busiest
+second asks for 8 or more steps. A neutral run is hit about once by the sharp hands, and a friend's run less.
 
 ## Fairness and tests
 

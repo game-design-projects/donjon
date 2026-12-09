@@ -40,7 +40,7 @@ static func _turned(d: Vector2i, q: int) -> Vector2i:
 static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	if not run.mem.laid:
 		run.mem.laid = true
-		Chart.play(run, t, ROUTE, spec, "goo")
+		Chart.play(run, t, ROUTE, spec, "goo", "")
 	var b := floori((t - run.t0) / _beat(run))
 	if b > run.beat:
 		run.beat = b

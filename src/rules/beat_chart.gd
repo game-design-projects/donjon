@@ -28,13 +28,19 @@ static func scaled(run, hate_ms: float) -> float:
 ## Lays a whole chain at once: `path` the squares (each next to the one before), `first_ms` when the first beat lands and `gaps`
 ## the beats between (hate-ms; one fewer than the squares), both from the dodge's start. `style` is "hole" or "plus", or one of each beat. `extra`
 ## goes to every hazard (a mark, say). Returns when the last beat lands.
-static func chain(run, t: float, path: Array, first_ms: float, gaps: Array, style = "hole", kind := "bolt", extra := {}) -> float:
+static func chain(run, t: float, path: Array, first_ms: float, gaps: Array, style = "hole", kind := "bolt", extra := {}, guide := "") -> float:
 	var times := []
 	var d: float = run.t0 + scaled(run, first_ms)
 	for b in path.size():
 		times.append(d)
 		if b < gaps.size():
 			d += scaled(run, float(gaps[b]))
+	for b in range(1, path.size()):
+		if guide != "": # a mark on the square to step into before the beat, shown a couple of beats ahead
+			var from: Vector2i = _at(path, b - 1)[0]
+			var to: Vector2i = _at(path, b)[0]
+			var ahead := scaled(run, float(gaps[b - 1])) * 2.5
+			Kit.land(run, t, times[b], [], HIT_MS, "guide", {"at": Dodge.index(to.x, to.y), "mark": guide, "mark_warn": true, "dir": to - from if to != from else Vector2i(1, 0), "shows": maxf(ahead, 300.0)})
 	for b in path.size():
 		var cells := _lit(path, b, style if style is String else str(style[mini(b, style.size() - 1)]))
 		if not cells.is_empty():
@@ -100,14 +106,14 @@ static func walk(a: Vector2i, b: Vector2i) -> Array:
 
 ## Lays the standard chart of a B5F attack along `route`. `spec` is "first;n,gap,style;n,gap,style;...": the first beat's time (hate-ms),
 ## then runs of `n` beats `gap` apart (hate-ms) in a style, as `rhythm` takes them (the route needs one square more than the beats).
-static func play(run, t: float, route: Array, spec: String, kind := "bolt", extra := {}) -> float:
+static func play(run, t: float, route: Array, spec: String, kind := "bolt", guide := "") -> float:
 	var segs := spec.split(";")
 	var parts := []
 	for seg in segs.slice(1):
 		var f := seg.split(",")
 		parts.append([int(f[0]), float(f[1]), f[2]])
 	var r := rhythm(parts)
-	return chain(run, t, route.slice(0, r.styles.size()), float(segs[0]), r.gaps, r.styles, kind, extra)
+	return chain(run, t, route.slice(0, r.styles.size()), float(segs[0]), r.gaps, r.styles, kind, {}, guide)
 
 
 ## Gaps: `slow` beats of `slow_ms`, then `fast` beats of FAST_MS, then `slow` again of `slow_ms` if `after` > 0.
