@@ -31,6 +31,14 @@ void vertex() {
 		lean = sign(side) * near_you * 0.3;
 	}
 	VERTEX += right * (UV.x * flame_size.x * 0.5 + lean * UV.y * UV.y * flame_size.x) + vec3(0.0, 1.0, 0.0) * UV.y * flame_size.y;
+
+	// The quad faces you, so seen along its wall half of it would be inside the wall and cut off. It stays where it is, on
+	// its candle, but is tested against what is in front of it as if it stood a little nearer you: its own wall can't cut it,
+	// and a wall that really is in front still hides it.
+	vec4 here = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(VERTEX, 1.0));
+	vec4 nearer = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(VERTEX + normalize(CAMERA_POSITION_WORLD - VERTEX) * (flame_size.x * 0.5 + 0.12), 1.0));
+	here.z = nearer.z / nearer.w * here.w;
+	POSITION = here;
 }
 
 float pill(vec2 p, float half_h, float r) {

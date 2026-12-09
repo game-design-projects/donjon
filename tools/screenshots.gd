@@ -221,6 +221,18 @@ func _decorations() -> void:
 		seen[p.kind] = true
 		await _wait(0.9)
 		await _shot("02z_decor_%s" % p.kind)
+	# a torch seen along its wall, from one and two cells back: its flame faces you, and the wall must not cut it
+	for p in Decor.placements(s.floor_map):
+		var along: int = (p.side + 1) % 4
+		var back: Vector2i = p.cell - FloorMap.DIRS[along]
+		if p.kind != "torch" or not s.floor_map.is_open(back):
+			continue
+		s.cell = back
+		s.facing = along
+		s.look()
+		await _wait(0.9)
+		await _shot("02z_decor_torch_side")
+		break
 	_game.flow.state.cell = s.floor_map.start
 	s.facing = s.floor_map.start_facing()
 

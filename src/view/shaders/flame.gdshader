@@ -16,6 +16,14 @@ void vertex() {
 	seed = UV2.x;
 	vec3 right = normalize(INV_VIEW_MATRIX[0].xyz);
 	VERTEX += right * UV.x * flame_size.x + vec3(0.0, 1.0, 0.0) * UV.y * flame_size.y;
+
+	// The quad faces you, so seen along its wall half of it would be inside the wall and cut off. It stays where it is, on
+	// its candle, but is tested against what is in front of it as if it stood a little nearer you: its own wall can't cut it,
+	// and a wall that really is in front still hides it.
+	vec4 here = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(VERTEX, 1.0));
+	vec4 nearer = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(VERTEX + normalize(CAMERA_POSITION_WORLD - VERTEX) * (flame_size.x + 0.12), 1.0));
+	here.z = nearer.z / nearer.w * here.w;
+	POSITION = here;
 }
 
 // How far inside a teardrop of `height` a point (x across, y up from its foot) is, in screen pixels (negative: out)
