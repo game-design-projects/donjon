@@ -5,11 +5,12 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const EVERY_MS := 450.0
-const PLUS_SHARE := 0.35
-const HERD_SHARE := 0.5 # a drop beside the soul
-const WARN_MS := 520.0
-const HIT_MS := 2600.0 # a puddle stays
+const EVERY_MS := 200.0
+const PLUS_SHARE := 0.0
+const HERD_SHARE := 0.9 # a drop beside the soul, or on it
+const ON_YOU := 1.0 # of those, how many are on it
+const WARN_MS := 340.0
+const HIT_MS := 500.0 # a puddle stays
 const MAX_SHARE := 0.45 # of the box lit by puddles at once
 const MIN_ROOM := 8 # the soul's room that is neither warning nor hurting
 const TRIES := 10
@@ -19,7 +20,7 @@ const STEPS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	if t < run.next_t:
 		return
-	run.next_t = t + EVERY_MS / (run.intensity * run.pace)
+	run.next_t = t + EVERY_MS * (1.0 + 0.6 * rng.real()) / (run.intensity * run.pace) # never on a steady beat: no rhythm to settle into
 	var lit := {}
 	for h in run.hazards:
 		if h.kind == "goo":
@@ -32,7 +33,11 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		var centre: Vector2i
 		if herd:
 			var beside := []
+			if rng.chance(ON_YOU):
+				beside.append(soul)
 			for d in STEPS:
+				if not beside.is_empty():
+					break
 				if Dodge.in_box(soul.x + d.x, soul.y + d.y):
 					beside.append(soul + d)
 			centre = rng.pick(beside)
