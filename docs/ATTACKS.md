@@ -92,25 +92,25 @@ nobody. Then it carries on for real. The hint line keeps the one short rule ever
 | Kind | Attack | How it works | Why it fits |
 | --- | --- | --- | --- |
 | OOZE | PUDDLES `puddles` | Puddles stay | (signature) |
-| | MOULD `spread` | Grows square by square from a seed, then dries | Spreading terrain |
-| | SLICK `slick` | Shiny squares slide you until you are off them; drops fall on you | Changes how you move |
-| | ★ DIVIDE `divide` | Two halves close in on you from both sides and splash where they meet | A pincer |
+| | MOULD `spread` | Grows square by square toward you, each new square shown a step ahead; now and then the square it takes is yours, with the squares beside you lit till a moment before; then it dries | Spreading terrain |
+| | SLICK `slick` | Shiny strips glide you on in the way you were going until you are off them (they are redrawn every few seconds); drops fall on your square, often with the squares beside you lit till a moment before | Changes how you move |
+| | ★ DIVIDE `divide` | Two halves close in on you from either side, turning toward you as they go; one next to you throws itself onto your square; where they meet they splash 3x3 | A pincer |
 | DUELIST | QUEEN `queen` | Queen lines | (signature) |
-| | FEINT `feint` | Two lines warn; the flickering one is a feint | Read the tell |
-| | WHIRL `whirl` | A three-square blade spins round the duelist as it steps toward you | A short rotating blade on a moving pivot |
-| | ★ CHECKMATE `checkmate` | Pieces take lines that stay; find the last free square before the queen | Space shrinks to one answer |
+| | FEINT `feint` | A real line (with its piece) and a thin flickering feint warn through your square; the feint never lands, so stay on it | Read the tell |
+| | WHIRL `whirl` | A blade three squares out each way spins round the duelist, an eighth of a turn at a time, as it steps toward you; a blade over you may shut the squares beside you till a moment before | A short rotating blade on a moving pivot |
+| | ★ CHECKMATE `checkmate` | A rook, bishop, rook and bishop land and their lines stay; then the queen takes every square you could still stand on but one, within two steps of you | Space shrinks to one answer |
 | GAZER | GAZE `gaze` | Lighthouse beam | (signature) |
-| | MIRRORS `mirrors` | A beam bounces off mirrors; its path shows, mirrors turn between shots | Geometry to read |
-| | BLINDSPOT `blindspot` | Burns everything in its reach but the squares right beside the eye | Safe means close |
-| | ★ MEDUSA `medusa` | Squares you leave turn to stone behind you while a beam sweeps | Every step costs room |
+| | MIRRORS `mirrors` | A beam bounces off three mirrors; its path shows as a thin line, the mirrors turn between shots, and a beam over you may shut the squares beside you till a moment before | Geometry to read |
+| | BLINDSPOT `blindspot` | Burns everything but the squares right beside the eye, each part shown as long as it takes to reach them; the eye opens a step or two from you | Safe means close |
+| | ★ MEDUSA `medusa` | A gaze sweeps rows and columns round the middle while the squares you leave turn to stone behind you (never closing you in; they crumble) | Every step costs room |
 | COBRA | VENOM `venom` | Ring with a gap | (signature) |
-| | HOOD `hood` | Spit fans out in a widening cone from an edge | A shape that widens |
-| | ACID `acid` | Pools swell to a diamond and shrink back | Timing the size |
-| | ★ CONSTRICT `constrict` | Its body coils in a spiral from the edge inward; run the corridor out before the squeeze | A path out under pressure |
+| | HOOD `hood` | A cone of spit from an edge, lined up with you, widening every other row; cones overlap | A shape that widens |
+| | ACID `acid` | A diamond pool opens on you ring by ring and shrinks back from the edge; its whole size shows; it may shut the squares beside you first | Timing the size |
+| | ★ CONSTRICT `constrict` | Rings of its body close round a square two or three steps from you, outermost first, and stay; the square at the heart is never taken | A path in under pressure |
 | BOULDER | ROLL `roll` | Boulders roll across | (signature) |
-| | SLAM `slam` | Lands 3x3 on you, then a ring a beat later | Out, then back in |
-| | CAROM `carom` | A boulder strikes a resting stone, which rolls off at a right angle | A bent path to predict |
-| | ★ STAMPEDE `stampede` | Waves down every lane but one; the free lane shifts a square each wave | Follow the gap |
+| | SLAM `slam` | Lands 3x3 on you, then the ring round it a beat later (never on quite the same beat) | Out, then back in |
+| | CAROM `carom` | A boulder strikes a resting stone, which rolls off at a right angle toward you, its path shown as a thin line; the next starts while it rolls | A bent path to predict |
+| | ★ STAMPEDE `stampede` | Waves down every lane but one; the free lane is never the one you stand in and shifts a square each wave; a free lane a step from you may be lit till a moment before | Follow the gap |
 
 ### B4F — two things at once
 
