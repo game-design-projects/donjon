@@ -11,7 +11,7 @@ const STEP_MS := 250.0 # a square
 const TAIL := 2.0 # steps a square stays lit
 const SHOWS := 3.0 # steps ahead a square shows
 const SHOWS_MIN_MS := 380.0
-const AIM := 0.7 # how often a lane that has turned moves to your line
+const AIM := 0.5 # how often a lane that has turned moves to your line
 
 
 static func begin(run, rng: Rng) -> void:

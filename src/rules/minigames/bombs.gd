@@ -5,7 +5,7 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 440.0
+const BEAT_MS := 380.0
 const EVERY_BEATS := 1
 const FUSE_BEATS := 3
 const HIT_MS := 300.0
@@ -14,7 +14,7 @@ const REACH_HARD := 3 # from intensity 1.3
 const NEAREST := 1 # Manhattan distance from the soul
 const FARTHEST := 3
 const LINED_UP_SHARE := 0.6 # a bomb on your row or column, so its blast crosses you
-const COUNT := 1 # bombs set down each time
+const COUNT := 2 # bombs set down each time
 const COUNT_HARD := 1 # from intensity 1.3
 const TRIES := 6
 const NEAR_SAFE := 2 # squares within two steps of the soul that no bomb (old or new) takes

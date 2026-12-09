@@ -9,11 +9,13 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const BEAT_MS := 300.0
 const FUSE_BEATS := 3
-const EVERY_MS := 1350.0 # one is left this often
+const EVERY_MS := 1100.0 # one is left this often
 const LAG_MS := 520.0 # it sticks where you stood this long ago
 const HIT_MS := 300.0
 const REACH := 2
 const REACH_HARD := 3
+const LINES := true # the blast runs the whole row and column
+const TRAILS := 2 # bombs left at each beat, the later one where you stood longer ago
 const NEAR_SAFE := 2 # squares within two steps of you that no bomb takes
 const FIERCE := 1.35
 
@@ -31,15 +33,20 @@ static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	if t < run.mem.next:
 		return
 	run.mem.next = t + Kit.ms(run, EVERY_MS, 520.0)
-	var lag := Kit.ms(run, LAG_MS, 300.0)
-	var at: Vector2i = trail[0][1]
-	for e in trail:
-		if e[0] <= t - lag:
-			at = e[1]
+	for n in TRAILS:
+		var lag := Kit.ms(run, LAG_MS, 300.0) * (1.0 + 1.6 * n)
+		var at: Vector2i = trail[0][1]
+		for e in trail:
+			if e[0] <= t - lag:
+				at = e[1]
+		_stick(run, t, at, events)
+
+
+static func _stick(run, t: float, at: Vector2i, events: Array) -> void:
 	var reach := REACH_HARD if Kit.speed(run) >= FIERCE else REACH
 	var cells := Kit.plus(at)
 	for d in Kit.DIRS:
-		for j in range(2, reach + 1):
+		for j in range(2, (Dodge.COLS if LINES else reach) + 1):
 			cells.append_array(Kit.cells_of([at + d * j]))
 	if _near_safe(run, cells) < NEAR_SAFE:
 		print_verbose("sticky: a bomb on %s would leave no way out, skipped" % at)
@@ -47,7 +54,10 @@ static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	var beat := maxf(BEAT_MS / sqrt(Kit.speed(run)), 300.0)
 	var before: int = run.hazards.size()
 	var fuse := Kit.warn(run, FUSE_BEATS * beat, 2)
-	Kit.land(run, t, t + fuse, cells, HIT_MS, "blast", {"at": Dodge.index(at.x, at.y), "mark": "bomb", "mark_warn": true, "shows": fuse})
+	var hub := Dodge.index(at.x, at.y)
+	cells.erase(hub)
+	Kit.land(run, t, t + fuse, cells, HIT_MS, "blast") # the arms show only a moment before: one step off them is all it takes
+	Kit.land(run, t, t + fuse, [hub], HIT_MS, "blast", {"at": hub, "mark": "bomb", "mark_warn": true, "shows": fuse})
 	if run.hazards.size() > before:
 		var h: Dictionary = run.hazards.back()
 		h["beat"] = fuse / FUSE_BEATS

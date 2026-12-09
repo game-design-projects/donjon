@@ -5,7 +5,7 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 500.0
+const BEAT_MS := 400.0
 const STAMP_MS := 300.0
 const PRESS_BEATS := 5 # the press runs four beats, the fifth is its rest
 const START_BEAT := 1

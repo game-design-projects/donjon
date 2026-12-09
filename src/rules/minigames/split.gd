@@ -5,10 +5,10 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BLOB_MS := 1500.0 # between blobs
-const WARN_MS := 850.0
+const BLOB_MS := 800.0 # between blobs
+const WARN_MS := 560.0
 const HIT_MS := 250.0
-const BREATH_MS := 250.0 # least pause between one blob's hit and the next blob's warning
+const BREATH_MS := 90.0 # least pause between one blob's hit and the next blob's warning
 const MAX_ESCAPE := 2 # steps the soul may need to get out of the blob
 const STEP_MS := 150.0 # how long a small glob takes over one cell
 const SHOWS_STEPS := 2.0

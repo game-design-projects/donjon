@@ -5,7 +5,7 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const BEAT_MS := 560.0
+const BEAT_MS := 440.0
 const RING_MS := 170.0 # how long each ring takes to follow the last, and how long it hurts
 const RINGS := 4 # Chebyshev radius 0 to 3
 const WARN_BEATS := 2.0
@@ -60,7 +60,7 @@ static func spawn(run, t: float, rng: Rng, events: Array) -> void:
 	run.pulse = t
 	events.append({"type": "beat"})
 	events.append({"type": "sound", "name": "tick"})
-	if b % 3 != 0:
+	if b % 2 != 0:
 		return
 	var ring_ms: float = RING_MS / (run.intensity * run.pace)
 	var soul: Vector2i = run.soul

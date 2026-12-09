@@ -13,8 +13,11 @@ const HIT_MS := 300.0
 const SHOWS_MS := 780.0 # the bomb shows this long before it blows: the fuse leads to it, but it is not drawn before
 const REACH := 2
 const REACH_HARD := 3
-const EVERY_MS := 1250.0
+const EVERY_MS := 1000.0
 const FIERCE := 1.05
+const EVERY_LEAST_MS := 600.0
+const GAP_MS := 200.0 # between the fuses of one volley
+const FUSES := 3
 const TRIES := 12
 
 
@@ -25,10 +28,10 @@ static func begin(run, _rng: Rng) -> void:
 static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	if t < run.mem.next:
 		return
-	run.mem.next = t + Kit.ms(run, EVERY_MS, 1100.0)
-	var fuses := 2 if Kit.speed(run) >= FIERCE else 1
+	run.mem.next = t + Kit.ms(run, EVERY_MS, EVERY_LEAST_MS)
+	var fuses := FUSES if Kit.speed(run) >= FIERCE else 1
 	for n in fuses:
-		_lay(run, t + n * 250.0, t, rng)
+		_lay(run, t + n * GAP_MS, t, rng)
 
 
 static func _lay(run, start: float, t: float, rng: Rng) -> void:
