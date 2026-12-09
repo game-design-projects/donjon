@@ -33,6 +33,7 @@ const State = preload("res://src/game/state.gd")
 const Saves = preload("res://src/menu/saves.gd")
 const Session = preload("res://src/menu/session.gd")
 const Settings = preload("res://src/menu/settings.gd")
+const ShaderWarmup = preload("res://src/view/shader_warmup.gd")
 const StageScript = preload("res://src/view/stage.gd")
 const Vision = preload("res://src/rules/vision.gd")
 const Tips = preload("res://src/view/tips.gd")
@@ -129,6 +130,7 @@ var _held_tweens: Array = [] # the ones of those that the pause stopped, to go o
 
 func _ready() -> void:
 	Settings.apply()
+	ShaderWarmup.begin(get_tree()) # the picture's shaders are compiled one a frame, not all on the first step of the first floor
 	var pending := Session.take()
 	if not pending.is_empty():
 		request = pending
@@ -166,7 +168,7 @@ func _ready() -> void:
 		print("gameplay: debug on, the foe's mind panel stays open and every game event is logged")
 	if request.is_empty() and Flags.asked("test-room"): # the scene opened by a tool, with the flag
 		request = {"kind": "test"}
-	if request.is_empty() and Flags.value("meet") == "" and not Flags.on("social-demo"):
+	if request.is_empty() and Flags.meeting() == "" and not Flags.on("social-demo"):
 		_on_title = true
 		_overlay.title_card = true
 		_tips.visible = false
@@ -249,7 +251,7 @@ func _after_start() -> void:
 	if Flags.on("social-demo") and request.get("kind", "new") == "new":
 		await SocialDemo.start(flow)
 		return
-	var wanted := Flags.value("meet")
+	var wanted := Flags.meeting()
 	if wanted == "":
 		return
 	var alive: Array = flow.state.floor_map.monsters.filter(func(m): return not m.is_gone())
@@ -267,8 +269,21 @@ func _after_start() -> void:
 			print("meet: %s is a %s for this run" % [foe.name, wanted])
 	if foe != null:
 		await flow.go("intro", {"foe": foe})
+		if Flags.value("social-offer") != "" and Flags.value("meet") == "":
+			await _open_offer(foe)
 	else:
 		push_warning("meet: nobody here is a %s" % wanted)
+
+
+## `social-offer=<species>`: the monster is already speaking, so its conversation card is the first thing to see. You and it are
+## wounded, so a heal has room to show on the bars. Only this testing flag does this.
+func _open_offer(foe) -> void:
+	var s = flow.state
+	s.hp = maxi(1, s.max_hp - 7)
+	foe.hp = maxi(1, foe.max_hp - 11)
+	foe.social.pending = true
+	await flow.go("menu")
+	print("social-offer: %s offers (stage %s)" % [foe.name, s.stage])
 
 
 func _build_screen() -> void:
@@ -402,6 +417,7 @@ func _build_screen() -> void:
 	column.add_child(_pad)
 
 	_social = SocialPopup.new()
+	_social.picture = _picture # its bubble's tail points at the monster in it
 	_social.hovered.connect(func(i): flow.select(i))
 	_social.picked.connect(func(i): _press(str(i + 1)))
 	_social.said.connect(func(text): flow.submit_text(text))
@@ -435,6 +451,11 @@ func _build_screen() -> void:
 
 
 func _process(dt: float) -> void:
+	if flow != null and _story.visible and flow.state.floor_map != null and not _stage.is_built_for(flow.state.floor_map):
+		# a picture is up over a floor nobody has stood on yet (the run's first moment): the set is built and drawn once behind it, so the
+		# first step after it is not the one that builds the floor and compiles what the floor is drawn with
+		_stage.update(flow.state, _clock_ms / 1000.0, 0.0)
+		_apply_fx()
 	if flow == null or _pause.visible or _trophy.visible or _story.visible or _journal.visible:
 		return
 	# during a dodge nothing waits on the answer (a question asked ahead, see stages/dodge.gd): no "thinking" to distract

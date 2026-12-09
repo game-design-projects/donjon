@@ -25,6 +25,7 @@ const Monster = preload("res://src/rules/monster.gd")
 const Pace = preload("res://src/rules/pace.gd")
 const Experience = preload("res://src/rules/experience.gd")
 const Floors = preload("res://src/rules/floors.gd")
+const Hostility = preload("res://src/rules/hostility.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const TICK_MS := 16.0
@@ -83,7 +84,7 @@ func _run() -> void:
 					continue
 				var played := _an_attack(g, depth, i > 0)
 				if not by_floor.has(depth):
-					by_floor[depth] = {"sharp": [], "late": [], "novice": [], "idle": []}
+					by_floor[depth] = {"sharp": [], "late": [], "novice": [], "idle": [], "kind": [], "hate": []}
 				for who in by_floor[depth]:
 					by_floor[depth][who].append(played[who])
 	_curve(by_floor)
@@ -184,19 +185,21 @@ func _an_attack(genre: String, depth: int, judged: bool) -> Dictionary:
 	var late := _play_all(genre, pace, SHARP_LATENCY_MS + SLOW_MS)
 	var novice := _play_all(genre, pace, NOVICE_LATENCY_MS, NOVICE_DECIDE_MS, NOVICE_SLOTS, false)
 	var idle := _play_all(genre, pace, -1.0)
+	var kind := _play_all(genre, _pace(depth, 0.0), SHARP_LATENCY_MS)
+	var hate := _play_all(genre, _pace(depth, 1.0), SHARP_LATENCY_MS)
 	var again := _play(genre, pace, SHARP_LATENCY_MS, 0)
-	print("attacks_test: B%dF %-10s sharp %.2f  late %.2f  novice %.2f  idle %.2f (most %d)%s" % [depth, genre, sharp.mean, late.mean, novice.mean, idle.mean, idle.most, "" if judged else "  (signature, measured)"])
+	print("attacks_test: B%dF %-10s sharp %.2f  late %.2f  novice %.2f  idle %.2f (most %d)  sharp on a friend's run %.2f, on the hate route %.2f%s" % [depth, genre, sharp.mean, late.mean, novice.mean, idle.mean, idle.most, kind.mean, hate.mean, "" if judged else "  (signature, measured)"])
 	_check(again == sharp.first, "%s: the same seed plays the same dodge twice (%d, %d hits)" % [genre, again, sharp.first])
-	var means := {"sharp": sharp.mean, "late": late.mean, "novice": novice.mean, "idle": idle.mean}
+	var means := {"sharp": sharp.mean, "late": late.mean, "novice": novice.mean, "idle": idle.mean, "kind": kind.mean, "hate": hate.mean}
 	_check(sharp.mean >= SHARP_LEAST[depth] and sharp.mean <= SHARP_MOST[depth], "%s: the sharp hands are hit %.2f a dodge on B%dF (%.2f to %.2f)" % [genre, sharp.mean, depth, SHARP_LEAST[depth], SHARP_MOST[depth]])
 	_check(late.mean >= sharp.mean + LATE_MORE and late.mean <= LATE_MOST[depth], "%s: hands %d ms late are hit %.2f a dodge, at least %.2f more than the sharp ones and at most %.2f" % [genre, int(SLOW_MS), late.mean, LATE_MORE, LATE_MOST[depth]])
 	_check(idle.mean >= maxf(IDLE_LEAST, late.mean) and idle.most <= IDLE_MOST, "%s: standing still is hit %.2f a dodge (at least %.1f and the late hands' %.2f), never more than %d (%d)" % [genre, idle.mean, IDLE_LEAST, late.mean, IDLE_MOST, idle.most])
 	if depth == Kinds.deepest():
-		_perfect(genre, pace)
+		_perfect(genre, _pace(depth, 1.0)) # the top of the game: B5F on the hate route
 	return means
 
 
-## B5F's attacks as a rhythm game's hardest chart. On each seed: its hazards are the same whether you move or not (a chart to
+## B5F's attacks on the hate route (heat 1), as a rhythm game's hardest chart. On each seed: its hazards are the same whether you move or not (a chart to
 ## learn); the best path takes no hit; every step of it, timed at the middle of its safe moments, takes no hit landing
 ## AP_WINDOW_MS late, or anywhere within AP_WINDOW_MS either way; AP_BREAK_MS late it is hit in most dodges; and its busiest
 ## second takes AP_MOVES_LEAST steps or more. Prints the steps a second and the narrowest step.
@@ -340,13 +343,14 @@ func _play_full(genre: String, pace: float, latency: float, i: int, decide: floa
 	return {"hits": hits, "peak": float(peak), "per_second": steps.size() / maxf(0.001, t / 1000.0), "steps": steps, "chart": chart, "end": t}
 
 
-## The difficulty curve, floor by floor: each player's mean hits a dodge over all of a floor's attacks (every kind's four, its
-## signature too). Both the novice and the sharp hands are hit more on every floor than on the one above.
+## The difficulty curve, floor by floor and by how hostile the run is: each player's mean hits a dodge over all of a floor's
+## attacks (every kind's four, its signature too). On every floor the sharp hands are hit no less as the run turns from a
+## friend's to neutral to the hate route; every floor is harder than the one above for the novice and the sharp hands alike; the
+## hate route's B5F is the hardest point of all and a friend's B1F the gentlest.
 func _curve(by_floor: Dictionary) -> void:
 	var floors := by_floor.keys()
 	floors.sort()
-	var novice := []
-	var sharp := []
+	var rows := []
 	for depth in floors:
 		var row := {}
 		for who in by_floor[depth]:
@@ -355,14 +359,22 @@ func _curve(by_floor: Dictionary) -> void:
 			for v in list:
 				sum += v
 			row[who] = sum / maxf(1.0, list.size())
-		novice.append(row.novice)
-		sharp.append(row.sharp)
-		print("attacks_test: curve B%dF  sharp %.2f  late %.2f  novice %.2f  idle %.2f  (%d attacks, pace %.2f)" % [depth, row.sharp, row.late, row.novice, row.idle, by_floor[depth].novice.size(), _pace(depth)])
+		rows.append(row)
+		print("attacks_test: curve B%dF  sharp %.2f  late %.2f  novice %.2f  idle %.2f  sharp: friend's run %.2f, hate route %.2f  (%d attacks, pace %.2f)" % [depth, row.sharp, row.late, row.novice, row.idle, row.kind, row.hate, by_floor[depth].novice.size(), _pace(depth)])
 	if not _only.is_empty():
 		return
-	for i in range(1, novice.size()):
-		_check(novice[i] > novice[i - 1], "B%dF is harder than B%dF for a novice: hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], novice[i], novice[i - 1]])
-		_check(sharp[i] > sharp[i - 1], "B%dF is harder than B%dF for the sharp hands: hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], sharp[i], sharp[i - 1]])
+	var top := -INF
+	var bottom := INF
+	for i in rows.size():
+		var r: Dictionary = rows[i]
+		_check(r.kind <= r.sharp and r.sharp <= r.hate, "B%dF never gets easier as the run turns hostile: the sharp hands are hit %.2f, %.2f, %.2f (friend's, neutral, hate)" % [floors[i], r.kind, r.sharp, r.hate])
+		top = maxf(top, maxf(r.hate, maxf(r.sharp, r.kind)))
+		bottom = minf(bottom, minf(r.hate, minf(r.sharp, r.kind)))
+		if i > 0:
+			_check(r.novice > rows[i - 1].novice, "B%dF is harder than B%dF for a novice: hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], r.novice, rows[i - 1].novice])
+			_check(r.sharp > rows[i - 1].sharp, "B%dF is harder than B%dF for the sharp hands: hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], r.sharp, rows[i - 1].sharp])
+	_check(rows.back().hate >= top, "the hate route's B%dF is the hardest point of all (%.2f, the most anywhere %.2f)" % [floors.back(), rows.back().hate, top])
+	_check(rows[0].kind <= bottom, "a friend's B%dF is the gentlest (%.2f, the least anywhere %.2f)" % [floors[0], rows[0].kind, bottom])
 
 
 ## The sharp hands fight each B5F kind as long as a fight there lasts, its attacks in the order its turns bring them (worn down
@@ -389,11 +401,12 @@ func _survives_b5f() -> void:
 			m.turn = n
 			m.hp = int(ceil(m.max_hp * (1.0 - float(n) / dodges)))
 			var g := Attacks.pick(m, n, {"known": DodgeRun.MINI_GAMES})
-			hits += _play(g, _pace(depth), SHARP_LATENCY_MS, n)
+			hits += _play(g, _pace(depth, 1.0), SHARP_LATENCY_MS, n) # the hate route's B5F, the hardest it gets
 		_check(hits * Combat.DODGE_DAMAGE < health, "the sharp hands live through %d dodges of B%dF's %s (%d hits, %d damage of %d health)" % [dodges, depth, "%s (%s)" % [line.get("title", ""), line.get("genre", "")], hits, hits * Combat.DODGE_DAMAGE, health])
 
 
-func _pace(depth: int) -> float:
+## Floor `depth`'s pace on a run of this heat (rules/hostility.gd: 0.5 neutral, 1 the hate route, 0 a friend's run).
+func _pace(depth: int, heat := Hostility.NEUTRAL) -> float:
 	if Flags.value("pace") != "": # pace=1.3: every floor at this pace, to try a curve (the checks still use each floor's caps)
-		return float(Flags.value("pace"))
-	return minf(Pace.HIGHEST, Pace.BASE + Pace.PER_FLOOR * (depth - 1))
+		return float(Flags.value("pace")) * Hostility.tempo(heat)
+	return minf(Pace.HIGHEST, Pace.BASE + Pace.PER_FLOOR * (depth - 1)) * Hostility.tempo(heat)
