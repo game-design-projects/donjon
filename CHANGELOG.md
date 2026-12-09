@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Changed
+- Auto-merge brings a pull request that is behind `main` all the way to merge by itself (`.github/workflows/automerge.yml`): it merges `main` in with git, waits for the CI run it starts on the result and merges, instead of stalling at BLOCKED behind a `pull_request` run GitHub held for approval and a run that raised no event to resume it (#356, #364).
 - The 3D set no longer searches the floor's monsters once per model every frame (`Stage._drop_the_replaced`: about 0.3 ms a frame on a 21-monster floor).
 - A fight no longer waits long on Jev: a blow's feeling, mercy and pressure are one request (two trips before), the connection is kept between questions (`network.gd`), a question is cut off after 2 s and tried once more (was 8 s, twice), and a blow waits at most 1 s for Jev before the local rules answer it (`mind/jev_mind.gd`, `game/encounter.gd`).
 - No freeze on the stairs: the next floor is made a pass at a time over several frames (`FloorGen.begin`, `Flow._make_floor_over_frames`), its fold seam is found without a walk from every wall (75 -> 15-20 ms on the biggest floor, `rules/architecture.gd`) and its monsters stand up a few a frame, nearest first (`view/stage.gd`): no frame over ~35 ms where the way down used to take 100-350.
