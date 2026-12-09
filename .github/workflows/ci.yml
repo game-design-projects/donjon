@@ -18,9 +18,129 @@ env:
   JEV_API: https://donjon-api.lishuyustevenli.workers.dev
 
 jobs:
-  check:
+  # The checks run as parallel shards, one runner each (a matrix leg), and not one after the other: the old single `check` job
+  # took 9 to 20 minutes and the 15-minute limit cancelled v0.11.0's release. A shard's work is a few runs of Godot, grouped so
+  # the shards finish about together (the times are in docs/DEVELOPMENT.md, "CI"). Every leg imports the project first, then
+  # runs its own part; a new test goes in the shard with the least to do. `fail-fast` is off so that one red shard doesn't hide
+  # what the others say. The shards' commands are tools/check.sh and the three shell scripts that tools/run_tests.sh also runs.
+  test:
+    name: test (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Whole games from the start to the stairs with an autopilot, on the local rules and on the seeded mind, from the
+          # practice floor and with skill-combat: one run of Godot is 5 games, so each of the four plays in a shard of its own
+          # (with a few of the quick suites). The tool exits with 1 when a game stalls, never reaches the stairs, or runs into
+          # a script error in any part of the game.
+          # Every tool below goes through tools/check.sh: Godot exits with 0 for a script that doesn't load, so the exit code
+          # alone would let a suite that never ran pass.
+          - name: play
+            run: |
+              tools/check.sh res://tools/autoplay.gd
+              # The menu panel: hints wrap, digits and the mouse work, settings are taken over from the old game, a bad save is refused.
+              tools/check.sh res://tools/menu_test.gd
+              # The window: apply() leaves the player's window alone, only the start and the WINDOW setting move it, what they did is kept and comes back on a screen.
+              tools/check.sh res://tools/window_test.gd
+              # The save slots: write, read, rename, copy, delete, `nosave` keeping them in memory; a saved state that is wrong is refused or clamped.
+              tools/check.sh res://tools/saves_test.gd
+              # The numbers of the rules (strike, odds, dodge cells, words, hints) against the values the game had before the rewrite.
+              tools/check.sh res://tools/rules_test.gd
+              tools/check.sh res://tools/social_test.gd -- nosave nosound
+              tools/check.sh res://tools/moods_test.gd -- nosave nosound
+          - name: play-mock
+            run: |
+              tools/check.sh res://tools/autoplay.gd -- mock
+              # The gameplay scene: the views follow the state; keys, clicks and the touch pad; tooltips; the autosave and the pause menu.
+              tools/check.sh res://tools/gameplay_test.gd
+              # Esc and a pad's Start open the pause menu in every state of a run (every stage, the layers over the game, every attack).
+              tools/check.sh res://tools/pause_test.gd
+          - name: play-practice
+            run: |
+              tools/check.sh res://tools/autoplay.gd -- practice
+              # The kinds of monster and their attacks: five to a floor, a champion in all of them, and every attack played whole — it
+              # makes hazards, keeps to the box, warns your square in time, never walls you in, and is the same attack twice on one seed.
+              tools/check.sh res://tools/kinds_test.gd
+              # The talk with Jev against a stand-in transport: a proxy with no key is not retried, mercy and pressure are one request.
+              tools/check.sh res://tools/network_test.gd
+          - name: play-skill-combat
+            run: |
+              tools/check.sh res://tools/autoplay.gd -- skill-combat
+              # The 3D view: which monsters are in sight (down a corridor, across a hall), the camera turning one way while a key is held, faces on the models.
+              tools/check.sh res://tools/view_test.gd
+              # The sound: every name the game plays has a recipe, the right events call for crit, victory, fanfare and the menu ticks,
+              # Master has its limiter, the music paces itself without an old fade stopping a new loop, and lines find their recordings.
+              tools/check.sh res://tools/audio_test.gd -- nosave
+              python3 tools/voices/test_gemini.py
+          # Seeds where the two nearest monsters sat in opposite directions: the pilot used to step between two cells for the
+          # whole game, each step making the other monster the nearer one. It keeps the monster it chose until it is gone now.
+          - name: stall-seeds
+            run: |
+              for seed in 313 357 362 415 451 454; do
+                tools/check.sh res://tools/autoplay.gd -- mock "seed=$seed"
+              done
+              # What a finished fight teaches: the experience, the levels it makes and what each gives, a kill and a spare the same,
+              # the champion's news taking the picture over it, the save (an older one reading as level 1), and the status row's own.
+              tools/check.sh res://tools/experience_test.gd -- nosave nosound
+              # The fight info card explains the existing floor difficulty and clan-elite effects to the player.
+              tools/check.sh res://tools/foe_info_test.gd -- nosave nosound
+              # Authored evidence is reachable on seeded floors, persists safely, and changes legal ACT and speech outcomes.
+              tools/check.sh res://tools/investigation_test.gd -- nosave nosound
+              # What outlasts a run: achievements, Legacy, hunger, camp and butchering, and a save without any of them.
+              tools/check.sh res://tools/meta_test.gd -- nosave nosound
+          # A favour taken is not a favour paid: a fetch pays where it stands, a rid or a spare only after the walk back to the
+          # asker, and the pilot used to stop at the empty cell — 11 taken and 3 paid over these seeds, all three a fetch. The
+          # script is shared with tools/run_tests.sh, so the local suite and this job check the same four seeds.
+          - name: favours
+            run: tools/favours_test.sh
+          # A lord asks on the first floor of each biome, and where the biome comes back the same lord asks its second favour,
+          # whose payment swears the clan and opens its warren (#154, #166). Two reports said a default game never met one; the
+          # default seeds have to meet a lord each, and one has to swear a clan. The changelog, development doc and credits
+          # checks need no Godot and cost a second, so they ride along here.
+          - name: lords
+            run: |
+              tools/lords_test.sh
+              # The changelog's version links: every released section has one, [Unreleased] compares from the newest, and the newest
+              # section is the version in project.godot. 0.9.5 went out with no [0.9.5] link and an [Unreleased] still comparing
+              # from v0.9.4, so the notes of a shipped version read as unreleased, and nothing failed: release.yml asks for the
+              # heading, and markdown is never compiled.
+              python3 tools/changelog_test.py
+              # The development doc names every script at the top of tools/, one line each, and both of its script tables hold only
+              # .gd scripts run with -s. It had lost favours_test.sh, pack_version_test.py and intro_refs.py and nothing failed.
+              python3 tools/doc_tools_test.py
+              # The credits are a legal record: the music is played on a CC0 orchestra, the fonts are under the SIL Open Font
+              # License (whose notice and text must travel with them), and the voice references are CC BY 4.0. Godot exports only
+              # resources, so the fonts would have gone out without their licence and nothing failed.
+              python3 tools/credits_test.py
+          # The two ways through, side by side: a whole run with no strike in it, and one that never takes ACT or SPARE from
+          # the fight menu. Both reach the stairs, and the attack-only games end with less health (#163).
+          - name: roads
+            run: tools/roads_test.sh
+          # Every mini-game (#320, docs/GAMES.md), shared and every kind's own: which one a turn brings and what it asks, and every
+          # game played whole by someone who knows its rule, by late hands and by nobody, a floor's games a step. One run of the
+          # suite plays one floor's games (`floor=N`), and the five floors are spread over three shards.
+          - name: minigames-1-2
+            run: |
+              for f in 1 2; do tools/check.sh res://tools/minigames_test.gd -- nosave nosound floor=$f; done
+          - name: minigames-3-4
+            run: |
+              for f in 3 4; do tools/check.sh res://tools/minigames_test.gd -- nosave nosound floor=$f; done
+          - name: minigames-5
+            run: |
+              tools/check.sh res://tools/minigames_test.gd -- nosave nosound floor=5
+          # DRUMS' charts against the music: every chart note lies within 20 ms of a note of the tune's MIDI and of an onset
+          # measured in the shipped .ogg (tools/charts_test.py). It needs mido, librosa and numpy, which are installed with pip
+          # into a virtualenv, at the versions the script's docstring names; no Godot is used here.
+          - name: charts
+            run: |
+              python3 -m venv "$RUNNER_TEMP/charts-venv"
+              "$RUNNER_TEMP/charts-venv/bin/pip" install --quiet mido==1.3.3 librosa==0.11.0 numpy
+              "$RUNNER_TEMP/charts-venv/bin/python" -I tools/charts_test.py
+          # What the feature flags add: each feature with its flag on and off (it switches them itself).
+          - name: features
+            run: tools/check.sh res://tools/features_test.gd -- nosave nosound
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,159 +158,31 @@ jobs:
             echo '::error::The project has script errors'
             exit 1
           fi
-      # The changelog's version links: every released section has one, [Unreleased] compares from the newest, and the newest
-      # section is the version in project.godot. It costs nothing and needs no Godot, so it runs before the game does. 0.9.5
-      # went out with no [0.9.5] link and an [Unreleased] still comparing from v0.9.4, so the notes of a shipped version read
-      # as unreleased, and nothing failed: release.yml asks for the heading, and markdown is never compiled.
-      - name: Check the changelog's links
+      - name: Run the ${{ matrix.name }} shard
         run: |
           set -euo pipefail
-          python3 tools/changelog_test.py
-      # The development doc names every script at the top of tools/, one line each, and both of its script tables hold only
-      # .gd scripts run with -s. It had lost favours_test.sh, pack_version_test.py and intro_refs.py and nothing failed, for
-      # the same reason as the changelog: markdown is never compiled. Like that one, this needs no Godot.
-      - name: Check the development doc names every tool
+          ${{ matrix.run }}
+
+  # The one status the branch protection asks for under the name `check` (with the four builds): green only when every shard
+  # is. A shard that failed, was cancelled or never ran makes this fail, and `if: always()` makes it run to say so.
+  check:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard passed
+        env:
+          RESULT: ${{ needs.test.result }}
         run: |
           set -euo pipefail
-          python3 tools/doc_tools_test.py
-      # The credits are a legal record: the music is played on a CC0 orchestra, the fonts are under the SIL Open
-      # Font License (whose notice and text must travel with them), and the voice references are CC BY 4.0. The old credits
-      # named the font and music licences but shipped neither's text, and Godot exports only resources, so the fonts would
-      # have gone out without their licence and nothing failed. Needs no Godot either.
-      - name: Check the credits and the licence texts
-        run: |
-          set -euo pipefail
-          python3 tools/credits_test.py
-      # Whole games from the start to the stairs with an autopilot, on the local rules and on the seeded mind. The tool exits
-      # with 1 when a game stalls, never reaches the stairs, or runs into a script error in any part of the game.
-      # Every tool below goes through tools/check.sh: Godot exits with 0 for a script that doesn't load, so the exit code
-      # alone would let a suite that never ran pass.
-      - name: Play whole games headless
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/autoplay.gd
-          tools/check.sh res://tools/autoplay.gd -- mock
-          tools/check.sh res://tools/autoplay.gd -- practice
-          tools/check.sh res://tools/autoplay.gd -- skill-combat
-      # Seeds where the two nearest monsters sat in opposite directions: the pilot used to step between two cells for the
-      # whole game, each step making the other monster the nearer one. It keeps the monster it chose until it is gone now.
-      - name: Play the seeds that used to stall the pilot
-        run: |
-          set -euo pipefail
-          for seed in 313 357 362 415 451 454; do
-            tools/check.sh res://tools/autoplay.gd -- mock "seed=$seed"
-          done
-      # A favour taken is not a favour paid: a fetch pays where it stands, a rid or a spare only after the walk back to the
-      # asker, and the pilot used to stop at the empty cell — 11 taken and 3 paid over these seeds, all three a fetch. The
-      # script is shared with tools/run_tests.sh, so the local suite and this job check the same four seeds.
-      - name: Play the favours through
-        run: |
-          set -euo pipefail
-          tools/favours_test.sh
-      # A lord asks on the first floor of each biome, and where the biome comes back the same lord asks its second favour,
-      # whose payment swears the clan and opens its warren (#154, #166). Two reports said a default game never met one; the
-      # default seeds have to meet a lord each, and one has to swear a clan.
-      - name: Play the lords in a normal game
-        run: |
-          set -euo pipefail
-          tools/lords_test.sh
-      - name: Check initiated dialogue and dynamic moods
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/social_test.gd -- nosave nosound
-          tools/check.sh res://tools/moods_test.gd -- nosave nosound
-      # The menu panel: hints wrap, digits and the mouse work, settings are taken over from the old game, a bad save is refused.
-      - name: Check the menus
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/menu_test.gd
-      # The window: apply() leaves the player's window alone, only the start and the WINDOW setting move it, what they did is kept and comes back on a screen.
-      - name: Check the window
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/window_test.gd
-      # The save slots: write, read, rename, copy, delete, `nosave` keeping them in memory; a saved state that is wrong is refused or clamped.
-      - name: Check the saves
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/saves_test.gd
-      # The gameplay scene: the views follow the state; keys, clicks and the touch pad; tooltips; the autosave and the pause menu.
-      - name: Check the gameplay scene
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/gameplay_test.gd
-      # Esc and a pad's Start open the pause menu in every state of a run (every stage, the layers over the game, every attack).
-      - name: Check the pause menu
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/pause_test.gd
-      # The numbers of the rules (strike, odds, dodge cells, words, hints) against the values the game had before the rewrite.
-      - name: Check the rules
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/rules_test.gd
-      # The kinds of monster and their attacks: five to a floor, a champion in all of them, and every attack played whole — it
-      # makes hazards, keeps to the box, warns your square in time, never walls you in, and is the same attack twice on one seed.
-      - name: Check the kinds and their attacks
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/kinds_test.gd
-      # The talk with Jev against a stand-in transport: a proxy with no key is not retried, mercy and pressure are one request.
-      - name: Check the network
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/network_test.gd
-      # The 3D view: which monsters are in sight (down a corridor, across a hall), the camera turning one way while a key is held, faces on the models.
-      - name: Check the 3D view
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/view_test.gd
-      # The sound: every name the game plays has a recipe, the right events call for crit, victory, fanfare and the menu ticks,
-      # Master has its limiter, the music paces itself without an old fade stopping a new loop, and lines find their recordings.
-      - name: Check the sound
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/audio_test.gd -- nosave
-          python3 tools/voices/test_gemini.py
-      # What the feature flags add: each feature with its flag on and off (it switches them itself).
-      - name: Check the features
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/features_test.gd -- nosave nosound
-      # What a finished fight teaches: the experience, the levels it makes and what each gives, a kill and a spare the same,
-      # the champion's news taking the picture over it, the save (an older one reading as level 1), and the status row's own.
-      - name: Check the experience and levels
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/experience_test.gd -- nosave nosound
-      # The fight info card explains the existing floor difficulty and clan-elite effects to the player.
-      - name: Check foe info level explanation
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/foe_info_test.gd -- nosave nosound
-      # Every game (#320, docs/GAMES.md), shared and every kind's own: which one a turn brings and what it asks, and every game
-      # played whole by someone who knows its rule, by late hands and by nobody, a floor's games a step.
-      - name: Check the mini-games
-        run: |
-          set -euo pipefail
-          for f in 1 2 3 4 5; do tools/check.sh res://tools/minigames_test.gd -- nosave nosound floor=$f; done
-      # Authored evidence is reachable on seeded floors, persists safely, and changes legal ACT and speech outcomes.
-      - name: Check the investigation
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/investigation_test.gd -- nosave nosound
-      # What outlasts a run: achievements, Legacy, hunger, camp and butchering, and a save without any of them.
-      - name: Check what outlasts a run
-        run: |
-          set -euo pipefail
-          tools/check.sh res://tools/meta_test.gd -- nosave nosound
-      # The two ways through, side by side: a whole run with no strike in it, and one that never takes ACT or SPARE from
-      # the fight menu. Both reach the stairs, and the attack-only games end with less health (#163).
-      - name: Check the two ways through
-        run: tools/roads_test.sh
+          echo "the test shards: $RESULT"
+          [ "$RESULT" = success ] || { echo "::error::The test shards did not all pass ($RESULT)"; exit 1; }
 
   build:
-    needs: check
+    # Every shard of `test` has to be green before a build starts (a failed or cancelled one skips it), and so before
+    # release.yml's publish: that job needs this whole workflow, which is red if any of the jobs here is.
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
