@@ -13,6 +13,7 @@ const SHOWS_STEPS := 3.75
 const SHOWS_MIN_MS := 340.0
 const CLOSE_MS := 400.0 # two globs may not pass the soul's square this close together
 const TRIES := 6
+const TRIPLE := 0.6 # how often a two-lane volley has a third lane on the other side of the first
 
 
 static func begin(run, _rng: Rng) -> void:
@@ -50,8 +51,16 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			if not _clashes(run, second, t + shows, step, passes):
 				lanes.append(second)
 				break
+	if lanes.size() == 2 and rng.chance(TRIPLE):
+		var first: Dictionary = lanes[0]
+		var idx: int = first.index - (lanes[1].index - first.index)
+		var limit: int = Dodge.ROWS if first.horizontal else Dodge.COLS
+		if idx >= 0 and idx < limit:
+			var third := _lane_at(run, first.horizontal, idx, rng)
+			if not _clashes(run, third, t + shows + 2.0 * step, step, passes):
+				lanes.append(third)
 	for i in lanes.size():
-		_fire(run, t, lanes[i], step, shows + (step if i > 0 else 0.0), passes) # the second lane's glob is a cell behind the first's
+		_fire(run, t, lanes[i], step, shows + i * step, passes) # the second lane's glob is a cell behind the first's
 	print_verbose("spit: %d lane(s) %s" % [lanes.size(), lanes.map(func(l): return ("row %d" if l.horizontal else "col %d") % l.index)])
 
 

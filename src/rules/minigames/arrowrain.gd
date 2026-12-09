@@ -7,7 +7,7 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const COLUMN_MS := 360.0
+const COLUMN_MS := 330.0
 const COLUMN_LEAST_MS := 290.0
 const WARN_MS := 600.0
 
@@ -34,7 +34,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		var way := 1 if rng.chance(0.5) else -1
 		for i in Dodge.COLS:
 			holes.append(hole)
-			var jump: int = [1, 2, 2][rng.int_range(0, 2)]
+			var jump: int = 2
 			if hole + way * jump < 0 or hole + way * jump > Dodge.ROWS - 1:
 				way = -way
 			hole = clampi(hole + way * jump, 0, Dodge.ROWS - 1)

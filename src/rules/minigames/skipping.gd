@@ -7,14 +7,14 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const SKIP_MS := 350.0 # from one landing to the next
+const SKIP_MS := 320.0 # from one landing to the next
 const SKIP_LEAST_MS := 280.0
 const WARN_MS := 640.0
 const HIT_MS := 260.0
 const AIMED := 0.7 # how often the stone skips along your row or column, and onto your square
 const GAP_MS := 120.0
 const FIERCE := 1.3
-const SECOND := 0.6 # how often a second stone skips the other way on another lane
+const SECOND := 1.0 # how often a second stone skips the other way on another lane
 
 
 static func begin(run, rng: Rng) -> void:

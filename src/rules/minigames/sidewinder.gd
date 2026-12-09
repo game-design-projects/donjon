@@ -11,7 +11,7 @@ const STEP_MS := 340.0 # a column of its crawl
 const STEP_LEAST_MS := 250.0
 const SHOWS_MS := 680.0
 const BODY := 2 # columns of it lit at once
-const BEND := 0.45 # each column, the chance it turns the other way
+const BEND := 0.6 # each column, the chance it turns the other way
 const GAP_MS := 300.0
 
 

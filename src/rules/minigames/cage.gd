@@ -33,7 +33,7 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		Kit.land(run, t, t + warn + GAP_AFTER_MS, [gap], HIT_MS, "rock", {"at": gap, "mark": "rock", "mark_warn": true})
 		if cage.h != null:
 			cage.h.end = t + warn + GAP_AFTER_MS + HIT_MS # and the ring is lifted with it
-		m.next = t + warn + GAP_AFTER_MS + Kit.ms(run, REST_MS, 100.0) - 120.0 # the next ring shows as the gap drops
+		m.next = t + warn + GAP_AFTER_MS + Kit.ms(run, REST_MS, 100.0) + 120.0 # the next ring shows as the gap drops
 		return
 	if t < m.next or not cage.is_empty():
 		return

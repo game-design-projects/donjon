@@ -17,7 +17,7 @@ const EIGHT := [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1),
 static func begin(run, rng: Rng) -> void:
 	var spots := []
 	for d in EIGHT: # two squares from you, in line with you: some turn of it points at where you stand
-		var c: Vector2i = run.soul + d * 2
+		var c: Vector2i = run.soul + d
 		if Dodge.in_box(c.x, c.y) and c.x > 0 and c.y > 0 and c.x < Dodge.COLS - 1 and c.y < Dodge.ROWS - 1:
 			spots.append(c)
 	run.mem = {"at": rng.pick(spots), "i": rng.int_range(0, 7), "way": 1 if rng.chance(0.5) else -1, "due": run.t0 + Kit.warn(run, WARN_MS, 1)}

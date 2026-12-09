@@ -5,7 +5,7 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const EVERY_MS := 400.0
+const EVERY_MS := 520.0
 const FOLLOW_SHARE := 0.9 # of the single stones, how many have another beside them
 const FOLLOW_MS := 240.0
 const BIG_SHARE := 0.3 # a 2x2 stone
@@ -54,12 +54,14 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var before: int = run.hazards.size()
 	run.add_hazard(t, cells, WARN_MS, HIT_MS, "rock", {"at": cells[0], "mark": "rock"})
 	var landed: Dictionary = run.hazards.back() if run.hazards.size() > before else {}
-	if size == 1 and rng.chance(FOLLOW_SHARE): # a second one, beside it, a moment after: where you would step
-		var step: Vector2i = STEPS[rng.int_range(0, 3)]
-		var beside := Vector2i(cells[0] % Dodge.COLS, cells[0] / Dodge.COLS) + step
-		if Dodge.in_box(beside.x, beside.y) and not run.blocked.has(Dodge.index(beside.x, beside.y)):
-			var k := Dodge.index(beside.x, beside.y)
-			run.add_hazard(t, [k], WARN_MS + FOLLOW_MS, HIT_MS, "rock", {"at": k, "mark": "rock"})
+	if size == 1 and rng.chance(FOLLOW_SHARE): # and the four squares beside it, a moment after: where you would step
+		var beside := []
+		for d in STEPS:
+			var c: Vector2i = Vector2i(cells[0] % Dodge.COLS, cells[0] / Dodge.COLS) + d
+			if Dodge.in_box(c.x, c.y) and not run.blocked.has(Dodge.index(c.x, c.y)):
+				beside.append(Dodge.index(c.x, c.y))
+		if beside.size() >= 2:
+			run.add_hazard(t, beside, WARN_MS + FOLLOW_MS, HIT_MS, "rock", {"at": beside[0], "mark": "rock"})
 	if not landed.is_empty(): # a frightened monster's stone may never come (DodgeRun mood), and then nothing lands
 		run.mem.pending.append({"at": landed.end, "cells": cells})
 
