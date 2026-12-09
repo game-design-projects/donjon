@@ -224,7 +224,9 @@ static func start(genre_id: String, pressure: float, boss_fight: bool, foe_turn_
 	run.chart = Rng.new(absi(hash("chart:" + genre_id))) # met again, it plays the same: practice can learn it (docs/ATTACKS.md)
 	run.mood = foe_mood
 	run._next_gift = t + GIFT_FIRST_MS
-	run.intensity = Combat.dodge_intensity(pressure, boss_fight) * float(elite.get("intensity", 1.0))
+	# a champion is no faster than its floor's other monsters at the same heat (its fight is longer, and hits harder): the floor and
+	# the heat set every attack's speed (docs/ATTACKS.md)
+	run.intensity = Combat.dodge_intensity(pressure, false) * float(elite.get("intensity", 1.0))
 	run.elite_damage = int(elite.get("damage", 0))
 	if run.intensity * run.pace > SPEED_MOST: # deep floors run faster (rules/pace.gd), but a champion pressed hard there no faster than this
 		run.pace = SPEED_MOST / run.intensity
