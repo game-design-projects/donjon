@@ -115,6 +115,306 @@
   "fire": {
    "name": "FIRE",
    "plain": "HE BREATHES FIRE DOWN 3 LANES, AND THE MIDDLE ONE KEEPS BURNING. GET OUT OF THE WAY"
+  },
+  "engulf": {
+   "name": "ENGULF",
+   "plain": "THE BLOB CREEPS AFTER YOU. KEEP OUT OF IT"
+  },
+  "jiggle": {
+   "name": "JIGGLE",
+   "plain": "IT WOBBLES SIDE TO SIDE. STAND ON THE SIDE AT REST"
+  },
+  "flood": {
+   "name": "GOO FLOOD",
+   "plain": "GOO RISES FROM ONE SIDE. KEEP TO THE DRY SIDE"
+  },
+  "hopscotch": {
+   "name": "HOPSCOTCH",
+   "plain": "IT HOPS AT YOU. LEAVE WHERE ITS SHADOW FALLS"
+  },
+  "yoyo": {
+   "name": "YO-YO",
+   "plain": "IT GOES OUT DOWN A LANE AND COMES BACK"
+  },
+  "gumpile": {
+   "name": "GUMBALLS",
+   "plain": "GUMBALLS FALL AND PILE UP. DON'T GET BURIED"
+  },
+  "lunge": {
+   "name": "LUNGE",
+   "plain": "IT DASHES ACROSS FROM ITS EDGE. GET OUT OF ITS LINE"
+  },
+  "patrol": {
+   "name": "PATROL",
+   "plain": "KEEP OUT OF THE GUARD'S SIGHT"
+  },
+  "ambush": {
+   "name": "AMBUSH",
+   "plain": "THEY THROW IN ORDER: 1, 2, 3, 4"
+  },
+  "tailing": {
+   "name": "TAILING",
+   "plain": "IT FOLLOWS YOUR TRACKS. DON'T STOP"
+  },
+  "burrow": {
+   "name": "BURROW",
+   "plain": "WHEN THE MOUND STOPS, GET AWAY"
+  },
+  "toss": {
+   "name": "LANTERN TOSS",
+   "plain": "HIDE FROM THE LANTERN BEHIND A PILLAR"
+  },
+  "reverb": {
+   "name": "REVERB",
+   "plain": "WATCH THE STOMPS. THEY COME BACK IN THE DARK"
+  },
+  "rumble": {
+   "name": "RUMBLE",
+   "plain": "WHEN IT RUMBLES, STAND STILL"
+  },
+  "cascade": {
+   "name": "CASCADE",
+   "plain": "STONES FALL IN A CHAIN. STAY OFF ITS PATH"
+  },
+  "scatter": {
+   "name": "SCATTER",
+   "plain": "A BLOB SPLITS, AND EACH PIECE SPLITS AGAIN. KEEP STEPPING OUT"
+  },
+  "pingpong": {
+   "name": "PING-PONG",
+   "plain": "TWO HALVES BOUNCE ALONG A ROW AND A COLUMN. WATCH BOTH LANES"
+  },
+  "reunion": {
+   "name": "REUNION",
+   "plain": "BLOBS RUSH IN TO ONE POINT, THEN IT BURSTS. STAND OFF THE LINES"
+  },
+  "longfuse": {
+   "name": "LONG FUSE",
+   "plain": "A SPARK RUNS DOWN THE FUSE TO A BOMB. LEAVE BEFORE IT ARRIVES"
+  },
+  "sticky": {
+   "name": "STICKY BOMB",
+   "plain": "BOMBS STICK WHERE YOU HAVE BEEN. KEEP MOVING AHEAD OF THEM"
+  },
+  "bigone": {
+   "name": "THE BIG ONE",
+   "plain": "A HUGE BOMB BLOWS NEARLY EVERYWHERE. RUN FOR A CORNER"
+  },
+  "mirrored": {
+   "name": "MIRRORED",
+   "plain": "DROPS LAND ON YOU AND YOUR REFLECTION. SLIP OUT OF BOTH"
+  },
+  "braid": {
+   "name": "BRAID",
+   "plain": "TWO BODIES WEAVE DOWN THE BOX. FIND THE GAP BETWEEN THEM"
+  },
+  "hydra": {
+   "name": "HYDRA",
+   "plain": "HEADS BREATHE DOWN THEIR LINES IN TURN, ONE MORE EACH WAVE"
+  },
+  "fault": {
+   "name": "FAULT",
+   "plain": "THE GROUND ON ONE SIDE OF THE CRACK DROPS, THEN THE OTHER. STAY BY THE CRACK"
+  },
+  "sinkhole": {
+   "name": "SINKHOLE",
+   "plain": "IT PULLS YOU TOWARD A GROWING HOLE. WALK AGAINST THE PULL"
+  },
+  "splinter": {
+   "name": "SPLINTER",
+   "plain": "CRACKS RACE OUT AND BRANCH. STAND IN THE GAPS BETWEEN THEM"
+  },
+  "pistons": {
+   "name": "PISTONS",
+   "plain": "PISTONS PUNCH OUT TO DIFFERENT LENGTHS. STAND BEYOND THE FISTS"
+  },
+  "stamp": {
+   "name": "STAMP",
+   "plain": "A PLANK TURNS OVER YOU, THEN SLAMS. BE OUT OF ITS NEXT POSITION"
+  },
+  "gears": {
+   "name": "GEARS",
+   "plain": "GEARS TURN THEIR TEETH. STAY IN THE GAPS BETWEEN THEM"
+  },
+  "spread": {
+   "name": "MOULD",
+   "plain": "MOULD GROWS TOWARD YOU. STAY AHEAD OF ITS EDGE"
+  },
+  "slick": {
+   "name": "SLICK",
+   "plain": "SHINY SQUARES SLIDE YOU. DROPS FALL WHERE YOU STAND"
+  },
+  "divide": {
+   "name": "DIVIDE",
+   "plain": "IT SPLITS AND CLOSES IN FROM BOTH SIDES. LEAVE WHERE THEY MEET"
+  },
+  "feint": {
+   "name": "FEINT",
+   "plain": "THE THIN FLICKERING LINE IS A FEINT. STAY ON IT"
+  },
+  "whirl": {
+   "name": "WHIRL",
+   "plain": "A BLADE SPINS ROUND IT AS IT STEPS TOWARD YOU"
+  },
+  "checkmate": {
+   "name": "CHECKMATE",
+   "plain": "ITS LINES STAY LIT. KEEP NEAR THE LAST FREE SQUARE"
+  },
+  "mirrors": {
+   "name": "MIRRORS",
+   "plain": "THE BEAM BOUNCES OFF MIRRORS. READ ITS PATH"
+  },
+  "blindspot": {
+   "name": "BLINDSPOT",
+   "plain": "IT BURNS EVERYTHING BUT THE SQUARES BESIDE THE EYE"
+  },
+  "medusa": {
+   "name": "MEDUSA",
+   "plain": "SQUARES YOU LEAVE TURN TO STONE. PLAN YOUR PATH"
+  },
+  "hood": {
+   "name": "HOOD",
+   "plain": "THE SPIT FANS OUT WIDER AND WIDER. SLIP OUT OF THE CONE"
+  },
+  "acid": {
+   "name": "ACID",
+   "plain": "THE POOL SWELLS AND SHRINKS. RUN OUT WITH IT"
+  },
+  "constrict": {
+   "name": "CONSTRICT",
+   "plain": "ITS COIL CLOSES IN. GET TO THE SQUARE AT ITS HEART"
+  },
+  "slam": {
+   "name": "SLAM",
+   "plain": "A BOULDER LANDS ON YOU, THEN A RING. STEP OUT, THEN BACK IN"
+  },
+  "carom": {
+   "name": "CAROM",
+   "plain": "THE STONE ROLLS OFF AT A RIGHT ANGLE. STAY OUT OF ITS LINE"
+  },
+  "stampede": {
+   "name": "STAMPEDE",
+   "plain": "EVERY LANE BUT ONE IS HIT. FOLLOW THE FREE LANE"
+  },
+  "swarm": {
+   "name": "SWARM",
+   "plain": "THE FLOCK SWOOPS AFTER YOU AND OVERSHOOTS. SLIP ASIDE"
+  },
+  "feeding": {
+   "name": "FEEDING TIME",
+   "plain": "BABIES DASH AT THE FOOD. STAY OUT OF THEIR LINES"
+  },
+  "embrace": {
+   "name": "EMBRACE",
+   "plain": "SHE HOPS AFTER YOU, HER BABIES CIRCLING. KEEP CLEAR"
+  },
+  "riptide": {
+   "name": "RIPTIDE",
+   "plain": "THE CURRENT SHOVES YOU TO THE SURF. STEP ACROSS IT"
+  },
+  "breakers": {
+   "name": "BREAKERS",
+   "plain": "THE WAVE RUSHES UP AND PULLS BACK. USE THE DRY LINE"
+  },
+  "maelstrom": {
+   "name": "MAELSTROM",
+   "plain": "THE WHIRLPOOL TURNS. GO ROUND WITH IT"
+  },
+  "broadside": {
+   "name": "BROADSIDE",
+   "plain": "CANNONS FIRE ONE AFTER ANOTHER. STAND IN A SILENT LINE"
+  },
+  "orders": {
+   "name": "ORDERS",
+   "plain": "STEP WHERE THE ARROW POINTS. ALL ELSE FIRES"
+  },
+  "boarding": {
+   "name": "BOARDING",
+   "plain": "ROPES DRAW TIGHT, THEN THE CREW CHARGES. OFF THE ROPES"
+  },
+  "vertigo": {
+   "name": "VERTIGO",
+   "plain": "THE KEYS TURN EVERY BEAT. READ THE ARROW"
+  },
+  "pendulum": {
+   "name": "PENDULUM",
+   "plain": "THE ROD SWINGS ACROSS. STEP OUT OF ITS WAY"
+  },
+  "doppel": {
+   "name": "DOUBLE",
+   "plain": "YOUR DOUBLE MOVES THE OTHER WAY. DON'T MEET IT"
+  },
+  "clap": {
+   "name": "CLAP",
+   "plain": "TWO HANDS CLOSE IN. STEP INTO THE LINE THEY LEFT"
+  },
+  "topple": {
+   "name": "TOPPLE",
+   "plain": "IT FALLS ALONG THE SHADOW. GET OUT SIDEWAYS"
+  },
+  "barrage": {
+   "name": "BARRAGE",
+   "plain": "FISTS LAND WHERE YOU ARE HEADING. CHANGE WAY"
+  },
+  "sprinkler": {
+   "name": "SPRINKLER",
+   "plain": "IT SPINS AND SPITS. STAND WHERE IT ISN'T POINTING"
+  },
+  "bubbles": {
+   "name": "BUBBLES",
+   "plain": "BUBBLES RISE AND POP. DON'T BE WHERE ONE STOPS"
+  },
+  "hose": {
+   "name": "HOSE",
+   "plain": "THE JET SWEEPS ACROSS. CROSS IT WHEN IT BREAKS"
+  },
+  "shellgame": {
+   "name": "SHELL GAME",
+   "plain": "FOLLOW THE BALL. ITS CUP BLOWS UP"
+  },
+  "tripwire": {
+   "name": "TRIPWIRE",
+   "plain": "DON'T STEP ON THE WIRES. DON'T STAND STILL"
+  },
+  "switch": {
+   "name": "SWITCH",
+   "plain": "YOU GET SWAPPED TO THE MARK. STEP TO THE ARROW"
+  },
+  "searchlight": {
+   "name": "SEARCHLIGHT",
+   "plain": "STAY OUT OF THE LIGHT. IT BOLTS WHAT IT FINDS"
+  },
+  "arrowrain": {
+   "name": "ARROW RAIN",
+   "plain": "FIND THE HOLE IN EACH COLUMN OF ARROWS"
+  },
+  "sniper": {
+   "name": "SNIPER",
+   "plain": "IT CREEPS AFTER YOU. MOVE WHEN IT LOCKS"
+  },
+  "sidewinder": {
+   "name": "SIDEWINDER",
+   "plain": "THE SNAKE BENDS AS IT CROSSES. KEEP CLEAR OF IT"
+  },
+  "strike": {
+   "name": "STRIKE",
+   "plain": "WHEN IT COILS, STEP OUT OF ITS LINE"
+  },
+  "eggs": {
+   "name": "EGGS",
+   "plain": "EGGS HATCH AND DART AT YOU. LEAVE THEIR WAY"
+  },
+  "skipping": {
+   "name": "SKIPPING STONES",
+   "plain": "STONES SKIP ACROSS. STAND BETWEEN THE LANDINGS"
+  },
+  "slingshot": {
+   "name": "SLINGSHOT",
+   "plain": "IT SWINGS, THEN LOCKS. BE OFF THE LINE"
+  },
+  "cage": {
+   "name": "CAGE",
+   "plain": "STONES RING YOU. GET OUT BY THE GAP"
   }
  },
  "roster": [

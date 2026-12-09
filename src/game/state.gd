@@ -9,6 +9,8 @@ const Clans = preload("res://src/rules/clans.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Content = preload("res://src/rules/content.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
+const DodgeRun = preload("res://src/rules/dodge_run.gd")
+const Feelings = preload("res://src/rules/feelings.gd")
 const Experience = preload("res://src/rules/experience.gd")
 const FloorMap = preload("res://src/rules/floor_map.gd")
 const Items = preload("res://src/rules/items.gd")
@@ -100,6 +102,8 @@ var second_wind_used := false # the keepsake second wind has kept you standing o
 var keepsake_due := "" # the name of a champion just put out of the way, until the fight's end offers its keepsakes
 var struggle := 0.0 # how much the player has been hit lately: the dodge eases off (rules/pace.gd)
 var rotate_mini_games := false # every third attack is a mini-game (the flow turns it on; a test may leave it off)
+var route_pick := "" # the `route=` flag: hate, neutral or kind sets every fight's heat (rules/hostility.gd); never saved
+var attack_pick := "" # the `attack=` flag: every monster's Nth attack ("1".."4") or the attack it names, every turn; never saved
 var social_offer := {} # only the social stage owns this popup
 var social_typing := false
 var social_note := ""
@@ -142,10 +146,11 @@ func charms() -> Dictionary:
 	return out
 
 
-## The attack `m` fights with on its current turn.
+## The attack `m` fights with on its current turn: one of its kind's four (rules/attacks.gd), a champion's next, or a mini-game.
 func genre_of(m) -> String:
 	var enc := Content.table("encounter")
-	return Dodge.genre_on_turn(m, enc.boss.genres, enc.mini_games if rotate_mini_games else [])
+	var opts := {"known": DodgeRun.MINI_GAMES, "mood": Feelings.mood(m), "testing": testing, "forced": attack_pick}
+	return Dodge.genre_on_turn(m, enc.boss.genres, enc.mini_games if rotate_mini_games else [], opts)
 
 
 ## Whether the views should show this feature.

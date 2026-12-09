@@ -5,9 +5,11 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const EVERY_MS := 520.0
+const EVERY_MS := 760.0
+const FOLLOW_SHARE := 0.3 # of the single stones, how many have another beside them
+const FOLLOW_MS := 240.0
 const BIG_SHARE := 0.3 # a 2x2 stone
-const AIMED_SHARE := 0.4
+const AIMED_SHARE := 0.85
 const WARN_MS := 800.0
 const HIT_MS := 200.0
 const STAY_MS := 1400.0 # how long a landed stone blocks its squares
@@ -45,14 +47,32 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 				var k := Dodge.index(top.x + dx, top.y + dy)
 				if not run.blocked.has(k):
 					cells.append(k)
+		if not cells.is_empty() and cells.has(Dodge.index(run.soul.x, run.soul.y)):
+			var way := false # a stone on you leaves a square beside you to step to
+			for d in STEPS:
+				var n: Vector2i = run.soul + d
+				var nk := Dodge.index(n.x, n.y)
+				way = way or (Dodge.in_box(n.x, n.y) and not run.blocked.has(nk) and not cells.has(nk))
+			if not way:
+				cells = []
 		if not cells.is_empty():
 			break
 	if cells.is_empty():
 		return
 	var before: int = run.hazards.size()
 	run.add_hazard(t, cells, WARN_MS, HIT_MS, "rock", {"at": cells[0], "mark": "rock"})
-	if run.hazards.size() > before: # a frightened monster's stone may never come (DodgeRun mood), and then nothing lands
-		run.mem.pending.append({"at": run.hazards.back().end, "cells": cells})
+	var landed: Dictionary = run.hazards.back() if run.hazards.size() > before else {}
+	if size == 1 and rng.chance(FOLLOW_SHARE): # and one of the squares beside it, a moment after: where you would step
+		var beside := []
+		for d in STEPS:
+			var c: Vector2i = Vector2i(cells[0] % Dodge.COLS, cells[0] / Dodge.COLS) + d
+			if Dodge.in_box(c.x, c.y) and not run.blocked.has(Dodge.index(c.x, c.y)):
+				beside.append(Dodge.index(c.x, c.y))
+		if not beside.is_empty(): # one of them, any: there is a way off whichever you stand on
+			var k: int = rng.pick(beside)
+			run.add_hazard(t, [k], WARN_MS + FOLLOW_MS, HIT_MS, "rock", {"at": k, "mark": "rock"})
+	if not landed.is_empty(): # a frightened monster's stone may never come (DodgeRun mood), and then nothing lands
+		run.mem.pending.append({"at": landed.end, "cells": cells})
 
 
 ## A stone that has landed leaves its squares blocked, unless that would box the soul in.
@@ -71,7 +91,7 @@ static func _land(run, t: float) -> void:
 			continue
 		for k in add:
 			run.blocked[k] = true
-		if _room(run) < MIN_ROOM:
+		if _room(run) < MIN_ROOM or not _way_off(run, t):
 			for k in add:
 				run.blocked.erase(k)
 			print_verbose("rockfall: a stone left no room, not blocking")
@@ -87,6 +107,16 @@ static func _expire(run, t: float) -> void:
 		if t >= run.mem.stay[k]:
 			run.mem.stay.erase(k)
 			run.blocked.erase(k)
+
+
+## Whether a square beside the soul is open and has no stone coming down on it (so that one falling on the soul can be left).
+static func _way_off(run, t: float) -> bool:
+	for d in STEPS:
+		var n: Vector2i = run.soul + d
+		var k := Dodge.index(n.x, n.y)
+		if Dodge.in_box(n.x, n.y) and not run.blocked.has(k) and not run.hazards.any(func(h): return h.kind == "rock" and h.end > t and h.cells.has(k)):
+			return true
+	return false
 
 
 ## How many open squares the soul can walk to, its own included.

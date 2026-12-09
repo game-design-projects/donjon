@@ -3,10 +3,12 @@
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
+const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const BEAT_MS := 560.0
-const RING_MS := 170.0 # how long each ring takes to follow the last, and how long it hurts
+const RING_MS := 140.0 # how long each ring takes to follow the last, and how long it hurts
+const EVERY_N := 3 # a stomp every this many beats
 const RINGS := 4 # Chebyshev radius 0 to 3
 const WARN_BEATS := 2.0
 const STEP_ONE := 0.85 # how often the crack is a step from the soul rather than two
@@ -60,7 +62,7 @@ static func spawn(run, t: float, rng: Rng, events: Array) -> void:
 	run.pulse = t
 	events.append({"type": "beat"})
 	events.append({"type": "sound", "name": "tick"})
-	if b % 3 != 0:
+	if b % EVERY_N != 0:
 		return
 	var ring_ms: float = RING_MS / (run.intensity * run.pace)
 	var soul: Vector2i = run.soul
@@ -83,4 +85,4 @@ static func spawn(run, t: float, rng: Rng, events: Array) -> void:
 				if Dodge.in_box(c, r) and maxi(absi(c - epi.x), absi(r - epi.y)) == k and not dark.has(Dodge.index(c, r)):
 					cells.append(Dodge.index(c, r))
 		var extra := {"at": Dodge.index(epi.x, epi.y), "mark": "rock", "mark_warn": true} if k == 0 else {}
-		run.add_hazard(t, cells, land + ring_ms * k - t, ring_ms, "stomp", extra)
+		Kit.land(run, t, land + ring_ms * k, cells, ring_ms, "rock", extra)

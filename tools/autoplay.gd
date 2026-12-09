@@ -1,7 +1,7 @@
 ## Plays whole games with no window, to see that a run can be played from the start to the stairs without stalling.
 ## A simple autopilot presses keys (takes the floor's favour and finishes it, walks to the monster it chose for the first two
 ## fights, keeping it until it is gone, then the stairs; takes SPARE for the kin a spare favour names and picks the rest of the
-## menu at random, dodges at random) while the clock runs in 16 ms frames. With `clan-requests` (the default) it also takes the
+## menu at random, dodges as a skilled player does: tools/dodge_bot.gd's sharp hands) while the clock runs in 16 ms frames. With `clan-requests` (the default) it also takes the
 ## clans' askers' requests and does them (#259): it says the line an asker wants, fights a favour's fight the way it asks
 ## (no light strike for a heavy_win, a spare for a friend to bring, the dragon asked, the kind to slay struck), hands over the
 ## friend or the gold, takes an open teleporter at the stairs and hears the lord out in its hall.
@@ -14,6 +14,7 @@ extends SceneTree
 
 const Clans = preload("res://src/rules/clans.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
+const Bot = preload("res://tools/dodge_bot.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Trinkets = preload("res://src/rules/trinkets.gd")
 const Fault = preload("res://src/utils/fault.gd")
@@ -26,6 +27,8 @@ const Minds = preload("res://src/mind/minds.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const FRAME_MS := 16.0
+const BOT_LATENCY_MS := 200.0 # the dodging hands: tools/attacks_test.gd's sharp ones, the player its targets are set for
+const BOT_DECIDE_MS := 120.0
 const MAX_FRAMES := 200000 # ~53 minutes of game time
 const DEFAULT_SEEDS := [1, 2, 3, 4, 5]
 const PHRASES := ["hello friend", "where are the stairs?", "I will pay 6 gold", "what does the champion do?", "asdf jkl", "you are strong and wise", "haha funny joke", "please stop, I mean no harm"]
@@ -39,6 +42,8 @@ var _autopilot: Rng
 var _stage_counts := {}
 var _event_counts := {}
 var _retries := 0
+var _next_dodge := 0.0 # when the dodging hands next decide (BOT_DECIDE_MS apart)
+var _dodging = null # the dodge they are deciding in: a new one (and a new game's clock) starts them afresh
 var _met_floor := 1 # the floor the two fights are counted on
 var _goal_monster = null # the monster this floor's walk is committed to; null walks to the stairs
 var _met_before := 0 # how many it had met before that floor
@@ -251,27 +256,27 @@ func _kindest_act(flow) -> int:
 	return best + 1
 
 
-## Step to the neighbouring cell (or stay) that the fewest hazards light now or soon. Returns "" to stay put.
+## The key the sharp hands press now (tools/dodge_bot.gd: they see a hazard BOT_LATENCY_MS after it is drawn and decide every
+## BOT_DECIDE_MS), or "" to stay put. The attacks are tuned for these hands (docs/ATTACKS.md), so a run is played as by someone
+## who can play it.
 func _dodge_key(s, t: float) -> String:
 	var run = s.dodge
 	if run == null:
 		return ""
-	var best_key := ""
-	var best_score := 1 << 30
-	for option in [["", Vector2i.ZERO], ["up", Vector2i(0, -1)], ["down", Vector2i(0, 1)], ["left", Vector2i(-1, 0)], ["right", Vector2i(1, 0)]]:
-		var c: Vector2i = run.soul + option[1]
-		if not Dodge.in_box(c.x, c.y) or run.blocked.has(Dodge.index(c.x, c.y)):
-			continue
-		var score := 0 if option[0] == "" else 1
-		for h in run.hazards:
-			if h.kind != "star" and h.cells.has(Dodge.index(c.x, c.y)) and h.end > t:
-				score += 100 if t >= h.hit else (10 if h.hit < t + 900.0 else 1)
-		if score < best_score:
-			best_score = score
-			best_key = option[0]
-	if run.mirror: # the box says MIRRORED: press the other way to go this way
-		return {"up": "down", "down": "up", "left": "right", "right": "left"}.get(best_key, best_key)
-	return best_key
+	if run != _dodging:
+		_dodging = run
+		_next_dodge = t
+	if t < _next_dodge:
+		return ""
+	_next_dodge = t + BOT_DECIDE_MS
+	var press := Bot.key(run, t, BOT_LATENCY_MS, BOT_DECIDE_MS)
+	if press == Vector2i.ZERO:
+		return ""
+	var dirs := {"up": Vector2i(0, -1), "down": Vector2i(0, 1), "left": Vector2i(-1, 0), "right": Vector2i(1, 0)}
+	for name in dirs:
+		if dirs[name] == press:
+			return name
+	return ""
 
 
 ## Turn toward and walk to the nearest monster that's still around (for the first two fights), then the stairs. The

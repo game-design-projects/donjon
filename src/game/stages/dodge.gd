@@ -6,6 +6,8 @@
 ## hit shakes one out. A friendly monster's hearts heal you and please it.
 extends "res://src/game/stages/stage.gd"
 
+const Hostility = preload("res://src/rules/hostility.gd")
+const Attacks = preload("res://src/rules/attacks.gd")
 const Clans = preload("res://src/rules/clans.gd")
 const Combat = preload("res://src/rules/combat.gd")
 const Content = preload("res://src/rules/content.gd")
@@ -37,13 +39,24 @@ func enter(flow, args: Dictionary) -> void:
 	var pace := Pace.of(m, s.depth, s.struggle, s.party_size(), flow.easy_dodge)
 	if flow.coach.active(): # the TIPS setting: someone who knows the game gets no slow start either
 		pace = maxf(Pace.LOWEST, pace * Pace.opening(s.tally.spared + s.tally.slain + s.tally.fled))
-	print("dodge: pace %.2f (B%dF, friendliness %d, struggle %.0f, %d allies%s)" % [pace, s.depth, m.meters.friendliness, s.struggle, s.allies.size(), ", elite" if m.elite else ""])
+	var heat := Hostility.heat(s, m, flow.easy_dodge, s.route_pick)
+	pace *= Hostility.tempo(heat) # a hostile run's attacks come denser and faster, a friend's slower (rules/hostility.gd)
+	print("dodge: pace %.2f at heat %.2f (B%dF, friendliness %d, struggle %.0f, %d allies%s)" % [pace, heat, s.depth, m.meters.friendliness, s.struggle, s.allies.size(), ", elite" if m.elite else ""])
 	var mood := Feelings.mood(m) if flow.feature("mood-attacks") else ""
 	var harder: Dictionary = (Clans.elite() if m.elite else {}).duplicate()
-	var cold: Dictionary = Warmth.harder(s) # cold halls fight harder (#291), on top of an elite's own
-	harder.intensity = float(harder.get("intensity", 1.0)) * float(cold.intensity)
+	var cold: Dictionary = Warmth.harder(s) # cold halls hit harder (#291), on top of an elite's own
+	harder.intensity = 1.0 # how fast it presses is the heat's (rules/hostility.gd), which counts its clan's anger and the halls already
 	harder.damage = int(harder.get("damage", 0)) + int(cold.damage)
+	if not m.boss and int(m.cornered) < 0: # its trump, the first time it brings it out (rules/attacks.gd)
+		var own: Array = Attacks.list_of(m, DodgeRun.MINI_GAMES)
+		if own.size() > Attacks.TRUMP and genre == own[Attacks.TRUMP]:
+			m.cornered = Attacks.own_turn(int(m.turn), s.rotate_mini_games)
+			print("dodge: %s brings out its trump, %s (own turn %d, HP %d/%d)" % [m.name, genre, m.cornered, m.hp, m.max_hp])
 	s.dodge = DodgeRun.start(genre, float(args.get("pressure", 1.0)), m.boss, m.turn, flow.clock, s.charms(), pace, harder, mood)
+	s.dodge.heat = heat
+	if flow.coach.fresh("attack:%s" % genre): # the first time you meet an attack, its first wave is a harmless demonstration
+		s.dodge.teach()
+	print("dodge: %s fights in %s %s" % [m.name, genre, Attacks.slot_of(m, genre, DodgeRun.MINI_GAMES)])
 	s.dodge.guard = Combat.party_guard(s.allies.size()) + (Keepsakes.THICK_GUARD if Keepsakes.has(s, "thick_hide") else 0)
 	if flow.trinkets.has("old_stone") and int(m.turn) == 0: # the Old Stone's tile: its first attack lands softer
 		s.dodge.guard += Trinkets.TILE_GUARD
@@ -81,7 +94,7 @@ func tick(flow, t: float) -> void:
 	var run = s.dodge
 	if run == null:
 		return
-	for e in run.update(t, flow.rng):
+	for e in run.update(t, run.chart if run.chart != null else flow.rng):
 		match e.type:
 			"hurt":
 				if s.skill_fight != null and int(s.skill_fight.block) > 0:

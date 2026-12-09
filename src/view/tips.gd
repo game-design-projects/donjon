@@ -251,9 +251,8 @@ static func foe_level_text(m, s) -> String:
 	]
 	if m.elite:
 		var elite: Dictionary = Clans.elite()
-		out += "\nELITE: +%d%% HP, +%d%% attack intensity,\n+%d damage per hit." % [
+		out += "\nELITE: +%d%% HP,\n+%d damage per hit." % [
 			roundi((float(elite.hp_scale) - 1.0) * 100.0),
-			roundi((float(elite.intensity) - 1.0) * 100.0),
 			int(elite.damage),
 		]
 	return out

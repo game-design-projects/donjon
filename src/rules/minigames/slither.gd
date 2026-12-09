@@ -5,11 +5,11 @@ extends RefCounted
 const Dodge = preload("res://src/rules/dodge.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
-const STEP_MS := 340.0 # how long the head takes over one cell
+const STEP_MS := 280.0 # how long the head takes over one cell
 const LENGTH := 4
 const LENGTH_FIERCE := 5
 const FIERCE := 1.3
-const CHASE := 0.5 # how often a step brings the head closer to the soul; else any legal step
+const CHASE := 0.8 # how often a step brings the head closer to the soul; else any legal step
 const MIN_START := 3 # the head enters at least this many cells (Chebyshev) from the soul
 const REENTER_MS := 600.0 # after the last head cell before a new snake's first
 const SHOWS_STEPS := 2.0
