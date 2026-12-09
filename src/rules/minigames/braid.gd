@@ -8,6 +8,9 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
 const STEP_MS := 165.0 # a row
+const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
+const SQUEEZE_MS := 150.0
+const HOT_AHEAD_MS := 600.0
 const SHOWS := 1.0
 const SHOWS_MIN_MS := 300.0
 const SWAY := 1.1 # radians a row
@@ -29,7 +32,8 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 	var step := Kit.ms(run, STEP_MS, 110.0)
 	var shows := maxf(SHOWS * step, SHOWS_MIN_MS)
 	var rows := Dodge.ROWS
-	while run.mem.due - shows <= t:
+	var ahead := HOT_AHEAD_MS if Kit.speed(run) >= HOT else 0.0 # on the hate route they are made earlier, to be squeezed
+	while run.mem.due - shows - ahead <= t:
 		for pair in PAIRS:
 			var n: int = int(run.mem.n) + pair * OFFSET
 			var cycle := 2 * (rows - 1)
@@ -46,5 +50,7 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 				for i in WIDTH:
 					cells.append(Dodge.index(left + i, row))
 				Kit.land(run, t, run.mem.due, cells, step * TAIL, "venom", {"at": cells[0], "mark": "head", "dir": dir, "shows": shows})
+				if ahead > 0.0:
+					Kit.hold(run, t, cells, run.mem.due - Kit.squeeze_gap(run, SQUEEZE_MS), "venom", 100.0)
 		run.mem.n += 1
 		run.mem.due += step

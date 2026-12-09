@@ -7,6 +7,8 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
+const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
+const SQUEEZE_MS := 200.0
 const BEAT_MS := 300.0
 const FUSE_BEATS := 3
 const EVERY_MS := 1100.0 # one is left this often
@@ -57,6 +59,8 @@ static func _stick(run, t: float, at: Vector2i, events: Array) -> void:
 	var hub := Dodge.index(at.x, at.y)
 	cells.erase(hub)
 	Kit.land(run, t, t + fuse, cells, HIT_MS, "blast") # the arms show only a moment before: one step off them is all it takes
+	if Kit.speed(run) >= HOT:
+		Kit.hold(run, t, cells, t + fuse - Kit.squeeze_gap(run, SQUEEZE_MS), "blast", 100.0)
 	Kit.land(run, t, t + fuse, [hub], HIT_MS, "blast", {"at": hub, "mark": "bomb", "mark_warn": true, "shows": fuse})
 	if run.hazards.size() > before:
 		var h: Dictionary = run.hazards.back()

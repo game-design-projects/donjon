@@ -7,6 +7,8 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
+const HOT := 1.2 # the speed from which the squares beside you clear only a moment before a crack lands (Kit.squeeze_gap)
+const SQUEEZE_MS := 200.0
 const LEAD_MS := 560.0
 const STEP_MS := 150.0 # a square of the front
 const STAYS := 1.8 # steps a cracked square stays hot
@@ -40,6 +42,8 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			if q.dist == 0:
 				extra = {"at": k, "mark": "rock", "mark_warn": true}
 			Kit.land(run, t, start + q.dist * step, [k], step * STAYS, "rock", extra)
+			if Kit.speed(run) >= HOT:
+				Kit.hold(run, t, [k], start + q.dist * step - Kit.squeeze_gap(run, SQUEEZE_MS), "rock", 160.0)
 		print_verbose("splinter: stone at %s, %d squares" % [e, tree.size()])
 
 

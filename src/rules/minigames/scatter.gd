@@ -7,6 +7,8 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
+const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
+const SQUEEZE_MS := 200.0
 const PARENT_MS := 800.0 # the first blob's warning
 const SPLIT_MS := 640.0 # each split's warning, from the landing before
 const HIT_MS := 240.0
@@ -35,6 +37,8 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		var hit2 := hit1 + w1
 		last = maxf(last, hit2)
 		Kit.land(run, t, hit0, Kit.plus(p), HIT_MS, "goo", {"at": Dodge.index(p.x, p.y), "mark": "ball", "mark_warn": true})
+		if Kit.speed(run) >= HOT:
+			Kit.hold(run, t, Kit.plus(p), hit0 - Kit.squeeze_gap(run, SQUEEZE_MS), "goo", 100.0)
 		var glints := {}
 		for e in DIAG: # the diagonals burn with the daughters, so the way you went out is shut
 			var g1: Vector2i = p + e

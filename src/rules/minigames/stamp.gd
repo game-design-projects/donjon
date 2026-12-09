@@ -7,6 +7,8 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
+const HOT := 1.2 # the speed from which the squares beside you clear only a moment before the slam (Kit.squeeze_gap)
+const SQUEEZE_MS := 200.0
 const LEAD_MS := 450.0
 const TURN_MS := 400.0 # an eighth of a turn
 const GHOSTS := 1
@@ -40,7 +42,9 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var core := _plank(pivot, along, 0)
 	var edges := _plank(pivot, along, 1).filter(func(k): return not core.has(k))
 	Kit.land(run, t, slam, core, HIT_MS, "wall", {"shows": slam_warn})
-	Kit.land(run, t, slam, edges, HIT_MS, "wall") # the plank's edges show only a moment before: the middle line is no guide to how wide it is
+	Kit.land(run, t, slam, edges, HIT_MS, "wall")
+	if Kit.speed(run) >= HOT:
+		Kit.hold(run, t, edges, slam - Kit.squeeze_gap(run, SQUEEZE_MS), "wall", 160.0) # the plank's edges show only a moment before: the middle line is no guide to how wide it is
 	run.mem.next = slam + HIT_MS + Kit.ms(run, REST_MS, 300.0)
 	print_verbose("stamp: pivot %s, turning from %s, slams in %.0f ms" % [pivot, ANGLES[first], slam - t])
 

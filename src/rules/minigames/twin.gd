@@ -4,8 +4,11 @@
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
+const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
+const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
+const SQUEEZE_MS := 200.0
 const FLARE_MS := 1000.0 # between one lantern's flare and the other's
 const FIRST_MS := 300.0
 const WARN_MS := 720.0
@@ -162,6 +165,8 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 						edge = true
 				(near if edge else far).append(k)
 			run.add_hazard(t, near, warn, HIT_MS, "light", {"lantern": lantern})
+			if Kit.speed(run) >= HOT:
+				Kit.hold(run, t, near, t + warn / run.pace - Kit.squeeze_gap(run, SQUEEZE_MS), "light", 100.0)
 			if not far.is_empty():
 				run.add_hazard(t, far, warn, HIT_MS, "light", {"lantern": lantern, "shows": warn})
 			return

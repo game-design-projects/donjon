@@ -7,6 +7,9 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
+const HOT := 1.2 # the speed from which the squares beside you clear only a moment before a ring lights (Kit.squeeze_gap)
+const SQUEEZE_MS := 200.0
+const HOT_OPEN_MS := 900.0
 const OPEN_MS := 700.0 # before the hole's middle opens
 const BEAT_MS := 540.0 # a pull, and a ring
 const RINGS := 3
@@ -48,7 +51,7 @@ static func _open(run, t: float, rng: Rng) -> void:
 		run.mem.next = t + 300.0
 		return
 	var hole: Vector2i = rng.pick(options)
-	var open := Kit.warn(run, OPEN_MS, 2)
+	var open := Kit.warn(run, HOT_OPEN_MS if Kit.speed(run) >= HOT else OPEN_MS, 2)
 	var last := t + open + beat * RINGS + beat * HOLD_BEATS
 	for ring in range(0, RINGS + 1):
 		var cells := []
@@ -61,6 +64,8 @@ static func _open(run, t: float, rng: Rng) -> void:
 		if ring == 0:
 			extra = {"at": Dodge.index(hole.x, hole.y), "mark": "eye", "mark_warn": true}
 		Kit.land(run, t, hit, cells, last - hit, "rock", extra)
+		if Kit.speed(run) >= HOT and ring > 0:
+			Kit.hold(run, t, cells, hit - Kit.squeeze_gap(run, SQUEEZE_MS), "rock", 160.0)
 	run.mem.hole = hole
 	run.mem.pull = t + beat
 	run.mem.until = last

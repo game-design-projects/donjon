@@ -3,8 +3,11 @@
 extends RefCounted
 
 const Dodge = preload("res://src/rules/dodge.gd")
+const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
+const HOT := 1.2 # the speed from which it squeezes
+const SQUEEZE_MS := 220.0
 const BEAT_MS := 410.0
 const EVERY_BEATS := 1
 const FUSE_BEATS := 3
@@ -69,6 +72,8 @@ static func _set_down(run, t: float, rng: Rng) -> void:
 	var arms := cells.duplicate()
 	arms.erase(hub)
 	run.add_hazard(t, arms, FUSE_BEATS * beat_ms * run.pace, HIT_MS, "blast") # the arms show only a moment before: a step off them is all it takes
+	if Kit.speed(run) >= HOT: # on the hate route the arms' neighbours clear only a moment before the blast, and a shorter moment the faster it runs
+		Kit.hold(run, t, arms, t + FUSE_BEATS * beat_ms - Kit.squeeze_gap(run, SQUEEZE_MS), "blast", 160.0)
 	run.add_hazard(t, [hub], FUSE_BEATS * beat_ms * run.pace, HIT_MS, "blast", {"at": hub, "mark": "bomb", "mark_warn": true})
 	if run.hazards.size() == before:
 		return # a frightened sapper's bomb may never come (DodgeRun mood)

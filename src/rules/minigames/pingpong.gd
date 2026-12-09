@@ -7,6 +7,8 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
+const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
+const SQUEEZE_MS := 200.0
 const STEP_MS := 250.0 # a square
 const TAIL := 2.0 # steps a square stays lit
 const SHOWS := 3.0 # steps ahead a square shows
@@ -34,6 +36,8 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 			var k := Dodge.index(c.x, c.y)
 			var dir := Vector2i(lane.dir, 0) if lane.rows else Vector2i(0, lane.dir)
 			Kit.land(run, t, lane.due, [k], step * TAIL, "goo", {"at": k, "mark": "ball", "dir": dir, "shows": shows})
+			if Kit.speed(run) >= HOT:
+				Kit.hold(run, t, [k], lane.due - Kit.squeeze_gap(run, SQUEEZE_MS), "goo", 100.0)
 			lane.due += step
 			var nxt: int = lane.pos + lane.dir
 			if nxt < 0 or nxt >= n:

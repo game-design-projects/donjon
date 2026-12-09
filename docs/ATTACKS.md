@@ -184,6 +184,8 @@ is level 5 with 28 health and strikes for 12; B5F's toughest kind lasts 5 dodges
 | | STAMP `stamp` | A plank through a point beside you turns an eighth of a turn as a faint ghost that hurts nobody, then slams three squares wide in the next position round; its middle shows early, its edges last | Read a rotating shape |
 | | ★ GEARS `gears` | Two gears turn their teeth between the rows-and-columns and the diagonals every beat, one in the position the other is not; the hubs always burn, and the next position shows as the last lands | Rotating machinery |
 
+On the hate route (speed from 1.2) B4F's attacks also squeeze: the squares beside you that an attack leaves clear stay lit until a moment before it lands (`AttackKit.hold`, a shorter moment the faster the dodge runs), so the same attack is hit more as the run turns hostile.
+
 ### B5F — everything at once
 
 B5F is played like the hardest chart of a rhythm game. Every B5F attack is a **fixed chart** (`src/rules/beat_chart.gd`): what lands

@@ -7,6 +7,8 @@ const Dodge = preload("res://src/rules/dodge.gd")
 const Kit = preload("res://src/rules/attack_kit.gd")
 const Rng = preload("res://src/utils/rng.gd")
 
+const HOT := 1.2 # the speed from which the squares beside you clear only a moment before it lands (Kit.squeeze_gap: shorter the faster it runs)
+const SQUEEZE_MS := 200.0
 const WARN_MS := 800.0 # the first crack's
 const TILT_MS := 760.0 # the cracks after it, which come as the last one lands
 const HIT_MS := 260.0
@@ -54,6 +56,8 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 				edge = true
 		(near if edge else deep).append(k)
 	Kit.land(run, t, hit, near, HIT_MS, "rock")
+	if Kit.speed(run) >= HOT:
+		Kit.hold(run, t, near, hit - Kit.squeeze_gap(run, SQUEEZE_MS), "rock", 100.0)
 	if not deep.is_empty():
 		Kit.land(run, t, hit, deep, HIT_MS, "rock", {"shows": warn})
 	run.mem.n = (n + 1) % CRACKS
