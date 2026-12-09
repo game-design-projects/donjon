@@ -67,6 +67,8 @@
   "friendliness": 5,
   "no": "NO",
   "no_sub": "Refuse it",
+  "back": "FINE",
+  "back_sub": "Hear what it asked again",
   "no_again": "NO!",
   "no_again_sub": "Refuse it again",
   "warn": "%s is losing patience. One more wrong answer and it fights you.",

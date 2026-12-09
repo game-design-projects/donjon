@@ -358,7 +358,7 @@ func _other_species() -> void:
 	s = flow.state
 	await _popup(flow)
 	var gold: int = s.gold
-	_check(s.menu[0].sub.contains("remembers") and s.menu[1].sub.contains("vague") and s.menu[2].sub.contains("2 gold"), "Snake popup states the three different costs before selection")
+	_check(s.menu[0].sub.contains("remembers") and s.menu[1].sub.contains("won't tell you the way") and s.menu[2].sub.contains("2 gold"), "Snake popup states the three different costs before selection")
 	await flow.press("3")
 	_check(s.gold == gold - 2 and s.stage == "wait" and s.lines.any(func(l): return l.text.contains("stairs")) and s.foe.social.confided_mercy == null, "Snake proof validates payment, reveals route and keeps history private")
 	flow = await _fresh("snake", ["curious about humans"])
@@ -381,7 +381,7 @@ func _other_species() -> void:
 	s = flow.state
 	await _popup(flow)
 	await flow.press("2")
-	_check(s.foe.social.confided_mercy == null and s.lines.any(func(l): return l.text.contains("somewhere on this floor")), "unwitnessed concealment gives only vague information without disclosing history")
+	_check(s.foe.social.confided_mercy == null and s.lines.any(func(l): return l.text.contains("keep the way to myssself")), "unwitnessed concealment gets no way to the stairs and discloses no history")
 	flow = await _fresh("snake", ["secretive"])
 	s = flow.state
 	s.gold = 1
@@ -405,7 +405,7 @@ func _other_species() -> void:
 	await _popup(flow)
 	_check(not s.social_offer.witness, "Snake cannot see a distant or hidden act of mercy")
 	await flow.press("2")
-	_check(s.lines.any(func(l): return l.text.contains("cannot verify")), "unwitnessed lie is not magically detected")
+	_check(s.lines.any(func(l): return l.text.contains("can't tell if that'sss true")), "unwitnessed lie is not magically detected")
 	flow = await _fresh("dragon", ["bored"])
 	s = flow.state
 	s.foe.boss = true

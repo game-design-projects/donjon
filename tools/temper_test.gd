@@ -46,7 +46,7 @@ func _refused() -> void:
 	f.quester = {"cell": _spot(s), "species": "bandit", "name": "TESTER", "kind": "rid", "target": 0, "want": "", "taken": false}
 	await flow.go("request")
 	var no := _row(s, str(t.no))
-	_check(no == s.menu.size() - 1 and s.menu.size() == 3, "a request that is new can be refused, below taking it and leaving it")
+	_check(no == 1 and s.menu.size() == 2, "a request that is new is taken or refused: it can't be put off")
 	await flow.press(str(no + 1))
 	_check(s.stage == "request" and str(s.lines[0].text) == Tempers.line("sure", "bandit") and str(s.menu[-1].label) == str(t.no_again) and not f.quester.is_empty(), "a first no and it asks if you are sure, the way its race does")
 	var were: int = f.monsters.size()
@@ -104,14 +104,20 @@ func _wrong() -> void:
 	o.floor_map.envoys.append(asker)
 	await other.go("envoy", {"who": asker})
 	var no := _row(o, str(t.no))
-	if _row(o, str(Envoys.table().lines.not_now)) >= 0 and o.menu.size() > 1: # it has something new to ask on this run
-		_check(no >= 0, "an asker with a new request can be told NO")
+	if no >= 0: # it has something new to ask on this run
+		_check(_row(o, str(Envoys.table().lines.not_now)) == -1, "an asker with a new request can't be put off: there is no NOT NOW")
+		await other.press("cancel")
+		_check(o.stage == "envoy" and str(o.lines[0].text) == Tempers.line("sure", "bandit"), "walking off from it is a no: it asks if you are sure")
+		_check(_row(o, str(t.back)) >= 0 and _row(o, str(Envoys.table().lines.not_now)) == -1, "and there you take it back or refuse again")
+		await other.press("cancel")
+		_check(o.stage == "envoy" and _row(o, str(t.no)) >= 0, "walking off from that is hearing it again")
+		no = _row(o, str(t.no))
 		await other.press(str(no + 1))
 		_check(o.stage == "envoy" and str(o.lines[0].text) == Tempers.line("sure", "bandit"), "and asks if you are sure")
 		await other.press(str(_row(o, str(t.no_again)) + 1))
 		_check(o.stage == "intro" and str(o.foe.name) == "ASKER" and not o.floor_map.envoys.any(func(e): return str(e.name) == "ASKER"), "and fights on the second NO")
 	else:
-		_check(no == -1, "an asker with nothing new to ask has no NO")
+		_check(_row(o, str(Envoys.table().lines.not_now)) >= 0 or _row(o, str(Envoys.table().lines.leave)) >= 0, "an asker with nothing new to ask has no NO, and can be left")
 
 ## A corridor with someone asking in the middle of it: a monster after you goes past them, and never stands where they do.
 func _past_the_asker() -> void:

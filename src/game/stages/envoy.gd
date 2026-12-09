@@ -10,6 +10,7 @@ const Trinkets = preload("res://src/rules/trinkets.gd")
 const State = preload("res://src/game/state.gd")
 
 var _who := {} # the asker or the lord, as the floor holds it
+var _asked := "" # "new" while it waits on a yes or no to something it just asked, "sure" while it asks if you mean your no
 var _rows: Array = [] # what each line of the menu does: {do: "take" | "give" | "say" | "next" | "leave", request}
 var _page := 0 # how far into its piece a lord is
 var _answered := {} # what envoy_say brings back from a lord's question: {passed, lines}
@@ -22,6 +23,7 @@ func enter(flow, args: Dictionary) -> void:
 		_who = args.who
 		_page = int(args.get("page", 0))
 	_answered = args.get("answered", {})
+	_asked = ""
 	s.hint = "ENTER CHOOSE · X LEAVE"
 	if _who.get("lord", false):
 		_lord(flow)
@@ -34,8 +36,10 @@ func enter(flow, args: Dictionary) -> void:
 		s.say([State.speech(str(_who.name), words)])
 		_rows = []
 		s.menu = []
-		_add(s, str(t.lines.not_now), str(t.lines.not_now_sub), "leave", {})
+		_add(s, str(Tempers.table().back), str(Tempers.table().back_sub), "back", {})
 		_add(s, str(Tempers.table().no_again), str(Tempers.table().no_again_sub), "no_again", {})
+		_asked = "sure"
+		s.hint = "ENTER CHOOSE"
 		return
 	var heavy: bool = flow.feature("heavy-strike") and not flow.feature("skill-combat") # the menu's HEAVY (stages/menu.gd)
 	var open := Envoys.asked_by(s, _who).filter(func(r): return Envoys.can_do(r, heavy))
@@ -63,9 +67,12 @@ func enter(flow, args: Dictionary) -> void:
 	if not said.is_empty() and said[0].kind == "say":
 		flow.event("shout", {"text": said[0].text, "species": str(_who.species), "boss": false})
 	s.say(said)
-	_add(s, str(t.lines.leave if open.is_empty() else t.lines.not_now), str(t.lines.not_now_sub), "leave", {})
-	if _rows.any(func(row): return str(row.do) == "take"): # something it has just asked for can be refused to its face
+	if _rows.any(func(row): return str(row.do) == "take"): # it has just asked for something: you take it or refuse it to its face. There is no putting it off
 		_add(s, str(Tempers.table().no), str(Tempers.table().no_sub), "no", {})
+		_asked = "new"
+		s.hint = "ENTER CHOOSE"
+	else:
+		_add(s, str(t.lines.leave if open.is_empty() else t.lines.not_now), str(t.lines.not_now_sub), "leave", {})
 	print("envoy: %s of %s, %d to do" % [_who.name, clan, open.size()])
 
 
@@ -102,11 +109,25 @@ func pick(flow, index: int) -> void:
 			await flow.go("envoy", {"who": _who, "sure": true})
 		"no_again":
 			await turns_on_you(flow, _who, "mad")
+		"back":
+			await flow.go("envoy", {"who": _who})
 		_:
-			await cancel(flow)
+			await _walk_off(flow)
 
 
+## X: walking off. From one that has just asked you something it is a no (it asks if you are sure), and from that question
+## it is going back to hear it again: there is no leaving without an answer.
 func cancel(flow) -> void:
+	match _asked:
+		"new":
+			await flow.go("envoy", {"who": _who, "sure": true})
+		"sure":
+			await flow.go("envoy", {"who": _who})
+		_:
+			await _walk_off(flow)
+
+
+func _walk_off(flow) -> void:
 	if _who.get("lord", false):
 		await flow.go("explore", {"lines": []})
 		return
@@ -131,13 +152,13 @@ func _give(flow, r: Dictionary) -> void:
 	var done_words := str(r.done)
 	if str(r.kind) == "company": # the friend is only shown: it stays
 		if Envoys.friend_for(s, r) == null:
-			await cancel(flow)
+			await _walk_off(flow)
 			return
 		print("envoy: %s is shown to %s" % [Envoys.friend_for(s, r).name, _who.name])
 	elif str(r.kind) == "bring":
 		var friend = Envoys.friend_for(s, r)
 		if friend == null:
-			await cancel(flow)
+			await _walk_off(flow)
 			return
 		if done_words.contains("%s"):
 			done_words = done_words % Envoys.spoken(friend.name)

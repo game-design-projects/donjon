@@ -11,6 +11,7 @@ const State = preload("res://src/game/state.gd")
 const Tempers = preload("res://src/rules/tempers.gd")
 
 var _status := ""
+var _asked := "" # "new" while it waits on a yes or no, "sure" while it asks if you mean your no
 var _rows: Array = [] # what each line of the menu does: "take", "pay", "leave", "no" or "no_again"
 
 
@@ -20,6 +21,7 @@ func enter(flow, args: Dictionary) -> void:
 	var t := Requests.table()
 	var kind: Dictionary = t.kinds[q.kind]
 	_status = Requests.status(q, s)
+	_asked = ""
 	var temper := Tempers.table()
 	var what: String = kind.sub % Requests.subject(q, s.floor_map)
 	s.hint = "ENTER CHOOSE · X LEAVE · I INFO"
@@ -29,6 +31,8 @@ func enter(flow, args: Dictionary) -> void:
 		s.say([State.speech(q.name, sure)])
 		s.menu = [{"label": kind.yes, "sub": what}, {"label": temper.no_again, "sub": temper.no_again_sub}]
 		_rows = ["take", "no_again"]
+		_asked = "sure"
+		s.hint = "ENTER CHOOSE · I INFO"
 		return
 	var words := Requests.speak(q, s)
 	flow.event("shout", {"text": words, "species": q.species, "boss": false})
@@ -41,11 +45,14 @@ func enter(flow, args: Dictionary) -> void:
 		s.questers_met.append(q.name)
 	match _status:
 		"new":
-			s.menu = [{"label": kind.yes, "sub": what}, {"label": t.not_now, "sub": t.not_now_sub}]
-			_rows = ["take", "leave"]
-			if Tempers.has_one(q):
-				s.menu.append({"label": temper.no, "sub": temper.no_sub})
-				_rows.append("no")
+			if Tempers.has_one(q): # you take it or refuse it to its face: there is no putting it off
+				s.menu = [{"label": kind.yes, "sub": what}, {"label": temper.no, "sub": temper.no_sub}]
+				_rows = ["take", "no"]
+				_asked = "new"
+				s.hint = "ENTER CHOOSE · I INFO"
+			else: # a lord is not refused, and can wait
+				s.menu = [{"label": kind.yes, "sub": what}, {"label": t.not_now, "sub": t.not_now_sub}]
+				_rows = ["take", "leave"]
 		"ready":
 			s.menu = [{"label": kind.give, "sub": t.reward_sub % [int(t.gold), int(t.heal)]}, {"label": t.not_now, "sub": t.not_now_sub}]
 			_rows = ["pay", "leave"]
@@ -71,7 +78,11 @@ func pick(flow, index: int) -> void:
 			await cancel(flow)
 
 
+## X: walking off from one that has just asked is a no, and from "are you sure?" it is hearing it again (as stages/envoy.gd).
 func cancel(flow) -> void:
+	if _asked != "":
+		await flow.go("request", {"sure": _asked == "new"})
+		return
 	if _status == "failed":
 		flow.state.floor_map.quester = {}
 		print("request: it has nothing more to say")
