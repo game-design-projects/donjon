@@ -11,7 +11,7 @@
 ##   it teaches   an attack met for the first time lands harmlessly at first, then hurts as ever
 ## It prints a line an attack: hits a dodge for the sharp hands, the late ones, a novice and nobody. The checks of a dodge's
 ## numbers hold for every new attack; a kind's signature is only measured (some, like the traps, never aim at you).
-##   godot --headless --path . -s res://tools/attacks_test.gd -- nosave nosound [only=engulf,lunge] [seeds=6] [pace=1.3]
+##   godot --headless --path . -s res://tools/attacks_test.gd -- nosave nosound [only=engulf,lunge] [seeds=6] [pace=1.3] [part=curve|top]
 extends "res://tools/test_base.gd"
 
 const Attacks = preload("res://src/rules/attacks.gd")
@@ -58,6 +58,7 @@ const FIGHTS_A_FLOOR := 2
 const FAIR_STRIKE_X := 0.375
 var _seeds := 6
 var _only: Array = []
+var _part := "" # part=curve: every attack and the curve, without the top; part=top: B5F's All Perfect charts and its fights alone (CI runs the two side by side)
 
 
 func _name() -> String:
@@ -70,6 +71,16 @@ func _run() -> void:
 		DodgeRun.shown_scale = float(Flags.value("shown"))
 	_seeds = int(Flags.value("seeds")) if Flags.value("seeds") != "" else 6
 	_only = Array(Flags.value("only").split(",", false)) if Flags.value("only") != "" else []
+	_part = Flags.value("part")
+	if _part == "top":
+		for line in Kinds.at_depth(Kinds.deepest()):
+			for g in Attacks.list_of(Monster.make(Rng.new(1), line, Vector2i.ZERO), DodgeRun.MINI_GAMES):
+				if _only.is_empty() or _only.has(str(g)):
+					_perfect(str(g), _pace(Kinds.deepest(), 1.0))
+		if _only.is_empty():
+			_survives_b5f()
+		_finish()
+		return
 	if _only.is_empty():
 		_the_turns()
 		_teaching()
@@ -88,7 +99,7 @@ func _run() -> void:
 				for who in by_floor[depth]:
 					by_floor[depth][who].append(played[who])
 	_curve(by_floor)
-	if _only.is_empty():
+	if _only.is_empty() and _part != "curve":
 		_survives_b5f()
 	_finish()
 
@@ -196,7 +207,7 @@ func _an_attack(genre: String, depth: int, judged: bool) -> Dictionary:
 	_check(sharp.mean >= SHARP_LEAST[depth] and sharp.mean <= SHARP_MOST[depth], "%s: the sharp hands are hit %.2f a dodge on B%dF (%.2f to %.2f)" % [genre, sharp.mean, depth, SHARP_LEAST[depth], SHARP_MOST[depth]])
 	_check(late.mean >= sharp.mean + LATE_MORE and late.mean <= LATE_MOST[depth], "%s: hands %d ms late are hit %.2f a dodge, at least %.2f more than the sharp ones and at most %.2f" % [genre, int(SLOW_MS), late.mean, LATE_MORE, LATE_MOST[depth]])
 	_check(idle.mean >= maxf(IDLE_LEAST, late.mean) and idle.most <= IDLE_MOST, "%s: standing still is hit %.2f a dodge (at least %.1f and the late hands' %.2f), never more than %d (%d)" % [genre, idle.mean, IDLE_LEAST, late.mean, IDLE_MOST, idle.most])
-	if depth == Kinds.deepest():
+	if depth == Kinds.deepest() and _part != "curve":
 		_perfect(genre, _pace(depth, 1.0)) # the top of the game: B5F on the hate route
 	return means
 
@@ -413,7 +424,7 @@ func _survives_b5f() -> void:
 			m.hp = int(ceil(m.max_hp * (1.0 - float(n) / dodges)))
 			var g := Attacks.pick(m, n, {"known": DodgeRun.MINI_GAMES})
 			hits += _play(g, _pace(depth, 1.0), SHARP_LATENCY_MS, n) # the hate route's B5F, the hardest it gets
-		_check(hits * Combat.DODGE_DAMAGE < health, "the sharp hands live through %d dodges of B%dF's %s (%d hits, %d damage of %d health)" % [dodges, depth, "%s (%s)" % [line.get("title", ""), line.get("genre", "")], hits, hits * Combat.DODGE_DAMAGE, health])
+		_check(hits * Combat.DODGE_DAMAGE < health, "the sharp hands live through %d dodges of B%dF's %s (%d hits, %d damage of %d health)" % [dodges, depth, str(line.get("species", line.get("genre", ""))), hits, hits * Combat.DODGE_DAMAGE, health])
 
 
 ## Floor `depth`'s pace on a run of this heat (rules/hostility.gd: 0.5 neutral, 1 the hate route, 0 a friend's run).
