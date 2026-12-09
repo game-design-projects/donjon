@@ -9,12 +9,12 @@ const Rng = preload("res://src/utils/rng.gd")
 
 const MOVE_MS := 1000.0 # how long the light rests on a spot
 const SHOWS_MS := 720.0 # a spot shows this long before the light gets there
-const SEEN_MS := 300.0 # in the light this long and you are found
+const SEEN_MS := 100.0 # in the light this long and you are found
 const BOLT_WARN_MS := 480.0
 const BOLT_HIT_MS := 220.0
-const BOLT_GAP_MS := 280.0 # the column comes down this long after the row
+const BOLT_GAP_MS := 350.0 # the column comes down this long after the row
 const QUIET_MS := 1000.0 # after it finds you the light finds no one for this long
-const CHASE := 0.6 # how often a move is a step toward you
+const CHASE := 0.9 # how often a move is a step toward you
 
 
 static func begin(run, rng: Rng) -> void:
@@ -28,8 +28,9 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var rest := Kit.ms(run, MOVE_MS, 560.0)
 	while m.due - warn <= t:
 		var at: Vector2i = m.at
+		var before: int = run.hazards.size()
 		Kit.land(run, t, m.due, Kit.square(at, 1), rest, "sight", {"at": Dodge.index(at.x, at.y), "demo": true})
-		m.lit.append({"at": at, "from": m.due, "to": m.due + rest, "found": false})
+		m.lit.append({"at": at, "from": m.due, "to": m.due + rest, "found": false, "h": run.hazards.back() if run.hazards.size() > before else null})
 		m.due += rest
 		var next := at
 		if rng.chance(CHASE):
@@ -51,5 +52,12 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 		var gap := Kit.ms(run, BOLT_GAP_MS, 240.0)
 		Kit.land(run, t, t + bolt, Dodge.row_cells(run.soul.y), BOLT_HIT_MS, "bolt", {"at": at, "mark": "eye", "mark_warn": true})
 		Kit.land(run, t, t + bolt + gap, Dodge.col_cells(run.soul.x), BOLT_HIT_MS, "bolt", {"at": at, "mark": "eye", "mark_warn": true})
+		for o in m.lit: # the light goes out, and comes back once the bolts have come down
+			if o.h != null:
+				o.h.end = minf(o.h.end, t)
+		m.due = t + bolt + gap + Kit.warn(run, SHOWS_MS, 3) * 0.5 # the next light shows as the column comes down
+		m.lit = []
 		print_verbose("searchlight: found you at %s, bolts in %.0f ms" % [run.soul, bolt])
-	m.lit = keep
+		break
+	if not m.lit.is_empty():
+		m.lit = keep

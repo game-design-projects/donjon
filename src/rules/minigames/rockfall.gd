@@ -47,6 +47,14 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 				var k := Dodge.index(top.x + dx, top.y + dy)
 				if not run.blocked.has(k):
 					cells.append(k)
+		if not cells.is_empty() and cells.has(Dodge.index(run.soul.x, run.soul.y)):
+			var way := false # a stone on you leaves a square beside you to step to
+			for d in STEPS:
+				var n: Vector2i = run.soul + d
+				var nk := Dodge.index(n.x, n.y)
+				way = way or (Dodge.in_box(n.x, n.y) and not run.blocked.has(nk) and not cells.has(nk))
+			if not way:
+				cells = []
 		if not cells.is_empty():
 			break
 	if cells.is_empty():
@@ -54,14 +62,15 @@ static func spawn(run, t: float, rng: Rng, _events: Array) -> void:
 	var before: int = run.hazards.size()
 	run.add_hazard(t, cells, WARN_MS, HIT_MS, "rock", {"at": cells[0], "mark": "rock"})
 	var landed: Dictionary = run.hazards.back() if run.hazards.size() > before else {}
-	if size == 1 and rng.chance(FOLLOW_SHARE): # and the four squares beside it, a moment after: where you would step
+	if size == 1 and rng.chance(FOLLOW_SHARE): # and one of the squares beside it, a moment after: where you would step
 		var beside := []
 		for d in STEPS:
 			var c: Vector2i = Vector2i(cells[0] % Dodge.COLS, cells[0] / Dodge.COLS) + d
 			if Dodge.in_box(c.x, c.y) and not run.blocked.has(Dodge.index(c.x, c.y)):
 				beside.append(Dodge.index(c.x, c.y))
-		if beside.size() >= 2:
-			run.add_hazard(t, beside, WARN_MS + FOLLOW_MS, HIT_MS, "rock", {"at": beside[0], "mark": "rock"})
+		if not beside.is_empty(): # one of them, any: there is a way off whichever you stand on
+			var k: int = rng.pick(beside)
+			run.add_hazard(t, [k], WARN_MS + FOLLOW_MS, HIT_MS, "rock", {"at": k, "mark": "rock"})
 	if not landed.is_empty(): # a frightened monster's stone may never come (DodgeRun mood), and then nothing lands
 		run.mem.pending.append({"at": landed.end, "cells": cells})
 
