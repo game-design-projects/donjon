@@ -53,7 +53,7 @@ static func spawn(run, t: float, _rng: Rng, _events: Array) -> void:
 	if dir == Vector2i.ZERO:
 		dir = Vector2i(1, 0) if at.x < Dodge.COLS - 1 else Vector2i(-1, 0)
 	var line := []
-	for i in range(1, REACH + 1):
+	for i in range(0 if at == run.soul else 1, REACH + (0 if at == run.soul else 1)): # (on your square, it strikes from it)
 		line.append(at + dir * i)
 	var cells := Kit.cells_of(line)
 	var warn := Kit.warn(run, COIL_MS, 1)
