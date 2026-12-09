@@ -118,3 +118,34 @@ static func busy(run, k: int, from: float, to: float) -> bool:
 		if h.cells.has(k) and h.hit < to and h.end > from:
 			return true
 	return false
+
+
+## When a squeeze begun at `t` with this `gap` lands: its held squares are warned REACT_MS and lit for `hold_ms`, then it comes.
+static func squeeze_at(t: float, gap: float, hold_ms := 160.0) -> float:
+	return t + REACT_MS + 20.0 + hold_ms + gap
+
+
+## A squeeze on whoever stands on one of `cells`: it lands at `hit` as `land` does, but the squares one step from your square that
+## it leaves clear are lit by something of their own (`hold_ms` long) until `gap` ms before it lands, so the one moment to step is
+## the last `gap` ms (of the ~100 ms it is drawn for at B1F's pace): a hand that sees it late or presses a beat late is hit, a
+## sharp one steps in time most of the time. The clear squares are still a step away when it is drawn, so it stays fair
+## (tools/kinds_test.gd). It does nothing special if you aren't on its squares or have no clear square to step to.
+static func squeeze(run, t: float, hit: float, cells: Array, hit_ms: float, kind: String, gap: float, hold_ms := 160.0, extra := {}) -> void:
+	land(run, t, hit, cells, hit_ms, kind, extra)
+	var here := Dodge.index(run.soul.x, run.soul.y)
+	if not cells.has(here):
+		return
+	var exits := []
+	for d in DIRS:
+		var n: Vector2i = run.soul + d
+		if Dodge.in_box(n.x, n.y):
+			var k := Dodge.index(n.x, n.y)
+			if not cells.has(k) and not run.blocked.has(k):
+				exits.append(k)
+	if exits.is_empty():
+		return
+	var off := hit - gap
+	if off - hold_ms - t < REACT_MS:
+		return # no room for it to be shown and gone before the hit
+	print_verbose("squeeze: %d square(s) held until %d ms before the hit at %d" % [exits.size(), int(gap), int(hit)])
+	land(run, t, off - hold_ms, exits, hold_ms, kind, {})
