@@ -118,6 +118,12 @@ jobs:
           # the fight menu. Both reach the stairs, and the attack-only games end with less health (#163).
           - name: roads
             run: tools/roads_test.sh
+          - name: art
+            run: |
+              tools/check.sh res://tools/art_test.gd -- nosave nosound
+          - name: map
+            run: |
+              tools/check.sh res://tools/map_test.gd -- nosave nosound
           # What the feature flags add: each feature with its flag on and off (it switches them itself).
           - name: features
             run: tools/check.sh res://tools/features_test.gd -- nosave nosound
