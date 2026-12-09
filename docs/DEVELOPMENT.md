@@ -190,7 +190,7 @@ A pull request merges itself (squash) once CI passes on its newest commit; nobod
 
 ### CI
 
-`.github/workflows/ci.yml` runs the checks as a matrix of parallel shards, the job `test`, one runner each; the builds follow. One job doing all of it took 9 to 20 minutes of a run (the 15-minute limit cancelled v0.11.0's release); the shards finish together in about 2 minutes and the whole run, the four builds included, in about 3. A shard installs Godot (cached), imports the project and fails on a script error there, then runs its own commands, which are `tools/check.sh` on one tool or one of the shell scripts that `tools/run_tests.sh` also runs. `tools/check.sh` ends with `check.sh: <tool> took N s`, and the job log's steps have their own times, which is what to balance the shards by.
+`.github/workflows/ci.yml` runs the checks as a matrix of parallel shards, the job `test`, one runner each; the builds follow. One job doing all of it took 9 to 20 minutes of a run (the 15-minute limit cancelled v0.11.0's release); the shards finish in about 2 to 3 minutes (`map` the last, at about 3) and the whole run, the four builds included, in about 4. A shard installs Godot (cached), imports the project and fails on a script error there, then runs its own commands, which are `tools/check.sh` on one tool or one of the shell scripts that `tools/run_tests.sh` also runs. `tools/check.sh` ends with `check.sh: <tool> took N s`, and the job log's steps have their own times, which is what to balance the shards by.
 
 | Shard | What it runs |
 | --- | --- |
@@ -199,7 +199,8 @@ A pull request merges itself (squash) once CI passes on its newest commit; nobod
 | `play-practice` | whole games from the practice floor; kinds and network suites |
 | `play-skill-combat` | whole games with skill-combat; 3D view and sound suites |
 | `stall-seeds` | the six seeds that used to stall the pilot; experience, foe info, investigation, meta |
-| `favours`, `lords`, `roads`, `features` | `tools/favours_test.sh`, `tools/lords_test.sh` (and the changelog, development doc and credits checks, which need no Godot), `tools/roads_test.sh`, `features_test` |
+| `favours`, `lords`, `roads`, `features` | `tools/favours_test.sh`, `tools/lords_test.sh` (and the changelog, development doc and credits checks, which need no Godot), `tools/roads_test.sh` and `art_test`, `features_test` |
+| `map` | `map_test`: a thousand floors per generator, the longest single run (about 3 minutes), so a shard of its own; its sight timing stays advisory (a `::warning::`, not a failure) |
 
 To add a test, put it in the shard with the least to do (or add a leg to the matrix); keep a shard under about 3 minutes of work on a normal runner, since a slow runner takes twice as long, and the job's `timeout-minutes` (10) must stay at least twice what the shard takes. The job `check` is the status the branch protection asks for under that name: it passes only when every shard did. The four `build` jobs `need` the whole `test` matrix, so none starts unless every shard is green, and `release.yml` publishes only after its `ci` job, which is this whole workflow, has passed: the zips it publishes are the ones built after every shard passed. `tools/run_tests.sh` still runs everything in one go on a laptop.
 
