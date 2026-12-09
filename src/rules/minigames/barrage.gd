@@ -14,7 +14,7 @@ const ROUTE := [
 	Vector2i(6, 4), Vector2i(6, 5), Vector2i(5, 5), Vector2i(4, 5), Vector2i(3, 5), Vector2i(2, 5),
 	Vector2i(1, 5), Vector2i(0, 5), Vector2i(0, 4), Vector2i(0, 3),
 ]
-const SPECS := ["500;1,330,hole;2,200,plus;2,330,hole;2,160,plus;1,330,hole;4,160,plus;2,330,hole;10,120,hole", "500;1,330,hole;2,240,plus;1,330,hole;2,160,plus;2,330,hole;2,240,plus;2,330,hole;10,120,hole", "500;1,330,hole;2,240,plus;1,330,hole;2,160,plus;2,330,hole;2,240,plus;2,330,hole;10,120,hole"] # the chart (rules/beat_chart.gd `play`): one of them a dodge, by the seed
+const SPECS := ["500;1,330,hole;2,200,plus;2,330,hole;2,160,plus;1,330,hole;4,160,plus;2,330,hole;10,120,hole", "500;1,330,hole;2,140,plus;1,440,hole;2,140,plus;1,560,hole;2,200,plus;1,560,hole;10,120,hole;1,300,hole;3,110,plus", "500;1,330,hole;2,140,plus;1,440,hole;2,140,plus;1,560,hole;2,200,plus;1,560,hole;10,120,hole;1,300,hole;3,110,plus"] # the chart (rules/beat_chart.gd `play`): one of them a dodge, by the seed
 static var forced := "" # tools try one
 
 
