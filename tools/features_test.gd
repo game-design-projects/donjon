@@ -3384,7 +3384,7 @@ func _clan_requests() -> void:
 	# at the asker: its lines, taking one, typing to it, handing over gold and a friend
 	var asp := Envoys.asker("coil_hiss", f.envoys[0].cell)
 	await flow.go("envoy", {"who": asp})
-	_check(s.stage == "envoy" and s.menu.size() == 2 and s.menu[0].label == "HISS AT IT" and s.lines.size() == 1 and str(s.lines[0].who) == "ASP", "a clan member asks its own request and nothing else, and leaves a way out (%s)" % str(s.menu.map(func(row): return row.label)))
+	_check(s.stage == "envoy" and s.menu.size() == 3 and str(s.menu[2].label) == "NO" and s.menu[0].label == "HISS AT IT" and s.lines.size() == 1 and str(s.lines[0].who) == "ASP", "a clan member asks its own request and nothing else, and leaves a way out (%s)" % str(s.menu.map(func(row): return row.label)))
 	await flow.press("1")
 	_check(s.stage == "envoy_say" and Envoys.is_taken(s, "coil_hiss") and Transitions.TYPING.has(s.stage), "HISS AT IT is taken, and wants it typed (%s)" % s.stage)
 	await flow.submit_text("hiss")
@@ -3418,7 +3418,7 @@ func _clan_requests() -> void:
 	_check(s.gates.is_empty() and int(Envoys.board(s)[0].done) == 4, "four of the Coil's five done, and its teleporter is still shut")
 	var sissel := Envoys.asker("coil_bring", f.envoys[0].cell)
 	await flow.go("envoy", {"who": sissel})
-	_check(s.menu.size() == 2 and s.menu[0].label == "BRING A BANDIT" and str(s.lines[0].who) == "SISSEL", "the last one is SISSEL's")
+	_check(s.menu.size() == 3 and str(s.menu[2].label) == "NO" and s.menu[0].label == "BRING A BANDIT" and str(s.lines[0].who) == "SISSEL", "the last one is SISSEL's")
 	await flow.press("1")
 	_check(s.stage == "explore" and Envoys.is_taken(s, "coil_bring"), "taking it goes back to the walk")
 	s.allies = [Ally.make("bandit", "JINKS", 60.0)]
@@ -3446,14 +3446,14 @@ func _clan_requests() -> void:
 	await no_heavy.new_run()
 	await no_heavy.go("envoy", {"who": slate})
 	var still_row = no_heavy.state.menu.filter(func(row): return str(row.label) == "WIN HEAVY")
-	_check(no_heavy.state.menu.size() == 2 and still_row.size() == 1 and str(still_row[0].sub).contains("without striking") and not str(still_row[0].sub).contains("HEAVY"), "no-heavy-strike: the Old Stone asks for a fight ended without a strike (%s)" % str(no_heavy.state.menu))
+	_check(no_heavy.state.menu.size() == 3 and str(no_heavy.state.menu[2].label) == "NO" and still_row.size() == 1 and str(still_row[0].sub).contains("without striking") and not str(still_row[0].sub).contains("HEAVY"), "no-heavy-strike: the Old Stone asks for a fight ended without a strike (%s)" % str(no_heavy.state.menu))
 	var skilled = _flow(7, ["skill-combat"])
 	await skilled.new_run()
 	await skilled.go("envoy", {"who": slate})
 	_check(skilled.state.menu.any(func(row): return str(row.label) == "WIN HEAVY" and not str(row.sub).contains("HEAVY")), "and so in skill-combat, whose menu has no HEAVY (%s)" % str(skilled.state.menu.map(func(row): return str(row.sub))))
 	_use()
 	await flow.go("envoy", {"who": slate})
-	_check(s.menu.size() == 2 and s.menu[0].label == "WIN HEAVY" and str(s.menu[0].sub).contains("HEAVY strikes"), "where HEAVY is, it asks for both ways (%s)" % str(s.menu.map(func(row): return str(row.sub))))
+	_check(s.menu.size() == 3 and str(s.menu[2].label) == "NO" and s.menu[0].label == "WIN HEAVY" and str(s.menu[0].sub).contains("HEAVY strikes"), "where HEAVY is, it asks for both ways (%s)" % str(s.menu.map(func(row): return str(row.sub))))
 	await flow.press("cancel")
 
 	# away from the asker: a fight won heavy, and a dragon asked
@@ -4135,6 +4135,7 @@ func _roam(flow, steps: int, rng_seed: int, problems: Dictionary) -> Array:
 			before[m] = m.cell
 		var done := Roaming.turn(s, {"revenge": true, "boss_chase": false})
 		var barred: Dictionary = f.reserved()
+		var askers: Array = f.envoys.map(func(e): return e.cell) + ([] if f.quester.is_empty() else [f.quester.cell])
 		for t in f.treasure:
 			barred[t.cell] = true
 		for m in f.monsters:
@@ -4145,7 +4146,8 @@ func _roam(flow, steps: int, rng_seed: int, problems: Dictionary) -> Array:
 				note.call("a monster in a wall")
 			if m.cell != before[m] and (barred.has(m.cell) or m.cell == f.stairs) and not carried:
 				note.call("a monster on something it may not stand on")
-			if absi(m.cell.x - before[m].x) + absi(m.cell.y - before[m].y) > 1 and not carried:
+			var past_asker: bool = absi(m.cell.x - before[m].x) + absi(m.cell.y - before[m].y) == 2 and askers.any(func(c): return absi(c.x - before[m].x) + absi(c.y - before[m].y) == 1 and absi(c.x - m.cell.x) + absi(c.y - m.cell.y) == 1) # past someone asking, to the cell beyond (rules/roaming.gd)
+			if absi(m.cell.x - before[m].x) + absi(m.cell.y - before[m].y) > 1 and not carried and not past_asker:
 				note.call("a monster that jumped")
 			if m.lurking and m.cell != before[m]:
 				note.call("something stirring that moved")

@@ -1,7 +1,8 @@
 ## Monsters walk when you do: each step you take gives every monster a turn, one at a time, and turning or bumping a wall gives none,
 ## so you can always stop and look. What it does comes from who it is (data/roaming.json), and how it feels can override that: an
 ## angry one or one whose clan you wronged hunts you, a frightened one backs away, a friendly one comes close and stops short,
-## and none whose clan likes you hunts you at all (#290).
+## and none whose clan likes you hunts you at all (#290). Nobody stands where someone is asking, but a monster on its way goes
+## past them to the cell beyond, so an asker in a corridor doesn't shut half the floor off from the monsters.
 ##
 ## A move is never drawn from `Dice` or the game's generator: those aren't saved, and a pinned `Dice` gives one fixed number, so
 ## it would shift the fights and change after a load. It is worked out from the floor's seed, the monster's place in the list and the
@@ -163,8 +164,15 @@ static func _downhill(m, f, field: Dictionary, barred: Dictionary, you: Vector2i
 	var here: int = field.get(m.cell, FAR)
 	for d in FloorMap.DIRS:
 		var c: Vector2i = m.cell + d
-		if field.get(c, FAR) < here and (c == you or _free(f, c, barred, careless)):
+		if field.get(c, FAR) >= here:
+			continue
+		if c == you or _free(f, c, barred, careless):
 			return c
+		if barred.get(c, true) == false: # someone asking stands there: it goes past them, to a cell beyond that is nearer still
+			for d2 in FloorMap.DIRS:
+				var past: Vector2i = c + d2
+				if past != m.cell and field.get(past, FAR) < int(field[c]) and (past == you or _free(f, past, barred, careless)):
+					return past
 	return null
 
 
@@ -202,12 +210,17 @@ static func _free(f, c: Vector2i, barred: Dictionary, careless := false) -> bool
 	return f.is_open(c) and not barred.has(c) and f.monster_at(c) == null
 
 
-## Where no monster goes: pads, things lying about, the trader, whoever is asking, chests and the stairs.
+## Where no monster stands: pads, things lying about, the trader, whoever is asking, chests and the stairs. A cell is true when
+## no monster's way goes over it either, and false where someone is asking: a monster's way goes past them (`_downhill`).
 static func _barred(f) -> Dictionary:
 	var out: Dictionary = f.reserved()
 	out[f.stairs] = true
 	for t in f.treasure:
 		out[t.cell] = true
+	if not f.quester.is_empty():
+		out[f.quester.cell] = false
+	for e in f.envoys:
+		out[e.cell] = false
 	return out
 
 
@@ -221,7 +234,7 @@ static func _field(f, from: Vector2i, barred: Dictionary) -> Dictionary:
 		head += 1
 		for d in FloorMap.DIRS:
 			var c: Vector2i = at + d
-			if f.is_open(c) and not barred.has(c) and not out.has(c):
+			if f.is_open(c) and not barred.get(c, false) and not out.has(c):
 				out[c] = out[at] + 1
 				queue.append(c)
 	return out

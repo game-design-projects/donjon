@@ -264,7 +264,7 @@ func _local_mind_numbers() -> void:
 	_near(mind.feeling_when_told(scared, [{"intent": "gold", "w": 1.0}]).offended, 0.458932, "gold offends a secretive snake")
 	var dragon = _monster("dragon", ["proud"], 10.0, 30.0, 10.0)
 	_near(mind.pressure(dragon), 2.4, "the dragon presses at 2.4")
-	_near(mind.join(dragon), 0.000052, "and all but never joins")
+	_near(mind.join(dragon), 0.000004, "and all but never joins")
 
 
 # ---------------------------------------------------------------- typed words

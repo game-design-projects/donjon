@@ -641,7 +641,9 @@ func _show_monsters(state, now: float, dt: float) -> void:
 	if _trader != null:
 		_show_figure(_trader, _trader_tag, state.floor_map, state.floor_map.merchant.cell, now)
 	for e in _envoys:
-		_show_figure(e.node, e.tag, state.floor_map, e.cell, now)
+		e.node.visible = not state.floor_map.envoy_at(e.cell).is_empty() # one that lost its temper is a monster now (rules/tempers.gd)
+		if e.node.visible:
+			_show_figure(e.node, e.tag, state.floor_map, e.cell, now)
 	if _quester != null:
 		_quester.visible = not state.floor_map.quester.is_empty()
 		if _quester.visible:

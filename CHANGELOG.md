@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Add optional folded wall joints: three-mark evidence, Old Stone and Crew companion reactions, and safe corridor shortcuts that work with the dungeon reveal.
 
 ### Changed
+- Dragons are much harder to win over: they start at 0 friendliness and 25 anger (were 10 and 10), need 90 friendliness to join (was 75), and like less of everything you say or do (flattery 0.75 from 2, gold 0.25 from 1, a joke 0 from 1; kindness, peace, a question, asking them along and a threat now count against you).
+- A monster's way goes past someone asking: it still never stands where an asker stands, but it steps to the cell beyond them, so an asker in a corridor no longer shuts the monsters out of part of the floor.
 - The game's icon is Wick, standing, in her teal on black (`icon.png`, from the first drawing of her sheet with the lines thickened so she reads small). It was a house outline with a gold dot.
 - The halls are THE EARLY HALLS now, not THE GENRE HALLS (the header in `hud.gd`, the title card in `overlay.gd`).
 - The party is shown in one place (`view/tips.gd`, `view/overlay.gd`): the chips at the foot of the picture. The cards beside the box, which put a second PARTY on the picture, are no longer drawn.
@@ -15,6 +17,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - The opening picture (`cg_premise`) no longer has a coin hanging on a fishing line in front of the chest.
 
 ### Added
+- An asker can lose its temper (`rules/tempers.gd`, words and numbers in `data/npcs.json` under `temper`). The floor's request and a clan asker's new request now have a NO: the asker asks if you are sure, and a second NO makes it say it is mad and fight you, in its race's own words ("Right, now I'm mad. Have at you!" from a bandit, "...I am mad. ...have at you." from a rock). NOT NOW and X still just leave. Two wrong answers typed to the same asker do the same: after the first you are told it is losing patience. It fights as one of the floor's monsters, with its own name, starting angry. A lord is never refused this way, and a lord's questions keep their own count.
 - The trailer's Last Door is no longer a slow zoom: it is shown as something half remembered. It comes closer in jumps on the beat, swims as if seen through water, goes out of focus and back, is seen several times over with the gold and the chain gate for 3 frames each, and melts away (`memory` in `exports/trailer/cut3.py`).
 - Filming the game for a trailer (`tools/explore_film.gd`, `linger` in `tools/screenshots.gd` and `tools/clan_shots.gd`): run under godot's `--write-movie`, the two picture tools print the frame each moment begins on and can stay on it for `linger=S` seconds, and `explore_film` walks a floor towards its stairs or through a cracked wall. `screenshots.gd` and `trophy_shots.gd` also send the run's opening picture away, which was covering their pictures.
   - `tools/fight_film.gd` plays one real fight for a film: it walks up to a monster of the kind in `FILM_KIND` (or the floor's champion), and takes the turns in `FILM_ACTS` (strike, heavy, a typed line, spare and be joined, slay), dodging each attack itself, so the strike's line and the dodge's diamond are seen moving. A typed line goes into the game's own talk box a letter at a time.
