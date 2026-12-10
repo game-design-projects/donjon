@@ -18,9 +18,9 @@
   "kinds": {
    "fetch": {
     "ask": "You there. I want %s. It is on this floor. I can't go far.",
-    "wait": "No %s yet? I can wait. I am good at it.",
+    "wait": "No %s yet? I can wait.",
     "ready": "Is that %s? Oh. Oh, hand it over.",
-    "thanks": "Mine. You don't know what this means. Here, take this.",
+    "thanks": "Thanks. You don't know how much this means. Here, take this.",
     "yes": "I'LL FIND IT",
     "give": "HAND IT OVER",
     "sub": "Find %s and bring it back. It's lying about somewhere."
@@ -30,7 +30,7 @@
     "wait": "Is %s still breathing? Keep it that way.",
     "ready": "%s came by, alive. I heard what you did.",
     "failed": "You killed %s. I asked you for one thing. Go away.",
-    "thanks": "You could have. You didn't. Take this.",
+    "thanks": "You could killed them. You didn't. Take this.",
     "yes": "I'LL SPARE THEM",
     "give": "YOU'RE WELCOME",
     "sub": "Win %s over, or let them go. Don't kill them."

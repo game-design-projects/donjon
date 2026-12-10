@@ -71,7 +71,7 @@
  },
  "redemption": {
   "ask": "My whole clan knows your name and hates it. Do this one thing, and I'll stop sending them after you.",
-  "wait": "The thing is not done. My clan still watches for you.",
+  "wait": "It is not done. My clan still watches for you.",
   "ready": "It's done. You gave something when you could have taken it.",
   "done_title": "%s STOPS HUNTING YOU",
   "done_line": "%s does not forgive you. It just stops sending its clan after you."

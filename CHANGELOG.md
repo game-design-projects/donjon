@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- Updated dialogue, story scenes and investigation records with the revised spreadsheet text.
+
 ## [0.12.0] - 2026-12-09
 
 Back to `main`. v0.11.0, v0.11.1 and v0.11.2 were cut from the mini-game branch (`feat/mini-games-320`, #341), which never went into `main`: I pushed its sixteen mini-games and 75 monster games out to itch.io before I had thought them through, and then decided they weren't worth it (#320). This release is built from `main` again, so if you played 0.11.x, the mini-games are gone and every monster fights with four attacks of its own. Sorry for the back and forth.
