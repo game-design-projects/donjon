@@ -11,9 +11,9 @@
   "reactions": {
    "approve": ["*a small hop* ...good.", "*taps your boot with her hat* I saw that."],
    "neutral": ["*adjusts her enormous hat*"],
-   "disapprove": ["*looks at the floor for a while*", "...that one had a name, you know."],
+   "disapprove": ["*looks at the floor*", "...that one had a name, you know."],
    "leave": ["*blows out the nearest torch and doesn't look back*"],
-   "betray": ["*looks at you, and then not at you*"]
+   "betray": ["*looks away*"]
   }
  }
 }

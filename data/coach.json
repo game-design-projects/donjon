@@ -32,11 +32,11 @@
   "follow": "Friends follow your strike: press again on each of their marks."
  },
  "wick": {
-  "walk": "Arrows or WASD to walk. Turning is free, so stop and look around.",
-  "item": "Ooh, shiny! In a fight, ITEM uses it. Hover to read it.",
+  "walk": "Arrows or WASD to walk. Turning is free, so stop and look around if you'd like.",
+  "item": "Ooh, shiny! In a fight, you can find it in ITEMs. Hover to show more info.",
   "menu": "Try ACT first: ask what it likes. I'm right here.",
-  "mercy": "See the gold bar? That's its mercy odds. What you do moves it.",
+  "mercy": "See the gold bar? That's its mercy meter. It changes depending on what you do.",
   "spare": "Its name has gone gold: it will likely say yes. Try SPARE!",
-  "shy": "He's shy! Try ACT, then SPARE. A friend is worth more than a kill."
+  "shy": "He's shy! Try ACTing, then SPAREing. A friend is worth more than a kill."
  }
 }

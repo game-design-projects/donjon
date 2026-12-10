@@ -134,7 +134,7 @@ static func response(m, id: String) -> Dictionary:
 	if wary:
 		return {"line": "You brought a record, but I remember how you treated me. I'm not explaining it to you.", "event": "question", "effect": -4.0}
 	if topic == "door" and str(m.name).to_upper() == "VEXALITH":
-		return {"line": "I cut a place for two. Those names tell you who stood there, not what waited beyond.", "event": "question", "effect": 2.0}
+		return {"line": "I cut a place for two. Those names tell you who stood there, not what waits beyond.", "event": "question", "effect": 2.0}
 	if topic == "crew" and clan == "coil":
 		return {"line": "Their tally leavesss out the sssnakes they hunted. That page isss a lie.", "event": "insult", "effect": -7.0}
 	if topic == "vex" and clan == "crew":
@@ -200,5 +200,5 @@ static func discuss_theory(m, s, index: int) -> Dictionary:
 
 static func door_line(s) -> String:
 	if s.evidence.has("paired_names") and s.evidence.has("wick_account") and s.evidence.has("fold_diagram") and s.evidence.has("vex_draft"):
-		return "The names in pairs, Wick's notes, the survey and the door design all say the same thing: the Door opens because you brought a friend. What happened to everyone the halls took is still not known."
+		return "The names in pairs, Wick's notes, the survey and the door design all say the same thing: the Door opens because you brought a friend."
 	return ""
