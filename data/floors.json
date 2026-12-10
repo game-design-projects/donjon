@@ -6,25 +6,25 @@
   {
    "name": "EMBERLING",
    "hp": 28,
-   "says": "You fell for Vexalith's trap huh? Didn't think it would work.",
+   "says": "You fell for Vexalith's trap huh? Just another one for the pile.",
    "lore": "The youngest of the Hoard, and one of Vexalith's kids. The Burrow has drawn it on every wall."
   },
   {
    "name": "CINDERA",
    "hp": 36,
-   "says": "Heheee you actually fell for it! I know Vexalith could do it.",
-   "lore": "It cuts a mark for every thief the gold lures down. The Crew's marks fill a wall."
+   "says": "Looks like I'll be adding another mark to my wall.",
+   "lore": "It cuts a mark for every thief the gold lures down. Walls upon walls of marks fill the walls, mostly from The Crew."
   },
   {
    "name": "ASHKA",
    "hp": 44,
-   "says": "I don't know why Vexalith traps all these souls here.",
-   "lore": "It burns thieves on sight. The Coil tells it where the Crew hides, to get back at the Crew for hunting snakes."
+   "says": "I don't know why Vexalith traps all these souls here, but I trust his judgment. You will burn like all the other thieves who came before you.",
+   "lore": "It burns thieves on sight. The Coil tells it where the Crew hides."
   },
   {
    "name": "SCORIA",
    "hp": 50,
-   "says": "You shouldn't be here, I'm mad...",
+   "says": "How are you here? What happened to the others?",
    "lore": "The Old Stone goes quiet this deep. Under the floor, the Last Door is breathing."
   },
   {
@@ -38,29 +38,29 @@
     "door_slain": "The Last Door stays shut. He was right about you.",
     "door_spared": "The Last Door stays shut. VEXALITH watches you and doesn't open it. It only opens for someone who is not alone.",
     "lonely_slain": "You squeeze out through the drain, past his bones. Nobody sees you go, and the Last Door stays shut.",
-    "second": "The Door wanted 2. VEXALITH had a second once, and now he has one again. It's you.",
-    "revived": "The 4 trinkets go into him and he breathes again. They come back to you cracked and grey.",
-    "opens": "VEXALITH walks beside you, and the Last Door opens for the 2 of you.",
+    "second": "The Door wants two. VEXALITH had a second once, and now he has one again. It's you.",
+    "revived": "He absorbs the four trinkets and is revitalized. They come back to you cracked and grey.",
+    "opens": "VEXALITH walks beside you, and the Last Door opens for the two of you.",
     "through": "GO THROUGH",
     "through_sub": "The gold is behind it",
     "ask": "What do you want to do?",
     "ask_hint": "TYPE YOUR ANSWER · ENTER SAY IT",
     "not_answer": "That's not an answer.",
-    "hope": "I always had a sliver of hope, the other dragons said it's pointless. I'm glad you came in the dungeon.",
+    "hope": "The other dragons said it was pointless, but I always had a sliver of hope. I'm glad you came in the dungeon.",
     "wick_title": "WICK",
     "wick": "Wick was his second. She holds out the gold she took from him.",
     "relic": "VEXALITH's soul has crystallized into a relic.",
-    "true": {"route": "THE TRUE ENDING", "text": "VEXALITH breathes fire on his hoard. The gold melts and runs into the walls.", "tail": "The bait is gone. Your trinkets have their colour back."}
+    "true": {"route": "THE TRUE ENDING", "text": "VEXALITH breathes fire on his hoard. The gold melts and runs into the walls.", "tail": "The bait is gone. Your trinkets regain their color."}
    },
-   "says": "Greed is the bane of existence, I will be the bane of you.",
-   "lore": "It built all this to catch the greedy, and waits at the Last Door for one who isn't alone."
+   "says": "Greed is the bane of existence. I will be the bane of you.",
+   "lore": "It built all this to purge the world of greed, and waits at the Last Door."
   }
  ],
  "premise": {
   "title": "THE LAST DOOR",
-  "banner": "Five floors down, and the only way out.",
+  "banner": "The only way out is five floors down.",
   "door": "It only opens for someone who is not alone.",
-  "line": "You reached for the Hoard's gold. It was bait. The Last Door is five floors down.",
+  "line": "You reached for the Hoard's gold, but it was bait. To escape, you must flee to the Last Door, five floors down.",
   "melted": {
    "banner": "The gold is in the walls now.",
    "line": "The Hoard's gold is gone. It runs through the walls now, all the way down to the Last Door."
@@ -186,6 +186,6 @@
   "title": "WICK",
   "line": "A very small witch hops up and hands you a heart. She lights the torches here.",
   "joined": "She has decided to come with you.",
-  "line_film": "That was Wick. She lights the torches here."
+  "line_film": "That was Wick."
  }
 }
