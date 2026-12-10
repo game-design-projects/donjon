@@ -25,9 +25,17 @@
   "blood": {"group": "routes", "icon": "drop", "label": "THE BLOOD ROUTE", "how": "End a run having spared nobody.", "text": "A whole run, and you spared nobody."},
   "ghost": {"group": "routes", "icon": "ghost", "label": "THE GHOST ROUTE", "how": "End a run that nobody ever saw you on.", "text": "A whole run, and nobody ever saw you."},
   "lonely": {"group": "routes", "icon": "pit", "label": "THROUGH THE DRAIN", "text": "You left alone, the way nobody wanted.", "secret": true},
+  "end_burrow": {"group": "routes", "icon": "candle", "label": "A GIFT FOR THE SLIMES", "how": "Celebrate with the Burrow to end a run.", "text": "The slimes appreciated your gift."},
+  "end_old_stone": {"group": "routes", "icon": "boulder", "label": "OLD STONE'S PASTIME", "how": "Celebrate with the Old Stone to end a run.", "text": "The Old Stone performed their favorite pastime with you."},
+  "end_crew": {"group": "routes", "icon": "dagger", "label": "HEARTFELT CONVERSATION", "how": "Celebrate with the Crew to end a run.", "text": "The bandits had a heartfelt conversation."},
+  "end_coil": {"group": "routes", "icon": "coil", "label": "ONE OF THE COIL", "how": "Celebrate with the Coil to end a run.", "text": "The Coil accepted you as one of them!"},
+  "vexalith_lives": {"group": "routes", "icon": "heart", "label": "VEXALITH LIVES", "text": "The 4 trinkets brought VEXALITH back to life.", "secret": true},
+  "hoard_melts": {"group": "routes", "icon": "melt", "label": "THE HOARD SHALL MELT", "text": "You gave VEXALITH the right answer, and he melted the Hoard.", "secret": true},
+  "lost_hope": {"group": "routes", "icon": "coin", "label": "LOST HOPE", "text": "VEXALITH asked you his question, and you took the gold anyway.", "secret": true},
   "roast": {"group": "oddities", "icon": "meat", "label": "A FINE ROAST", "text": "You made a meal of a friend.", "secret": true},
   "nobody_asked": {"group": "oddities", "icon": "bowl", "label": "NOBODY ASKED", "text": "You fed them to the others to the end of the run, and they thanked you.", "secret": true},
   "came_out": {"group": "oddities", "icon": "eye", "label": "IT CAME OUT", "text": "One of them worked out what was in the stew.", "secret": true},
-  "dragon_snack": {"group": "oddities", "icon": "jaws", "label": "SLIME EATEN BY A DRAGON", "text": "You took a slime to meet a dragon. The dragon ate it.", "secret": true}
+  "dragon_snack": {"group": "oddities", "icon": "jaws", "label": "SLIME EATEN BY A DRAGON", "text": "You took a slime to meet a dragon. The dragon ate it.", "secret": true},
+  "manipulation": {"group": "oddities", "icon": "crystal", "label": "MANIPULATION", "text": "Someone believed you because of the relic's power.", "secret": true}
  }
 }

@@ -239,6 +239,10 @@ func _achievements() -> void:
 	var red := Achievements.earned_by("run_ended", {"how": "cleared"}, s)
 	_check(red.has("blood") and not red.has("door"), "a red end (%s)" % [red])
 	_check(Achievements.earned_by("run_ended", {"how": "lonely"}, s) == ["lonely"], "the drain is its own end")
+	_check(Achievements.earned_by("run_ended", {"how": "greed"}, s) == ["lost_hope"], "taking the gold is LOST HOPE, and nothing else")
+	for clan in ["burrow", "old_stone", "crew", "coil"]:
+		_check(Achievements.earned_by("run_ended", {"how": "clan", "clan": clan}, s) == ["end_" + clan], "the %s's ending has an achievement" % clan)
+	_check(Achievements.earned_by("revived", {}, s) == ["vexalith_lives"] and Achievements.earned_by("hoard_melted", {}, s) == ["hoard_melts"] and Achievements.earned_by("believed", {"who": "X"}, s) == ["manipulation"], "and so do VEXALITH coming back, the hoard melting and the relic being believed")
 	s.tally = {"spared": 0, "slain": 0, "fled": 0, "recruited": 0, "left": 0}
 	_check(Achievements.earned_by("run_ended", {"how": "cleared"}, s).has("ghost"), "nobody met")
 	s.meals = 2

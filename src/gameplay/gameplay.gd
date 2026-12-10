@@ -761,6 +761,7 @@ func _on_event(name: String, data: Dictionary) -> void:
 			_stage.flash_foe(s.foe, now)
 			_overlay.hurt_until = _clock_ms + 200.0
 			_overlay.popup("%s %d" % [data.who, data.damage], Color(Content.species(data.species).color), Vector2(224, 78))
+			_overlay.follow_hit(str(data.species), float(data.at), int(data.damage))
 		"player_hurt":
 			_shake()
 			_postfx.hurt()

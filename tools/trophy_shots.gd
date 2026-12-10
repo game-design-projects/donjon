@@ -27,6 +27,12 @@ func _initialize() -> void:
 	await _wait(0.6)
 	await _game._begin()
 	await _wait(0.4)
+	while _game._story.visible: # the run's opening picture holds the game until a key
+		var key := InputEventKey.new()
+		key.pressed = true
+		key.keycode = KEY_ENTER
+		Input.parse_input_event(key)
+		await _wait(0.2)
 	var flow = _game.flow
 	var s = flow.state
 	# nothing earned yet: the panel shows what there is to do
@@ -56,6 +62,8 @@ func _initialize() -> void:
 	await _wait(0.7)
 	await _shot("4_toast_over_a_choice")
 	await flow.press("confirm")
+	flow.event("revived") # two of the secret ones of the true ending, so the panel shows them earned
+	flow.event("believed", {"who": "ASHKA"})
 	await _wait(6.0) # the toasts leave
 	await _shot("5_header_count_after")
 	# the panel with some earned, and its end

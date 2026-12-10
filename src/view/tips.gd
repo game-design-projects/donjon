@@ -474,6 +474,17 @@ func _anchor_for(key: String, k: float) -> Vector2:
 
 ## One chip for each ally, bottom left, the dark box with its colour dot and its charm's name; red when about to leave. Over
 ## the topmost one, the word PARTY, so the row of names is known for what it is.
+## What the party is worth in this fight, after the word PARTY ("" on the walk, or with nobody who lends strength): every
+## friend adds to a strike that lands, and a guard takes from what a hit costs.
+func party_worth() -> String:
+	if state.foe == null or state.stage == "explore" or state.party_size() <= 0:
+		return ""
+	var worth := "  +%d STRIKE" % state.party_size()
+	if state.dodge != null and state.dodge.guard > 0:
+		worth += " -%d HURT" % state.dodge.guard
+	return worth
+
+
 func _update_chips() -> void:
 	var signature := ",".join(state.allies.map(func(a): return "%s:%s:%d" % [a.species, a.charm().name, roundi(a.loyalty)])) if state.floor_map != null else ""
 	if signature != _chip_signature:
@@ -495,6 +506,7 @@ func _update_chips() -> void:
 		_party_tag = PartyTag.new()
 		add_child(_party_tag)
 	_party_tag.visible = not _chips.is_empty()
+	_party_tag.text = PartyTag.TEXT + party_worth()
 	_party_tag.place(_chips.size(), k, extra_x)
 
 
@@ -504,6 +516,7 @@ class PartyTag:
 
 	const TEXT := "PARTY"
 
+	var text := TEXT
 	var k := 1.0
 	var _title: Font = Fonts.title()
 
@@ -512,7 +525,7 @@ class PartyTag:
 
 	func place(i: int, scale_k: float, extra_x: float) -> void:
 		k = scale_k
-		var width := _title.get_string_size(TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x + 8.0
+		var width := _title.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x + 8.0
 		position = Vector2(9.0 - extra_x, H - 10.0 - 9.0 - 12.0 * i) * k
 		size = Vector2(width, 12.0) * k
 		queue_redraw()
@@ -520,7 +533,7 @@ class PartyTag:
 	func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
 		draw_rect(Rect2(Vector2.ZERO, size / k), Color(0.0, 0.0, 0.0, 0.85))
-		draw_string(_title, Vector2(4.0, 9.0), TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Palette.MERCY)
+		draw_string(_title, Vector2(4.0, 9.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Palette.MERCY)
 
 
 ## An ally over the picture: a colour dot and the charm's name. Hover it, or tap it, for the ally's card.

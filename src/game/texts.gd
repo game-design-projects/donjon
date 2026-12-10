@@ -240,8 +240,8 @@ static func heavy_found(foe, weak: float) -> String:
 	return ("Heavy blows do more to a %s." if weak > Combat.HEAVY_PLAIN else "Heavy blows do little to a %s.") % foe.species
 
 
-static func hit(damage: int, crit: bool) -> String:
-	return "%s%d damage." % ["A perfect strike! " if crit else "", damage]
+static func hit(damage: int, crit: bool, party := 0) -> String:
+	return "%s%d damage%s." % ["A perfect strike! " if crit else "", damage, (", %d of it from your party" % party) if party > 0 else ""]
 
 
 ## What the friends added after your strike ("" when none did), to go between the hit and how the foe took it.

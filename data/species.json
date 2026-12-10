@@ -744,11 +744,11 @@
    "old battle scars"
   ],
   "start": {
-   "friendliness": 10,
-   "anger": 10,
+   "friendliness": 0,
+   "anger": 25,
    "fear": 0
   },
-  "joinThreshold": 75,
+  "joinThreshold": 90,
   "lines": {
    "attack": [
     "*snaps its great jaws at {target}*",

@@ -104,6 +104,12 @@ static func earned_by(event: String, data: Dictionary, state) -> Array:
 			out.append("dragon_snack")
 		"found_out":
 			out.append("came_out")
+		"revived": # the 4 trinkets brought VEXALITH back
+			out.append("vexalith_lives")
+		"hoard_melted": # the true ending: his question was answered well
+			out.append("hoard_melts")
+		"believed": # VEXALITH'S RELIC made someone believe what was typed
+			out.append("manipulation")
 		"run_ended":
 			out.append_array(_of_the_end(data, state))
 	return out
@@ -112,8 +118,10 @@ static func earned_by(event: String, data: Dictionary, state) -> Array:
 static func _of_the_end(data: Dictionary, state) -> Array:
 	if data.how == "lonely":
 		return ["lonely"]
-	if data.how == "greed": # you took the gold: nothing is earned for how the run went
-		return []
+	if data.how == "greed": # you took the gold: nothing else is earned for how the run went
+		return ["lost_hope"]
+	if data.how == "clan": # a clan's ending, in its lord's hall: the run stopped early, so it is not a route of its own
+		return ["end_" + str(data.get("clan", ""))].filter(func(id): return known(id))
 	var out := ["door"] if data.how == "cleared" and not state.allies.is_empty() else []
 	var t: Dictionary = state.tally
 	if t.spared + t.slain == 0:

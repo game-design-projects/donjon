@@ -28,6 +28,8 @@ func _initialize() -> void:
 	root.add_child(_game)
 	await _wait(0.6)
 	await _game._begin()
+	if OS.has_feature("movie"): # a film of the run goes without the party's tab in the corner; the pictures keep it
+		_game._tips.modulate.a = 0.0
 	await _wait(0.4)
 	await _past_story()
 	var flow = _game.flow
@@ -249,3 +251,14 @@ func _shot(name: String) -> void:
 	RenderingServer.force_draw()
 	root.get_texture().get_image().save_png("%s/%s.png" % [_out, name])
 	print("clan_shots: %s" % name)
+	await _linger(name)
+
+
+## For a film of the tool's run (godot's `--write-movie`): it prints the frame each moment began on, so the film can be cut
+## by moment, and `linger=S` stays S seconds on each one.
+func _linger(name: String) -> void:
+	if OS.has_feature("movie"):
+		print("mark %s %d" % [name, Engine.get_process_frames()])
+	var seconds := float(str(Flags.value("linger", "0")))
+	if seconds > 0.0:
+		await create_timer(seconds).timeout

@@ -87,6 +87,15 @@ func _run() -> void:
 		for link in c.links:
 			valid = valid and ids.has(link)
 	_check(valid and ids.size() == 10, "authored sources, floors, and cross-references are consistent")
+	var doubled := false
+	for c in Investigation.clues():
+		var name := " %s " % Investigation.named(c).to_lower()
+		for pair in [" the a ", " the an ", " the the "]:
+			doubled = doubled or name.contains(pair)
+	_check(not doubled, "no record is named in a sentence with two articles")
+	_check(Investigation.named({"title": "A mended torch wick"}) == "the mended torch wick" and Investigation.named({"title": "The Crew's tally"}) == "the Crew's tally", "a record named in a sentence takes \"the\" in place of its title's article, and a name in it keeps its capital")
+	_check(Investigation.named({"title": "Wick's unfinished account"}) == "Wick's unfinished account" and Investigation.named({"title": "Names beneath the soot"}) == "the names beneath the soot", "a title that opens with whose it is takes no article, and one with none is given \"the\"")
+	_check(Investigation.named({"title": "CARVED DEEP", "source": "wall writing"}) == "the wall writing \"CARVED DEEP\"", "a wall writing is named as one, with its heading as written")
 	var first = null
 	var seam_floor = null
 	var seam_count := 0

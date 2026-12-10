@@ -11,6 +11,7 @@ const SALT := 812
 const NOTE_MAX := 500
 const THEORY_MAX := 12
 const MAX_PRESENTED := 25 # ten records plus fifteen possible wall writings
+const ARTICLES := ["A ", "An ", "The "] # what a title may open with, dropped when the record is named in a sentence
 
 static func clues() -> Array:
 	return Content.table("investigation").clues
@@ -24,6 +25,20 @@ static func clue(id: String) -> Dictionary:
 		var writing := Lore.piece(int(parts[0]), str(parts[1]))
 		return {"id": id, "floor": int(parts[0]), "place": "wall", "title": writing.title, "source": "wall writing", "text": writing.text, "links": [], "topic": ["wick", "crew", "burrow", "cycle", "door"][int(parts[0]) - 1]}
 	return {}
+
+## A record's name inside a sentence, from its title: "A mended torch wick" is "the mended torch wick", "The Crew's
+## tally" is "the Crew's tally", and a title that opens with whose it is ("Wick's unfinished account") stays as it is.
+## A wall writing is named as one, with its heading as it is written.
+static func named(c: Dictionary) -> String:
+	var title := str(c.title)
+	if str(c.get("source", "")) == "wall writing":
+		return "the wall writing \"%s\"" % title
+	for article in ARTICLES:
+		if title.begins_with(article):
+			return "the " + title.trim_prefix(article)
+	if title.get_slice(" ", 0).ends_with("'s"):
+		return title
+	return "the " + title.left(1).to_lower() + title.substr(1)
 
 static func for_floor(depth: int, place: String) -> Dictionary:
 	for c in clues():

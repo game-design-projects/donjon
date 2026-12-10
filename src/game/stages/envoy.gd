@@ -1,14 +1,16 @@
 ## A clan's asker (rules/envoys.gd): what it wants of you, a line for its request (and for the clan's others you took that
 ## only an asker can finish), and the handing over of the ones that are done at it. In a clan's hall the one you walk into is its lord, which says its piece a line at a time and
-## then pays. Nothing here takes a turn.
+## then pays. Nothing here takes a turn. An asker you say NO to asks if you are sure, and a second NO is a fight (rules/tempers.gd).
 extends "res://src/game/stages/list_stage.gd"
 
 const Clans = preload("res://src/rules/clans.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
+const Tempers = preload("res://src/rules/tempers.gd")
 const Trinkets = preload("res://src/rules/trinkets.gd")
 const State = preload("res://src/game/state.gd")
 
 var _who := {} # the asker or the lord, as the floor holds it
+var _asked := "" # "new" while it waits on a yes or no to something it just asked, "sure" while it asks if you mean your no
 var _rows: Array = [] # what each line of the menu does: {do: "take" | "give" | "say" | "next" | "leave", request}
 var _page := 0 # how far into its piece a lord is
 var _answered := {} # what envoy_say brings back from a lord's question: {passed, lines}
@@ -21,12 +23,24 @@ func enter(flow, args: Dictionary) -> void:
 		_who = args.who
 		_page = int(args.get("page", 0))
 	_answered = args.get("answered", {})
+	_asked = ""
 	s.hint = "ENTER CHOOSE · X LEAVE"
 	if _who.get("lord", false):
 		_lord(flow)
 		return
 	var t := Envoys.table()
 	var clan := str(_who.clan)
+	if args.get("sure", false): # you said no: it asks once whether you mean it
+		var words := Tempers.line("sure", str(_who.species))
+		flow.event("shout", {"text": words, "species": str(_who.species), "boss": false})
+		s.say([State.speech(str(_who.name), words)])
+		_rows = []
+		s.menu = []
+		_add(s, str(Tempers.table().back), str(Tempers.table().back_sub), "back", {})
+		_add(s, str(Tempers.table().no_again), str(Tempers.table().no_again_sub), "no_again", {})
+		_asked = "sure"
+		s.hint = "ENTER CHOOSE"
+		return
 	var heavy: bool = flow.feature("heavy-strike") and not flow.feature("skill-combat") # the menu's HEAVY (stages/menu.gd)
 	var open := Envoys.asked_by(s, _who).filter(func(r): return Envoys.can_do(r, heavy))
 	var said := []
@@ -53,7 +67,12 @@ func enter(flow, args: Dictionary) -> void:
 	if not said.is_empty() and said[0].kind == "say":
 		flow.event("shout", {"text": said[0].text, "species": str(_who.species), "boss": false})
 	s.say(said)
-	_add(s, str(t.lines.leave if open.is_empty() else t.lines.not_now), str(t.lines.not_now_sub), "leave", {})
+	if _rows.any(func(row): return str(row.do) == "take"): # it has just asked for something: you take it or refuse it to its face. There is no putting it off
+		_add(s, str(Tempers.table().no), str(Tempers.table().no_sub), "no", {})
+		_asked = "new"
+		s.hint = "ENTER CHOOSE"
+	else:
+		_add(s, str(t.lines.leave if open.is_empty() else t.lines.not_now), str(t.lines.not_now_sub), "leave", {})
 	print("envoy: %s of %s, %d to do" % [_who.name, clan, open.size()])
 
 
@@ -86,15 +105,44 @@ func pick(flow, index: int) -> void:
 			await flow.go("end", {"clan": str(_who.clan)})
 		"test":
 			await flow.go("envoy_say", {"who": _who, "test": r, "fails": int(_progress(s).fails)})
+		"no":
+			await flow.go("envoy", {"who": _who, "sure": true})
+		"no_again":
+			await turns_on_you(flow, _who, "mad")
+		"back":
+			await flow.go("envoy", {"who": _who})
 		_:
-			await cancel(flow)
+			await _walk_off(flow)
 
 
+## X: walking off. From one that has just asked you something it is a no (it asks if you are sure), and from that question
+## it is going back to hear it again: there is no leaving without an answer.
 func cancel(flow) -> void:
+	match _asked:
+		"new":
+			await flow.go("envoy", {"who": _who, "sure": true})
+		"sure":
+			await flow.go("envoy", {"who": _who})
+		_:
+			await _walk_off(flow)
+
+
+func _walk_off(flow) -> void:
 	if _who.get("lord", false):
 		await flow.go("explore", {"lines": []})
 		return
 	await flow.go("explore", {"lines": [State.sys_line(str(Envoys.table().lines.farewell) % str(_who.name))]})
+
+
+## The one asking has had enough (rules/tempers.gd): it says so the way its race does, and it is a fight. `what` is the line it
+## says: "mad" for a request refused twice, "wrong" for one wrong answer too many.
+static func turns_on_you(flow, who: Dictionary, what: String) -> void:
+	var words := Tempers.line(what, str(who.species))
+	var m = Tempers.turn(flow.state.floor_map, who)
+	flow.event("sound", {"name": "bad"})
+	flow.event("shout", {"text": words, "species": m.species, "boss": false})
+	print("temper: %s has had enough (%s) and fights" % [m.name, what])
+	await flow.go("intro", {"foe": m, "before": [State.speech(m.name, words)]})
 
 
 ## A friend or the gold is handed over, and the request is done.
@@ -104,13 +152,13 @@ func _give(flow, r: Dictionary) -> void:
 	var done_words := str(r.done)
 	if str(r.kind) == "company": # the friend is only shown: it stays
 		if Envoys.friend_for(s, r) == null:
-			await cancel(flow)
+			await _walk_off(flow)
 			return
 		print("envoy: %s is shown to %s" % [Envoys.friend_for(s, r).name, _who.name])
 	elif str(r.kind) == "bring":
 		var friend = Envoys.friend_for(s, r)
 		if friend == null:
-			await cancel(flow)
+			await _walk_off(flow)
 			return
 		if done_words.contains("%s"):
 			done_words = done_words % Envoys.spoken(friend.name)

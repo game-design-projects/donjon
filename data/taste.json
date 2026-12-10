@@ -65,20 +65,20 @@
    "rush": -1.5
   },
   "dragon": {
-   "kindness": 0,
-   "joke": 1,
-   "flattery": 2,
-   "gold": 1,
-   "threat": 0,
+   "kindness": -0.5,
+   "joke": 0,
+   "flattery": 0.75,
+   "gold": 0.25,
+   "threat": -1,
    "insult": -2,
-   "peace": 0,
-   "join": 0,
-   "question": 0.5,
-   "gibberish": -1.5,
-   "courage": 1,
+   "peace": -0.75,
+   "join": -1,
+   "question": -0.25,
+   "gibberish": -2,
+   "courage": 0.5,
    "cheap": -2,
-   "noise": -1,
-   "rush": -1
+   "noise": -1.5,
+   "rush": -1.5
   }
  },
  "trait_shift": {

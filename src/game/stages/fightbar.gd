@@ -54,7 +54,7 @@ func enter(flow, args: Dictionary) -> void:
 		if not marks.is_empty():
 			s.hint += " · AGAIN ON EACH FRIEND'S MARK"
 			flow.coach.say("follow")
-	s.bar = {"t0": flow.clock, "dur": Combat.bar_ms(s.has_ally("rock")) * (Combat.HEAVY_BAR_SCALE if heavy else 1.0), "heavy": heavy, "marks": marks, "struck": -1.0}
+	s.bar = {"t0": flow.clock, "dur": Combat.bar_ms(s.has_ally("rock")) * (Combat.HEAVY_BAR_SCALE if heavy else 1.0), "heavy": heavy, "at": Combat.heavy_mark() if heavy else 0.5, "marks": marks, "struck": -1.0}
 
 
 func handle(flow, key: String) -> void:
@@ -71,7 +71,7 @@ func tick(flow, t: float) -> void:
 	if bar == null:
 		return
 	var p: float = (t - bar.t0) / bar.dur
-	_sweep(flow, p)
+	_sweep(flow, p, float(bar.get("at", 0.5)))
 	if _landed.is_empty():
 		if p >= 1.0:
 			await _strike(flow, t) # too late: it swings wide
@@ -84,28 +84,29 @@ func tick(flow, t: float) -> void:
 
 
 ## The line has gone on to `p` of the bar: said once for each part it crosses (a slow frame that crosses two says the later).
-func _sweep(flow, p: float) -> void:
+func _sweep(flow, p: float, at := 0.5) -> void:
 	var crossed := mini(int(p * SWEEP_STEPS), SWEEP_STEPS - 1)
 	if crossed <= _swept:
 		return
 	_swept = crossed
-	flow.event("sweep", {"step": SWEEP_STEPS / 2 - absi(crossed - SWEEP_STEPS / 2)})
+	flow.event("sweep", {"step": maxi(1, SWEEP_STEPS / 2 - absi(crossed - int(at * SWEEP_STEPS)))}) # highest where the mark is
 
 
 func _strike(flow, t: float) -> void:
 	var s = flow.state
 	var m = s.foe
 	var x := clampf((t - s.bar.t0) / s.bar.dur, 0.0, 1.0)
-	if Keepsakes.has(s, "steady_hand") and absf(x - 0.5) * 2.0 < Combat.CRIT_EDGE * Keepsakes.STEADY_SCALE:
-		x = 0.5 # the steady hand: anywhere on the wider mark is the middle
+	var at := float(s.bar.get("at", 0.5)) # the middle of the mark: of the bar, but for a heavy blow
+	if Keepsakes.has(s, "steady_hand") and absf(x - at) * 2.0 < Combat.CRIT_EDGE * Keepsakes.STEADY_SCALE:
+		x = at # the steady hand: anywhere on the wider mark is the middle
 	var heavy: bool = s.bar.heavy
 	var how := "heavy" if heavy else "light"
 	m.strikes[how] = int(m.strikes.get(how, 0)) + 1 # a request may ask for a fight won with heavy strikes only (rules/envoys.gd)
 	var aid: int = Combat.party_aid(s.party_size()) + s.strike_edge()
 	var result: Dictionary
 	if heavy:
-		result = Combat.heavy_strike(x, m.boss, m.species, s.has_ally("dragon"), aid + s.sharpened)
-		print("fightbar: heavy strike on %s at %.2f: %s" % [m.species, x, result])
+		result = Combat.heavy_strike(x, m.boss, m.species, s.has_ally("dragon"), aid + s.sharpened, at)
+		print("fightbar: heavy strike on %s at %.2f, the mark at %.2f: %s" % [m.species, x, at, result])
 	else:
 		result = Combat.strike(x, m.boss, s.has_ally("dragon"), aid + s.sharpened)
 	var nerve := 0 # what nerve added to this strike
@@ -153,7 +154,7 @@ func _follow(flow, t: float) -> void:
 			_followed.append(mark.who)
 			_follow_damage += Combat.FOLLOW_DAMAGE
 			print_verbose("fightbar: %s follows through at %.2f" % [mark.who, p])
-			flow.event("follow", {"who": mark.who, "species": mark.species, "damage": Combat.FOLLOW_DAMAGE})
+			flow.event("follow", {"who": mark.who, "species": mark.species, "damage": Combat.FOLLOW_DAMAGE, "at": float(mark.at)})
 		else:
 			mark.state = "lost"
 			flow.event("sound", {"name": "miss"})
@@ -179,7 +180,7 @@ func _finish(flow) -> void:
 	var decision: Dictionary = await flow.encounter.decide(m, "fight", "YOU HIT IT")
 	if begging:
 		flow.encounter.judge("slay_begging")
-	var line := "%s %s%s%s" % [Texts.hit(landed.result.damage, landed.result.crit), Texts.followed(_followed, _follow_damage), landed.found, Texts.foe_feels(m, decision.feeling)]
+	var line := "%s %s%s%s" % [Texts.hit(landed.result.damage, landed.result.crit, Combat.party_aid(flow.state.party_size())), Texts.followed(_followed, _follow_damage), landed.found, Texts.foe_feels(m, decision.feeling)]
 	if landed.nerve > 0:
 		line += " Nerve added %d damage." % landed.nerve
 	if landed.betrayal != "":

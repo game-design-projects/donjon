@@ -37,6 +37,7 @@ const KNOWN := {
 	"fold-only": "for tools/reveal_shots.gd: capture the optional fold seam before and after opening",
 	"motif": "motif=N: with the feature motifs, try only that section of the audition (from 1)",
 	"only": "only=<species>: for tools/flicker_check.gd, measure that monster alone; only=<attack,...>: for tools/sim_dodge.gd; only=<story id,...>: for tools/story_shots.gd; only=ending: for tools/trinket_shots.gd, the true ending",
+	"linger": "linger=S: for tools/screenshots.gd and tools/clan_shots.gd filmed with --write-movie, stay S seconds on each moment",
 	"route": "route=hate|neutral|kind: every fight's heat set outright (rules/hostility.gd), so `test-room meet=<kind> route=hate` plays a monster as the hate route meets it; kind as a friend's run does",
 	"part": "part=curve|top: for tools/attacks_test.gd, every attack and the curve without B5F's All Perfect charts and fights, or those alone",
 	"pace": "pace=P: for tools/attacks_test.gd, every floor's attacks played at this pace instead of their floor's (to try a curve)",

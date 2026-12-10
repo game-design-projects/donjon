@@ -23,6 +23,7 @@ const Sprites = preload("res://src/view/sprites.gd")
 const WallArt = preload("res://src/view/wall_art.gd")
 const Warmth = preload("res://src/rules/warmth.gd")
 const Content = preload("res://src/rules/content.gd")
+const Floors = preload("res://src/rules/floors.gd")
 const Kinds = preload("res://src/rules/kinds.gd")
 const Fonts = preload("res://src/view/fonts.gd")
 const Palette = preload("res://src/view/palette.gd")
@@ -57,7 +58,7 @@ const TRADER_SHEET := "trader" # the figure drawn for him
 const HOP_GLIDE_MS := 240.0 # how long a drawn figure takes over a cell: it hops, so a little longer than a step
 const WARMTH_EASE := 0.3 # how fast the walls catch up with how warm the halls are, per second
 const OPENING_AFTER_S := 1.1 # she sets out once the words about the door have been read a little
-const WALK_SNAP := 1.5 # a model further than this many cells from its monster goes there at once: nothing walks that far in a step
+const WALK_SNAP := 2.5 # a model further than this many cells from its monster goes there at once: nothing walks that far in a step (two cells is a step past someone asking)
 const MARK_AHEAD := 0.75 # how far before a monster its arrow lies
 const MARK_Y := 0.03 # just over the floor
 const STIR_TURN := 1.6 # how fast something stirring goes round, in radians a second
@@ -421,11 +422,11 @@ func _load_floor(state) -> void:
 	_tag_key = []
 	_felt = {}
 	_dungeon = MeshInstance3D.new()
-	if state.viewing("gold-walls"): # the hoard was melted (the true ending): Wick's torches burn gold, and gold has run down the walls
+	if state.viewing("gold-walls"): # the hoard was melted (the true ending): Wick's torches burn gold, and gold has crept up the walls from the last floor
 		palette = palette.duplicate()
 		palette.accent = GOLD
 	_wall_mat = Materials.wire(0, palette.wall, palette.accent)
-	_wall_mat.set_shader_parameter("gold", 1.0 if state.viewing("gold-walls") else 0.0)
+	_wall_mat.set_shader_parameter("gold", Floors.gold_share(state.depth) if state.viewing("gold-walls") else 0.0)
 	_flat_mat = Materials.wire(1, palette.wall, palette.accent)
 	for mat in [_wall_mat, _flat_mat]:
 		mat.set_shader_parameter("reveal_times", _reveal_texture)
@@ -655,7 +656,9 @@ func _show_monsters(state, now: float, dt: float) -> void:
 	if _trader != null:
 		_show_figure(_trader, _trader_tag, state.floor_map, state.floor_map.merchant.cell, now)
 	for e in _envoys:
-		_show_figure(e.node, e.tag, state.floor_map, e.cell, now)
+		e.node.visible = not state.floor_map.envoy_at(e.cell).is_empty() # one that lost its temper is a monster now (rules/tempers.gd)
+		if e.node.visible:
+			_show_figure(e.node, e.tag, state.floor_map, e.cell, now)
 	if _quester != null:
 		_quester.visible = not state.floor_map.quester.is_empty()
 		if _quester.visible:
@@ -780,10 +783,12 @@ func _mark_heading(m, way: Vector3) -> void:
 ## A model goes where its monster has gone at the pace you walk, with its name over it; a hunter's name says so.
 func _walk_model(m, model: Node3D, dt: float) -> void:
 	var tag: Label3D = _tags[m]
-	var goal := DungeonMesh.center(m.cell)
+	var goal := _walk_goal(model.position, m.cell)
 	if model.position != goal:
-		var far := model.position.distance_to(goal) > CELL * WALK_SNAP
-		if not far:
+		var far := model.position.distance_to(DungeonMesh.center(m.cell)) > CELL * WALK_SNAP
+		if far:
+			goal = DungeonMesh.center(m.cell)
+		else:
 			_mark_heading(m, (goal - model.position).normalized())
 		model.position = goal if far else model.position.move_toward(goal, dt * _walk_speed(model, goal))
 		tag.position = Vector3(model.position.x, tag.position.y, model.position.z)
@@ -797,6 +802,20 @@ func _walk_model(m, model: Node3D, dt: float) -> void:
 		var look: Color = Palette.WARN if m.hunting else Palette.monster(m)
 		tag.modulate = Color(look, tag.modulate.a)
 		_tag_key = []
+
+
+## Where a model at `from` heads for on its way to `cell`. Straight there, unless that would cut a corner (the cell is off
+## both ways: a step past someone asking, or two steps in one turn): then by the open cell between, so it goes round the
+## corner and not through the wall.
+func _walk_goal(from: Vector3, cell: Vector2i) -> Vector3:
+	var goal := DungeonMesh.center(cell)
+	var at := Vector2i(roundi(from.x / CELL), roundi(from.z / CELL))
+	if at.x == cell.x or at.y == cell.y or _floor_map == null:
+		return goal
+	for via in [Vector2i(cell.x, at.y), Vector2i(at.x, cell.y)]:
+		if _floor_map.is_open(via):
+			return DungeonMesh.center(via)
+	return goal
 
 
 ## World units a second. A figure hops, so it takes its time over a cell, and hurries when more than one is left: it never falls behind.

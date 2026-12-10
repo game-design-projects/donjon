@@ -7,6 +7,7 @@
 extends SceneTree
 
 const FloorMap = preload("res://src/rules/floor_map.gd")
+const Combat = preload("res://src/rules/combat.gd")
 const Ally = preload("res://src/game/ally.gd")
 const Decor = preload("res://src/view/decor.gd")
 const Flags = preload("res://src/utils/flags.gd")
@@ -91,10 +92,28 @@ func _until(stage: String, max_s: float) -> void:
 
 
 func _shot(name: String) -> void:
+	var story = _game.get("_story") if _game != null and is_instance_valid(_game) else null
+	var tries := 0
+	while story != null and story.visible and tries < 8: # a run's opening picture would cover every picture after it
+		story._age = 99.0 # past the guard that keeps the key that brought it on from sending it away
+		story._dismiss()
+		await _wait(0.45)
+		tries += 1
 	await process_frame
 	RenderingServer.force_draw()
 	root.get_texture().get_image().save_png("%s/%s.png" % [_out, name])
 	print("screenshots: %s" % name)
+	await _linger(name)
+
+
+## For a film of the tool's run (godot's `--write-movie`): it prints the frame each moment began on, so the film can
+## be cut by moment, and `linger=S` stays S seconds on each one (a strike or a dodge is on the clock, and staying ends it).
+func _linger(name: String) -> void:
+	if OS.has_feature("movie"):
+		print("mark %s %d" % [name, Engine.get_process_frames()])
+	var seconds := float(str(Flags.value("linger", "0")))
+	if seconds > 0.0:
+		await create_timer(seconds).timeout
 
 
 ## Stand `steps` cells from the monster, in a straight line with it, looking at it. False if no such line exists.
@@ -202,6 +221,18 @@ func _decorations() -> void:
 		seen[p.kind] = true
 		await _wait(0.9)
 		await _shot("02z_decor_%s" % p.kind)
+	# a torch seen along its wall, from one and two cells back: its flame faces you, and the wall must not cut it
+	for p in Decor.placements(s.floor_map):
+		var along: int = (p.side + 1) % 4
+		var back: Vector2i = p.cell - FloorMap.DIRS[along]
+		if p.kind != "torch" or not s.floor_map.is_open(back):
+			continue
+		s.cell = back
+		s.facing = along
+		s.look()
+		await _wait(0.9)
+		await _shot("02z_decor_torch_side")
+		break
 	_game.flow.state.cell = s.floor_map.start
 	s.facing = s.floor_map.start_facing()
 
@@ -249,9 +280,24 @@ func _walk_and_fight() -> void:
 	await _wait(0.5)
 	await _shot("06_strike_bar")
 	s.bar.heavy = true # how the same bar looks for HEAVY
+	s.bar.at = 0.7 # its mark is somewhere new each blow
 	await _wait(0.05)
 	await _shot("06b_heavy_bar")
 	s.bar.heavy = false
+	s.bar.at = 0.5
+	# with friends: each one's face stands on its mark, and one that lands jumps off it
+	var was_t0: float = s.bar.t0
+	s.bar.marks = [{"at": Combat.FOLLOW_MARKS[0], "who": "DRIP", "species": "slime", "state": "hit"}, {"at": Combat.FOLLOW_MARKS[1], "who": "SISS", "species": "snake", "state": ""}, {"at": Combat.FOLLOW_MARKS[2], "who": "GRIT", "species": "rock", "state": "lost"}]
+	s.bar.struck = 0.5
+	s.bar.dur = 600000.0 # hold the line still for the picture
+	s.bar.t0 = flow.clock - s.bar.dur * 0.7
+	_game._overlay.follow_hit("slime", Combat.FOLLOW_MARKS[0], Combat.FOLLOW_DAMAGE)
+	await _wait(0.12)
+	await _shot("06c_friends_marks")
+	s.bar.marks = []
+	s.bar.struck = -1.0
+	s.bar.dur = Combat.bar_ms(false)
+	s.bar.t0 = flow.clock - s.bar.dur * 0.45
 	await flow.press("confirm")
 	await _wait(0.15)
 	await _shot("07_after_strike")

@@ -606,6 +606,7 @@ func _follow_through() -> void:
 	await flow.press("confirm")
 	_check(s.bar.marks[0].state == "hit" and m.hp == hp - mine - Combat.FOLLOW_DAMAGE, "the next press, on the first mark, is that friend's strike (%d)" % m.hp)
 	_check(heard.size() == 1 and heard[0].who == "GLOP" and heard[0].species == "slime" and heard[0].damage == Combat.FOLLOW_DAMAGE, "and the game says whose")
+	_check(is_equal_approx(float(heard[0].at), Combat.FOLLOW_MARKS[0]), "and which mark, for the picture to play the hit over it")
 	flow.clock = s.bar.t0 + s.bar.dur * (Combat.FOLLOW_MARKS[1] + Combat.FOLLOW_EDGE * 0.9)
 	await flow.press("confirm")
 	_check(s.bar != null and s.bar.marks[1].state == "hit" and m.hp == hp - mine - 2 * Combat.FOLLOW_DAMAGE, "and the one after, anywhere on the second mark, the second friend's")
@@ -644,7 +645,7 @@ func _follow_through() -> void:
 	await _through_dodge(flow)
 	await flow.press("5")
 	_check(s.bar.heavy and s.bar.marks.is_empty(), "a HEAVY blow has no marks")
-	flow.clock = s.bar.t0 + s.bar.dur / 2.0
+	flow.clock = s.bar.t0 + s.bar.dur * s.bar.at
 	await flow.press("confirm")
 	_check(s.stage != "fightbar", "and ends at once (%s)" % s.stage)
 	# a strike that fells it ends at once
@@ -2149,7 +2150,7 @@ func _hostility() -> void:
 	var by_chars := func(t: String) -> float: return float(t.length())
 	_check(Hud.header_left("B2F OF 5 ", "FOES +12% HP ", "ELITE GOO RAIN ENCOUNTER", by_chars, 100.0) == ["B2F OF 5 ", "FOES +12% HP ", "ELITE GOO RAIN ENCOUNTER"], "with room, the header says it all")
 	_check(Hud.header_left("B2F OF 5 ", "FOES +12% HP ", "ELITE GOO RAIN ENCOUNTER", by_chars, 40.0) == ["B2F OF 5 ", "FOES +12% HP ", "ELITE GOO RAIN"], "narrow, ENCOUNTER goes first")
-	_check(Hud.header_left("B2F OF 5 ", "FOES +12% HP ", "THE GENRE HALLS", by_chars, 25.0) == ["B2F OF 5 ", "FOES +12% HP ", ""], "on the walk, then the title, before the toughness")
+	_check(Hud.header_left("B2F OF 5 ", "FOES +12% HP ", "THE EARLY HALLS", by_chars, 25.0) == ["B2F OF 5 ", "FOES +12% HP ", ""], "on the walk, then the title, before the toughness")
 	_check(Hud.header_left("B2F OF 5 ", "FOES +12% HP ", "ELITE GOO RAIN ENCOUNTER", by_chars, 10.0)[1] == "", "and the toughness last")
 	var back = State.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	_check(back != null and back.floor_map.monsters.filter(func(m): return m.elite).size() == slimes.size() and is_equal_approx(back.floor_map.hp_scale, s.floor_map.hp_scale), "a save keeps the elites and the floor's toughness")
@@ -2978,8 +2979,17 @@ func _heavy_strike() -> void:
 	await flow.press("5")
 	_check(s.stage == "fightbar" and s.bar.heavy and is_equal_approx(s.bar.dur, plain_dur * Combat.HEAVY_BAR_SCALE), "the line runs faster (%.0f ms)" % s.bar.dur)
 	_check(s.hint.contains("MARK"), "and the hint points at the mark (%s)" % s.hint)
+	var places := {}
+	for i in 40:
+		var at: float = Combat.heavy_mark()
+		places[snappedf(at, 0.01)] = true
+		if at < Combat.HEAVY_ZONE[0] or at > Combat.HEAVY_ZONE[1] or at + Combat.HEAVY_MISS_EDGE / 2.0 > 1.0:
+			_check(false, "the mark stays in its zone and on the bar (%.2f)" % at)
+	_check(places.size() > 10, "the mark is somewhere new each blow (%d places in 40)" % places.size())
+	_check(s.bar.at >= Combat.HEAVY_ZONE[0] and s.bar.at <= Combat.HEAVY_ZONE[1], "and the bar carries where it is (%.2f)" % s.bar.at)
+	_check(Combat.heavy_strike(s.bar.at, false, "rock", false, 0, s.bar.at).crit and Combat.heavy_strike(s.bar.at - Combat.HEAVY_MISS_EDGE, false, "rock", false, 0, s.bar.at).miss, "the blow is judged against the mark, not the bar's middle")
 	# a landed blow: harder on a rock, and now you know
-	flow.clock = s.bar.t0 + s.bar.dur / 2.0
+	flow.clock = s.bar.t0 + s.bar.dur * s.bar.at
 	await flow.press("confirm")
 	var landed: Dictionary = Combat.heavy_strike(0.5, false, "rock", false)
 	_check(m.hp == 200 - landed.damage and landed.damage > Combat.strike(0.5, false, false).damage, "a heavy blow in the mark hits harder (%d)" % landed.damage)
@@ -3000,7 +3010,7 @@ func _heavy_strike() -> void:
 	# a kind that takes it plainly has nothing to announce
 	var plain = await _heavy_fight(62, "bandit")
 	await plain.press("5")
-	plain.clock = plain.state.bar.t0 + plain.state.bar.dur / 2.0
+	plain.clock = plain.state.bar.t0 + plain.state.bar.dur * plain.state.bar.at
 	await plain.press("confirm")
 	_check(plain.state.heavy_known.has("bandit") and (plain.state.banner == null or not str(plain.state.banner.text).contains("Heavy")), "a bandit takes it plainly, so nothing is announced")
 	# a blow outside the mark misses where FIGHT would have landed, and the next attack presses harder
@@ -3384,7 +3394,7 @@ func _clan_requests() -> void:
 	# at the asker: its lines, taking one, typing to it, handing over gold and a friend
 	var asp := Envoys.asker("coil_hiss", f.envoys[0].cell)
 	await flow.go("envoy", {"who": asp})
-	_check(s.stage == "envoy" and s.menu.size() == 2 and s.menu[0].label == "HISS AT IT" and s.lines.size() == 1 and str(s.lines[0].who) == "ASP", "a clan member asks its own request and nothing else, and leaves a way out (%s)" % str(s.menu.map(func(row): return row.label)))
+	_check(s.stage == "envoy" and s.menu.size() == 2 and str(s.menu[1].label) == "NO" and s.menu[0].label == "HISS AT IT" and s.lines.size() == 1 and str(s.lines[0].who) == "ASP", "a clan member asks its own request and nothing else, to take or refuse (%s)" % str(s.menu.map(func(row): return row.label)))
 	await flow.press("1")
 	_check(s.stage == "envoy_say" and Envoys.is_taken(s, "coil_hiss") and Transitions.TYPING.has(s.stage), "HISS AT IT is taken, and wants it typed (%s)" % s.stage)
 	await flow.submit_text("hiss")
@@ -3418,7 +3428,7 @@ func _clan_requests() -> void:
 	_check(s.gates.is_empty() and int(Envoys.board(s)[0].done) == 4, "four of the Coil's five done, and its teleporter is still shut")
 	var sissel := Envoys.asker("coil_bring", f.envoys[0].cell)
 	await flow.go("envoy", {"who": sissel})
-	_check(s.menu.size() == 2 and s.menu[0].label == "BRING A BANDIT" and str(s.lines[0].who) == "SISSEL", "the last one is SISSEL's")
+	_check(s.menu.size() == 2 and str(s.menu[1].label) == "NO" and s.menu[0].label == "BRING A BANDIT" and str(s.lines[0].who) == "SISSEL", "the last one is SISSEL's")
 	await flow.press("1")
 	_check(s.stage == "explore" and Envoys.is_taken(s, "coil_bring"), "taking it goes back to the walk")
 	s.allies = [Ally.make("bandit", "JINKS", 60.0)]
@@ -3446,14 +3456,14 @@ func _clan_requests() -> void:
 	await no_heavy.new_run()
 	await no_heavy.go("envoy", {"who": slate})
 	var still_row = no_heavy.state.menu.filter(func(row): return str(row.label) == "WIN HEAVY")
-	_check(no_heavy.state.menu.size() == 2 and still_row.size() == 1 and str(still_row[0].sub).contains("without striking") and not str(still_row[0].sub).contains("HEAVY"), "no-heavy-strike: the Old Stone asks for a fight ended without a strike (%s)" % str(no_heavy.state.menu))
+	_check(no_heavy.state.menu.size() == 2 and str(no_heavy.state.menu[1].label) == "NO" and still_row.size() == 1 and str(still_row[0].sub).contains("without striking") and not str(still_row[0].sub).contains("HEAVY"), "no-heavy-strike: the Old Stone asks for a fight ended without a strike (%s)" % str(no_heavy.state.menu))
 	var skilled = _flow(7, ["skill-combat"])
 	await skilled.new_run()
 	await skilled.go("envoy", {"who": slate})
 	_check(skilled.state.menu.any(func(row): return str(row.label) == "WIN HEAVY" and not str(row.sub).contains("HEAVY")), "and so in skill-combat, whose menu has no HEAVY (%s)" % str(skilled.state.menu.map(func(row): return str(row.sub))))
 	_use()
 	await flow.go("envoy", {"who": slate})
-	_check(s.menu.size() == 2 and s.menu[0].label == "WIN HEAVY" and str(s.menu[0].sub).contains("HEAVY strikes"), "where HEAVY is, it asks for both ways (%s)" % str(s.menu.map(func(row): return str(row.sub))))
+	_check(s.menu.size() == 2 and str(s.menu[1].label) == "NO" and s.menu[0].label == "WIN HEAVY" and str(s.menu[0].sub).contains("HEAVY strikes"), "where HEAVY is, it asks for both ways (%s)" % str(s.menu.map(func(row): return str(row.sub))))
 	await flow.press("cancel")
 
 	# away from the asker: a fight won heavy, and a dragon asked
@@ -4135,6 +4145,7 @@ func _roam(flow, steps: int, rng_seed: int, problems: Dictionary) -> Array:
 			before[m] = m.cell
 		var done := Roaming.turn(s, {"revenge": true, "boss_chase": false})
 		var barred: Dictionary = f.reserved()
+		var askers: Array = f.envoys.map(func(e): return e.cell) + ([] if f.quester.is_empty() else [f.quester.cell])
 		for t in f.treasure:
 			barred[t.cell] = true
 		for m in f.monsters:
@@ -4145,7 +4156,8 @@ func _roam(flow, steps: int, rng_seed: int, problems: Dictionary) -> Array:
 				note.call("a monster in a wall")
 			if m.cell != before[m] and (barred.has(m.cell) or m.cell == f.stairs) and not carried:
 				note.call("a monster on something it may not stand on")
-			if absi(m.cell.x - before[m].x) + absi(m.cell.y - before[m].y) > 1 and not carried:
+			var past_asker: bool = absi(m.cell.x - before[m].x) + absi(m.cell.y - before[m].y) == 2 and askers.any(func(c): return absi(c.x - before[m].x) + absi(c.y - before[m].y) == 1 and absi(c.x - m.cell.x) + absi(c.y - m.cell.y) == 1) # past someone asking, to the cell beyond (rules/roaming.gd)
+			if absi(m.cell.x - before[m].x) + absi(m.cell.y - before[m].y) > 1 and not carried and not past_asker:
 				note.call("a monster that jumped")
 			if m.lurking and m.cell != before[m]:
 				note.call("something stirring that moved")
@@ -4652,6 +4664,7 @@ func _champion_moves() -> void:
 	await held.press("1")
 	_check(held.state.relic and held.state.lines.any(func(l): return str(l.text) == str(Trinkets.table().lines.relic)), "the next run carries the relic, and says so")
 	_check(held.state.viewing("gold-walls") and told.any(func(line): return str(line).begins_with("premise_melted: ")) and str(held.state.lines[0].text) == str(Floors.premise().melted.line), "the next run has no bait: the gold is in the walls (%s)" % str(held.state.lines[0].text))
+	_check(Floors.gold_share(Floors.run_floors()) == 1.0 and Floors.gold_share(1) > 0.0 and range(1, Floors.run_floors()).all(func(d): return Floors.gold_share(d) < Floors.gold_share(d + 1)), "he melted it on the last floor: each floor up has less gold in its walls, and the first still has a little")
 	var liar = held
 	var ls = liar.state
 	var asp := Envoys.asker("coil_hiss", ls.cell)

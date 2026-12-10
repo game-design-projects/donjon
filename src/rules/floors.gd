@@ -27,6 +27,12 @@ static func vault_floor(run_seed: int) -> int:
 	return Rng.new(Rng.offset(run_seed, VAULT_SEED)).int_range(FIRST_VAULT_DEPTH, last)
 
 
+## After the true ending: how much of the melted hoard is in floor `depth`'s walls, 0..1. He melted it on the last floor, so
+## that floor has all of it, and each floor up has less, down to a little on the first.
+static func gold_share(depth: int) -> float:
+	return clampf(float(depth) / float(maxi(1, run_floors())), 0.0, 1.0)
+
+
 ## Whether `depth` is the last floor of a run.
 static func is_last(depth: int) -> bool:
 	return depth >= run_floors()

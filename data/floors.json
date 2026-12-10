@@ -63,7 +63,7 @@
   "line": "You reached for the Hoard's gold. It was bait; flee five floors down to the Last Door.",
   "melted": {
    "banner": "The gold is in the walls now.",
-   "line": "The Hoard's gold is gone. It runs through the walls now, all the way down to the Last Door."
+   "line": "The Hoard's gold is gone. VEXALITH melted it at the Last Door, and it has crept up through the walls."
   },
   "behind": {
    "title": "BEHIND THE LAST DOOR",

@@ -285,7 +285,7 @@ static func resolve(m, s, e: Dictionary, id: String) -> Dictionary:
 					m.meters.friendliness = minf(100.0, m.meters.friendliness + trust)
 					out.text = "You told me %s. I will remember; my next two attacks soften. " % ("you spared someone here" if spared else "you spared nobody here") + Hints.answer(s.floor_map, s.cell, m, "where are the stairs").trim_prefix("...")
 				else:
-					out.text = "I cannot verify that. I keep my distance; the stairs are somewhere on this floor."
+					out.text = "I refussssssssse."
 		"proof":
 			out.intent = "gold"
 			m.social.soft_turns = num("soft_proof")

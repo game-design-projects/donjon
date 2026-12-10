@@ -14,7 +14,7 @@ uniform float fade_floor = 0.15;              // the dimmest a line gets far awa
 uniform vec4 torches[10];                     // xyz: a flame; w: how bright it flickers now (0 = no torch). stage.gd sets them
 uniform vec3 torch_color = vec3(1.0, 0.7, 0.28);
 uniform float drawn = 0.0;                    // 0 the plain wire, 1 hand-drawn brick and flagstone joints
-uniform float gold = 0.0;                     // 1 once the hoard was melted (the true ending): gold has run down the walls and set there
+uniform float gold = 0.0;                     // once the hoard was melted on the last floor (the true ending): how much of it has crept up into this floor's walls, 0..1 (Floors.gold_share)
 uniform float warmth = 1.0;                   // how warm the halls are (rules/warmth.gd): the joints go as it falls, and at 0 only the wire is left
 
 uniform bool reveal_enabled = false;
@@ -75,20 +75,31 @@ float masonry(vec2 p, float px, float seed) {
 	return max(bed, upright);
 }
 
-// Melted gold that ran down a wall from the top and set: a thin wavering line for some of the wall's columns, each as far
-// down as it got, with a bead where it stopped. `across` runs along the wall, `up` is the height off the floor.
-float gold_runs(float across, float up, float top, float px) {
+// Melted gold that crept up a wall from the floor and set: a wavering line for some of the wall's columns, each as far up
+// as it got, with a bead where it stopped. The hoard was melted on the last floor, so `amount` (0..1) is how much of it
+// reached this one: with less there are fewer lines, thinner and shorter, and near none only stubs at the foot of the wall.
+// `across` runs along the wall, `up` is the height off the floor.
+float gold_runs(float across, float up, float top, float amount, float px) {
 	float u = across * 2.6;
 	float id = floor(u);
-	if (hash1(id + 11.0) < 0.5) {
+	if (hash1(id + 11.0) > 0.12 + amount * 0.58) {
 		return 0.0;
 	}
-	float reach = top - (0.25 + hash1(id + 5.0) * 0.95);
+	float reach = top * amount * (0.3 + hash1(id + 5.0) * 0.62);
 	float x = fract(u) - 0.5 + sin(up * 6.0 + id * 1.7) * 0.05 + (hash1(id + 2.0) - 0.5) * 0.5;
 	float w = max(fwidth(u), 1e-5);
-	float run = (1.0 - smoothstep(px - 0.5, px + 0.5, abs(x) / w)) * step(reach, up);
-	float bead = 1.0 - smoothstep(0.045, 0.06, length(vec2(x / 2.6, up - reach)));
+	float wide = px * (0.55 + amount * 0.75);
+	float run = (1.0 - smoothstep(wide - 0.5, wide + 0.5, abs(x) / w)) * step(up, reach);
+	float r = 0.02 + amount * 0.04;
+	float bead = (1.0 - smoothstep(r * 0.75, r, length(vec2(x / 2.6, up - reach)))) * step(0.3, amount);
 	return max(run, bead) * (1.0 - smoothstep(0.12, 0.35, w));
+}
+
+// Where it came up: stretches of the wall's foot are gold, longer ones the more of it there is.
+float gold_foot(float across, float up, float amount, float px) {
+	float d = up / max(fwidth(up), 1e-5);
+	float line = 1.0 - smoothstep(px - 0.5, px + 0.5, d);
+	return line * step(hash1(floor(across * 1.4) + 23.0), 0.35 + amount * 0.6);
 }
 
 void vertex() {
@@ -117,8 +128,9 @@ void fragment() {
 		float e = max(max(edge_line(UV.y, px), edge_line(1.0 - UV.y, px)), seam);
 		detail = max(e, stones * 0.65);
 		col = mix(mix(glow, line_color * fade, stones * 0.5), line_color * fade, e);
-		if (gold > 0.5) {
-			float runs = gold_runs(world_pos.x + world_pos.z, world_pos.y, 1.7, px * 0.75);
+		if (gold > 0.0) {
+			float along = world_pos.x + world_pos.z;
+			float runs = max(gold_runs(along, world_pos.y, 1.7, gold, px * 0.75), gold_foot(along, world_pos.y, gold, px * 1.2));
 			col = mix(col, vec3(1.0, 0.8, 0.22) * max(fade, 0.35), runs);
 		}
 	} else if (drawn > 0.5) {

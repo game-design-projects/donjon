@@ -99,6 +99,20 @@ func _models_follow_their_monsters() -> void:
 	_check(model.position == goal, "it gets there within a step's time")
 	_check(stage._marks[m].visible and absf(angle_difference(stage._marks[m].rotation.y, atan2(FloorMap.DIRS[0].x, FloorMap.DIRS[0].y))) < 0.01, "and the arrow at its feet says which way it went")
 	_check(stage._tags[m].position == Vector3(goal.x, tag_y, goal.z), "and its name comes with it")
+	# round a corner, never through it: a cell that is off both ways is reached by the open cell between
+	var f = s.floor_map
+	var corner := []
+	for y in range(1, f.size - 1):
+		for x in range(1, f.size - 1):
+			var a := Vector2i(x, y)
+			for d in [Vector2i(1, 1), Vector2i(1, -1)]:
+				var b: Vector2i = a + d
+				if corner.is_empty() and f.is_open(a) and f.is_open(b) and f.is_open(Vector2i(b.x, a.y)) != f.is_open(Vector2i(a.x, b.y)):
+					corner = [a, b, Vector2i(b.x, a.y) if f.is_open(Vector2i(b.x, a.y)) else Vector2i(a.x, b.y)]
+	_check(not corner.is_empty(), "the floor has a corner to walk round")
+	if not corner.is_empty():
+		_check(stage._walk_goal(DungeonMesh.center(corner[0]), corner[1]) == DungeonMesh.center(corner[2]), "a model bound for the cell past a corner heads for the open cell between first")
+		_check(stage._walk_goal(DungeonMesh.center(corner[2]), corner[1]) == DungeonMesh.center(corner[1]), "and from there straight on")
 	m.hunting = true
 	stage.update(s, 1.0, FRAME)
 	_check(stage._tags[m].text == str(Roaming.table().tag), "a hunter's name says so")
