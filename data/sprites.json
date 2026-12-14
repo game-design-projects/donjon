@@ -2212,18 +2212,18 @@
   "file": "res://assets/art/lord_bandit.png",
   "size": [
    1884,
-   262
+   260
   ],
   "cell": [
    300,
-   238
+   236
   ],
   "pad": 12,
   "feet": [
-   150.0,
-   235.99
+   151.08,
+   234.29
   ],
-  "body_h": 229.5,
+  "body_h": 227.8,
   "world_h": 1.4,
   "anims": {
    "idle": {
@@ -2238,16 +2238,16 @@
   "file": "res://assets/art/lord_rock.png",
   "size": [
    1884,
-   235
+   233
   ],
   "cell": [
    300,
-   211
+   209
   ],
   "pad": 12,
   "feet": [
    150.0,
-   209.32
+   207.88
   ],
   "body_h": 205.0,
   "world_h": 1.2,
@@ -2263,19 +2263,19 @@
  "lord_snake": {
   "file": "res://assets/art/lord_snake.png",
   "size": [
-   1806,
+   1842,
    324
   ],
   "cell": [
-   287,
+   293,
    300
   ],
   "pad": 12,
   "feet": [
-   143.44,
-   298.12
+   147.14,
+   298.09
   ],
-  "body_h": 290.0,
+  "body_h": 294.9,
   "world_h": 1.4,
   "anims": {
    "idle": {

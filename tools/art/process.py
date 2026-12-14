@@ -35,6 +35,7 @@ META = ROOT / "data" / "sprites.json"
 
 LINE_AT = 0.28  # a pixel this bright is part of a stroke
 GAP_CLOSE = 3  # strokes closer than this many source pixels count as joined when working out what a body encloses
+FILL_RIM = 6  # how many source pixels of a fill's edge stay bright, about the width of a drawn line (process_still)
 FILL_WIDER_THAN = 26  # a solid shape wider than this many source pixels is a fill, not a stroke or an eye (process_still)
 PAD = 12  # empty pixels between atlas cells, so mipmaps of one frame don't bleed into the next
 
@@ -253,13 +254,27 @@ def process_still(name: str, spec: dict) -> dict:
     cell = cut_cells(load_gray(SOURCE / f"{of['sheet']}.png"), of["cols"], of["rows"])[of["cell"]]
     if cell.max() <= LINE_AT:
         raise SystemExit(f"{name}: cell {of['cell'] + 1} of {of['sheet']}.png is empty")
+    # a cut cell is as big as its sheet, with the drawing where it was drawn, and `eyes`, `brows` and `moves` are measured from
+    # the corner of the drawing's own cell: so the picture is cropped to that cell. Left on the sheet, only the first cell's
+    # parts were where their numbers said, and no other lord blinked or moved a part.
+    ch, cw = cell.shape[0] // of["rows"], cell.shape[1] // of["cols"]
+    top, left = (of["cell"] // of["cols"]) * ch, (of["cell"] % of["cols"]) * cw
+    ys, xs = np.nonzero(cell > LINE_AT)
+    if ys.min() < top or ys.max() >= top + ch or xs.min() < left or xs.max() >= left + cw:
+        raise SystemExit(f"{name}: the drawing in cell {of['cell'] + 1} of {of['sheet']}.png runs out of its cell")
+    cell = cell[top : top + ch, left : left + cw]
     if "fill" in spec:
-        # a filled-in shape (a beard, a pale belly) is a big bright patch, and the game's glow turns it into a lamp: it keeps a
-        # bright rim and its inside is dimmed. Eyes and other small solid marks are too narrow to count.
+        # a filled-in shape (a beard, a pale belly) is a big bright patch, and the game's glow turns it into a lamp: it is drawn
+        # as its outline, like everything round it, a rim as wide as the drawing's lines with `fill` of its light left inside.
+        # The inside is found by wearing the bright away by a line's width, which leaves nothing of a stroke: what is left is a
+        # fill's inside if it touches a shape too wide to be a stroke or an eye, and a speck where two strokes meet if not.
         r = FILL_WIDER_THAN // 2
         yy, xx = np.ogrid[-r : r + 1, -r : r + 1]
-        wide = ndi.binary_opening(cell > 0.5, xx * xx + yy * yy <= r * r)
-        inside = ndi.gaussian_filter(ndi.binary_erosion(wide, iterations=4).astype(np.float32), 1.5)
+        solid = cell > 0.5
+        wide = ndi.binary_opening(solid, xx * xx + yy * yy <= r * r)
+        worn, _n = ndi.label(ndi.binary_erosion(solid, iterations=FILL_RIM))
+        kept = np.unique(worn[wide & (worn > 0)])
+        inside = ndi.gaussian_filter(np.isin(worn, kept).astype(np.float32), 0.8)
         cell = cell * (1.0 - inside * (1.0 - spec["fill"]))
     shots = []
     for breath, blink in [(0.0, 0.0), (0.5, 0.0), (1.0, 0.0), (0.5, 0.0), (0.0, 0.5), (0.0, 1.0)]:  # in, in, held, out, and a blink
