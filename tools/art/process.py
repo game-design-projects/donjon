@@ -264,8 +264,8 @@ def process_still(name: str, spec: dict) -> dict:
         raise SystemExit(f"{name}: the drawing in cell {of['cell'] + 1} of {of['sheet']}.png runs out of its cell")
     cell = cell[top : top + ch, left : left + cw]
     if "fill" in spec:
-        # a filled-in shape (a beard, a pale belly) is a big bright patch, and the game's glow turns it into a lamp: it is drawn
-        # as its outline, like everything round it, a rim as wide as the drawing's lines with `fill` of its light left inside.
+        # a filled-in shape (a beard, a pale belly) is a big bright patch, and the game's glow turns it into a lamp: it keeps
+        # a rim as wide as the drawing's lines at full light, and inside it is one even shade, `fill` of its light.
         # The inside is found by wearing the bright away by a line's width, which leaves nothing of a stroke: what is left is a
         # fill's inside if it touches a shape too wide to be a stroke or an eye, and a speck where two strokes meet if not.
         r = FILL_WIDER_THAN // 2

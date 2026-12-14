@@ -518,7 +518,7 @@
     "bob": 4
    }
   ],
-  "fill": 0.0
+  "fill": 0.3
  },
  "lord_snake": {
   "still": {
@@ -561,7 +561,7 @@
     "feather": 4
    }
   ],
-  "fill": 0.0
+  "fill": 0.3
  },
  "events": {
   "cols": 2,
