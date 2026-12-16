@@ -4,8 +4,8 @@
 # The game code comes from several people, so the deploy is kept to the smallest scope that works:
 #   - CLOUDFLARE_API_TOKEN is a Cloudflare token with Workers Editor on the donjon-api Worker only: it cannot touch
 #     any other Worker on the account, create or delete Workers, or add routes. the check job keeps
-#     wrangler.jsonc to one workers.dev Worker with no routes, builds or extra bindings; its one service binding is the
-#     LLM gateway's Worker (api-cf-llmgateway-front), checked by worker.test.js.
+#     wrangler.jsonc to one workers.dev Worker with no routes, builds or bindings (worker.test.js also refuses
+#     service bindings).
 #   - Only main deploys, through the cloudflare-production environment (deployment branches: main), and only the
 #     deploy step sees the token.
 #   - The Jev key is a Worker secret set by hand (`wrangler secret put`); it never passes through GitHub.
@@ -45,7 +45,7 @@ jobs:
       - name: Worker config has no routes, builds or data bindings
         run: |
           set -euo pipefail
-          # The one service binding (LLMGW -> api-cf-llmgateway-front) and the top-level keys are checked on the parsed
+          # Service bindings (none allowed) and the top-level keys are checked on the parsed
           # file by worker.test.js, the step above. A text match cannot tell the same binding from a second one once it is
           # written with other spacing, in another key order or over several lines, and a check that refuses a valid
           # config stops the deploy as surely as one that lets a wrong config through.

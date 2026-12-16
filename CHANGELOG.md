@@ -29,6 +29,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - The party is shown in one place (`view/tips.gd`, `view/overlay.gd`): the chips at the foot of the picture. The cards beside the box, which put a second PARTY on the picture, are no longer drawn.
 - A friend's help in a fight is said where it happens: the chips' heading reads `PARTY +2 STRIKE` during a fight (and `-1 HURT` with a guard), and the line after a strike says how much of the damage came from the party (`Texts.hit`).
 - The opening picture (`cg_premise`) no longer has a coin hanging on a fishing line in front of the chest.
+- The Jev Worker (`proxy/`) reaches the LLM gateway over https instead of the `LLMGW` service binding: the gateway's Cloudflare Workers are being retired.
 
 ### Fixed
 - The lords' drawings are clean and all 4 blink (`tools/art/process.py`, `tools/art/sheets.json`). BEDROCK's beard and THE COILED ONE's belly scales were filled shapes dimmed to a blotchy grey; a filled shape now keeps a bright rim as wide as a drawn line (`FILL_RIM`) and is one even shade inside (`fill`, 0.3 of its light, so the game's glow doesn't turn it into a lamp). And a lord's `eyes`, `brows` and `moves` are measured from the corner of its own cell of the sheet, but were applied to the whole sheet, so only MOTHER GLOOP, in the first cell, blinked or moved a part: SIRRA now blinks and pumps its chest, BEDROCK lifts its brows and its beard sways (its eyes are drawn shut), and THE COILED ONE blinks and its sparkle twinkles.
