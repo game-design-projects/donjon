@@ -1978,13 +1978,17 @@ func _clans() -> void:
 	await flow.tick(flow.clock + 1000.0)
 	await flow.press("confirm")
 	await flow.go("explore", {"lines": []})
+	s.hp = maxi(2, s.max_hp / 3) # wounded going in: dying must not hand the health back
+	var went_in: int = s.hp
 	await flow.go("intro", {"foe": later})
 	_check(s.stage == "intro" and s.foe == later and is_equal_approx(later.meters.friendliness, friendly), "a monster hears the same news once")
 	await flow.tick(flow.clock + 1000.0)
 	await flow.press("confirm")
+	s.hp = 0
 	await flow.encounter.retry_fight()
 	var again = s.foe
 	_check(s.stage == "intro" and again != later, "the fight starts over (%s)" % s.stage)
+	_check(s.hp == went_in and s.hp < s.max_hp, "a retried fight starts with the health it began with, not healed (%d, went in with %d of %d)" % [s.hp, went_in, s.max_hp])
 	_check(is_equal_approx(again.meters.friendliness, friendly), "a retried fight starts from the same mood (%.0f, %.0f)" % [again.meters.friendliness, friendly])
 
 	# what it heard goes to Jev, and survives a save

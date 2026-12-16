@@ -1,5 +1,6 @@
 ## Vertigo (the hypnocoil's second): the keys turn a quarter every beat; the little arrow beside you is where UP goes just now and the
-## rest follow round. The box is lit but for the clear square, which goes round the middle, so read the arrow and step on the beat.
+## rest follow round. The box is lit but for the clear square, which goes round the middle (an eye marks the next), so read the
+## arrow and step on the beat.
 ## A fixed chart (rules/beat_chart.gd).
 extends RefCounted
 
@@ -45,7 +46,7 @@ static func _turned(d: Vector2i, q: int) -> Vector2i:
 static func spawn(run, t: float, _rng: Rng, events: Array) -> void:
 	if not run.mem.laid:
 		run.mem.laid = true
-		Chart.play(run, t, ROUTE, run.mem.spec, "goo", "")
+		Chart.play(run, t, ROUTE, run.mem.spec, "goo", "eye") # the eye marks the next clear square in good time; the compass says which key gets you there
 	var b := floori((t - run.t0) / _beat(run))
 	if b > run.beat:
 		run.beat = b

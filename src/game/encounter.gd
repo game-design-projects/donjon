@@ -700,13 +700,15 @@ func offer_cut(m, label: String, words = null) -> void:
 	await after_player([State.sys_line(refusal)], decision)
 
 
-## Dying: start the same fight again from how it began (healed, with the purse and party it began with).
+## Dying: start the same fight again from how it began: the health, hunger, purse and party it began with. Not healed: a retry
+## that filled you up would make dying the cheapest heal in the dungeon.
 func retry_fight() -> void:
 	var s = flow.state
 	var snap: Dictionary = s.encounter_start
 	var fresh = Monster.from_dict(snap.foe)
 	s.floor_map.monsters[s.floor_map.monsters.find(s.foe)] = fresh
-	s.hp = s.max_hp
+	s.hp = clampi(int(snap.get("hp", s.max_hp)), 1, s.max_hp)
+	s.hunger = float(snap.get("hunger", s.hunger))
 	s.gold = snap.gold
 	s.recent_social = str(snap.get("recent_social", ""))
 	s.items = snap.get("items", []).duplicate()
@@ -715,5 +717,5 @@ func retry_fight() -> void:
 	s.tally = snap.tally.duplicate()
 	pending_notes = []
 	pending_rows = []
-	print("encounter: trying %s again" % fresh.name)
+	print("encounter: trying %s again at %d/%d hp" % [fresh.name, s.hp, s.max_hp])
 	await flow.go("intro", {"foe": fresh})

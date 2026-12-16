@@ -39,7 +39,7 @@ func enter(flow, args: Dictionary) -> void:
 	s.menu = []
 	s.hint = ""
 	s.encounter_start = {
-		"recent_social": s.recent_social, "foe": m.to_dict(), "gold": s.gold, "tally": s.tally.duplicate(), "items": s.items.duplicate(), "sharpened": s.sharpened,
+		"recent_social": s.recent_social, "foe": m.to_dict(), "hp": s.hp, "hunger": s.hunger, "gold": s.gold, "tally": s.tally.duplicate(), "items": s.items.duplicate(), "sharpened": s.sharpened,
 		"allies": s.allies.map(func(a): return a.to_dict()),
 	}
 	var champions: Array = Content.table("floors").champions
