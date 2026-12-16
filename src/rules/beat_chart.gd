@@ -4,6 +4,9 @@
 ## route), and nothing else near you is dark, so you step on the beat: one square to the beat.
 ##   "hole"  everything is lit but a pocket of two squares (where you are, and the next); dark squares far off can't be reached in time
 ##   "plus"  the four squares round the one you stand on are lit, and the one you stand on, all but the next of the route
+## A beat's squares are drawn only once the beat before has landed (each beat's `shows`), so the box is never all lit: the mark
+## on the next square of the route (the guide) is what is read ahead, and each beat's `read` says how far (DodgeRun._bite leaves
+## a chart's beats as they are).
 ## The squares you step into were not lit for the beat before, so a step is never made under fire, and its window is the beat
 ## plus a little (the hazard lands HIT_MS and the moment you may step is the one before it lands: never narrower than WINDOW_MS at
 ## the fastest beat, tools/attacks_test.gd's Perfect window of 80 ms either side).
@@ -17,6 +20,7 @@ const Kit = preload("res://src/rules/attack_kit.gd")
 const HATE_SPEED := 1.512 # intensity 1.05 times the hate route's pace on B5F (1.44)
 const FAST_MS := 120.0 # the fastest beat, at the hate route's speed: 8.3 steps a second, each with a window of 2 beats less HIT_MS, 200 ms
 const HIT_MS := 40.0 # how long a beat's squares are lit: a few frames, so no frame can miss it
+const READ_LEAST_MS := 300.0 # the least a step is marked before its beat (DodgeRun.SHOWN_LEAST: one step from safety)
 const BOX := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
 const PLUS := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
@@ -36,17 +40,30 @@ static func chain(run, t: float, path: Array, first_ms: float, gaps: Array, styl
 		times.append(d)
 		if b < gaps.size():
 			d += scaled(run, float(gaps[b]))
+	var reads := [times[0] - t] # how long before each beat what it asks (the square to step into) is on the screen: its guide's lead
 	for b in range(1, path.size()):
+		reads.append(_lead(run, float(gaps[b - 1])))
 		if guide != "": # a mark on the square to step into before the beat, shown a couple of beats ahead
 			var from: Vector2i = _at(path, b - 1)[0]
 			var to: Vector2i = _at(path, b)[0]
-			var ahead := scaled(run, float(gaps[b - 1])) * 2.5
-			Kit.land(run, t, times[b], [], HIT_MS, "guide", {"at": Dodge.index(to.x, to.y), "mark": guide, "mark_warn": true, "dir": to - from if to != from else Vector2i(1, 0), "shows": maxf(ahead, 300.0)})
+			Kit.land(run, t, times[b], [], HIT_MS, "guide", {"at": Dodge.index(to.x, to.y), "mark": guide, "mark_warn": true, "dir": to - from if to != from else Vector2i(1, 0), "shows": reads[b]})
 	for b in path.size():
 		var cells := _lit(path, b, style if style is String else str(style[mini(b, style.size() - 1)]))
 		if not cells.is_empty():
-			Kit.land(run, t, times[b], cells, HIT_MS, kind, extra)
+			# a beat is drawn from the one before it landing, no sooner: a hole beat lights all but two squares, so two of them
+			# drawn at once leave one square dark and three leave none (the whole box white, nowhere to go). The guides say where
+			# to go in good time; the beat says when.
+			var beat_extra := extra.duplicate()
+			beat_extra.shows = times[b] - (times[b - 1] if b > 0 else t)
+			beat_extra.read = reads[b]
+			Kit.land(run, t, times[b], cells, HIT_MS, kind, beat_extra)
+	print_verbose("beat_chart: %d beats from %d ms to %d ms, %s, guide '%s'" % [path.size(), roundi(times[0] - run.t0), roundi(times[-1] - run.t0), kind, guide])
 	return times[-1]
+
+
+## How far ahead the square a beat asks for is marked: a couple of beats at this dodge's speed, never under READ_LEAST_MS.
+static func _lead(run, gap_hate_ms: float) -> float:
+	return maxf(scaled(run, gap_hate_ms) * 2.5, READ_LEAST_MS)
 
 
 ## What lands on beat `b`. A position of the route is a square or a list of squares (a lane, a wedge, a block).

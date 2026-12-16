@@ -85,6 +85,8 @@ static func _around(k: int) -> Array:
 	return out
 
 
-## When a hazard first shows on the screen.
+## When a hazard first shows on the screen: what it asks of you, for a chart's beat (its `read`, the guide on the next square).
 static func drawn_from(h: Dictionary) -> float:
+	if h.has("read"):
+		return maxf(h.warn, h.hit - float(h.read))
 	return maxf(h.warn, h.hit - float(h.shows)) if h.has("shows") else h.warn
