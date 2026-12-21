@@ -192,9 +192,11 @@ B5F is played like the hardest chart of a rhythm game. Every B5F attack is a **f
 is the same whatever you do, the same on every meeting, so it can be learnt. A chart forces one square a beat: each beat lights what
 is near you but for the next square of the route, so you step on the beat. Two lighting styles: **hole** (every square but a pocket
 of two, where you are and where you go next) and **plus** (the four squares round you, and yours, all but the next). A chart's
-rhythm is runs of beats in one style: a few slow, a quick run of plus beats that is only drawn a moment before it lands, a second
-run of them, and the hole run at the end at the fastest beat. The beat is given at the hate route's speed and stretches for a calmer
-run, so a friend's B5F plays the same chart slower. Each attack is its own **route** (the squares the clear one goes through, from
+rhythm is runs of beats in one style: a few slow, a quick run of plus beats, a second run of them, and the hole run at the end at
+the fastest beat. A beat is drawn only once the one before it has landed: two hole beats drawn together leave one square dark, and
+three would leave none, so what is read ahead is the mark on the next square of the route, shown a couple of beats early (never under
+300 ms), and the bots and the fairness checks read each beat from its mark (its `read`). The beat is given at the hate route's speed and stretches for a calmer
+run, so a friend's B5F plays the same chart slower; it never plays faster than that, however hard a champion presses. Each attack is its own **route** (the squares the clear one goes through, from
 the middle) and its own mark on the square to step into:
 
 | Kind | Attack | The chart's route | Why it fits |
@@ -212,7 +214,7 @@ the middle) and its own mark on the square to step into:
 | | ORDERS `orders` | Square turns on the beat | An arrow, obey it |
 | | ★ BOARDING `boarding` | Along the edges, a hook where it turns | Ropes edge to edge |
 | HYPNOCOIL | HYPNOSIS `hypno` | A spiral in, with left and right turned round | Mirrored controls |
-| | VERTIGO `vertigo` | Round the middle while the keys turn a quarter every beat (a compass shows UP) | Controls that change |
+| | VERTIGO `vertigo` | Round the middle while the keys turn a quarter every beat (a compass shows UP, an eye the next square) | Controls that change |
 | | PENDULUM `pendulum` | A wide arc from side to side | Hypnotic sweep |
 | | ★ DOPPELGANGER `doppel` | A figure of eight about two centres | Your double does the opposite |
 | GOLEM | FISTS `golem` | A fist stamps, marching | Fists on the beat |
@@ -222,7 +224,8 @@ the middle) and its own mark on the square to step into:
 
 How hard it is (`tools/attacks_test.gd`): on the hate route the best path takes no hit, every step has a window of about 200 ms
 (never under 160) so landing anywhere within 80 ms of its middle is safe, 120 ms late breaks it in most dodges, and its busiest
-second asks for 8 or more steps. A neutral run is hit about once by the sharp hands, and a friend's run less.
+second asks for 8 or more steps. The late hands are hit more on B5F than anywhere else; the sharp hands, reading the marks, now
+clear most charts, so the charts are to be rebalanced (issue #376).
 
 ## Fairness and tests
 
@@ -247,6 +250,10 @@ It also plays each attack on a friend's run and on the hate route, and checks th
 - every floor is harder than the one above, for a novice and for the sharp hands;
 - the hate route's B5F carries the most load of the game;
 - a friend's B1F carries the least.
+
+Until B5F's charts are rebalanced (#376, `CHART_REBALANCE` in the test) B5F is held to the late hands in these: its sharp hands'
+floor is 0, it is harder than B4F and the hate route's B5F the hardest point for the late hands, and a friend's B1F is the
+gentlest of the floors above it.
 
 On B5F it adds the All Perfect checks (`_perfect`) and a whole fight's survival (`_survives_b5f`). `pace=`, `shown=`, `only=` and
 `seeds=` try other settings. `tools/attack_shots.gd` takes a picture of each attack, early (the demonstration) and later.

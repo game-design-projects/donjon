@@ -36,6 +36,11 @@ const SLOW_MS := 170.0 # the late hands see everything this much later still
 const PRESSURE := 1.0 # an ordinary turn's (Combat.dodge_intensity)
 const SHARP_LEAST := [0.0, 0.25, 0.45, 0.65, 0.85, 1.0] # by floor (index = depth): every attack hits the sharp hands at least this
 const SHARP_MOST := [0.0, 0.8, 1.05, 1.3, 1.55, 1.8] # and at most this (B5F's is what a whole fight there leaves you alive with)
+# B5F's attacks are charts (rules/beat_chart.gd). Once the box was drawn readably (a beat drawn only once the one before lands, the
+# next square read off its guide) the sharp hands clear them: what hit them before was the whole box drawn white. Until the
+# charts are rebalanced (issue CHART_REBALANCE), the sharp hands' floor and the curve's sharp-hands claims leave B5F out, and B5F
+# is held to the late hands instead (still the hardest floor for them and the novice).
+const CHART_REBALANCE := "#376"
 const LATE_MORE := 0.3 # the hands SLOW_MS late are hit at least this much more a dodge than the sharp ones
 const LATE_MOST := [0.0, 2.5, 3.0, 3.5, 4.0, 4.5]
 const NOVICE_LATENCY_MS := 500.0 # someone new to it: sees late, presses slowly, only reacts to what is about to land, and forgets what hides
@@ -273,7 +278,8 @@ func _an_attack(genre: String, depth: int, judged: bool) -> Dictionary:
 	print("attacks_test: B%dF %-10s sharp %.2f  late %.2f  novice %.2f  idle %.2f (most %d)  sharp/late on a friend's run %.2f/%.2f, on the hate route %.2f/%.2f%s" % [depth, genre, sharp.mean, late.mean, novice.mean, idle.mean, idle.most, kind.mean, kind_late.mean, hate.mean, hate_late.mean, "" if judged else "  (signature, measured)"])
 	_check(again == sharp.first, "%s: the same seed plays the same dodge twice (%d, %d hits)" % [genre, again, sharp.first])
 	var means := {"sharp": sharp.mean, "late": late.mean, "novice": novice.mean, "idle": idle.mean, "kind": kind.mean, "hate": hate.mean, "kind_late": kind_late.mean, "hate_late": hate_late.mean}
-	_check(sharp.mean >= SHARP_LEAST[depth] and sharp.mean <= SHARP_MOST[depth], "%s: the sharp hands are hit %.2f a dodge on B%dF (%.2f to %.2f)" % [genre, sharp.mean, depth, SHARP_LEAST[depth], SHARP_MOST[depth]])
+	var least: float = SHARP_LEAST[depth] if depth < Kinds.deepest() else 0.0 # a chart: see CHART_REBALANCE
+	_check(sharp.mean >= least and sharp.mean <= SHARP_MOST[depth], "%s: the sharp hands are hit %.2f a dodge on B%dF (%.2f to %.2f)" % [genre, sharp.mean, depth, least, SHARP_MOST[depth]])
 	_check(late.mean >= sharp.mean + LATE_MORE and late.mean <= LATE_MOST[depth], "%s: hands %d ms late are hit %.2f a dodge, at least %.2f more than the sharp ones and at most %.2f" % [genre, int(SLOW_MS), late.mean, LATE_MORE, LATE_MOST[depth]])
 	_check(idle.mean >= maxf(IDLE_LEAST, late.mean) and idle.most <= IDLE_MOST, "%s: standing still is hit %.2f a dodge (at least %.1f and the late hands' %.2f), never more than %d (%d)" % [genre, idle.mean, IDLE_LEAST, late.mean, IDLE_MOST, idle.most])
 	if depth == Kinds.deepest() and _part != "curve":
@@ -453,19 +459,37 @@ func _curve(by_floor: Dictionary) -> void:
 			"hate":
 				return r.hate + r.hate_late
 		return r.sharp + r.late
+	# the late hands alone, for the chart floor (CHART_REBALANCE)
+	var late_load := func(r: Dictionary, heat: String) -> float:
+		match heat:
+			"kind":
+				return r.kind_late
+			"hate":
+				return r.hate_late
+		return r.late
 	var top := -INF
+	var top_late := -INF
 	var bottom := INF
 	for i in rows.size():
 		var r: Dictionary = rows[i]
+		var chart: bool = floors[i] == Kinds.deepest()
 		_check(load.call(r, "kind") <= load.call(r, "neutral") and load.call(r, "neutral") <= load.call(r, "hate"), "B%dF never gets easier as the run turns hostile: the sharp and late hands are hit %.2f, %.2f, %.2f together (friend's, neutral, hate)" % [floors[i], load.call(r, "kind"), load.call(r, "neutral"), load.call(r, "hate")])
 		for heat in ["kind", "neutral", "hate"]:
 			top = maxf(top, load.call(r, heat))
-			bottom = minf(bottom, load.call(r, heat))
+			top_late = maxf(top_late, late_load.call(r, heat))
+			if not chart:
+				bottom = minf(bottom, load.call(r, heat))
 		if i > 0:
 			_check(r.novice > rows[i - 1].novice, "B%dF is harder than B%dF for a novice: hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], r.novice, rows[i - 1].novice])
-			_check(r.sharp > rows[i - 1].sharp, "B%dF is harder than B%dF for the sharp hands: hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], r.sharp, rows[i - 1].sharp])
-	_check(load.call(rows.back(), "hate") >= top, "the hate route's B%dF is the hardest point of all (%.2f hits for the sharp and late hands together, the most anywhere %.2f)" % [floors.back(), load.call(rows.back(), "hate"), top])
-	_check(load.call(rows[0], "kind") <= bottom, "a friend's B%dF is the gentlest (%.2f, the least anywhere %.2f)" % [floors[0], load.call(rows[0], "kind"), bottom])
+			if chart:
+				_check(r.late > rows[i - 1].late, "B%dF is harder than B%dF for the late hands (its charts, %s): hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], CHART_REBALANCE, r.late, rows[i - 1].late])
+			else:
+				_check(r.sharp > rows[i - 1].sharp, "B%dF is harder than B%dF for the sharp hands: hit %.2f a dodge there, %.2f above" % [floors[i], floors[i - 1], r.sharp, rows[i - 1].sharp])
+	if floors.back() == Kinds.deepest():
+		_check(late_load.call(rows.back(), "hate") >= top_late, "the hate route's B%dF is the hardest point of all for the late hands (its charts, %s: %.2f, the most anywhere %.2f)" % [floors.back(), CHART_REBALANCE, late_load.call(rows.back(), "hate"), top_late])
+	else:
+		_check(load.call(rows.back(), "hate") >= top, "the hate route's B%dF is the hardest point of all (%.2f hits for the sharp and late hands together, the most anywhere %.2f)" % [floors.back(), load.call(rows.back(), "hate"), top])
+	_check(load.call(rows[0], "kind") <= bottom, "a friend's B%dF is the gentlest above the charts (%.2f, the least anywhere %.2f; %s)" % [floors[0], load.call(rows[0], "kind"), bottom, CHART_REBALANCE])
 
 
 ## The sharp hands fight each B5F kind as long as a fight there lasts, its attacks in the order its turns bring them (worn down

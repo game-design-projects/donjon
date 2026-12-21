@@ -8,6 +8,7 @@ extends "res://tools/test_base.gd"
 
 const Content = preload("res://src/rules/content.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
+const DodgeBot = preload("res://tools/dodge_bot.gd")
 const DodgeRun = preload("res://src/rules/dodge_run.gd")
 const FloorGen = preload("res://src/rules/floor_gen.gd")
 const Floors = preload("res://src/rules/floors.gd")
@@ -198,7 +199,7 @@ func _every_attack() -> void:
 	var genres: Array = DodgeRun.MINI_GAMES.keys()
 	genres.sort()
 	for g in genres:
-		var worst := {"hazards": 0, "outside": 0, "blind": 0, "trapped": 0, "full": 0, "pinned": 0, "boxed": 0}
+		var worst := {"hazards": 0, "outside": 0, "blind": 0, "trapped": 0, "full": 0, "drawn_full": 0, "pinned": 0, "boxed": 0}
 		for intensity in [1.0, 1.6]:
 			for i in 8:
 				var r := _play(g, intensity, i, i % 2 == 1, 1.0 if intensity < 1.5 else _deepest_pace())
@@ -209,6 +210,7 @@ func _every_attack() -> void:
 		_check(worst.blind == 0 or g == "gates", "%s warns your square %d ms before it hurts (%d too late)" % [g, REACT_MS, worst.blind])
 		_check(worst.trapped == 0, "%s always leaves a way off your square in time at five steps a second (%d didn't)" % [g, worst.trapped])
 		_check(worst.full == 0, "%s never lights every open square at once (%d frames did)" % [g, worst.full])
+		_check(worst.drawn_full == 0, "%s, a chart, never draws every open square at once, so there is always somewhere to go (%d frames did)" % [g, worst.drawn_full])
 		_check(worst.pinned == 0, "%s never puts a pillar where you stand" % g)
 		_check(worst.boxed == 0, "%s never shuts you into fewer than four squares (%d frames did)" % [g, worst.boxed])
 		var made := _signature(g)
@@ -241,7 +243,7 @@ func _deepest_pace() -> float:
 
 
 func _play(genre: String, intensity: float, i: int, wander: bool, pace := 1.0) -> Dictionary:
-	var out := {"hazards": 0, "outside": 0, "blind": 0, "trapped": 0, "full": 0, "pinned": 0, "boxed": 0}
+	var out := {"hazards": 0, "outside": 0, "blind": 0, "trapped": 0, "full": 0, "drawn_full": 0, "pinned": 0, "boxed": 0}
 	var rng := Rng.new(77 + i)
 	var walk := Rng.new(500 + i)
 	# the last two are a frightened and a friendly foe (DodgeRun mood): hazards that never come, and hearts, must not break it
@@ -254,7 +256,7 @@ func _play(genre: String, intensity: float, i: int, wander: bool, pace := 1.0) -
 		for h in run.hazards:
 			if h.has("_checked"):
 				continue
-			var drawn: float = maxf(h.warn, h.hit - float(h.shows)) if h.has("shows") else h.warn
+			var drawn: float = DodgeBot.drawn_from(h)
 			if t < drawn:
 				continue
 			h._checked = true
@@ -263,7 +265,10 @@ func _play(genre: String, intensity: float, i: int, wander: bool, pace := 1.0) -
 				out.outside += 1
 			if h.cells.has(here) and h.hit - t < REACT_MS - TICK_MS and not DodgeRun.CATCHES.has(h.kind):
 				out.blind += 1
-			if h.cells.has(here) and not DodgeRun.CATCHES.has(h.kind):
+			# a chart's beat (rules/beat_chart.gd) is fair to the one on its route, which tools/attacks_test.gd's All Perfect checks
+			# hold it to; off the route it is a missed note, as in any rhythm game, and lighting it early enough to walk back from
+			# anywhere drew the whole box white
+			if h.cells.has(here) and not DodgeRun.CATCHES.has(h.kind) and not h.has("read"):
 				var steps := _escape(run, h)
 				if steps < 0 or steps > floori((h.hit - t) / STEP_MS):
 					out.trapped += 1
@@ -275,6 +280,18 @@ func _play(genre: String, intensity: float, i: int, wander: bool, pace := 1.0) -
 		var open: int = Dodge.COLS * Dodge.ROWS - run.blocked.size()
 		if live.size() >= open:
 			out.full += 1
+		# what a chart's box shows now, warning or hurting (view/overlay.gd draws a hazard from `shows` before it lands): a chart says
+		# where to be by the square it leaves dark (rules/beat_chart.gd). Other attacks may warn every square for different moments
+		# (rumble's pebble, then the shake round it), where the time, not the place, is the way out
+		var drawn_now := {}
+		for h in run.hazards:
+			if DodgeRun.CATCHES.has(h.kind) or h.get("demo", false) or t >= h.end or (h.has("shows") and h.hit - t > float(h.shows)):
+				continue
+			if h.has("flash") and t < h.hit and t - h.warn > float(h.flash):
+				continue
+			drawn_now.merge(h.cells)
+		if drawn_now.size() >= open and run.hazards.any(func(h): return h.has("read")):
+			out.drawn_full += 1
 		if run.blocked.has(here):
 			out.pinned += 1
 		if _reach(run, run.soul) < 4:

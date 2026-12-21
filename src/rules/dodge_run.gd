@@ -18,6 +18,8 @@
 ##           with "mark_warn": true also while it warns ("bomb" then counts down in beats of "beat" ms, or seconds)
 ##   "dir": a Vector2i the arrow or the head points along
 ##   "shows": ms; it is drawn only from that long before `hit` (a thing moving one square at a time)
+##   "read": ms; what it asks of you is on the screen from that long before `hit`, though it is drawn later (a chart's beat, whose
+##           guide marks the square to step into: rules/beat_chart.gd). The bots and the fairness checks read it from then
 ##   "flash": ms; while it warns it is drawn only for that long after `warn`, then hidden until it hurts (traps to remember)
 ##   "demo": true on a hazard of an attack's first harmless wave (`teach`): drawn faint, and it never hurts
 ##   "line": true draws it as a thin line through its squares and no fill while it warns (a wire, a fuse, a sightline)
@@ -363,8 +365,8 @@ func add_hazard(t: float, cells: Array, warn_ms: float, hit_ms: float, kind: Str
 ## demonstration and a trap that flashes and is remembered are left as they are, and so is a stomp on the beat. What lands with
 ## it can come later, so until it is drawn it is weighed again each time another hazard comes (`_rebite`).
 func _bite(h: Dictionary, t: float) -> void:
-	if h.kind in CATCHES or h.get("demo", false) or h.has("flash") or h.kind == "stomp" or h.cells.is_empty():
-		return
+	if h.kind in CATCHES or h.get("demo", false) or h.has("flash") or h.kind == "stomp" or h.cells.is_empty() or h.has("read"):
+		return # a chart's beat (rules/beat_chart.gd) is drawn a beat ahead and read off its guide, which is drawn in good time
 	var most := SHOWN_AT_PACE_1 * shown_scale / maxf(0.2, pace)
 	var shown: float = minf(float(h.get("shows", h.hit - t)), h.hit - t)
 	if shown <= most:

@@ -109,7 +109,7 @@ var social_typing := false
 var social_note := ""
 var social_heard := {} # the typed line the popup is previewing: {text, choice (an index into the menu, or -1 for plain words), words}
 var recent_social := "" # last species to offer, to space repeated topics
-var encounter_start := {} # snapshot (foe, purse, tally, party) taken when a fight begins, to try it again after dying; a retry starts at full HP
+var encounter_start := {} # snapshot (foe, health, hunger, purse, tally, party) taken when a fight begins, to try it again after dying from where it began (Encounter.retry_fight)
 
 # what the screen shows
 var lines: Array = [] # [{kind: "sys" | "say", who, text}]

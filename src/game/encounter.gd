@@ -28,6 +28,7 @@ const Texts = preload("res://src/game/texts.gd")
 const Warmth = preload("res://src/rules/warmth.gd")
 
 const REACTION_LINES := {"good": "pleased", "bad": "stung", "sad": "hurt", "fear": "scared", "odd": "puzzled"} # how a deed landed -> what it says about it
+const RETRY_LEAST := 0.5 # the least share of your health a fight is tried again with (retry_fight): enough to win it (tools/autoplay.gd's games reach the stairs)
 
 ## The flow this belongs to, held weakly: the flow holds this, and a strong hold back would be a cycle neither is freed from.
 var _flow_ref: WeakRef
@@ -700,13 +701,17 @@ func offer_cut(m, label: String, words = null) -> void:
 	await after_player([State.sys_line(refusal)], decision)
 
 
-## Dying: start the same fight again from how it began (healed, with the purse and party it began with).
+## Dying: start the same fight again from how it began: the health, hunger, purse and party it began with. Never healed to full: a
+## retry that filled you up would make dying the cheapest heal in the dungeon. But one begun on your last legs would be the same
+## lost fight for ever (hungry, the walk heals nothing, and a monster can fill the only corridor), so it starts with RETRY_LEAST of
+## your health at the least; and a champion, which can't be fled and stands on the way down, is met again at full health.
 func retry_fight() -> void:
 	var s = flow.state
 	var snap: Dictionary = s.encounter_start
 	var fresh = Monster.from_dict(snap.foe)
 	s.floor_map.monsters[s.floor_map.monsters.find(s.foe)] = fresh
-	s.hp = s.max_hp
+	s.hp = s.max_hp if fresh.boss else clampi(int(snap.get("hp", s.max_hp)), ceili(s.max_hp * RETRY_LEAST), s.max_hp)
+	s.hunger = float(snap.get("hunger", s.hunger))
 	s.gold = snap.gold
 	s.recent_social = str(snap.get("recent_social", ""))
 	s.items = snap.get("items", []).duplicate()
@@ -715,5 +720,5 @@ func retry_fight() -> void:
 	s.tally = snap.tally.duplicate()
 	pending_notes = []
 	pending_rows = []
-	print("encounter: trying %s again" % fresh.name)
+	print("encounter: trying %s again at %d/%d hp" % [fresh.name, s.hp, s.max_hp])
 	await flow.go("intro", {"foe": fresh})
