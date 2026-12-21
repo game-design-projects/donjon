@@ -25,9 +25,10 @@ const BOX := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), V
 const PLUS := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 
-## A time in the chart, given at the hate route's speed, at this dodge's.
+## A time in the chart, given at the hate route's speed, at this dodge's: longer on a slower one, never shorter. A champion pressing
+## hard goes past that speed (DodgeRun.SPEED_MOST), and a beat under FAST_MS would leave a step no window.
 static func scaled(run, hate_ms: float) -> float:
-	return hate_ms * HATE_SPEED / Kit.speed(run)
+	return hate_ms * maxf(1.0, HATE_SPEED / Kit.speed(run))
 
 
 ## Lays a whole chain at once: `path` the squares (each next to the one before), `first_ms` when the first beat lands and `gaps`

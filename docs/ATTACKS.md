@@ -196,7 +196,7 @@ rhythm is runs of beats in one style: a few slow, a quick run of plus beats, a s
 the fastest beat. A beat is drawn only once the one before it has landed: two hole beats drawn together leave one square dark, and
 three would leave none, so what is read ahead is the mark on the next square of the route, shown a couple of beats early (never under
 300 ms), and the bots and the fairness checks read each beat from its mark (its `read`). The beat is given at the hate route's speed and stretches for a calmer
-run, so a friend's B5F plays the same chart slower. Each attack is its own **route** (the squares the clear one goes through, from
+run, so a friend's B5F plays the same chart slower; it never plays faster than that, however hard a champion presses. Each attack is its own **route** (the squares the clear one goes through, from
 the middle) and its own mark on the square to step into:
 
 | Kind | Attack | The chart's route | Why it fits |

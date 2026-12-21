@@ -1978,7 +1978,7 @@ func _clans() -> void:
 	await flow.tick(flow.clock + 1000.0)
 	await flow.press("confirm")
 	await flow.go("explore", {"lines": []})
-	s.hp = maxi(2, s.max_hp / 3) # wounded going in: dying must not hand the health back
+	s.hp = s.max_hp * 7 / 10 # wounded going in: dying must not hand the health back
 	var went_in: int = s.hp
 	await flow.go("intro", {"foe": later})
 	_check(s.stage == "intro" and s.foe == later and is_equal_approx(later.meters.friendliness, friendly), "a monster hears the same news once")
@@ -1990,6 +1990,22 @@ func _clans() -> void:
 	_check(s.stage == "intro" and again != later, "the fight starts over (%s)" % s.stage)
 	_check(s.hp == went_in and s.hp < s.max_hp, "a retried fight starts with the health it began with, not healed (%d, went in with %d of %d)" % [s.hp, went_in, s.max_hp])
 	_check(is_equal_approx(again.meters.friendliness, friendly), "a retried fight starts from the same mood (%.0f, %.0f)" % [again.meters.friendliness, friendly])
+	# but one begun on 1 health could only be lost again, for ever: it is tried again with half your health, and a champion's, which
+	# can't be fled and stands on the way down, with all of it
+	for boss in [false, true]:
+		var worn = _flow(48)
+		await worn.new_run()
+		var ws = worn.state
+		ws.hp = 1
+		var met = ws.floor_map.monsters.filter(func(x): return x.boss == boss).front()
+		await worn.go("intro", {"foe": met})
+		await worn.go("wait")
+		await worn.go("dodge")
+		ws.hp = 0
+		await worn.go("dead")
+		await worn.encounter.retry_fight()
+		var least: int = ws.max_hp if boss else ceili(ws.max_hp * Encounter.RETRY_LEAST)
+		_check(ws.foe.boss == boss and ws.foe != met and ws.hp == least, "a retry of a fight begun on 1 health against %s starts with %d (%d of %d)" % ["a champion" if boss else "a monster", least, ws.hp, ws.max_hp])
 
 	# what it heard goes to Jev, and survives a save
 	var jev = JevMind.new("https://example.invalid", LocalMind.new())

@@ -171,7 +171,7 @@ A champion's goo is read with `-- boss=1`: over 40 dodges its splash is the same
 
 Every third attack is a mini-game instead: **walls** (be at the gap when one arrives), **stars** (catch them to heal, keep off the red) or **dance** (be on the light when the beat lands, to heal).
 
-You start with 20 HP. A hit costs 3, or 4 from the champion. If you die you can try the fight again, with the health you went into it with.
+You start with 20 HP. A hit costs 3, or 4 from the champion. If you die you can try the fight again with the health you went into it with, but never less than half of it, so a fight begun on your last legs can still be won. A champion can't be fled, so trying one again starts at full health.
 
 **Nerve** is what holding your ground earns. A dodge with no hit in it gives a point, and so does every close call: stepping off a square in its last moments before it lands (its outline turns white for the last 0.3 seconds, and a ring flies off you when you make it). You hold up to five, shown as pips beside the dodge box, or under the kind of fight when the box is away, once you hold any; a close call or a clean dodge also says the total it left you with (`CLOSE CALL · NERVE 3/5`). The next FIGHT or HEAVY that lands spends them all for 2 more damage a point, or SPARE spends them for 8% better odds a point; a miss keeps them, and a hit shakes one out of you. A wall's columns count as one thing, so there is one close call in a wall.
 
