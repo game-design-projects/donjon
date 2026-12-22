@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-21
+
 ### Added
 - An asker can lose its temper (`rules/tempers.gd`, words and numbers in `data/npcs.json` under `temper`). The floor's request and a clan asker's new request now have a NO: the asker asks if you are sure, and a second NO makes it say it is mad and fight you, in its race's own words ("Right, now I'm mad. Have at you!" from a bandit, "...I am mad. ...have at you." from a rock). Two wrong answers typed to the same asker do the same: after the first you are told it is losing patience. It fights as one of the floor's monsters, with its own name, starting angry. A lord is never refused this way, and a lord's questions keep their own count.
 - The trailer's Last Door is no longer a slow zoom: it is shown as something half remembered. It comes closer in jumps on the beat, swims as if seen through water, goes out of focus and back, is seen several times over with the gold and the chain gate for 3 frames each, and melts away (`memory` in `exports/trailer/cut3.py`).
@@ -809,7 +811,8 @@ Donjon moves from the browser to Godot. The web version's last changes, made jus
 - `npm test`: tests for the view geometry (`crawler/test/render.test.js`) and music mood switching (`crawler/test/ambient.test.js`).
 
 <!-- No v0.5.3 tag exists yet, so that version has no compare link; add it when the tag is cut. -->
-[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.12.0...main
+[Unreleased]: https://github.com/game-design-projects/final-project/compare/v0.13.0...main
+[0.13.0]: https://github.com/game-design-projects/final-project/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/game-design-projects/final-project/compare/v0.10.0...v0.12.0
 [0.10.0]: https://github.com/game-design-projects/final-project/compare/v0.9.7...v0.10.0
 [0.9.7]: https://github.com/game-design-projects/final-project/compare/v0.9.6...v0.9.7
